@@ -10,16 +10,19 @@ import { useT } from '../i18n/index.jsx'
 
 const HERO_BG = { green: 'bg-mint', yellow: 'bg-sunny', red: 'bg-tangerine' }
 const STATUS_LEVEL = { banned: 'red', unclear: 'yellow', consistent: 'green' }
-const STEPS = ['signed', 'hired', 'extra', 'paper', 'rent']
+const STEPS = ['signed', 'hired', 'extra', 'paid', 'paper', 'rent']
 const CHOICES = {
   signed: ['after', 'notYet', 'before', 'unsure'],
   hired: ['me', 'landlord', 'unsure'],
   extra: ['yes', 'no'],
+  paid: ['paid', 'asked', 'unsure'],
   paper: ['yes', 'no', 'unsure'],
 }
-const EMPTY = { signed: null, hired: null, extra: null, charges: [{ label: '', amount: '' }], paper: null, rent: '' }
+const EMPTY = { signed: null, hired: null, extra: null, charges: [{ label: '', amount: '' }], paid: null, paper: null, rent: '' }
 
-// Official pages only (checked Oct 21, 2026; DOS link rechecked Nov 25, 2026 after the
+// Official pages only (checked Oct 21, 2026; DCWP complaint route rechecked Dec 15, 2026:
+// file online with evidence uploads, no account needed, or call 311 and say broker fees;
+// DOS link rechecked Nov 25, 2026 after the
 // old /file-complaint-against-licensee URL went 404: the live complaint form is the
 // Preliminary Statement of Complaint, DOS-1507-f). The label and blurb for each are fare.route.<id>.*.
 export const ROUTES = [
@@ -319,10 +322,40 @@ export function scriptFor(result, t) {
   const { asks, banned, charges, total } = result
   const named = (asks.length ? banned : charges).map((c) => `${c.label || t('fare.charges.unnamed')}${c.amount != null ? ` (${money(t, c.amount)})` : ''}`)
   const sum = money(t, (asks.length ? banned : charges).reduce((s, c) => s + (c.amount || 0), 0) || total)
+  const asked = result.paid === 'asked'
   const body = asks.length
-    ? [t('fare.script.paidLine', { charges: named.join(', ') || t('fare.script.blank'), total: sum }), ...asks.map((k) => t(`fare.script.law.${k}`)), t('fare.script.askBack', { total: sum })]
+    ? [
+        t(asked ? 'fare.script.askedLine' : 'fare.script.paidLine', { charges: named.join(', ') || t('fare.script.blank'), total: sum }),
+        ...asks.map((k) => t(`fare.script.law.${k}`)),
+        t(asked ? 'fare.script.askRemove' : 'fare.script.askBack', { total: sum }),
+      ]
     : [t('fare.script.askBasis', { charges: named.join(', ') || t('fare.script.blank') })]
   return [t('fare.script.hello'), '', ...body, '', t('fare.script.records'), '', t('fare.script.signoff')].join('\n')
+}
+
+// A DCWP-ready complaint summary built from the answers: what was charged, when, who hired
+// the broker, and the outcome asked for. Blanks stay for names, address, and dates.
+export function complaintSummaryFor(result, t) {
+  const { charges, total, applies, hired, paid } = result
+  const lines = charges.length
+    ? charges.map((c) => `- ${c.label || t('fare.charges.unnamed')}${c.amount != null ? ` (${money(t, c.amount)})` : ''}: ${t(`fare.status.${c.status}`)}`)
+    : [`- ${t('fare.charges.none')}`]
+  return [
+    t('fare.complaint.title'),
+    '',
+    t('fare.complaint.apartment'),
+    t('fare.complaint.broker'),
+    t(`fare.complaint.timing.${applies}`),
+    t(`fare.complaint.hired.${hired}`),
+    t(`fare.complaint.paid.${paid}`),
+    '',
+    t('fare.complaint.charges'),
+    ...lines,
+    t('fare.complaint.total', { total: money(t, total) }),
+    '',
+    t(paid === 'asked' ? 'fare.complaint.outcomeRemove' : 'fare.complaint.outcomeRefund'),
+    t('fare.complaint.evidence'),
+  ].join('\n')
 }
 
 function NextSteps({ result }) {
@@ -338,7 +371,18 @@ function NextSteps({ result }) {
       // Clipboard blocked: the text is on screen to select by hand.
     }
   }
-  const evidence = ['lease', 'receipts', 'listing', 'messages', 'paper', 'notes']
+  const summary = complaintSummaryFor(result, t)
+  const [summaryCopied, setSummaryCopied] = useState(false)
+  const copySummary = async () => {
+    try {
+      await navigator.clipboard.writeText(summary)
+      setSummaryCopied(true)
+      setTimeout(() => setSummaryCopied(false), 2000)
+    } catch {
+      // Clipboard blocked: the text is on screen to select by hand.
+    }
+  }
+  const evidence = ['lease', 'receipts', 'listing', 'messages', 'broker', 'paper', 'notes']
 
   return (
     <section aria-labelledby="fare-next" className="fee-in pop bg-paper p-5 sm:p-7">
@@ -375,7 +419,18 @@ function NextSteps({ result }) {
 
         <li className="pop-sm bg-cream p-4">
           <h3 className="flex items-center gap-2 text-xl font-extrabold">
-            <span className="font-display text-bubblegum">{t.num(3)}</span> <Landmark aria-hidden size={20} strokeWidth={2.5} /> {t('fare.next.routes')}
+            <span className="font-display text-bubblegum">{t.num(3)}</span> <FileText aria-hidden size={20} strokeWidth={2.5} /> {t('fare.next.complaint')}
+          </h3>
+          <p className="mt-1 text-sm font-bold text-ink/70">{t('fare.next.complaintNote')}</p>
+          <pre className="mt-3 whitespace-pre-wrap rounded-xl border-2 border-dashed border-ink/40 bg-paper p-3 font-sans text-sm leading-relaxed wrap-anywhere" data-testid="fare-complaint">{summary}</pre>
+          <button type="button" onClick={copySummary} className="pop-sm press mt-3 flex min-h-12 items-center gap-2 bg-sunny px-4 py-2 font-display font-bold">
+            {summaryCopied ? <Check aria-hidden size={18} strokeWidth={3} /> : <Copy aria-hidden size={18} strokeWidth={2.5} />} {summaryCopied ? t('fare.next.copied') : t('fare.next.copyComplaint')}
+          </button>
+        </li>
+
+        <li className="pop-sm bg-cream p-4">
+          <h3 className="flex items-center gap-2 text-xl font-extrabold">
+            <span className="font-display text-bubblegum">{t.num(4)}</span> <Landmark aria-hidden size={20} strokeWidth={2.5} /> {t('fare.next.routes')}
           </h3>
           <ul className="mt-3 space-y-3">
             {ROUTES.map((r) => (

@@ -59,7 +59,8 @@ function judgeCharge(kind, amount, { applies, hired, rent }) {
 }
 
 // answers: { signed: 'after'|'notYet'|'before'|'unsure', hired: 'me'|'landlord'|'unsure',
-//   extra: 'yes'|'no', charges: [{ label, amount }], paper: 'yes'|'no'|'unsure', rent }
+//   extra: 'yes'|'no', charges: [{ label, amount }], paid: 'paid'|'asked'|'unsure',
+//   paper: 'yes'|'no'|'unsure', rent }
 // Returns { level: 'green'|'yellow'|'red', mood, applies, charges, total, yearShare, reasons, asks }.
 export function assessFee(answers) {
   const applies = lawApplies(answers.signed)
@@ -82,6 +83,8 @@ export function assessFee(answers) {
   if (banned.some((c) => c.kind === 'application')) reasons.push({ key: 'applicationOver', level: 'red' })
   if (banned.some((c) => c.kind === 'deposit' || c.kind === 'advance')) reasons.push({ key: 'depositOver', level: 'red' })
 
+  if (banned.length && answers.paid === 'paid') reasons.push({ key: 'paidBanned', level: 'red' })
+  if (banned.length && answers.paid === 'asked') reasons.push({ key: 'askedBanned', level: 'red' })
   if (answers.paper === 'yes' && hired !== 'me') reasons.push({ key: 'paperSigned', level: hired === 'landlord' ? 'red' : 'yellow' })
   if (answers.paper === 'unsure' && hired !== 'me') reasons.push({ key: 'paperUnsure', level: 'yellow' })
   if (applies === 'unsure') reasons.push({ key: 'dateUnsure', level: 'yellow' })
@@ -101,5 +104,5 @@ export function assessFee(answers) {
   // What the written ask names: one line per kind of charge that matches a banned pattern.
   const asks = [...new Set(banned.map((c) => (c.kind === 'otherFee' ? 'broker' : c.kind === 'advance' ? 'deposit' : c.kind)))]
 
-  return { level, mood, applies, hired, rent, charges, total, yearShare, reasons, asks, banned }
+  return { level, mood, applies, hired, paid: answers.paid || 'unsure', rent, charges, total, yearShare, reasons, asks, banned }
 }
