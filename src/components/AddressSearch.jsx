@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { MapPin, Search } from 'lucide-react'
 import { suggestAddresses } from '../data/index.js'
 import { useT } from '../i18n/index.jsx'
+import { MicButton, VoiceNote } from './VoiceButtons.jsx'
 
 // One input, debounced GeoSearch suggestions, keyboard friendly.
 // onSearch receives either a resolved place (picked suggestion) or the raw text.
@@ -105,6 +106,9 @@ export default function AddressSearch({
           aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
           className={`min-w-0 flex-1 bg-transparent font-medium placeholder:text-ink/70 focus:outline-none ${compact ? 'text-base' : 'text-base sm:text-xl'}`}
         />
+        {!compact && (
+          <MicButton disabled={disabled} onTranscript={(transcript) => setText(transcript)} />
+        )}
         <button
           type="submit"
           disabled={disabled}
@@ -115,6 +119,7 @@ export default function AddressSearch({
         </button>
       </div>
 
+      {!compact && <VoiceNote className="mt-2 ps-2" />}
       {showList && (
         <ul
           id={listId}

@@ -3,7 +3,7 @@ import gsap from 'gsap'
 import { ClipboardList, ReceiptText, Search, X } from 'lucide-react'
 import Mascot from './Mascot.jsx'
 import Disclaimer from './Disclaimer.jsx'
-import AiFooter from './AiFooter.jsx'
+import AiFooter, { AiDisclosure } from './AiFooter.jsx'
 import { checkListing } from '../data/index.js'
 import { MAX_LISTING_CHARS, looksLikeListing, mentionsFee } from '../lib/listing.js'
 import { prefersReducedMotion } from '../lib/motion.js'
@@ -36,8 +36,10 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
       const { name, code } = LANGUAGE_BY_CODE[t.code] || LANGUAGE_BY_CODE.en
       const r = await checkListing(summary, listing, { signal: controller.signal, language: { name, code } })
       setResult(r.pairs ? { status: 'done', pairs: r.pairs, note: r.note } : { status: 'text', text: r.text })
-    } catch {
-      if (!controller.signal.aborted) setResult({ status: 'failed' })
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        setResult({ status: 'failed', resting: err?.kind === 'resting', cooldown: err?.kind === 'cooldown' })
+      }
     }
   }
 
@@ -90,6 +92,7 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
           <span className="font-medium text-ink/80">{t('check.privacy')}</span>
           <span className="whitespace-nowrap text-meta text-ink/70">{t.num(text.length)} / {t.num(MAX_LISTING_CHARS)}</span>
         </p>
+        <AiDisclosure className="mt-2" />
         {onFeeCheck && mentionsFee(text) && (
           <p className="surface-flat mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 bg-sunny/40 p-3 text-body-sm font-medium">
             <ReceiptText aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
@@ -135,7 +138,11 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
           </div>
         )}
 
-        {result.status === 'failed' && <p className="check-in surface-flat p-4 font-medium">{t('check.failed')}</p>}
+        {result.status === 'failed' && (
+          <p role="status" className="check-in surface-flat p-4 font-medium">
+            {result.resting ? t('ai.resting') : result.cooldown ? t('ask.cooldown') : t('check.failed')}
+          </p>
+        )}
 
         {result.status === 'text' && (
           <div className="space-y-3">

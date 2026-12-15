@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { BookOpen, ChevronDown } from 'lucide-react'
-import AiFooter from './AiFooter.jsx'
+import AiFooter, { AiDisclosure, CitationChips } from './AiFooter.jsx'
+import { ListenButton } from './VoiceButtons.jsx'
 import { fetchStory } from '../data/index.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { LANGUAGE_BY_CODE, useT } from '../i18n/index.jsx'
@@ -12,19 +13,20 @@ import { LANGUAGE_BY_CODE, useT } from '../i18n/index.jsx'
 export default function BuildingStory({ summary, fallback }) {
   const t = useT()
   const [story, setStory] = useState({ status: 'loading' })
+  const [simpler, setSimpler] = useState(false)
   const root = useRef(null)
 
   useEffect(() => {
     const controller = new AbortController()
     setStory({ status: 'loading' })
     const { name, code } = LANGUAGE_BY_CODE[t.code] || LANGUAGE_BY_CODE.en
-    fetchStory(summary, { signal: controller.signal, language: { name, code } })
+    fetchStory(summary, { signal: controller.signal, language: { name, code }, simpler })
       .then((text) => setStory({ status: 'ai', text }))
-      .catch(() => {
-        if (!controller.signal.aborted) setStory({ status: 'fallback' })
+      .catch((err) => {
+        if (!controller.signal.aborted) setStory({ status: 'fallback', resting: err?.kind === 'resting' })
       })
     return () => controller.abort()
-  }, [summary, t.code])
+  }, [summary, t.code, simpler])
 
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
@@ -70,7 +72,27 @@ export default function BuildingStory({ summary, fallback }) {
             </div>
           </div>
         ) : (
-          <StoryBody text={text} />
+          <>
+            {story.status === 'fallback' && story.resting && (
+              <p role="status" className="mb-3 font-medium">{t('ai.resting')}</p>
+            )}
+            <StoryBody text={text} />
+            <div className="no-print mt-3 flex flex-wrap items-center gap-2">
+              <ListenButton text={text} />
+              {(story.status === 'ai' || simpler) && (
+                <button
+                  type="button"
+                  onClick={() => setSimpler((v) => !v)}
+                  aria-pressed={simpler}
+                  className="chip press"
+                >
+                  {simpler ? t('ai.usualWords') : t('ai.explainSimpler')}
+                </button>
+              )}
+            </div>
+            {story.status === 'ai' && <CitationChips text={text} className="mt-3" />}
+            <AiDisclosure className="mt-3" />
+          </>
         )}
       </div>
     </section>
