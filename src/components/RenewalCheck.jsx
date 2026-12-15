@@ -108,8 +108,8 @@ function Question({ step, steps, answers, set, go }) {
           next()
         }}
       >
-        <p className="text-xs font-bold uppercase tracking-widest text-ink/70">{t('renewal.progress', { n: step + 1, total: steps.length })}</p>
-        <div aria-hidden className="mt-2 flex gap-1.5">
+        <p className="text-micro font-bold uppercase tracking-widest text-ink/70">{t('renewal.progress', { n: step + 1, total: steps.length })}</p>
+        <div role="progressbar" aria-label={t('renewal.progress', { n: step + 1, total: steps.length })} aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step + 1} className="mt-2 flex gap-1.5">
           {steps.map((s, i) => (
             <span key={s} className={`h-2.5 flex-1 rounded-full border-2 border-ink ${i <= step ? 'bg-grape' : 'bg-paper'}`} />
           ))}
