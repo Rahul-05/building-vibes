@@ -20,9 +20,10 @@ import RenewalCheck from './components/RenewalCheck.jsx'
 import DepositCheck from './components/DepositCheck.jsx'
 import { APP_NAME } from './lib/brand.js'
 import { CompareTray, CompareView, MAX_PINNED } from './components/Compare.jsx'
-import { AddressNotFoundError, getBuildingRecord } from './data/index.js'
+import { AddressNotFoundError, fetchPlaceByBbl, getBuildingRecord } from './data/index.js'
+import { buildUrl, currentUrl, parseUrlState } from './components/urlState.js'
 import { prefersReducedMotion } from './lib/motion.js'
-import { LANGUAGE_BY_CODE, NYC_POPULAR, useI18n, useT } from './i18n/index.jsx'
+import { AVAILABLE, LANGUAGE_BY_CODE, NYC_POPULAR, useI18n, useT } from './i18n/index.jsx'
 
 const EXAMPLES = ['1520 Sedgwick Ave, Bronx', '1 Union Sq S, Manhattan', '2 Gold St, Manhattan']
 
@@ -34,6 +35,7 @@ const scrollTop = () => window.scrollTo({ top: 0, behavior: prefersReducedMotion
 // comparison overlays whatever view is open (kept mounted, so the AI story isn't refetched).
 export default function App() {
   const t = useT()
+  const { setLanguage } = useI18n()
   const [view, setView] = useState({ name: 'idle' })
   const [tray, setTray] = useState([]) // [{ bbl, record }], in app state only, never stored
   const [comparing, setComparing] = useState(false)
@@ -45,8 +47,22 @@ export default function App() {
   const [depositing, setDepositing] = useState(false)
   const [adding, setAdding] = useState(null) // compare search: { status: 'loading', label } | { status: 'error', message }
   const [langOpenRequest, setLangOpenRequest] = useState(0)
+  // URL state (chunk 2): explicit language only, current section hash, a
+  // one-time notice for a link whose building couldn't be reopened, and a
+  // pending atlas arm from ?tool=listing with no building.
+  const [explicitLang, setExplicitLang] = useState(null)
+  const [section, setSection] = useState(null)
+  const [restoreSection, setRestoreSection] = useState(null)
+  const [notice, setNotice] = useState(null)
+  const [pendingArm, setPendingArm] = useState(null)
   const requestRef = useRef(null)
   const addRef = useRef(null)
+  const pendingPushRef = useRef(false)
+  const restoringRef = useRef(false)
+  const viewRef = useRef(view)
+  viewRef.current = view
+  const trayRef = useRef(tray)
+  trayRef.current = tray
 
   const togglePinned = (record) =>
     setTray((t) => {
@@ -97,6 +113,8 @@ export default function App() {
     setDepositing(false)
   }
   const openOverlay = (set) => () => {
+    pendingPushRef.current = true
+    setSection(null)
     closeOverlays()
     set(true)
     scrollTop()
@@ -107,6 +125,7 @@ export default function App() {
   const openDeposit = openOverlay(setDepositing)
   const openCompare = openOverlay(setComparing)
   const closeOverlay = (set) => () => {
+    pendingPushRef.current = true
     set(false)
     scrollTop()
   }
@@ -114,6 +133,7 @@ export default function App() {
   // Story tab: return to whatever the story view holds (landing or the current
   // result). Never destructive — reset is only via the logo / New search.
   const openStory = () => {
+    pendingPushRef.current = true
     closeOverlays()
     scrollTop()
   }
@@ -121,6 +141,10 @@ export default function App() {
   // opts.startWith: 'check' | 'ask' | 'questions' opens the results on that section
   // (chosen from the landing atlas).
   async function search(input, { startWith } = {}) {
+    pendingPushRef.current = true
+    setSection(null)
+    setRestoreSection(null)
+    setNotice(null)
     closeOverlays()
     requestRef.current?.abort()
     const controller = new AbortController()
@@ -139,10 +163,131 @@ export default function App() {
   }
 
   const reset = () => {
+    pendingPushRef.current = true
+    setSection(null)
+    setRestoreSection(null)
+    setNotice(null)
     closeOverlays()
     requestRef.current?.abort()
     setView({ name: 'idle' })
     scrollTop()
+  }
+
+  // ---- URL state -----------------------------------------------------------
+  // Written: building, tool, compare tray, explicit language, section hash.
+  // Never written: checker answers, listing text, Ask questions, floor/unit.
+  const overlaySetters = { fare: setCheckingFee, freeze: setFreezing, renewal: setRenewing, deposit: setDepositing, compare: setComparing }
+
+  async function restoreFromUrl(state) {
+    restoringRef.current = true
+    try {
+      if (state.lang && AVAILABLE.has(state.lang)) {
+        setExplicitLang(state.lang)
+        setLanguage(state.lang)
+      }
+      if (state.compare.join(',') !== trayRef.current.map((x) => x.bbl).join(',')) {
+        const kept = new Map(trayRef.current.map((x) => [x.bbl, x]))
+        const fetched = await Promise.all(state.compare.map(async (bbl) => {
+          if (kept.has(bbl)) return kept.get(bbl)
+          try {
+            const place = await fetchPlaceByBbl(bbl)
+            if (!place) return null
+            const record = await getBuildingRecord(place)
+            return { bbl, record }
+          } catch {
+            return null
+          }
+        }))
+        setTray(fetched.filter(Boolean))
+      }
+      const openTool = () => {
+        closeOverlays()
+        if (overlaySetters[state.tool]) overlaySetters[state.tool](true)
+      }
+      if (state.b) {
+        setSection(state.section)
+        setRestoreSection(state.section)
+        if (viewRef.current.name === 'results' && viewRef.current.record.place.bbl === state.b) {
+          openTool()
+          return
+        }
+        setView({ name: 'loading', query: '' })
+        const place = await fetchPlaceByBbl(state.b, state.bin).catch(() => null)
+        const record = place ? await getBuildingRecord(place).catch(() => null) : null
+        if (!record) {
+          setNotice(t('app.linkFailed'))
+          setView({ name: 'idle' })
+          closeOverlays()
+          window.history.replaceState(null, '', buildUrl({ compare: state.compare, lang: state.lang }))
+          return
+        }
+        setView({ name: 'results', record, startWith: state.tool === 'listing' ? 'check' : undefined })
+        openTool()
+        return
+      }
+      setSection(null)
+      setRestoreSection(null)
+      if (overlaySetters[state.tool]) {
+        openTool()
+      } else if (state.tool === 'listing') {
+        closeOverlays()
+        setView({ name: 'idle' })
+        setPendingArm('check')
+      } else if (state.tool === 'atlas') {
+        closeOverlays()
+        setView({ name: 'idle' })
+        setTimeout(() => document.getElementById('atlas')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' }), 50)
+      } else {
+        closeOverlays()
+        setView({ name: 'idle' })
+      }
+    } finally {
+      restoringRef.current = false
+      pendingPushRef.current = false
+    }
+  }
+
+  // Refresh / deep link on first load, then Back/Forward.
+  useEffect(() => {
+    const initial = parseUrlState(window.location.search, window.location.hash)
+    if (initial.b || initial.tool || initial.compare.length || initial.lang || initial.section) {
+      restoreFromUrl(initial)
+    }
+    const onPop = () => restoreFromUrl(parseUrlState(window.location.search, window.location.hash))
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Keep the URL in step with the view: push on search/tool open, replace on
+  // section jump, language pick, and tray change.
+  useEffect(() => {
+    if (restoringRef.current || view.name === 'loading') return
+    const tool = checkingFee ? 'fare'
+      : freezing ? 'freeze'
+      : renewing ? 'renewal'
+      : depositing ? 'deposit'
+      : comparing ? 'compare'
+      : view.name === 'results' && view.startWith === 'check' ? 'listing'
+      : null
+    const place = view.name === 'results' ? view.record.place : null
+    const url = buildUrl({
+      b: place?.bbl,
+      bin: place?.bin,
+      tool,
+      compare: tray.map((x) => x.bbl),
+      lang: explicitLang,
+      section: view.name === 'results' && !overlayOpen ? section : null,
+    })
+    if (url !== currentUrl()) {
+      window.history[pendingPushRef.current ? 'pushState' : 'replaceState'](null, '', url)
+    }
+    pendingPushRef.current = false
+  }, [view, comparing, checkingFee, freezing, renewing, depositing, tray, explicitLang, section])
+
+  const pickLanguage = (code) => {
+    pendingPushRef.current = false
+    setExplicitLang(code)
   }
 
   const overlayOpen = comparing || checkingFee || freezing || renewing || depositing
@@ -186,7 +331,7 @@ export default function App() {
               <ArrowLeft aria-hidden size={16} className="shrink-0 rtl:-scale-x-100" /> {t('app.newSearch')}
             </button>
           )}
-          <LanguagePicker openRequest={langOpenRequest} />
+          <LanguagePicker openRequest={langOpenRequest} onPick={pickLanguage} />
         </div>
       </header>
 
@@ -221,7 +366,7 @@ export default function App() {
 
       {comparing && (
         <main>
-          <CompareView tray={tray} adding={adding} onAdd={addToCompare} onRemove={unpin} onBack={() => setComparing(false)} />
+          <CompareView tray={tray} adding={adding} onAdd={addToCompare} onRemove={unpin} onBack={closeOverlay(setComparing)} />
         </main>
       )}
       {checkingFee && (
@@ -263,6 +408,10 @@ export default function App() {
             onDeposit={openDeposit}
             onCompare={openCompare}
             onMoreLanguages={() => { scrollTop(); setLangOpenRequest((n) => n + 1) }}
+            onPickLanguage={pickLanguage}
+            notice={notice}
+            pendingArm={pendingArm}
+            onConsumePendingArm={() => setPendingArm(null)}
           />
         )}
         {view.name === 'loading' && <LoadingView query={view.query} />}
@@ -281,6 +430,8 @@ export default function App() {
               onFreeze={openFreeze}
               onRenewal={openRenewal}
               onDeposit={openDeposit}
+              onSectionJump={setSection}
+              initialSection={restoreSection}
             />
           </>
         )}
@@ -351,7 +502,7 @@ function TrustStrip() {
 
 // Top languages by native name, plus a way into the full picker. A correction
 // affordance for shared/library devices, and visible proof of the claim.
-function LanguageStrip({ onMoreLanguages }) {
+function LanguageStrip({ onMoreLanguages, onPickLanguage }) {
   const t = useT()
   const { language, setLanguage } = useI18n()
   return (
@@ -366,7 +517,7 @@ function LanguageStrip({ onMoreLanguages }) {
             type="button"
             lang={code}
             aria-current={current ? 'true' : undefined}
-            onClick={() => setLanguage(code)}
+            onClick={() => { setLanguage(code); onPickLanguage?.(code) }}
             className={`chip press ${current ? 'bg-sunny' : ''}`}
           >
             {lang.native}
@@ -380,13 +531,14 @@ function LanguageStrip({ onMoreLanguages }) {
   )
 }
 
-function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCompare, onMoreLanguages }) {
+function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCompare, onMoreLanguages, onPickLanguage, notice, pendingArm, onConsumePendingArm }) {
   const t = useT()
   const root = useRef(null)
   const searchRef = useRef(null)
   // Building-dependent atlas rows arm the search: the next address picked opens
   // the record on that section. (Replaces the old listing switch.)
-  const [pending, setPending] = useState(null)
+  const [pending, setPending] = useState(pendingArm)
+  useEffect(() => { if (pendingArm) onConsumePendingArm?.() }, [pendingArm])
   const go = (input) => onSearch(input, pending ? { startWith: pending } : undefined)
   const arm = (kind) => () => {
     setPending(kind)
@@ -406,6 +558,11 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCompa
 
   return (
     <section ref={root} className="mx-auto w-full max-w-5xl px-4 pb-12 pt-2 sm:px-6 md:pt-8">
+      {notice && (
+        <p className="surface-card mb-4 flex items-start gap-3 border-tangerine bg-paper p-4 font-medium" role="alert">
+          {notice}
+        </p>
+      )}
       <div className="grid items-center gap-6 md:grid-cols-[1.4fr_1fr]">
         <div>
           {/* Headline row: mascot small at the inline end on phones, never stacked
@@ -449,7 +606,7 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCompa
               {t('landing.demo')}
             </a>
           </div>
-          <LanguageStrip onMoreLanguages={onMoreLanguages} />
+          <LanguageStrip onMoreLanguages={onMoreLanguages} onPickLanguage={onPickLanguage} />
         </div>
         <div className="mascot-in hidden justify-center overflow-visible py-4 md:flex">
           <Mascot mood="happy" className="h-80 w-80" title={t('mascot.happy')} />

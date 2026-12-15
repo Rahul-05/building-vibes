@@ -11,6 +11,7 @@ import AskBuilding from './AskBuilding.jsx'
 import ListingCheck from './ListingCheck.jsx'
 import DeeperRecord from './DeeperRecord.jsx'
 import { jumpToSection } from './Accordion.jsx'
+import ShareLink from './ShareLink.jsx'
 import { TrendAndFixes } from './Context.jsx'
 import { ComplaintsSection, DobSection, EvictionsSection, HealthHeatSection, ViolationsSection } from './RecordSections.jsx'
 import {
@@ -41,7 +42,7 @@ const openAsk = () => openSectionInput('ask', 'ask-input')
 // compare: { pinned, full, onToggle } from App's compare tray (optional).
 // startWith: 'check' | 'ask' | 'questions' when chosen from the landing atlas.
 // onFeeCheck/onFreeze/onRenewal/onDeposit: open the checkers (App).
-export default function Results({ record, compare, startWith, onFeeCheck, onFreeze, onRenewal, onDeposit }) {
+export default function Results({ record, compare, startWith, onFeeCheck, onFreeze, onRenewal, onDeposit, onSectionJump, initialSection }) {
   const t = useT()
   // The AI summary is always built in English; what the page shows is in the visitor's language.
   const summary = useMemo(() => buildSummary(record, scoreRecord(record), computeInsights(record)), [record])
@@ -73,16 +74,19 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
     }
   }, [mood])
 
-  // Arriving from the landing atlas: open on the chosen section once settled.
+  // Arriving from the landing atlas or a deep link: open on the chosen
+  // section once settled.
   useEffect(() => {
-    if (!startWith) return
+    if (!startWith && !initialSection) return
     const timer = setTimeout(() => {
       if (startWith === 'check') openListingCheck()
       else if (startWith === 'ask') openAsk()
       else if (startWith === 'questions') jumpToSection('questions')
+      else if (initialSection) jumpToSection(initialSection)
     }, prefersReducedMotion() ? 0 : 700)
     return () => clearTimeout(timer)
-  }, [startWith])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Contents index: every section, name + count + severity dot. This is the
   // completeness index — nothing on the page is hidden from it.
@@ -167,7 +171,9 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
             <button type="button" onClick={openListingCheck} className="btn-secondary press">
               <ClipboardList aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {t('results.checkListing')}
             </button>
+            <ShareLink place={place} />
           </div>
+          <p className="mt-2 text-meta text-ink/70">{t('share.note')}</p>
           <p className="mt-4 flex flex-wrap gap-x-2 text-meta text-ink/70">
             <span className="whitespace-nowrap">BBL {place.bbl}</span>
             {place.bin && <span className="whitespace-nowrap">· BIN {place.bin}</span>}
@@ -188,7 +194,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
         <ul className="mt-2 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
           {contents.map((item) => (
             <li key={item.id} className="shrink-0">
-              <button type="button" onClick={() => jumpToSection(item.id)} className="chip press whitespace-nowrap">
+              <button type="button" onClick={() => { jumpToSection(item.id); onSectionJump?.(item.id) }} className="chip press whitespace-nowrap">
                 {item.severity && <FlagDot level={item.severity} size="h-2.5 w-2.5" />}
                 {item.label}
                 {item.count != null && <span className="text-ink/70">{t.num(item.count)}</span>}

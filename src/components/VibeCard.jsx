@@ -1,6 +1,7 @@
 import Mascot from './Mascot.jsx'
 import { moodLabel } from '../lib/scoring.js'
 import { APP_NAME } from '../lib/brand.js'
+import ShareLink from './ShareLink.jsx'
 import { useT } from '../i18n/index.jsx'
 
 // Contrasting backgrounds so the mascot (whose body color tracks mood) always pops.
@@ -40,6 +41,9 @@ export default function VibeCard({ place, mood, counts }) {
           ))}
         </div>
         <p className="relative mt-4 text-center text-meta font-bold">{t('disclaimer')}</p>
+      </div>
+      <div className="mt-4 flex justify-center">
+        <ShareLink place={place} withNote />
       </div>
     </section>
   )

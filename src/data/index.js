@@ -10,11 +10,11 @@ import { fetchLitigations } from './litigations.js'
 import { fetchVacateOrders } from './vacateOrders.js'
 import { fetchOwnership } from './ownership.js'
 import { fetchLastSale } from './sales.js'
-import { fetchBuildingFacts } from './pluto.js'
+import { fetchBuildingFacts, fetchPlaceByBbl } from './pluto.js'
 import { fetch311History, fetchViolationHistory } from './history.js'
 import { fetchHealthHeat } from './healthHeat.js'
 
-export { suggestAddresses, geocodeAddress }
+export { suggestAddresses, geocodeAddress, fetchPlaceByBbl }
 export { fetchStory, askBuilding, checkListing } from './ai.js'
 export { DATASETS, LOOKBACK_YEARS } from './config.js'
 export { BENCHMARKS, benchmarksMeta } from './benchmarks.js'
