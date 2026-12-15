@@ -377,7 +377,7 @@ function downloadText(filename, text) {
 
 // Copy (primary) + Print + Download .txt + Share (Web Share, copy fallback).
 // Feedback is announced; a blocked clipboard says so instead of failing silently.
-export function TextActions({ text, title, filename, copyLabel, printRef, showDownload = true }) {
+export function TextActions({ text, title, filename, copyLabel, printLabel, printRef, showDownload = true }) {
   const t = useT()
   const [feedback, setFeedback] = useState(null)
   const timer = useRef(null)
@@ -419,7 +419,7 @@ export function TextActions({ text, title, filename, copyLabel, printRef, showDo
           {copyLabel || t('checker.copy')}
         </button>
         <button type="button" onClick={() => printTarget(printRef?.current)} className="btn-secondary press">
-          <Printer aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {t('checker.print')}
+          <Printer aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {printLabel || t('checker.print')}
         </button>
         {showDownload && (
           <button type="button" onClick={() => downloadText(filename || 'letter.txt', text)} className="btn-secondary press">

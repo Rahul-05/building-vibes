@@ -233,7 +233,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
         <FlagSummary flags={flags} counts={counts} benchmark={insights.benchmark} basis={scoringBasis(record, t)} />
       </div>
       <div className="space-y-3">
-        <Questions questions={questions} />
+        <Questions questions={questions} placeName={place.name} />
         <ListingCheck summary={summary} mood={mood} onFeeCheck={onFeeCheck} />
         <AskBuilding summary={summary} mood={mood} />
       </div>

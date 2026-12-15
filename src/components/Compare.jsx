@@ -113,8 +113,7 @@ export function CompareTray({ tray, adding, onAdd, onRemove, onClear, onView }) 
             <button
               type="button"
               onClick={onView}
-              disabled={tray.length < 2}
-              className="btn-primary press min-h-11 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-primary press min-h-11 whitespace-nowrap"
             >
               <GitCompareArrows aria-hidden size={18} strokeWidth={2.5} /> {t('compare.view')}
             </button>
@@ -175,7 +174,7 @@ const ROWS = [
           <span className="flex items-start gap-1 font-bold">
             <Icon aria-hidden size={16} strokeWidth={2.75} className="mt-0.5 shrink-0" /> <span className="min-w-0">{tr.headline}</span>
           </span>
-          <span className="block text-xs text-ink/70">{t('compare.trendCell', { count: t.count('report', tr.lastTotal), prior: tr.priorTotal })}</span>
+          <span className="block text-meta text-ink/70">{t('compare.trendCell', { count: t.count('report', tr.lastTotal), prior: tr.priorTotal })}</span>
         </span>
       )
     },
@@ -252,14 +251,14 @@ function Head({ entry, onRemove }) {
   const t = useT()
   const { record, scored } = entry
   return (
-    <div className="flex items-center gap-3">
-      <Mascot mood={scored.mood} className="h-16 w-16 shrink-0" title={t('mascot.mood', { label: moodLabel(scored.mood, t) })} />
+    <div className="flex items-start gap-2">
+      <Mascot mood={scored.mood} className="hidden h-12 w-12 shrink-0 min-[420px]:block" title={t('mascot.mood', { label: moodLabel(scored.mood, t) })} />
       <div className="min-w-0 flex-1 text-start">
-        <p className="font-display text-lg font-extrabold leading-tight wrap-anywhere">{record.place.name}</p>
-        <p className="text-xs font-bold uppercase tracking-wide text-ink/70">{record.place.borough}</p>
-        <p className="text-sm font-medium">{moodLabel(scored.mood, t)}</p>
+        <p className="font-display text-h3 font-extrabold leading-tight wrap-anywhere">{record.place.name}</p>
+        <p className="text-meta font-bold uppercase tracking-wide text-ink/70">{record.place.borough}</p>
+        <p className="text-body-sm font-medium">{moodLabel(scored.mood, t)}</p>
       </div>
-      <button type="button" onClick={() => onRemove(record.place.bbl)} aria-label={t('compare.remove', { name: record.place.name })} className="grid h-11 w-11 shrink-0 place-items-center self-start rounded-full border-2 border-ink bg-paper hover:bg-ink/10">
+      <button type="button" onClick={() => onRemove(record.place.bbl)} aria-label={t('compare.remove', { name: record.place.name })} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-ink bg-paper hover:bg-ink/10">
         <X aria-hidden size={16} strokeWidth={3} />
       </button>
     </div>
@@ -268,40 +267,72 @@ function Head({ entry, onRemove }) {
 
 export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
   const t = useT()
+  const addRef = useRef(null)
   const entries = useMemo(
     () => tray.map(({ record }) => ({ record, scored: scoreRecord(record, t), insights: computeInsights(record, t) })),
     [tray, t],
   )
+  const focusAdd = () => {
+    addRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    addRef.current?.querySelector('input')?.focus()
+  }
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 pb-16 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="flex items-center gap-2 text-3xl font-extrabold sm:text-4xl">
-          <GitCompareArrows aria-hidden size={32} strokeWidth={2.75} /> {t('compare.heading')}
+        <h1 className="flex items-center gap-2 text-h1 font-extrabold">
+          <GitCompareArrows aria-hidden size={30} strokeWidth={2.75} className="shrink-0" /> {t('compare.heading')}
         </h1>
-        <button type="button" onClick={onBack} className="flex min-h-11 items-center gap-1 px-1 text-sm font-bold underline decoration-2 underline-offset-4">
-          <ArrowLeft aria-hidden size={16} className="rtl:-scale-x-100" /> {t('compare.back')}
+        <button type="button" onClick={onBack} className="btn-secondary press min-h-11 px-3 py-1.5 text-body-sm">
+          <ArrowLeft aria-hidden size={16} className="shrink-0 rtl:-scale-x-100" /> {t('compare.back')}
         </button>
       </div>
-      <p className="text-ink/75">{t('compare.intro')}</p>
+      <p className="text-ink/80">{t('compare.intro')}</p>
       {/* Positioned + z-50 so the suggestions list stacks over the table below. */}
-      <div className="relative z-50 max-w-xl">
+      <div ref={addRef} className="relative z-50 max-w-xl">
         <CompareAdd count={tray.length} adding={adding} onAdd={onAdd} />
       </div>
 
       {entries.length === 0 ? (
-        <p className="surface-flat p-5 font-medium">{t('compare.empty')}</p>
+        <section className="surface-card bg-paper p-5 text-center sm:p-6">
+          <GitCompareArrows aria-hidden size={36} strokeWidth={2.25} className="mx-auto" />
+          <h2 className="mt-3 text-h2 font-extrabold">{t('compare.emptyTitle')}</h2>
+          <p className="mx-auto mt-2 max-w-md text-ink/80">{t('compare.empty')}</p>
+          <button type="button" onClick={focusAdd} className="btn-primary press mt-4">
+            {t('compare.emptyAction')}
+          </button>
+        </section>
       ) : (
         <>
-          {/* Wide screens: one column per building. */}
-          <div className="surface-flat hidden overflow-x-auto md:block">
-            <table className="w-full table-fixed border-collapse text-sm">
+          {entries.length >= 3 && (
+            <p className="text-meta font-bold uppercase tracking-wide text-ink/70 sm:hidden">{t('compare.scrollHint')}</p>
+          )}
+          {/* Row-wise A|B (and C) at every width: one table, sticky row labels
+              and building header, horizontal scroll only when a third building
+              cannot fit. At 360px two buildings fit without scrolling
+              (88px labels + 120px each inside 328px of content). */}
+          <div className="compare-scroll surface-flat max-h-[75dvh] overflow-auto">
+            <table
+              className="w-full table-fixed border-collapse text-body-sm"
+              style={{ minWidth: `${88 + entries.length * 120}px` }}
+            >
               <caption className="sr-only">{t('compare.caption')}</caption>
+              <colgroup>
+                <col className="w-[5.5rem] sm:w-40" />
+                {entries.map((e) => (
+                  <col key={e.record.place.bbl} />
+                ))}
+              </colgroup>
               <thead>
                 <tr>
-                  <th scope="col" className="w-40 p-4 text-start align-bottom text-xs uppercase tracking-wide text-ink/70">{t('compare.building')}</th>
+                  <th
+                    scope="col"
+                    className="sticky start-0 top-0 z-30 border-e border-ink/15 bg-cream p-3 text-start align-bottom text-meta uppercase tracking-wide text-ink/70 sm:p-4"
+                  >
+                    {t('compare.building')}
+                  </th>
                   {entries.map((e) => (
-                    <th key={e.record.place.bbl} scope="col" className="p-4 align-top font-normal">
+                    <th key={e.record.place.bbl} scope="col" className="sticky top-0 z-20 bg-paper p-3 align-top font-normal sm:p-4">
                       <Head entry={e} onRemove={onRemove} />
                     </th>
                   ))}
@@ -309,40 +340,37 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
               </thead>
               <tbody>
                 {ROWS.map((row) => (
-                  <tr key={row.key} className="border-t-2 border-dashed border-ink/15">
-                    <th scope="row" className="p-4 text-start align-top font-bold">{t(`compare.row.${row.key}`)}</th>
+                  <tr key={row.key} className="border-t border-dashed border-ink/15">
+                    <th
+                      scope="row"
+                      className="sticky start-0 z-10 border-e border-ink/15 bg-cream p-3 text-start align-top text-meta font-bold uppercase tracking-wide text-ink/80 sm:p-4 sm:text-body-sm sm:normal-case sm:tracking-normal"
+                    >
+                      {t(`compare.row.${row.key}`)}
+                    </th>
                     {entries.map((e) => (
-                      <td key={e.record.place.bbl} className="p-4 align-top wrap-anywhere">{row.cell(e, t)}</td>
+                      <td key={e.record.place.bbl} className="bg-paper p-3 align-top wrap-anywhere sm:p-4">
+                        {row.cell(e, t)}
+                      </td>
                     ))}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-
-          {/* Phones: stacked cards with the same rows in the same order. */}
-          <div className="space-y-4 md:hidden">
-            {entries.map((e) => (
-              <article key={e.record.place.bbl} className="surface-flat p-4">
-                <Head entry={e} onRemove={onRemove} />
-                <dl className="mt-3 divide-y-2 divide-dashed divide-ink/15 text-sm">
-                  {ROWS.map((row) => (
-                    <div key={row.key} className="py-2">
-                      <dt className="text-xs font-bold uppercase tracking-wide text-ink/70">{t(`compare.row.${row.key}`)}</dt>
-                      <dd className="mt-0.5 wrap-anywhere">{row.cell(e, t)}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </article>
-            ))}
-          </div>
-          {entries.length === 1 && <p className="text-sm text-ink/70">{t('compare.onlyOne')}</p>}
+          {entries.length === 1 && (
+            <section className="surface-flat flex flex-wrap items-center gap-3 bg-paper p-4">
+              <p className="min-w-0 flex-1 font-medium">{t('compare.onlyOne')}</p>
+              <button type="button" onClick={focusAdd} className="btn-primary press">
+                {t('compare.emptyAction')}
+              </button>
+            </section>
+          )}
         </>
       )}
 
       <div className="text-center">
         <Disclaimer />
-        <p className="mt-3 text-sm text-ink/70">{t('compare.footnote')}</p>
+        <p className="mt-3 text-body-sm text-ink/70">{t('compare.footnote')}</p>
       </div>
     </div>
   )
