@@ -286,8 +286,7 @@ export function OfficialRoutes({ heading, routes }) {
           <li key={r.id || r.href}>
             <a
               href={r.href}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...(r.external === false ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
               className={`press flex min-h-12 w-full items-center gap-3 px-4 py-3 text-start ${
                 i === 0 ? 'btn-primary justify-start' : 'surface-flat bg-paper hover:border-ink/50'
               }`}
@@ -297,7 +296,9 @@ export function OfficialRoutes({ heading, routes }) {
                 <span className="block font-display font-bold">{r.label}</span>
                 {r.note && <span className="mt-0.5 block text-body-sm font-medium text-ink/80">{r.note}</span>}
               </span>
-              <ExternalLink aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+              {r.external !== false && (
+                <ExternalLink aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+              )}
             </a>
           </li>
         ))}
@@ -509,7 +510,7 @@ export function LetterCard({ title, note, text, filename, testId, fields = ['nam
                     value={fills[key]}
                     onChange={(e) => setFills((f) => ({ ...f, [key]: e.target.value }))}
                     maxLength={120}
-                    className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-medium focus:outline-none"
+                    className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-medium"
                   />
                 </label>
               )
