@@ -5,45 +5,63 @@ import { HowItCompares } from './Context.jsx'
 import { useT } from '../i18n/index.jsx'
 
 // Labels are flags.red / flags.yellow / flags.green in the dictionary.
+// Severity semantics: tomato = red only, tangerine dot = yellow (tile sunny/40,
+// sunny itself means primary action), leaf dot = green (tile mint/50).
 export const FLAG_STYLES = {
-  red: { bg: 'bg-tomato', soft: 'bg-tomato/15', text: 'text-ink' },
-  yellow: { bg: 'bg-sunny', soft: 'bg-sunny/25', text: 'text-ink' },
-  green: { bg: 'bg-mint', soft: 'bg-mint/30', text: 'text-ink' },
+  red: { bg: 'bg-tomato/15', dot: 'bg-tomato', soft: 'bg-tomato/15', text: 'text-ink' },
+  yellow: { bg: 'bg-sunny/40', dot: 'bg-tangerine', soft: 'bg-sunny/25', text: 'text-ink' },
+  green: { bg: 'bg-mint/50', dot: 'bg-leaf', soft: 'bg-mint/30', text: 'text-ink' },
 }
 
 export function FlagDot({ level, size = 'h-3.5 w-3.5' }) {
-  return <span aria-hidden className={`inline-block shrink-0 rounded-full border-2 border-ink ${size} ${FLAG_STYLES[level].bg}`} />
+  return <span aria-hidden className={`inline-block shrink-0 rounded-full border-2 border-ink ${size} ${FLAG_STYLES[level].dot}`} />
+}
+
+// The three count tiles, shared by the results hero and the flags card.
+// Severity is never color-only: dot + label + count.
+export function FlagTiles({ counts, compact = false }) {
+  const t = useT()
+  return (
+    <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      {['red', 'yellow', 'green'].map((level) => (
+        <div key={level} className={`flex min-w-0 flex-col items-center rounded-[14px] border-2 border-ink px-1 text-center ${compact ? 'py-2' : 'py-3'} ${FLAG_STYLES[level].bg}`}>
+          <span className={`font-display font-extrabold leading-none ${compact ? 'text-2xl' : 'text-4xl sm:text-5xl'}`}>{t.num(counts[level])}</span>
+          <span className="mt-1 flex items-center gap-1 text-meta font-bold uppercase leading-tight tracking-wide">
+            <FlagDot level={level} size="h-2.5 w-2.5" />
+            {t(`flags.${level}`)}
+          </span>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 export default function FlagSummary({ flags, counts, benchmark, basis }) {
   const t = useT()
   const [showRules, setShowRules] = useState(false)
+  const [showAll, setShowAll] = useState(false)
+  // Grouped red → yellow → green; long lists collapse behind "Show all N".
+  const order = { red: 0, yellow: 1, green: 2 }
+  const grouped = [...flags].sort((a, b) => order[a.level] - order[b.level])
+  const visible = showAll ? grouped : grouped.slice(0, 6)
 
   return (
-    <section aria-labelledby="flags-heading" className="pop reveal bg-paper p-5 sm:p-7">
-      <h2 id="flags-heading" className="flex items-center gap-2 text-2xl font-extrabold sm:text-3xl">
+    <section id="flags" aria-labelledby="flags-heading" className="surface-card bg-paper p-5 sm:p-6">
+      <h2 id="flags-heading" className="flex items-center gap-2 text-h2 font-extrabold">
         <Flag aria-hidden strokeWidth={2.75} /> {t('flags.heading')}
       </h2>
 
-      <div className="mt-5 grid grid-cols-3 gap-3">
-        {['red', 'yellow', 'green'].map((level) => (
-          <div key={level} className={`pop-sm flex min-w-0 flex-col items-center px-1 py-4 text-center ${FLAG_STYLES[level].bg}`}>
-            <span className="font-display text-4xl font-extrabold sm:text-5xl">{counts[level]}</span>
-            {/* Two short words, so at phone width the label wraps between them, never inside one. */}
-            <span className="text-[11px] font-bold uppercase leading-tight tracking-wide sm:text-sm">{t(`flags.${level}`)}</span>
-          </div>
-        ))}
-      </div>
+      <div className="mt-4"><FlagTiles counts={counts} /></div>
 
       {flags.length > 0 ? (
         <ul className="mt-6 space-y-3">
-          {flags.map((f) => (
-            <li key={f.id} className={`flex items-start gap-3 rounded-2xl p-3 ${FLAG_STYLES[f.level].soft}`}>
+          {visible.map((f) => (
+            <li key={f.id} className={`flex items-start gap-3 rounded-[14px] p-3 ${FLAG_STYLES[f.level].soft}`}>
               <FlagDot level={f.level} size="mt-1 h-4 w-4" />
               <div className="min-w-0 flex-1">
                 <p className="badge-row font-bold">
                   <span>{f.title}</span>
-                  <span className="pill bg-ink/10 px-2 py-0.5 text-xs font-bold">{f.source}</span>
+                  <span className="pill bg-ink/10 px-2 py-0.5 text-meta font-bold">{f.source}</span>
                 </p>
                 <p className="text-ink/80">{f.reason}</p>
               </div>
@@ -53,6 +71,17 @@ export default function FlagSummary({ flags, counts, benchmark, basis }) {
       ) : (
         <p className="mt-6 text-ink/70">{t('flags.none')}</p>
       )}
+      {grouped.length > 6 && (
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          aria-expanded={showAll}
+          className="mt-2 inline-flex min-h-11 items-center gap-1 text-body-sm font-bold underline decoration-2 underline-offset-4"
+        >
+          {showAll ? t('flags.showFewer') : t('flags.showAll', { n: grouped.length })}
+          <ChevronDown aria-hidden size={16} className={`transition-transform ${showAll ? 'rotate-180' : ''}`} />
+        </button>
+      )}
 
       {benchmark && <HowItCompares benchmark={benchmark} />}
 
@@ -60,7 +89,7 @@ export default function FlagSummary({ flags, counts, benchmark, basis }) {
         type="button"
         onClick={() => setShowRules((s) => !s)}
         aria-expanded={showRules}
-        className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-bold underline decoration-2 underline-offset-4"
+        className="mt-3 inline-flex min-h-11 items-center gap-1 text-body-sm font-bold underline decoration-2 underline-offset-4"
       >
         {t('flags.howWePick')}
         <ChevronDown aria-hidden size={16} className={`transition-transform ${showRules ? 'rotate-180' : ''}`} />

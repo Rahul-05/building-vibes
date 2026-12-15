@@ -4,15 +4,15 @@ import { APP_NAME } from '../lib/brand.js'
 import { useT } from '../i18n/index.jsx'
 
 // Contrasting backgrounds so the mascot (whose body color tracks mood) always pops.
-const MOOD_BG = { happy: 'bg-sunny', mixed: 'bg-sky', worried: 'bg-lilac' }
+const MOOD_BG = { happy: 'bg-sunny/40', mixed: 'bg-sky/30', worried: 'bg-lilac' }
 
 // Static share card (Phase 1). Phase 2: export to image / share link.
 export default function VibeCard({ place, mood, counts }) {
   const t = useT()
   return (
-    <section aria-labelledby="vibecard-heading" className="reveal">
-      <h2 id="vibecard-heading" className="mb-3 text-2xl font-extrabold sm:text-3xl">{t('vibecard.heading')}</h2>
-      <div className={`pop relative mx-auto max-w-sm p-5 sm:p-6 ${MOOD_BG[mood]}`}>
+    <section id="vibecard" aria-labelledby="vibecard-heading">
+      <h2 id="vibecard-heading" className="mb-3 text-h2 font-extrabold">{t('vibecard.heading')}</h2>
+      <div className={`surface-hero relative mx-auto max-w-sm p-5 sm:p-6 ${MOOD_BG[mood]}`}>
         {/* decorative shapes, clipped to the card on their own layer so the mascot never is */}
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[25px]">
           <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full border-[3px] border-ink bg-paper/40" />
@@ -26,20 +26,20 @@ export default function VibeCard({ place, mood, counts }) {
           </div>
           <div className="min-w-0">
             <p className="font-display text-2xl font-extrabold leading-tight">{moodLabel(mood, t)}</p>
-            <p className="mt-1 text-sm font-medium">{place.name}</p>
-            <p className="text-sm opacity-75">{place.borough}</p>
+            <p className="mt-1 text-body-sm font-medium">{place.name}</p>
+            <p className="text-body-sm text-ink/80">{place.borough}</p>
           </div>
         </div>
 
         <div className="relative mt-4 grid grid-cols-3 gap-2 text-center">
-          {[['red', 'bg-tomato'], ['yellow', 'bg-sunny'], ['green', 'bg-mint']].map(([level, bg]) => (
-            <div key={level} className={`rounded-2xl border-[2.5px] border-ink py-2 ${bg}`}>
+          {[['red', 'bg-tomato/15'], ['yellow', 'bg-sunny/40'], ['green', 'bg-mint/50']].map(([level, bg]) => (
+            <div key={level} className={`rounded-[14px] border-2 border-ink py-2 ${bg}`}>
               <p className="font-display text-2xl font-extrabold">{t.num(counts[level])}</p>
-              <p className="text-[11px] font-bold uppercase">{t(`level.${level}`)}</p>
+              <p className="text-meta font-bold uppercase">{t(`level.${level}`)}</p>
             </div>
           ))}
         </div>
-        <p className="relative mt-4 text-center text-xs font-bold">{t('disclaimer')}</p>
+        <p className="relative mt-4 text-center text-meta font-bold">{t('disclaimer')}</p>
       </div>
     </section>
   )

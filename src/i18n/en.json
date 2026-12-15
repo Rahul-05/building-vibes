@@ -1007,7 +1007,7 @@
   "story.readLess": "Show less",
   "flags.showAll": "Show all {n} flags",
   "flags.showFewer": "Show fewer flags",
-  "evictions.caveat": "These are evictions carried out by marshals. Court filings that did not lead to an eviction are not counted here.",
+  "evictions.caveat": "Evictions carried out by marshals in the last 5 years. Court filings that did not lead to an eviction are not counted here.",
   "deeper.owner.copy": "Copy owner details",
   "deeper.owner.copied": "Copied",
   "share.copy": "Copy link",

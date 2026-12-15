@@ -7,17 +7,17 @@ import { useT } from '../i18n/index.jsx'
 export function HowItCompares({ benchmark }) {
   const t = useT()
   return (
-    <div className="mt-6 rounded-2xl border-[2.5px] border-dashed border-ink/40 bg-lilac/50 p-4">
-      <h3 className="flex items-center gap-2 font-display text-lg font-bold">
+    <div className="mt-6 rounded-[14px] border-[1.5px] border-dashed border-ink/40 bg-lilac/50 p-4">
+      <h3 className="flex items-center gap-2 font-display text-h3 font-bold">
         <BarChart3 aria-hidden size={18} strokeWidth={2.5} /> {t('bench.heading')}
       </h3>
       {benchmark.unavailable ? (
-        <p className="mt-1 text-sm text-ink/70">{benchmark.unavailable}</p>
+        <p className="mt-1 text-body-sm text-ink/70">{benchmark.unavailable}</p>
       ) : (
         <>
           <p className="mt-1 font-medium">{benchmark.lines.all}</p>
-          <p className="mt-1 text-sm text-ink/75">{benchmark.lines.classC}</p>
-          <p className="mt-2 text-xs text-ink/70">{benchmark.basis}</p>
+          <p className="mt-1 text-body-sm text-ink/75">{benchmark.lines.classC}</p>
+          <p className="mt-2 text-meta text-ink/70">{benchmark.basis}</p>
         </>
       )}
     </div>
@@ -43,7 +43,7 @@ function Sparkline({ label, color, points }) {
 
   return (
     <figure className="min-w-0">
-      <figcaption className="flex items-center gap-2 text-sm font-bold">
+      <figcaption className="flex items-center gap-2 text-body-sm font-bold">
         <span aria-hidden className="h-1 w-4 rounded-full" style={{ background: color }} /> {label}
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-1 h-12 w-full max-w-56 overflow-visible" role="img" aria-label={t('trend.byYear', { label, values: points.map((p) => `${p.year}${p.partial ? ` ${t('trend.soFar')}` : ''} ${t.num(p.value)}`).join(', ') })}>
@@ -60,7 +60,7 @@ function Sparkline({ label, color, points }) {
           </g>
         ))}
       </svg>
-      <ol dir="ltr" className="mt-1 flex max-w-56 justify-between text-[11px] leading-tight text-ink/70">
+      <ol dir="ltr" className="mt-1 flex max-w-56 justify-between text-meta leading-tight text-ink/70">
         {points.map((p) => (
           <li key={p.year} className="text-center">
             <span className="block font-bold text-ink">{t.num(p.value)}</span>
@@ -77,8 +77,8 @@ export function TrendAndFixes({ trend, fixRate }) {
   const t = useT()
   if (trend.unavailable && fixRate.unavailable) {
     return (
-      <section className="pop reveal bg-paper p-5 sm:p-7">
-        <h2 className="flex items-center gap-2 text-2xl font-extrabold sm:text-3xl">
+      <section id="trend" className="surface-card bg-paper p-5 sm:p-6">
+        <h2 className="flex items-center gap-2 text-h2 font-extrabold">
           <TrendingUp aria-hidden strokeWidth={2.75} /> {t('trend.heading')}
         </h2>
         <p className="mt-3 rounded-2xl bg-ink/5 p-4 text-ink/70">{t('trend.unavailable')}</p>
@@ -88,15 +88,15 @@ export function TrendAndFixes({ trend, fixRate }) {
   const Icon = TREND_ICONS[trend.direction] || Minus
 
   return (
-    <section aria-labelledby="trend-heading" className="pop reveal bg-paper p-5 sm:p-7">
-      <h2 id="trend-heading" className="flex items-center gap-2 text-2xl font-extrabold sm:text-3xl">
+    <section id="trend" aria-labelledby="trend-heading" className="surface-card bg-paper p-5 sm:p-6">
+      <h2 id="trend-heading" className="flex items-center gap-2 text-h2 font-extrabold">
         <TrendingUp aria-hidden strokeWidth={2.75} /> {t('trend.heading')}
       </h2>
 
       {!trend.unavailable && (
         <div className="mt-4">
-          <p className="flex items-center gap-2 font-display text-xl font-bold">
-            <span className="pop-sm grid h-9 w-9 shrink-0 place-items-center bg-sunny">
+          <p className="flex items-center gap-2 font-display text-h3 font-bold">
+            <span className="grid h-9 w-9 rounded-[14px] border-2 border-ink shrink-0 place-items-center bg-sunny">
               <Icon aria-hidden size={20} strokeWidth={2.75} />
             </span>
             <span className="min-w-0">{trend.headline}</span>
@@ -107,23 +107,23 @@ export function TrendAndFixes({ trend, fixRate }) {
             {trend.sources.complaints && <Sparkline label={t('trend.complaintsLabel')} color="#ff8a3d" points={trend.years.map((y) => ({ ...y, value: y.complaints }))} />}
           </div>
           {!(trend.sources.violations && trend.sources.complaints) && (
-            <p className="mt-2 text-xs text-ink/70">{t('trend.oneSource', { source: t(trend.sources.violations ? 'source.complaintHistory' : 'source.violationHistory') })}</p>
+            <p className="mt-2 text-meta text-ink/70">{t('trend.oneSource', { source: t(trend.sources.violations ? 'source.complaintHistory' : 'source.violationHistory') })}</p>
           )}
         </div>
       )}
 
       {!fixRate.unavailable && (
         <div className="mt-6 border-t-2 border-dashed border-ink/15 pt-5">
-          <h3 className="font-display text-lg font-bold">{t('fix.heading')}</h3>
+          <h3 className="font-display text-h3 font-bold">{t('fix.heading')}</h3>
           <p className="mt-1 text-ink/85">{fixRate.sentence}</p>
           {fixRate.issued > 0 && (
-            <div className="mt-3 flex flex-wrap gap-2 text-sm">
-              <span className="pop-sm bg-mint px-3 py-1 font-bold">{t('fix.closedPill', { pct: t.pct(Math.round(fixRate.closedShare * 100) / 100) })}</span>
-              {fixRate.medianDays !== null && <span className="pop-sm bg-sky/30 px-3 py-1 font-bold">{t('fix.typicalPill', { count: t.count('day', fixRate.medianDays) })}</span>}
-              {fixRate.openOverYear > 0 && <span className="pop-sm bg-sunny px-3 py-1 font-bold">{t('fix.oldPill', { n: fixRate.openOverYear })}</span>}
+            <div className="mt-3 flex flex-wrap gap-2 text-body-sm">
+              <span className="rounded-[14px] border-2 border-ink bg-mint/50 px-3 py-1 font-bold">{t('fix.closedPill', { pct: t.pct(Math.round(fixRate.closedShare * 100) / 100) })}</span>
+              {fixRate.medianDays !== null && <span className="rounded-[14px] border-2 border-ink bg-sky/30 px-3 py-1 font-bold">{t('fix.typicalPill', { count: t.count('day', fixRate.medianDays) })}</span>}
+              {fixRate.openOverYear > 0 && <span className="rounded-[14px] border-2 border-ink bg-sunny/40 px-3 py-1 font-bold">{t('fix.oldPill', { n: fixRate.openOverYear })}</span>}
             </div>
           )}
-          <p className="mt-3 text-xs text-ink/70">
+          <p className="mt-3 text-meta text-ink/70">
             {t('fix.note')}
             {fixRate.medianSampled && ` ${t('fix.sampled', { max: 5000 })}`}
           </p>

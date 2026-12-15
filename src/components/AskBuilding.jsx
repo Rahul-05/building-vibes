@@ -51,8 +51,8 @@ export default function AskBuilding({ summary, mood }) {
   }, [exchange, asking, t.dir])
 
   return (
-    <section ref={root} id="ask" aria-labelledby="ask-heading" className="pop reveal scroll-mt-4 bg-mint p-5 sm:p-7">
-      <h2 id="ask-heading" className="flex items-center gap-2 text-2xl font-extrabold sm:text-3xl">
+    <section ref={root} id="ask" aria-labelledby="ask-heading" className="surface-card bg-mint/50 p-5 sm:p-6">
+      <h2 id="ask-heading" className="flex items-center gap-2 text-h2 font-extrabold">
         <MessageCircle aria-hidden strokeWidth={2.75} /> {t('ask.heading')}
       </h2>
 

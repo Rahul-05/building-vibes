@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { BookOpen } from 'lucide-react'
+import { BookOpen, ChevronDown } from 'lucide-react'
 import AiFooter from './AiFooter.jsx'
 import { fetchStory } from '../data/index.js'
 import { prefersReducedMotion } from '../lib/motion.js'
@@ -42,17 +42,17 @@ export default function BuildingStory({ summary, fallback }) {
   const text = story.status === 'fallback' ? fallback : story.text
 
   return (
-    <section ref={root} aria-labelledby="story-heading" aria-busy={story.status === 'loading'} className="pop reveal relative overflow-hidden bg-paper p-5 sm:p-7">
+    <section ref={root} id="story" aria-labelledby="story-heading" aria-busy={story.status === 'loading'} className="surface-card relative overflow-hidden bg-paper p-5 sm:p-6">
       <div aria-hidden className="absolute -bottom-14 -right-10 h-36 w-36 rounded-full border-[3px] border-ink bg-sunny/60" />
       <div aria-hidden className="absolute -right-4 top-6 h-10 w-10 rounded-full border-[3px] border-ink bg-bubblegum/70" />
 
       <header className="relative flex items-start gap-3">
-        <span className="pop-sm grid h-11 w-11 shrink-0 place-items-center bg-bubblegum">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border-2 border-ink bg-bubblegum">
           <BookOpen aria-hidden size={22} strokeWidth={2.5} />
         </span>
         <div className="min-w-0">
-          <h2 id="story-heading" className="text-xl font-extrabold sm:text-2xl">{t('story.heading')}</h2>
-          <p className="text-sm text-ink/70">{story.status === 'fallback' ? t('story.subFallback') : t('story.subAi')}</p>
+          <h2 id="story-heading" className="text-h2 font-extrabold">{t('story.heading')}</h2>
+          <p className="text-meta text-ink/70">{story.status === 'fallback' ? t('story.subFallback') : t('story.subAi')}</p>
         </div>
       </header>
 
@@ -80,13 +80,34 @@ export default function BuildingStory({ summary, fallback }) {
 }
 
 // The story's paragraphs with the translated "not advice" line under them.
+// Display-capped: first paragraph visible, the rest expands in place (kept in
+// the DOM, so print and find-in-page still see the whole story).
 export function StoryBody({ text }) {
+  const t = useT()
+  const [expanded, setExpanded] = useState(false)
   const paragraphs = text ? text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) : []
+  const [first, ...rest] = paragraphs
   return (
-    <div className="space-y-3 text-lg leading-relaxed">
-      {paragraphs.map((p, i) => (
-        <p key={i} className="story-p">{p}</p>
-      ))}
+    <div className="space-y-3 text-body leading-relaxed">
+      {first && <p className="story-p">{first}</p>}
+      {rest.length > 0 && (
+        <>
+          <div hidden={!expanded} className="accordion-body space-y-3">
+            {rest.map((p, i) => (
+              <p key={i} className="story-p">{p}</p>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            className="no-print inline-flex min-h-11 items-center gap-1 text-body-sm font-bold underline decoration-2 underline-offset-4"
+          >
+            {expanded ? t('story.readLess') : t('story.readMore')}
+            <ChevronDown aria-hidden size={16} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
+          </button>
+        </>
+      )}
       <AiFooter className="story-p" />
     </div>
   )

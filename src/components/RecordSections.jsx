@@ -1,46 +1,49 @@
 import { useState } from 'react'
 import { AlertTriangle, Building2, Flame, Gavel, Phone, Wrench } from 'lucide-react'
 import { groupViolations, isHousingComplaint, plainComplaintType } from '../lib/plainLanguage.js'
+import Accordion from './Accordion.jsx'
 import { useT } from '../i18n/index.jsx'
 
 // Section chrome is translated; violation and DOB complaint descriptions are the city's own text
 // and stay in English as published.
 
-// Shared shell for each data section, with built-in unavailable/empty states.
-function Section({ icon: Icon, title, subtitle, accent, data, isEmpty, emptyText, children }) {
+// Shared shell: an evidence accordion whose header carries count, severity,
+// and the caveat, with unavailable/empty states inside. Quiet or empty
+// sections collapse to the header, which then carries the empty line itself.
+function Section({ id, icon, title, subtitle, accent, data, isEmpty, emptyText, severity, count, defaultOpen, children }) {
   const t = useT()
   let body = children
   if (data?.error) {
     body = (
-      <p className="flex items-center gap-2 rounded-2xl bg-ink/5 p-4 text-ink/70">
+      <p className="flex items-center gap-2 rounded-[14px] bg-ink/5 p-4 text-ink/70">
         <AlertTriangle aria-hidden size={18} className="shrink-0" /> {t('section.error')}
       </p>
     )
   } else if (isEmpty) {
-    body = <p className="rounded-2xl bg-mint/25 p-4 font-medium">{emptyText}</p>
+    body = <p className="rounded-[14px] bg-mint/25 p-4 font-medium">{emptyText}</p>
   }
 
   return (
-    <section className="pop reveal bg-paper p-5 sm:p-7">
-      <header className="flex items-start gap-3">
-        <span className={`pop-sm grid h-11 w-11 shrink-0 place-items-center ${accent}`}>
-          <Icon aria-hidden size={22} strokeWidth={2.5} />
-        </span>
-        <div className="min-w-0">
-          <h2 className="text-xl font-extrabold sm:text-2xl">{title}</h2>
-          <p className="text-sm text-ink/70">{subtitle}</p>
-        </div>
-      </header>
-      <div className="mt-5">{body}</div>
-    </section>
+    <Accordion
+      id={id}
+      icon={icon}
+      title={title}
+      caveat={data?.error ? t('section.error') : isEmpty ? `${emptyText} ${subtitle}` : subtitle}
+      accent={accent}
+      severity={data?.error ? null : severity}
+      count={data?.error ? null : count}
+      defaultOpen={defaultOpen && !data?.error && !isEmpty}
+    >
+      {body}
+    </Accordion>
   )
 }
 
 // Notes are class.<C|B|A>.note in the dictionary.
 const CLASS_INFO = {
-  C: { cls: 'bg-tomato' },
-  B: { cls: 'bg-tangerine' },
-  A: { cls: 'bg-sunny' },
+  C: { cls: 'bg-tomato/15' },
+  B: { cls: 'bg-sunny/40' },
+  A: { cls: 'bg-paper' },
 }
 
 export function ViolationsSection({ data }) {
@@ -51,6 +54,10 @@ export function ViolationsSection({ data }) {
 
   return (
     <Section
+      id="violations"
+      severity={data && !data.error ? (data.openByClass.C > 0 ? 'red' : data.openTotal > 0 ? 'yellow' : 'green') : null}
+      count={data && !data.error ? data.openTotal : null}
+      defaultOpen={!!data && !data.error && data.openTotal > 0}
       icon={Wrench}
       title={t('viol.title')}
       subtitle={t('viol.subtitle')}
@@ -63,27 +70,27 @@ export function ViolationsSection({ data }) {
         <>
           <div className="flex flex-wrap gap-2">
             {['C', 'B', 'A'].map((c) => (
-              <span key={c} className={`pop-sm inline-flex flex-wrap gap-x-1 px-3 py-1.5 text-sm font-bold ${CLASS_INFO[c].cls}`}>
+              <span key={c} className={`inline-flex rounded-[14px] border-2 border-ink flex-wrap gap-x-1 px-3 py-1.5 text-body-sm font-bold ${CLASS_INFO[c].cls}`}>
                 <span className="whitespace-nowrap">{t('viol.openClass', { n: data.openByClass[c], cls: c })}</span>
                 <span className="whitespace-nowrap font-medium opacity-75">· {t(`class.${c}.note`)}</span>
               </span>
             ))}
           </div>
-          <p className="mt-3 text-sm text-ink/70">{t('viol.issued', { count: t.count('violation', data.recentTotal) })}</p>
+          <p className="mt-3 text-body-sm text-ink/70">{t('viol.issued', { count: t.count('violation', data.recentTotal) })}</p>
 
-          <h3 className="mt-5 font-display text-lg font-bold">{t('viol.telling')}</h3>
+          <h3 className="mt-5 font-display text-h3 font-bold">{t('viol.telling')}</h3>
           <ul className="mt-2 divide-y-2 divide-dashed divide-ink/15">
             {visible.map((v) => (
               <li key={`${v.class}|${v.text}`} className="flex gap-3 py-3">
-                <span className={`mt-0.5 h-fit shrink-0 rounded-lg border-2 border-ink px-1.5 text-xs font-extrabold ${CLASS_INFO[v.class]?.cls || 'bg-lilac'}`}>
+                <span className={`mt-0.5 h-fit shrink-0 rounded-lg border-2 border-ink px-1.5 text-meta font-extrabold ${CLASS_INFO[v.class]?.cls || 'bg-lilac'}`}>
                   {v.class}
                 </span>
                 <div className="min-w-0">
                   <p className="badge-row font-medium">
                     <span lang="en">{v.text}</span>
-                    {v.count > 1 && <span className="pill bg-ink px-2 py-0.5 text-xs font-bold text-cream">×{t.num(v.count)}</span>}
+                    {v.count > 1 && <span className="pill bg-ink px-2 py-0.5 text-meta font-bold text-cream">×{t.num(v.count)}</span>}
                   </p>
-                  <p className="text-sm text-ink/70">
+                  <p className="text-body-sm text-ink/70">
                     {v.count > 1 ? t('viol.latest', { date: t.date(v.date) }) : t.date(v.date)}
                     {v.units.size === 1 && ` · ${t('viol.apt', { unit: [...v.units][0] })}`}
                     {v.units.size > 1 && ` · ${t.count('apartment', v.units.size)}`}
@@ -93,7 +100,7 @@ export function ViolationsSection({ data }) {
             ))}
           </ul>
           {items.length > 5 && (
-            <button type="button" onClick={() => setShowAll((s) => !s)} className="mt-1 min-h-11 text-sm font-bold underline decoration-2 underline-offset-4">
+            <button type="button" onClick={() => setShowAll((s) => !s)} className="mt-1 min-h-11 text-body-sm font-bold underline decoration-2 underline-offset-4">
               {showAll ? t('viol.showFewer') : t('viol.showMore', { more: Math.min(items.length, 20) - 5 })}
             </button>
           )}
@@ -112,6 +119,9 @@ export function ComplaintsSection({ data }) {
 
   return (
     <Section
+      id="complaints"
+      severity={data && !data.error ? (data.total > 0 ? 'yellow' : 'green') : null}
+      count={data && !data.error ? data.total : null}
       icon={Phone}
       title={t('complaints.title')}
       subtitle={t('complaints.subtitle')}
@@ -133,15 +143,15 @@ export function ComplaintsSection({ data }) {
                   <div className="mt-1 h-3 overflow-hidden rounded-full border-2 border-ink bg-ink/5">
                     <div className="bar h-full rounded-full bg-sky" style={{ width: `${Math.max(6, (c.count / max) * 100)}%` }} />
                   </div>
-                  <p className="mt-0.5 text-xs text-ink/70">{t('complaints.latest', { date: t.date(c.lastDate) })}</p>
+                  <p className="mt-0.5 text-meta text-ink/70">{t('complaints.latest', { date: t.date(c.lastDate) })}</p>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="rounded-2xl bg-mint/25 p-4 font-medium">{t('complaints.noInside')}</p>
+            <p className="rounded-[14px] bg-mint/25 p-4 font-medium">{t('complaints.noInside')}</p>
           )}
           {otherTotal > 0 && (
-            <p className="mt-4 text-sm text-ink/70">{t('complaints.street', { count: t.count('streetComplaint', otherTotal) })}</p>
+            <p className="mt-4 text-body-sm text-ink/70">{t('complaints.street', { count: t.count('streetComplaint', otherTotal) })}</p>
           )}
         </>
       )}
@@ -154,6 +164,9 @@ export function DobSection({ data }) {
   const items = data?.items || []
   return (
     <Section
+      id="dob"
+      severity={data && !data.error ? (data.active > 0 ? 'yellow' : 'green') : null}
+      count={data && !data.error ? data.total : null}
       icon={Building2}
       title={t('dob.title')}
       subtitle={t('dob.subtitle')}
@@ -164,15 +177,15 @@ export function DobSection({ data }) {
     >
       {data && !data.error && (
         <>
-          <p className="text-sm text-ink/70">{t('dob.summary', { count: t.count('complaint', data.total), active: data.active })}</p>
+          <p className="text-body-sm text-ink/70">{t('dob.summary', { count: t.count('complaint', data.total), active: data.active })}</p>
           <ul className="mt-2 divide-y-2 divide-dashed divide-ink/15">
             {items.slice(0, 6).map((c) => (
               <li key={c.id} className="flex items-start justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <p lang="en" className="font-medium">{c.label}</p>
-                  <p className="text-sm text-ink/70">{t.date(c.date)}</p>
+                  <p className="text-body-sm text-ink/70">{t.date(c.date)}</p>
                 </div>
-                <span className={`pill border-2 border-ink px-2.5 py-0.5 text-xs font-bold ${c.status === 'Active' ? 'bg-sunny' : 'bg-ink/5'}`}>
+                <span className={`pill border-2 border-ink px-2.5 py-0.5 text-meta font-bold ${c.status === 'Active' ? 'bg-sunny/40' : 'bg-ink/5'}`}>
                   {t(`status.${c.status}`)}
                 </span>
               </li>
@@ -189,9 +202,12 @@ export function EvictionsSection({ data }) {
   const years = data?.byYear ? Object.entries(data.byYear).sort(([a], [b]) => b.localeCompare(a)) : []
   return (
     <Section
+      id="evictions"
+      severity={data && !data.error ? (data.total > 0 ? 'yellow' : 'green') : null}
+      count={data && !data.error ? data.total : null}
       icon={Gavel}
       title={t('evictions.title')}
-      subtitle={t('evictions.subtitle')}
+      subtitle={t('evictions.caveat')}
       accent="bg-bubblegum"
       data={data}
       isEmpty={data && !data.error && data.total === 0}
@@ -202,10 +218,10 @@ export function EvictionsSection({ data }) {
           <p className="font-medium">{t('evictions.summary', { count: t.count('eviction', data.total), date: t.date(data.lastDate) })}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {years.map(([y, n]) => (
-              <span key={y} className="pop-sm whitespace-nowrap bg-lilac px-3 py-1 text-sm font-bold">{y}: {t.num(n)}</span>
+              <span key={y} className="whitespace-nowrap rounded-[14px] border-2 border-ink bg-lilac px-3 py-1 text-body-sm font-bold">{y}: {t.num(n)}</span>
             ))}
           </div>
-          <p className="mt-3 text-xs text-ink/70">{t('evictions.note')}</p>
+          <p className="mt-3 text-meta text-ink/70">{t('evictions.note')}</p>
         </>
       )}
     </Section>
@@ -223,8 +239,18 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
   if (!lead && !heat && !escalated) return null
   const maxSeason = Math.max(1, ...(heat?.seasons.map((s) => s.count) || [1]))
 
+  const severity =
+    (lead && (lead.open['617'] > 0 || lead.open['616'] > 0)) || escalated?.heatSensor?.active || escalated?.underlying?.active
+      ? 'red'
+      : (lead && lead.openTotal > 0) || (heat && heat.total > 0) || escalated?.heatSensor || escalated?.underlying
+        ? 'yellow'
+        : 'green'
   return (
     <Section
+      id="health"
+      severity={severity}
+      count={(lead?.openTotal || 0) + (heat?.total || 0)}
+      defaultOpen={severity !== 'green'}
       icon={Flame}
       title={t('health.title')}
       subtitle={t('health.subtitle')}
@@ -235,39 +261,39 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
       <div className="space-y-6">
         {lead && (
           <div>
-            <h3 className="font-display text-lg font-bold">{t('health.lead.heading')}</h3>
+            <h3 className="font-display text-h3 font-bold">{t('health.lead.heading')}</h3>
             {lead.openTotal > 0 ? (
               <>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {lead.open['617'] > 0 && (
-                    <span className="pop-sm bg-tomato px-3 py-1.5 text-sm font-bold">{t('health.lead.tested', { n: lead.open['617'] })}</span>
+                    <span className="rounded-[14px] border-2 border-ink bg-tomato/15 px-3 py-1.5 text-body-sm font-bold">{t('health.lead.tested', { n: lead.open['617'] })}</span>
                   )}
                   {lead.open['616'] > 0 && (
-                    <span className="pop-sm bg-tangerine px-3 py-1.5 text-sm font-bold">{t('health.lead.presumed', { n: lead.open['616'] })}</span>
+                    <span className="rounded-[14px] border-2 border-ink bg-sunny/40 px-3 py-1.5 text-body-sm font-bold">{t('health.lead.presumed', { n: lead.open['616'] })}</span>
                   )}
                   {lead.open['624'] > 0 && (
-                    <span className="pop-sm bg-sunny px-3 py-1.5 text-sm font-bold">{t('health.lead.inconclusive', { n: lead.open['624'] })}</span>
+                    <span className="rounded-[14px] border-2 border-ink bg-paper px-3 py-1.5 text-body-sm font-bold">{t('health.lead.inconclusive', { n: lead.open['624'] })}</span>
                   )}
                 </div>
-                <p className="mt-3 text-sm text-ink/70">
+                <p className="mt-3 text-body-sm text-ink/70">
                   {t('health.lead.openLine', { count: t.count('leadOrder', lead.openTotal) })}
                   {lead.latestOpen ? ` ${t('health.lead.latest', { date: t.date(lead.latestOpen) })}` : ''}
                   {lead.closed ? ` ${t('health.lead.closed', { n: lead.closed })}` : ''}
                 </p>
               </>
             ) : (
-              <p className="mt-2 rounded-2xl bg-mint/25 p-4 font-medium">
+              <p className="mt-2 rounded-[14px] bg-mint/25 p-4 font-medium">
                 {t('health.lead.none')}
                 {lead.closed ? ` ${t('health.lead.closed', { n: lead.closed })}` : ''}
               </p>
             )}
-            <p className="mt-2 text-xs text-ink/70">{t('health.lead.caveat')}</p>
+            <p className="mt-2 text-meta text-ink/70">{t('health.lead.caveat')}</p>
           </div>
         )}
 
         {heat && (
           <div>
-            <h3 className="font-display text-lg font-bold">{t('health.heat.heading')}</h3>
+            <h3 className="font-display text-h3 font-bold">{t('health.heat.heading')}</h3>
             {heat.total > 0 ? (
               <>
                 <ul className="mt-3 space-y-3">
@@ -283,24 +309,24 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-sm text-ink/70">
+                <p className="mt-3 text-body-sm text-ink/70">
                   {t('health.heat.scope', { entire: heat.entireBuilding, apartment: heat.apartmentOnly })}
                   {heat.lastDate ? ` ${t('health.heat.latest', { date: t.date(heat.lastDate) })}` : ''}
                 </p>
               </>
             ) : (
-              <p className="mt-2 rounded-2xl bg-mint/25 p-4 font-medium">{t('health.heat.none')}</p>
+              <p className="mt-2 rounded-[14px] bg-mint/25 p-4 font-medium">{t('health.heat.none')}</p>
             )}
-            <p className="mt-2 text-xs text-ink/70">{t('health.heat.caveat')}</p>
+            <p className="mt-2 text-meta text-ink/70">{t('health.heat.caveat')}</p>
           </div>
         )}
 
         {escalated && (escalated.heatSensor || escalated.underlying) && (
           <div>
-            <h3 className="font-display text-lg font-bold">{t('health.city.heading')}</h3>
+            <h3 className="font-display text-h3 font-bold">{t('health.city.heading')}</h3>
             <ul className="mt-3 space-y-3">
               {escalated.heatSensor && (
-                <li className="flex items-start gap-3 rounded-2xl bg-sunny/40 p-3">
+                <li className="flex items-start gap-3 rounded-[14px] bg-sunny/40 p-3">
                   <Flame aria-hidden size={18} strokeWidth={2.5} className="mt-0.5 shrink-0" />
                   <p className="min-w-0 flex-1">
                     {t(escalated.heatSensor.active ? 'health.city.sensorActive' : 'health.city.sensorPast', {
@@ -311,7 +337,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
                 </li>
               )}
               {escalated.underlying && (
-                <li className="flex items-start gap-3 rounded-2xl bg-sunny/40 p-3">
+                <li className="flex items-start gap-3 rounded-[14px] bg-sunny/40 p-3">
                   <Wrench aria-hidden size={18} strokeWidth={2.5} className="mt-0.5 shrink-0" />
                   <p className="min-w-0 flex-1">
                     {t(escalated.underlying.active ? 'health.city.underlyingActive' : 'health.city.underlyingPast', {
@@ -322,7 +348,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
                 </li>
               )}
             </ul>
-            <p className="mt-2 text-xs text-ink/70">{t('health.city.caveat')}</p>
+            <p className="mt-2 text-meta text-ink/70">{t('health.city.caveat')}</p>
           </div>
         )}
       </div>
