@@ -196,4 +196,30 @@
   section {
     break-inside: avoid-page;
   }
+  /* Letter / receipt / questions Print buttons print just that card, not the
+     whole outcome page. CheckerKit toggles these classes around window.print. */
+  body.printing-target * {
+    visibility: hidden;
+  }
+  body.printing-target .is-printing,
+  body.printing-target .is-printing * {
+    visibility: visible;
+  }
+  body.printing-target .is-printing {
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+  }
+  body.printing-target .is-printing .no-print {
+    display: none !important;
+  }
+  /* Compare prints as the full table, not the phone scroll window. */
+  .compare-scroll {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+  .compare-scroll th,
+  .compare-scroll td {
+    position: static !important;
+  }
 }
