@@ -16,8 +16,8 @@ export default function VibeCard({ place, mood, counts }) {
       <div className={`surface-hero relative mx-auto max-w-sm p-5 sm:p-6 ${MOOD_BG[mood]}`}>
         {/* decorative shapes, clipped to the card on their own layer so the mascot never is */}
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[25px]">
-          <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full border-[3px] border-ink bg-paper/40" />
-          <div className="absolute -bottom-8 -left-6 h-24 w-24 rotate-12 rounded-[30%] border-[3px] border-ink bg-mint/70" />
+          <div className="absolute -end-10 -top-10 h-36 w-36 rounded-full border-[3px] border-ink bg-paper/40" />
+          <div className="absolute -bottom-8 -start-6 h-24 w-24 rotate-12 rounded-[30%] border-[3px] border-ink bg-mint/70" />
         </div>
 
         <p className="relative font-display text-sm font-extrabold uppercase tracking-[0.2em]">{APP_NAME}</p>

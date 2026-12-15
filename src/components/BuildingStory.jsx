@@ -43,8 +43,8 @@ export default function BuildingStory({ summary, fallback }) {
 
   return (
     <section ref={root} id="story" aria-labelledby="story-heading" aria-busy={story.status === 'loading'} className="surface-card relative overflow-hidden bg-paper p-5 sm:p-6">
-      <div aria-hidden className="absolute -bottom-14 -right-10 h-36 w-36 rounded-full border-[3px] border-ink bg-sunny/60" />
-      <div aria-hidden className="absolute -right-4 top-6 h-10 w-10 rounded-full border-[3px] border-ink bg-bubblegum/70" />
+      <div aria-hidden className="absolute -bottom-14 -end-10 h-36 w-36 rounded-full border-[3px] border-ink bg-sunny/60" />
+      <div aria-hidden className="absolute -end-4 top-6 h-10 w-10 rounded-full border-[3px] border-ink bg-bubblegum/70" />
 
       <header className="relative flex items-start gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border-2 border-ink bg-bubblegum">
