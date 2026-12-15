@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { ArrowLeft, ArrowRight, Building2, CalendarClock, ReceiptText, Snowflake, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Building2, CalendarClock, PiggyBank, ReceiptText, Snowflake, Sparkles } from 'lucide-react'
 import Backdrop from './components/Backdrop.jsx'
 import BrandMark from './components/BrandMark.jsx'
 import Mascot from './components/Mascot.jsx'
@@ -12,6 +12,7 @@ import LanguagePicker from './components/LanguagePicker.jsx'
 import FeeCheck from './components/FeeCheck.jsx'
 import FreezeCheck from './components/FreezeCheck.jsx'
 import RenewalCheck from './components/RenewalCheck.jsx'
+import DepositCheck from './components/DepositCheck.jsx'
 import { APP_NAME } from './lib/brand.js'
 import { CompareTray, CompareView, MAX_PINNED } from './components/Compare.jsx'
 import { AddressNotFoundError, getBuildingRecord } from './data/index.js'
@@ -35,6 +36,8 @@ export default function App() {
   const [freezing, setFreezing] = useState(false)
   // And for the renewal increase checker.
   const [renewing, setRenewing] = useState(false)
+  // And for the security deposit checker.
+  const [depositing, setDepositing] = useState(false)
   const [adding, setAdding] = useState(null) // compare search: { status: 'loading', label } | { status: 'error', message }
   const requestRef = useRef(null)
   const addRef = useRef(null)
@@ -83,6 +86,7 @@ export default function App() {
     setComparing(false)
     setFreezing(false)
     setRenewing(false)
+    setDepositing(false)
     setCheckingFee(true)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -94,6 +98,7 @@ export default function App() {
     setComparing(false)
     setCheckingFee(false)
     setRenewing(false)
+    setDepositing(false)
     setFreezing(true)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -110,12 +115,26 @@ export default function App() {
   }
   const closeRenewal = () => {
     setRenewing(false)
+    setDepositing(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  const openDeposit = () => {
+    setComparing(false)
+    setCheckingFee(false)
+    setFreezing(false)
+    setRenewing(false)
+    setDepositing(true)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  const closeDeposit = () => {
+    setDepositing(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const openCompare = () => {
     setCheckingFee(false)
     setFreezing(false)
     setRenewing(false)
+    setDepositing(false)
     setComparing(true)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -126,6 +145,7 @@ export default function App() {
     setCheckingFee(false)
     setFreezing(false)
     setRenewing(false)
+    setDepositing(false)
     requestRef.current?.abort()
     const controller = new AbortController()
     requestRef.current = controller
@@ -147,6 +167,7 @@ export default function App() {
     setCheckingFee(false)
     setFreezing(false)
     setRenewing(false)
+    setDepositing(false)
     requestRef.current?.abort()
     setView({ name: 'idle' })
   }
@@ -154,10 +175,11 @@ export default function App() {
   // Hub menu as one segmented control: three tabs in a single capsule, the active one a
   // sunny pill inside it. Arrow keys move between tabs (and switch to them); Home/End jump.
   const tabs = [
-    { id: 'story', label: t('menu.story'), icon: Building2, active: !comparing && !checkingFee && !freezing && !renewing, onSelect: reset, panel: 'panel-story' },
+    { id: 'story', label: t('menu.story'), icon: Building2, active: !comparing && !checkingFee && !freezing && !renewing && !depositing, onSelect: reset, panel: 'panel-story' },
     { id: 'fare', label: t('menu.fare'), icon: ReceiptText, active: checkingFee, onSelect: openFeeCheck, panel: 'panel-fare' },
     { id: 'freeze', label: t('menu.freeze'), icon: Snowflake, active: freezing, onSelect: openFreeze, panel: 'panel-freeze' },
     { id: 'renewal', label: t('menu.renewal'), icon: CalendarClock, active: renewing, onSelect: openRenewal, panel: 'panel-renewal' },
+    { id: 'deposit', label: t('menu.deposit'), icon: PiggyBank, active: depositing, onSelect: openDeposit, panel: 'panel-deposit' },
   ]
   const tabRefs = useRef([])
   const onTabKeyDown = (e, i) => {
@@ -176,7 +198,7 @@ export default function App() {
   return (
     // Bottom padding clears the compare tray (it publishes its height) and the floating Ask button.
     // dir and lang follow the chosen language; RTL layouts lean on logical (start/end) classes.
-    <div dir={t.dir} lang={t.code} className="relative min-h-dvh" style={{ paddingBottom: `calc(var(--tray-space, 0px) + ${view.name === 'results' && !comparing && !checkingFee && !freezing && !renewing ? '5.5rem' : '0px'})` }}>
+    <div dir={t.dir} lang={t.code} className="relative min-h-dvh" style={{ paddingBottom: `calc(var(--tray-space, 0px) + ${view.name === 'results' && !comparing && !checkingFee && !freezing && !renewing && !depositing ? '5.5rem' : '0px'})` }}>
       <Backdrop />
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <button type="button" onClick={reset} className="pop-sm press flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap bg-paper px-3 py-1.5 font-display text-lg font-extrabold">
@@ -184,7 +206,7 @@ export default function App() {
           {APP_NAME}
         </button>
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-          {(view.name !== 'idle' || comparing || checkingFee || freezing || renewing) && (
+          {(view.name !== 'idle' || comparing || checkingFee || freezing || renewing || depositing) && (
             // Icon only on phones (the address box sits right below on results), so the header fits.
             <button type="button" onClick={reset} aria-label={t('app.newSearch')} className="flex min-h-10 min-w-10 items-center justify-center gap-1 whitespace-nowrap px-1 text-sm font-bold underline decoration-2 underline-offset-4">
               <ArrowLeft aria-hidden size={16} className="shrink-0 rtl:-scale-x-100" /> <span className="hidden sm:inline">{t('app.newSearch')}</span>
@@ -246,9 +268,16 @@ export default function App() {
           </div>
         </main>
       )}
-      <main hidden={comparing || checkingFee || freezing || renewing}>
+      {depositing && (
+        <main>
+          <div role="tabpanel" id="panel-deposit" aria-labelledby="tab-deposit" tabIndex={0}>
+            <DepositCheck onClose={closeDeposit} />
+          </div>
+        </main>
+      )}
+      <main hidden={comparing || checkingFee || freezing || renewing || depositing}>
         <div role="tabpanel" id="panel-story" aria-labelledby="tab-story" tabIndex={0}>
-        {view.name === 'idle' && <Landing onSearch={search} onFeeCheck={openFeeCheck} onFreeze={openFreeze} onRenewal={openRenewal} />}
+        {view.name === 'idle' && <Landing onSearch={search} onFeeCheck={openFeeCheck} onFreeze={openFreeze} onRenewal={openRenewal} onDeposit={openDeposit} />}
         {view.name === 'loading' && <LoadingView query={view.query} />}
         {view.name === 'results' && (
           <>
@@ -293,7 +322,7 @@ export default function App() {
       <footer className="px-4 pb-8 text-center text-sm text-ink/60">
         {t('app.footer')}
       </footer>
-      {!comparing && !checkingFee && !freezing && !renewing && <CompareTray tray={tray} adding={adding} onAdd={addToCompare} onRemove={unpin} onClear={clearTray} onView={openCompare} />}
+      {!comparing && !checkingFee && !freezing && !renewing && !depositing && <CompareTray tray={tray} adding={adding} onAdd={addToCompare} onRemove={unpin} onClear={clearTray} onView={openCompare} />}
     </div>
   )
 }
@@ -311,7 +340,7 @@ function headlineWords(text) {
   return words
 }
 
-function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal }) {
+function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit }) {
   const t = useT()
   const root = useRef(null)
   // "I have a listing to check": the next address picked opens on the listing checker.
@@ -416,6 +445,20 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal }) {
           <span className="min-w-0 flex-1">
             <span className="block font-display text-xl font-extrabold leading-tight">{t('renewal.entry.title')}</span>
             <span className="mt-0.5 block text-sm text-ink/75">{t('renewal.entry.body')}</span>
+          </span>
+          <ArrowRight aria-hidden size={22} strokeWidth={2.75} className="shrink-0 rtl:-scale-x-100" />
+        </button>
+        <button
+          type="button"
+          onClick={onDeposit}
+          className="fade-up pop press mt-3 flex w-full max-w-lg items-center gap-3 bg-mint p-4 text-start sm:p-5"
+        >
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-[2.5px] border-ink bg-paper">
+            <PiggyBank aria-hidden size={24} strokeWidth={2.5} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-xl font-extrabold leading-tight">{t('deposit.entry.title')}</span>
+            <span className="mt-0.5 block text-sm text-ink/75">{t('deposit.entry.body')}</span>
           </span>
           <ArrowRight aria-hidden size={22} strokeWidth={2.75} className="shrink-0 rtl:-scale-x-100" />
         </button>
