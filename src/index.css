@@ -186,7 +186,8 @@
     box-shadow: none !important;
     border-width: 1.5px !important;
   }
-  .accordion-body[hidden] {
+  .accordion-body[hidden],
+  #freeze-reference[hidden] {
     display: block !important;
   }
   /* Sliced lists stay in the DOM hidden; print shows every row. */

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import {
   Check,
@@ -185,6 +185,7 @@ function Question({ step, answers, set, go, onSkip }) {
   const value = answers[id]
   const [error, setError] = useState(null)
   const [errorNonce, setErrorNonce] = useState(0)
+  useEffect(() => setError(null), [step])
 
   const submit = () => {
     if (value == null) {

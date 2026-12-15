@@ -537,7 +537,10 @@ export function LetterCard({ title, note, text, filename, testId, fields = ['nam
 export function ReceiptCard({ tool, lines, filename = 'nyc-rent-hub-result.txt' }) {
   const t = useT()
   const rootRef = useRef(null)
-  const today = t.date(new Date().toISOString().slice(0, 10))
+  const now = new Date()
+  const today = t.date(
+    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
+  )
   const text = [
     `${tool} — ${t('checker.receipt.title')}`,
     `${t('checker.receipt.date')}: ${today}`,

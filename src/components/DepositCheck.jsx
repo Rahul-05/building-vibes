@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { FileText, Footprints, Landmark, PiggyBank, Scale } from 'lucide-react'
 import Confetti from './Confetti.jsx'
@@ -92,6 +92,7 @@ function Question({ step, steps, answers, set, go }) {
   const value = answers[id]
   const [error, setError] = useState(null)
   const [errorNonce, setErrorNonce] = useState(0)
+  useEffect(() => setError(null), [step])
   const fail = (key) => {
     setError(t(key))
     setErrorNonce((n) => n + 1)
@@ -100,7 +101,8 @@ function Question({ step, steps, answers, set, go }) {
     setError(null)
     set(key, v)
   }
-  const today = new Date().toISOString().slice(0, 10)
+  const now = new Date()
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 
   const submit = () => {
     if (id === 'amounts') {

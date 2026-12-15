@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { FileText, Footprints, Landmark, Plus, ReceiptText, Scale, Trash2 } from 'lucide-react'
 import Confetti from './Confetti.jsx'
@@ -96,6 +96,7 @@ function Question({ step, answers, set, go }) {
   const charges = answers.charges
   const [error, setError] = useState(null)
   const [errorNonce, setErrorNonce] = useState(0)
+  useEffect(() => setError(null), [step])
   const fail = (key) => {
     setError(t(key))
     setErrorNonce((n) => n + 1)
