@@ -105,12 +105,12 @@ export default function AddressSearch({
           aria-expanded={showList}
           aria-controls={listId}
           aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-          className={`min-w-0 flex-1 bg-transparent font-medium placeholder:text-ink/40 focus:outline-none ${compact ? 'text-base' : 'text-base sm:text-xl'}`}
+          className={`min-w-0 flex-1 bg-transparent font-medium placeholder:text-ink/70 focus:outline-none ${compact ? 'text-base' : 'text-base sm:text-xl'}`}
         />
         <button
           type="submit"
           disabled={disabled}
-          className={`pop-sm press flex shrink-0 items-center gap-2 bg-ink font-display font-bold text-cream hover:bg-bubblegum hover:text-ink disabled:opacity-50 ${compact ? 'min-h-10 px-3 py-2 text-sm' : 'max-w-[9rem] px-3.5 py-3 text-center text-base leading-tight sm:max-w-none sm:whitespace-nowrap sm:px-6 sm:text-lg'}`}
+          className={`pop-sm press flex shrink-0 items-center gap-2 bg-ink font-display font-bold text-cream hover:bg-bubblegum hover:text-ink disabled:opacity-50 ${compact ? 'min-h-11 px-3 py-2 text-sm' : 'max-w-[9rem] px-3.5 py-3 text-center text-base leading-tight sm:max-w-none sm:whitespace-nowrap sm:px-6 sm:text-lg'}`}
         >
           <Search aria-hidden size={compact ? 16 : 20} strokeWidth={3} className="shrink-0" />
           <span className={compact ? 'sr-only sm:not-sr-only' : ''}>{submitLabel ?? t('search.submit')}</span>
@@ -136,7 +136,7 @@ export default function AddressSearch({
             >
               <MapPin aria-hidden size={16} className="shrink-0" />
               <span className="min-w-0 font-medium">{s.name}</span>
-              <span className="ms-auto shrink-0 text-sm text-ink/60">{s.borough}</span>
+              <span className="ms-auto shrink-0 text-sm text-ink/70">{s.borough}</span>
             </li>
           ))}
         </ul>

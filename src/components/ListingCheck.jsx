@@ -84,17 +84,17 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
           rows={6}
           placeholder={t('check.placeholder')}
           autoComplete="off"
-          className="pop-sm block min-h-36 w-full resize-y bg-paper px-4 py-3 font-medium placeholder:text-ink/40 focus:outline-none disabled:opacity-60"
+          className="pop-sm block min-h-36 w-full resize-y bg-paper px-4 py-3 font-medium placeholder:text-ink/70 focus:outline-none disabled:opacity-60"
         />
         <p className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
           <span className="font-medium text-ink/75">{t('check.privacy')}</span>
-          <span className="whitespace-nowrap text-xs text-ink/55">{t.num(text.length)} / {t.num(MAX_LISTING_CHARS)}</span>
+          <span className="whitespace-nowrap text-xs text-ink/70">{t.num(text.length)} / {t.num(MAX_LISTING_CHARS)}</span>
         </p>
         {onFeeCheck && mentionsFee(text) && (
           <p className="pop-sm mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 bg-sunny p-3 text-sm font-medium">
             <ReceiptText aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
             <span className="min-w-0 flex-1">{t('fare.listingHint')}</span>
-            <button type="button" onClick={onFeeCheck} className="min-h-10 font-bold underline decoration-2 underline-offset-4">
+            <button type="button" onClick={onFeeCheck} className="min-h-11 font-bold underline decoration-2 underline-offset-4">
               {t('fare.listingHintButton')}
             </button>
           </p>
@@ -159,12 +159,12 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
                   return (
                   <li key={i} className="check-in pop-sm grid overflow-hidden bg-paper sm:grid-cols-2">
                     <div className="border-b-2 border-dashed border-ink/20 p-4 sm:border-b-0 sm:border-e-2">
-                      <p className="text-xs font-bold uppercase tracking-wide text-ink/55">{t('check.listingSays')}</p>
+                      <p className="text-xs font-bold uppercase tracking-wide text-ink/70">{t('check.listingSays')}</p>
                       <p className="mt-1 font-display text-lg font-bold leading-snug wrap-anywhere">{p.claim}</p>
                     </div>
                     <div className={`p-4 ${none ? 'bg-ink/5' : 'bg-sky/10'}`}>
-                      <p className="text-xs font-bold uppercase tracking-wide text-ink/55">{t('check.recordShows')}</p>
-                      <p className={`mt-1 wrap-anywhere ${none ? 'text-ink/60' : 'font-medium'}`}>{none ? t('check.noMention') : p.record}</p>
+                      <p className="text-xs font-bold uppercase tracking-wide text-ink/70">{t('check.recordShows')}</p>
+                      <p className={`mt-1 wrap-anywhere ${none ? 'text-ink/70' : 'font-medium'}`}>{none ? t('check.noMention') : p.record}</p>
                     </div>
                   </li>
                   )

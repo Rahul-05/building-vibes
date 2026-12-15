@@ -201,14 +201,14 @@ export default function App() {
     <div dir={t.dir} lang={t.code} className="relative min-h-dvh" style={{ paddingBottom: `calc(var(--tray-space, 0px) + ${view.name === 'results' && !comparing && !checkingFee && !freezing && !renewing && !depositing ? '5.5rem' : '0px'})` }}>
       <Backdrop />
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
-        <button type="button" onClick={reset} className="pop-sm press flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap bg-paper px-3 py-1.5 font-display text-lg font-extrabold">
+        <button type="button" onClick={reset} className="pop-sm press flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap bg-paper px-3 py-1.5 font-display text-lg font-extrabold">
           <BrandMark className="h-7 w-7" />
           {APP_NAME}
         </button>
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           {(view.name !== 'idle' || comparing || checkingFee || freezing || renewing || depositing) && (
             // Icon only on phones (the address box sits right below on results), so the header fits.
-            <button type="button" onClick={reset} aria-label={t('app.newSearch')} className="flex min-h-10 min-w-10 items-center justify-center gap-1 whitespace-nowrap px-1 text-sm font-bold underline decoration-2 underline-offset-4">
+            <button type="button" onClick={reset} aria-label={t('app.newSearch')} className="flex min-h-11 min-w-11 items-center justify-center gap-1 whitespace-nowrap px-1 text-sm font-bold underline decoration-2 underline-offset-4">
               <ArrowLeft aria-hidden size={16} className="shrink-0 rtl:-scale-x-100" /> <span className="hidden sm:inline">{t('app.newSearch')}</span>
             </button>
           )}
@@ -319,7 +319,7 @@ export default function App() {
         </div>
       </main>
 
-      <footer className="px-4 pb-8 text-center text-sm text-ink/60">
+      <footer className="px-4 pb-8 text-center text-sm text-ink/70">
         {t('app.footer')}
       </footer>
       {!comparing && !checkingFee && !freezing && !renewing && !depositing && <CompareTray tray={tray} adding={adding} onAdd={addToCompare} onRemove={unpin} onClear={clearTray} onView={openCompare} />}
@@ -400,7 +400,7 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit }) {
         <div className="fade-up mt-4 flex flex-wrap items-center gap-2 text-sm">
           <span className="flex items-center gap-1 font-bold"><Sparkles aria-hidden size={16} /> {t('landing.try')}</span>
           {EXAMPLES.map((ex) => (
-            <button key={ex} type="button" dir="ltr" onClick={() => go(ex)} className="min-h-10 whitespace-nowrap rounded-full border-2 border-ink bg-paper px-3 py-1 font-medium hover:bg-sunny">
+            <button key={ex} type="button" dir="ltr" onClick={() => go(ex)} className="min-h-11 whitespace-nowrap rounded-full border-2 border-ink bg-paper px-3 py-1 font-medium hover:bg-sunny">
               {ex}
             </button>
           ))}

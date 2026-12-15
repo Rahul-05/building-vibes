@@ -52,7 +52,7 @@ export default function BuildingStory({ summary, fallback }) {
         </span>
         <div className="min-w-0">
           <h2 id="story-heading" className="text-xl font-extrabold sm:text-2xl">{t('story.heading')}</h2>
-          <p className="text-sm text-ink/60">{story.status === 'fallback' ? t('story.subFallback') : t('story.subAi')}</p>
+          <p className="text-sm text-ink/70">{story.status === 'fallback' ? t('story.subFallback') : t('story.subAi')}</p>
         </div>
       </header>
 

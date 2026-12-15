@@ -103,7 +103,7 @@ export default function AskBuilding({ summary, mood }) {
           disabled={asking}
           placeholder={t('ask.placeholder')}
           autoComplete="off"
-          className="pop-sm min-w-0 flex-1 bg-paper px-4 py-3 font-medium placeholder:text-ink/40 focus:outline-none disabled:opacity-60"
+          className="pop-sm min-w-0 flex-1 bg-paper px-4 py-3 font-medium placeholder:text-ink/70 focus:outline-none disabled:opacity-60"
         />
         <button
           type="submit"
@@ -121,7 +121,7 @@ export default function AskBuilding({ summary, mood }) {
             type="button"
             disabled={asking}
             onClick={() => ask(t(key))}
-            className="min-h-10 rounded-full border-2 border-ink bg-paper px-3 py-1 text-sm font-medium hover:bg-sunny disabled:opacity-50 disabled:hover:bg-paper"
+            className="min-h-11 rounded-full border-2 border-ink bg-paper px-3 py-1 text-sm font-medium hover:bg-sunny disabled:opacity-50 disabled:hover:bg-paper"
           >
             {t(key)}
           </button>

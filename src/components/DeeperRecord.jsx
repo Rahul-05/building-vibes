@@ -35,7 +35,7 @@ function SameLot() {
   return <Note>{t('deeper.sameLot')}</Note>
 }
 const Quiet = ({ children }) => <p className="rounded-xl bg-ink/5 p-3 text-sm font-medium text-ink/75">{children}</p>
-const Note = ({ children }) => <p className="text-xs text-ink/55">{children}</p>
+const Note = ({ children }) => <p className="text-xs text-ink/70">{children}</p>
 const Badge = ({ cls, children }) => <span className={`pill border-2 border-ink px-2.5 py-0.5 text-xs font-bold ${cls}`}>{children}</span>
 
 function StatusBlock({ aep, vacate }) {
@@ -78,7 +78,7 @@ function StatusBlock({ aep, vacate }) {
               <li key={o.id} className="flex items-start justify-between gap-3 py-2">
                 <div className="min-w-0">
                   <p className="font-medium">{[o.type && t('deeper.vacate.type', { type: o.type }), o.reason.toLowerCase()].filter(Boolean).join(' · ')}</p>
-                  <p className="text-sm text-ink/55">
+                  <p className="text-sm text-ink/70">
                     {t.date(o.effectiveDate)}
                     {o.units ? ` · ${t.count('apartment', o.units)}` : ''}
                     {o.lifted && ` · ${t('deeper.vacate.lifted', { date: t.date(o.rescindedDate) })}`}
@@ -166,10 +166,10 @@ function DeedLine({ label, deed }) {
   const t = useT()
   return (
     <div>
-      <p className="text-xs font-bold uppercase tracking-wide text-ink/55">{label}</p>
+      <p className="text-xs font-bold uppercase tracking-wide text-ink/70">{label}</p>
       <p className="badge-row font-medium">
         <span className="whitespace-nowrap">{t.date(deed.date)}</span>
-        <span aria-hidden className="text-ink/40">·</span>
+        <span aria-hidden className="text-ink/70">·</span>
         <span>{deed.amount > 0 ? money(deed.amount, t) : t('deeper.owner.noPrice')}</span>
       </p>
       {deed.lots > 1 && <Note>{t('deeper.owner.lots', { lots: deed.lots })}</Note>}
@@ -187,19 +187,19 @@ function OwnershipBlock({ owner, sale }) {
         <dl className="space-y-2">
           {owner.owners.length > 0 && (
             <div>
-              <dt className="text-xs font-bold uppercase tracking-wide text-ink/55">{t('deeper.owner.owner')}</dt>
+              <dt className="text-xs font-bold uppercase tracking-wide text-ink/70">{t('deeper.owner.owner')}</dt>
               <dd className="font-medium wrap-anywhere">{owner.owners.join(', ')}</dd>
             </div>
           )}
           {owner.managingAgent && (
             <div>
-              <dt className="text-xs font-bold uppercase tracking-wide text-ink/55">{t('deeper.owner.agent')}</dt>
+              <dt className="text-xs font-bold uppercase tracking-wide text-ink/70">{t('deeper.owner.agent')}</dt>
               <dd className="font-medium wrap-anywhere">{owner.managingAgent}</dd>
             </div>
           )}
           {owner.headOfficer && (
             <div>
-              <dt className="text-xs font-bold uppercase tracking-wide text-ink/55">{t('deeper.owner.headOfficer')}</dt>
+              <dt className="text-xs font-bold uppercase tracking-wide text-ink/70">{t('deeper.owner.headOfficer')}</dt>
               <dd className="font-medium wrap-anywhere">{owner.headOfficer}</dd>
             </div>
           )}

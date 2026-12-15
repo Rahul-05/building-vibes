@@ -110,12 +110,12 @@ export function CompareTray({ tray, adding, onAdd, onRemove, onClear, onView }) 
             ))}
           </ul>
           <div className="flex shrink-0 items-center justify-end gap-2">
-            <button type="button" onClick={onClear} className="min-h-10 px-2 text-sm font-bold underline decoration-2 underline-offset-4">{t('compare.clear')}</button>
+            <button type="button" onClick={onClear} className="min-h-11 px-2 text-sm font-bold underline decoration-2 underline-offset-4">{t('compare.clear')}</button>
             <button
               type="button"
               onClick={onView}
               disabled={tray.length < 2}
-              className="pop-sm press inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap bg-sunny px-4 py-2 font-display font-bold disabled:cursor-not-allowed disabled:opacity-50"
+              className="pop-sm press inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap bg-sunny px-4 py-2 font-display font-bold disabled:cursor-not-allowed disabled:opacity-50"
             >
               <GitCompareArrows aria-hidden size={18} strokeWidth={2.5} /> {t('compare.view')}
             </button>
@@ -176,7 +176,7 @@ const ROWS = [
           <span className="flex items-start gap-1 font-bold">
             <Icon aria-hidden size={16} strokeWidth={2.75} className="mt-0.5 shrink-0" /> <span className="min-w-0">{tr.headline}</span>
           </span>
-          <span className="block text-xs text-ink/60">{t('compare.trendCell', { count: t.count('report', tr.lastTotal), prior: tr.priorTotal })}</span>
+          <span className="block text-xs text-ink/70">{t('compare.trendCell', { count: t.count('report', tr.lastTotal), prior: tr.priorTotal })}</span>
         </span>
       )
     },
@@ -257,7 +257,7 @@ function Head({ entry, onRemove }) {
       <Mascot mood={scored.mood} className="h-16 w-16 shrink-0" title={t('mascot.mood', { label: moodLabel(scored.mood, t) })} />
       <div className="min-w-0 flex-1 text-start">
         <p className="font-display text-lg font-extrabold leading-tight wrap-anywhere">{record.place.name}</p>
-        <p className="text-xs font-bold uppercase tracking-wide text-ink/60">{record.place.borough}</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-ink/70">{record.place.borough}</p>
         <p className="text-sm font-medium">{moodLabel(scored.mood, t)}</p>
       </div>
       <button type="button" onClick={() => onRemove(record.place.bbl)} aria-label={t('compare.remove', { name: record.place.name })} className="grid h-10 w-10 shrink-0 place-items-center self-start rounded-full border-2 border-ink bg-paper hover:bg-ink/10">
@@ -280,7 +280,7 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
         <h1 className="flex items-center gap-2 text-3xl font-extrabold sm:text-4xl">
           <GitCompareArrows aria-hidden size={32} strokeWidth={2.75} /> {t('compare.heading')}
         </h1>
-        <button type="button" onClick={onBack} className="flex min-h-10 items-center gap-1 px-1 text-sm font-bold underline decoration-2 underline-offset-4">
+        <button type="button" onClick={onBack} className="flex min-h-11 items-center gap-1 px-1 text-sm font-bold underline decoration-2 underline-offset-4">
           <ArrowLeft aria-hidden size={16} className="rtl:-scale-x-100" /> {t('compare.back')}
         </button>
       </div>
@@ -300,7 +300,7 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
               <caption className="sr-only">{t('compare.caption')}</caption>
               <thead>
                 <tr>
-                  <th scope="col" className="w-40 p-4 text-start align-bottom text-xs uppercase tracking-wide text-ink/55">{t('compare.building')}</th>
+                  <th scope="col" className="w-40 p-4 text-start align-bottom text-xs uppercase tracking-wide text-ink/70">{t('compare.building')}</th>
                   {entries.map((e) => (
                     <th key={e.record.place.bbl} scope="col" className="p-4 align-top font-normal">
                       <Head entry={e} onRemove={onRemove} />
@@ -329,7 +329,7 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
                 <dl className="mt-3 divide-y-2 divide-dashed divide-ink/15 text-sm">
                   {ROWS.map((row) => (
                     <div key={row.key} className="py-2">
-                      <dt className="text-xs font-bold uppercase tracking-wide text-ink/55">{t(`compare.row.${row.key}`)}</dt>
+                      <dt className="text-xs font-bold uppercase tracking-wide text-ink/70">{t(`compare.row.${row.key}`)}</dt>
                       <dd className="mt-0.5 wrap-anywhere">{row.cell(e, t)}</dd>
                     </div>
                   ))}
@@ -343,7 +343,7 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
 
       <div className="text-center">
         <Disclaimer />
-        <p className="mt-3 text-sm text-ink/60">{t('compare.footnote')}</p>
+        <p className="mt-3 text-sm text-ink/70">{t('compare.footnote')}</p>
       </div>
     </div>
   )

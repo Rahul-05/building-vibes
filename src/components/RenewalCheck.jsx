@@ -66,7 +66,7 @@ export default function RenewalCheck({ onClose, initial }) {
 
   return (
     <div ref={root} className="mx-auto w-full max-w-3xl scroll-mt-4 space-y-6 px-4 pb-16 sm:px-6">
-      <button type="button" onClick={onClose} className="flex min-h-10 items-center gap-1 px-1 text-sm font-bold underline decoration-2 underline-offset-4">
+      <button type="button" onClick={onClose} className="flex min-h-11 items-center gap-1 px-1 text-sm font-bold underline decoration-2 underline-offset-4">
         <ArrowLeft aria-hidden size={16} className="shrink-0 rtl:-scale-x-100" /> {t('renewal.back')}
       </button>
       {done ? (
@@ -108,7 +108,7 @@ function Question({ step, steps, answers, set, go }) {
           next()
         }}
       >
-        <p className="text-xs font-bold uppercase tracking-widest text-ink/60">{t('renewal.progress', { n: step + 1, total: steps.length })}</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-ink/70">{t('renewal.progress', { n: step + 1, total: steps.length })}</p>
         <div aria-hidden className="mt-2 flex gap-1.5">
           {steps.map((s, i) => (
             <span key={s} className={`h-2.5 flex-1 rounded-full border-2 border-ink ${i <= step ? 'bg-grape' : 'bg-paper'}`} />
@@ -134,23 +134,23 @@ function Question({ step, steps, answers, set, go }) {
               <div className="grid gap-4 sm:grid-cols-2">
                 {['current', 'next'].map((key) => (
                   <label key={key}>
-                    <span className="text-xs font-bold uppercase tracking-wide text-ink/60">{t(`renewal.amounts.${key}`)}</span>
+                    <span className="text-xs font-bold uppercase tracking-wide text-ink/70">{t(`renewal.amounts.${key}`)}</span>
                     <span className="mt-1 flex min-h-12 items-center rounded-xl border-2 border-ink bg-cream px-3" dir="ltr">
-                      <span aria-hidden className="font-bold text-ink/60">$</span>
+                      <span aria-hidden className="font-bold text-ink/70">$</span>
                       <input
                         inputMode="decimal"
                         value={answers[key]}
                         onChange={(e) => set(key, e.target.value)}
                         placeholder="0"
                         maxLength={12}
-                        className="ms-1 min-h-12 w-full min-w-0 bg-transparent text-lg font-medium placeholder:text-ink/40 focus:outline-none"
+                        className="ms-1 min-h-12 w-full min-w-0 bg-transparent text-lg font-medium placeholder:text-ink/70 focus:outline-none"
                       />
                     </span>
                   </label>
                 ))}
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wide text-ink/60">{t('renewal.amounts.bedrooms')}</p>
+                <p className="text-xs font-bold uppercase tracking-wide text-ink/70">{t('renewal.amounts.bedrooms')}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {BEDROOMS.map((b) => (
                     <label key={b} className={`pop-sm press flex min-h-11 cursor-pointer items-center gap-2 px-3 py-2 font-bold ${answers.bedrooms === b ? 'bg-sunny' : 'bg-paper'}`}>
@@ -266,7 +266,7 @@ function Outcome({ result, answers, onRestart, onEdit }) {
           {t('renewal.restart')}
         </button>
       </div>
-      <p className="renewal-in text-center text-sm text-ink/60">{t('renewal.sources')}</p>
+      <p className="renewal-in text-center text-sm text-ink/70">{t('renewal.sources')}</p>
     </>
   )
 }
@@ -352,7 +352,7 @@ function NextSteps({ result, answers }) {
           <ul className="mt-3 space-y-3">
             {RENEWAL_ROUTES.map((r) => (
               <li key={r.id}>
-                <a href={r.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1 font-bold underline decoration-2 underline-offset-4">
+                <a href={r.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 font-bold underline decoration-2 underline-offset-4">
                   {t(`renewal.route.${r.id}`)} <ExternalLink aria-hidden size={14} strokeWidth={2.5} className="shrink-0" />
                 </a>
                 <p className="text-sm text-ink/75">{t(`renewal.route.${r.id}.note`)}</p>

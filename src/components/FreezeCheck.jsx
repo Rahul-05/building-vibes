@@ -86,12 +86,12 @@ export default function FreezeCheck({ onClose, initial }) {
 
   return (
     <div ref={root} className="mx-auto w-full max-w-3xl scroll-mt-4 space-y-6 px-4 pb-16 sm:px-6">
-      <button type="button" onClick={onClose} className="flex min-h-10 items-center gap-1 px-1 text-sm font-bold underline decoration-2 underline-offset-4">
+      <button type="button" onClick={onClose} className="flex min-h-11 items-center gap-1 px-1 text-sm font-bold underline decoration-2 underline-offset-4">
         <ArrowLeft aria-hidden size={16} className="shrink-0 rtl:-scale-x-100" /> {t('freeze.back')}
       </button>
 
       {step === 0 && (
-        <section className="freeze-in pop relative bg-sky p-5 text-cream sm:p-7">
+        <section className="freeze-in pop relative bg-sky-deep p-5 text-cream sm:p-7">
           <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:text-start">
             <Mascot mood="happy" className="h-28 w-28 sm:h-36 sm:w-36" title={t('mascot.vibe')} />
             <div className="min-w-0">
@@ -117,7 +117,7 @@ export default function FreezeCheck({ onClose, initial }) {
       <Calculator />
       <Checklist />
       <Renewal />
-      <p className="freeze-in text-center text-sm text-ink/60">{t('freeze.sources')}</p>
+      <p className="freeze-in text-center text-sm text-ink/70">{t('freeze.sources')}</p>
       <p className="freeze-in text-center text-sm font-bold">{t('freeze.disclaimer')}</p>
     </div>
   )
@@ -138,7 +138,7 @@ function Question({ step, answers, set, go, onSkip }) {
         next()
       }}
     >
-      <p className="text-xs font-bold uppercase tracking-widest text-ink/60">{t('freeze.progress', { n: step + 1, total: STEPS.length })}</p>
+      <p className="text-xs font-bold uppercase tracking-widest text-ink/70">{t('freeze.progress', { n: step + 1, total: STEPS.length })}</p>
       <div aria-hidden className="mt-2 flex gap-1.5">
         {STEPS.map((s, i) => (
           <span key={s} className={`h-2.5 flex-1 rounded-full border-2 border-ink ${i <= step ? 'bg-sky' : 'bg-paper'}`} />
@@ -189,7 +189,7 @@ function Outcome({ result, onRestart, onEdit }) {
         <div className="flex items-start gap-3">
           <FlagDot level={level} size="mt-1.5 h-5 w-5" />
           <div className="min-w-0">
-            <h2 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">{t(`freeze.level.${level}`)}</h2>
+            <h1 className="text-h1 font-extrabold">{t(`freeze.level.${level}`)}</h1>
             <p className="mt-2 text-ink/80">{t(`freeze.blurb.${level}`)}</p>
           </div>
         </div>
@@ -271,8 +271,8 @@ function StatsStrip() {
           </div>
         ))}
       </div>
-      <p className="mt-4 text-sm text-ink/60">{t('freeze.stats.source')}</p>
-      <a href={FREEZE_ROUTES[1].href} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-10 items-center gap-1 text-sm font-bold underline decoration-2 underline-offset-4">
+      <p className="mt-4 text-sm text-ink/70">{t('freeze.stats.source')}</p>
+      <a href={FREEZE_ROUTES[1].href} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-bold underline decoration-2 underline-offset-4">
         {t('freeze.official')} <ExternalLink aria-hidden size={15} strokeWidth={2.5} />
       </a>
     </section>
@@ -292,30 +292,30 @@ function Calculator() {
       <p className="mt-2 text-ink/75">{t('freeze.calc.intro')}</p>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <label>
-          <span className="text-xs font-bold uppercase tracking-wide text-ink/60">{t('freeze.calc.now')}</span>
+          <span className="text-xs font-bold uppercase tracking-wide text-ink/70">{t('freeze.calc.now')}</span>
           <span className="mt-1 flex min-h-12 items-center rounded-xl border-2 border-ink bg-cream px-3" dir="ltr">
-            <span aria-hidden className="font-bold text-ink/60">$</span>
+            <span aria-hidden className="font-bold text-ink/70">$</span>
             <input
               inputMode="decimal"
               value={now}
               onChange={(e) => setNow(e.target.value)}
               placeholder="0"
               maxLength={12}
-              className="ms-1 min-h-12 w-full min-w-0 bg-transparent text-lg font-medium placeholder:text-ink/40 focus:outline-none"
+              className="ms-1 min-h-12 w-full min-w-0 bg-transparent text-lg font-medium placeholder:text-ink/70 focus:outline-none"
             />
           </span>
         </label>
         <label>
-          <span className="text-xs font-bold uppercase tracking-wide text-ink/60">{t('freeze.calc.frozen')}</span>
+          <span className="text-xs font-bold uppercase tracking-wide text-ink/70">{t('freeze.calc.frozen')}</span>
           <span className="mt-1 flex min-h-12 items-center rounded-xl border-2 border-ink bg-cream px-3" dir="ltr">
-            <span aria-hidden className="font-bold text-ink/60">$</span>
+            <span aria-hidden className="font-bold text-ink/70">$</span>
             <input
               inputMode="decimal"
               value={frozen}
               onChange={(e) => setFrozen(e.target.value)}
               placeholder="0"
               maxLength={12}
-              className="ms-1 min-h-12 w-full min-w-0 bg-transparent text-lg font-medium placeholder:text-ink/40 focus:outline-none"
+              className="ms-1 min-h-12 w-full min-w-0 bg-transparent text-lg font-medium placeholder:text-ink/70 focus:outline-none"
             />
           </span>
         </label>
@@ -333,7 +333,7 @@ function Calculator() {
         </div>
       )}
       {gap != null && gap <= 0 && <p className="mt-5 font-bold">{t('freeze.calc.noGap')}</p>}
-      <p className="mt-4 text-sm text-ink/60">
+      <p className="mt-4 text-sm text-ink/70">
         <span className="pill bg-sunny px-2 py-0.5 text-xs font-bold">{t('freeze.calc.estimate')}</span> {t('freeze.calc.context')}
       </p>
     </section>

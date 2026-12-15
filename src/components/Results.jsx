@@ -101,7 +101,7 @@ export default function Results({ record, compare, startWith, onFeeCheck }) {
                   onClick={() => compare.onToggle(record)}
                   disabled={!compare.pinned && compare.full}
                   aria-pressed={compare.pinned}
-                  className={`pop-sm press inline-flex min-h-10 items-center gap-1.5 px-3 py-1.5 text-start text-sm font-bold ${compare.pinned ? 'bg-sunny' : 'bg-paper'} disabled:cursor-not-allowed disabled:opacity-60`}
+                  className={`pop-sm press inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-start text-sm font-bold ${compare.pinned ? 'bg-sunny' : 'bg-paper'} disabled:cursor-not-allowed disabled:opacity-60`}
                 >
                   {compare.pinned ? <Check aria-hidden size={16} strokeWidth={3} className="shrink-0" /> : <GitCompareArrows aria-hidden size={16} strokeWidth={2.5} className="shrink-0" />}
                   {compare.pinned ? t('results.pinned') : compare.full ? t('results.trayFull', { max: 3 }) : t('results.compareThis')}
@@ -110,14 +110,14 @@ export default function Results({ record, compare, startWith, onFeeCheck }) {
               <button
                 type="button"
                 onClick={openListingCheck}
-                className="pop-sm press inline-flex min-h-10 items-center gap-1.5 bg-paper px-3 py-1.5 text-start text-sm font-bold"
+                className="pop-sm press inline-flex min-h-11 items-center gap-1.5 bg-paper px-3 py-1.5 text-start text-sm font-bold"
               >
                 <ClipboardList aria-hidden size={16} strokeWidth={2.5} className="shrink-0" /> {t('results.checkListing')}
               </button>
             </div>
           </div>
         </div>
-        <p className="relative mt-4 flex flex-wrap justify-center gap-x-2 text-xs text-ink/60 sm:justify-end">
+        <p className="relative mt-4 flex flex-wrap justify-center gap-x-2 text-xs text-ink/70 sm:justify-end">
           <span className="whitespace-nowrap">BBL {place.bbl}</span>
           {place.bin && <span className="whitespace-nowrap">· BIN {place.bin}</span>}
           <span className="whitespace-nowrap">· {t('results.checked', { date: t.date(record.fetchedAt) })}</span>
@@ -158,7 +158,7 @@ export default function Results({ record, compare, startWith, onFeeCheck }) {
 
       <div className="reveal text-center">
         <Disclaimer />
-        <p className="mt-3 text-sm text-ink/60">{t('results.sources')}</p>
+        <p className="mt-3 text-sm text-ink/70">{t('results.sources')}</p>
       </div>
 
       <AskFab mood={mood} />

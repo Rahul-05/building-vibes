@@ -28,7 +28,7 @@ function Section({ icon: Icon, title, subtitle, accent, data, isEmpty, emptyText
         </span>
         <div className="min-w-0">
           <h2 className="text-xl font-extrabold sm:text-2xl">{title}</h2>
-          <p className="text-sm text-ink/60">{subtitle}</p>
+          <p className="text-sm text-ink/70">{subtitle}</p>
         </div>
       </header>
       <div className="mt-5">{body}</div>
@@ -69,7 +69,7 @@ export function ViolationsSection({ data }) {
               </span>
             ))}
           </div>
-          <p className="mt-3 text-sm text-ink/60">{t('viol.issued', { count: t.count('violation', data.recentTotal) })}</p>
+          <p className="mt-3 text-sm text-ink/70">{t('viol.issued', { count: t.count('violation', data.recentTotal) })}</p>
 
           <h3 className="mt-5 font-display text-lg font-bold">{t('viol.telling')}</h3>
           <ul className="mt-2 divide-y-2 divide-dashed divide-ink/15">
@@ -83,7 +83,7 @@ export function ViolationsSection({ data }) {
                     <span lang="en">{v.text}</span>
                     {v.count > 1 && <span className="pill bg-ink px-2 py-0.5 text-xs font-bold text-cream">×{t.num(v.count)}</span>}
                   </p>
-                  <p className="text-sm text-ink/55">
+                  <p className="text-sm text-ink/70">
                     {v.count > 1 ? t('viol.latest', { date: t.date(v.date) }) : t.date(v.date)}
                     {v.units.size === 1 && ` · ${t('viol.apt', { unit: [...v.units][0] })}`}
                     {v.units.size > 1 && ` · ${t.count('apartment', v.units.size)}`}
@@ -93,7 +93,7 @@ export function ViolationsSection({ data }) {
             ))}
           </ul>
           {items.length > 5 && (
-            <button type="button" onClick={() => setShowAll((s) => !s)} className="mt-1 min-h-10 text-sm font-bold underline decoration-2 underline-offset-4">
+            <button type="button" onClick={() => setShowAll((s) => !s)} className="mt-1 min-h-11 text-sm font-bold underline decoration-2 underline-offset-4">
               {showAll ? t('viol.showFewer') : t('viol.showMore', { more: Math.min(items.length, 20) - 5 })}
             </button>
           )}
@@ -133,7 +133,7 @@ export function ComplaintsSection({ data }) {
                   <div className="mt-1 h-3 overflow-hidden rounded-full border-2 border-ink bg-ink/5">
                     <div className="bar h-full rounded-full bg-sky" style={{ width: `${Math.max(6, (c.count / max) * 100)}%` }} />
                   </div>
-                  <p className="mt-0.5 text-xs text-ink/50">{t('complaints.latest', { date: t.date(c.lastDate) })}</p>
+                  <p className="mt-0.5 text-xs text-ink/70">{t('complaints.latest', { date: t.date(c.lastDate) })}</p>
                 </li>
               ))}
             </ul>
@@ -141,7 +141,7 @@ export function ComplaintsSection({ data }) {
             <p className="rounded-2xl bg-mint/25 p-4 font-medium">{t('complaints.noInside')}</p>
           )}
           {otherTotal > 0 && (
-            <p className="mt-4 text-sm text-ink/60">{t('complaints.street', { count: t.count('streetComplaint', otherTotal) })}</p>
+            <p className="mt-4 text-sm text-ink/70">{t('complaints.street', { count: t.count('streetComplaint', otherTotal) })}</p>
           )}
         </>
       )}
@@ -164,13 +164,13 @@ export function DobSection({ data }) {
     >
       {data && !data.error && (
         <>
-          <p className="text-sm text-ink/60">{t('dob.summary', { count: t.count('complaint', data.total), active: data.active })}</p>
+          <p className="text-sm text-ink/70">{t('dob.summary', { count: t.count('complaint', data.total), active: data.active })}</p>
           <ul className="mt-2 divide-y-2 divide-dashed divide-ink/15">
             {items.slice(0, 6).map((c) => (
               <li key={c.id} className="flex items-start justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <p lang="en" className="font-medium">{c.label}</p>
-                  <p className="text-sm text-ink/55">{t.date(c.date)}</p>
+                  <p className="text-sm text-ink/70">{t.date(c.date)}</p>
                 </div>
                 <span className={`pill border-2 border-ink px-2.5 py-0.5 text-xs font-bold ${c.status === 'Active' ? 'bg-sunny' : 'bg-ink/5'}`}>
                   {t(`status.${c.status}`)}
@@ -205,7 +205,7 @@ export function EvictionsSection({ data }) {
               <span key={y} className="pop-sm whitespace-nowrap bg-lilac px-3 py-1 text-sm font-bold">{y}: {t.num(n)}</span>
             ))}
           </div>
-          <p className="mt-3 text-xs text-ink/50">{t('evictions.note')}</p>
+          <p className="mt-3 text-xs text-ink/70">{t('evictions.note')}</p>
         </>
       )}
     </Section>
@@ -261,7 +261,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
                 {lead.closed ? ` ${t('health.lead.closed', { n: lead.closed })}` : ''}
               </p>
             )}
-            <p className="mt-2 text-xs text-ink/55">{t('health.lead.caveat')}</p>
+            <p className="mt-2 text-xs text-ink/70">{t('health.lead.caveat')}</p>
           </div>
         )}
 
@@ -291,7 +291,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
             ) : (
               <p className="mt-2 rounded-2xl bg-mint/25 p-4 font-medium">{t('health.heat.none')}</p>
             )}
-            <p className="mt-2 text-xs text-ink/55">{t('health.heat.caveat')}</p>
+            <p className="mt-2 text-xs text-ink/70">{t('health.heat.caveat')}</p>
           </div>
         )}
 
@@ -322,7 +322,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
                 </li>
               )}
             </ul>
-            <p className="mt-2 text-xs text-ink/55">{t('health.city.caveat')}</p>
+            <p className="mt-2 text-xs text-ink/70">{t('health.city.caveat')}</p>
           </div>
         )}
       </div>

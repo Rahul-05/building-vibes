@@ -69,7 +69,7 @@ export default function LanguagePicker() {
       >
         <span className="min-w-0 flex-1">
           <span lang={e.code} dir="auto" className="block font-bold leading-tight">{e.native}</span>
-          {e.hint && <span className="block text-xs leading-tight text-ink/60">{e.hint}</span>}
+          {e.hint && <span className="block text-xs leading-tight text-ink/70">{e.hint}</span>}
         </span>
         {e.code === language && <Check aria-hidden size={18} strokeWidth={3} className="shrink-0" />}
         {loading === e.code && <span aria-hidden className="h-3 w-3 shrink-0 animate-pulse rounded-full border-2 border-ink bg-bubblegum" />}
@@ -86,7 +86,7 @@ export default function LanguagePicker() {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={`${t('lang.button')}: ${current.native}`}
-        className="pop-sm press flex min-h-10 max-w-full min-w-0 items-center gap-1.5 bg-paper px-2.5 py-1.5 text-sm font-bold"
+        className="pop-sm press flex min-h-11 max-w-full min-w-0 items-center gap-1.5 bg-paper px-2.5 py-1.5 text-sm font-bold"
       >
         <Languages aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
         <span lang={current.code} className="min-w-0 max-w-[10rem] truncate">{current.native}</span>
@@ -111,25 +111,25 @@ export default function LanguagePicker() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('lang.search')}
               autoComplete="off"
-              className="min-h-11 min-w-0 flex-1 bg-transparent font-medium placeholder:text-ink/40 focus:outline-none"
+              className="min-h-11 min-w-0 flex-1 bg-transparent font-medium placeholder:text-ink/70 focus:outline-none"
             />
           </label>
           <div className="mt-2 max-h-[min(60dvh,26rem)] overflow-y-auto overscroll-contain">
             {popular.length > 0 && (
               <>
-                <p className="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-wide text-ink/55">{t('lang.popular')}</p>
+                <p className="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-wide text-ink/70">{t('lang.popular')}</p>
                 <ul>{popular.map((e) => <Row key={e.code} e={e} />)}</ul>
               </>
             )}
             {others.length > 0 && (
               <>
-                <p className="mt-1 border-t-2 border-dashed border-ink/15 px-3 pb-1 pt-3 text-xs font-bold uppercase tracking-wide text-ink/55">{t('lang.all')}</p>
+                <p className="mt-1 border-t-2 border-dashed border-ink/15 px-3 pb-1 pt-3 text-xs font-bold uppercase tracking-wide text-ink/70">{t('lang.all')}</p>
                 <ul>{others.map((e) => <Row key={e.code} e={e} />)}</ul>
               </>
             )}
             {!matches.length && <p className="px-3 py-4 text-sm font-medium text-ink/70">{t('lang.none', { query: query.trim() })}</p>}
           </div>
-          <p className="mt-2 border-t-2 border-dashed border-ink/15 px-1 pt-2 text-xs text-ink/60">{t('lang.more')}</p>
+          <p className="mt-2 border-t-2 border-dashed border-ink/15 px-1 pt-2 text-xs text-ink/70">{t('lang.more')}</p>
         </div>
       )}
     </div>

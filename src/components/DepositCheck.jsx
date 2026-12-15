@@ -58,7 +58,7 @@ export default function DepositCheck({ onClose, initial }) {
 
   return (
     <div ref={root} className="mx-auto w-full max-w-3xl scroll-mt-4 space-y-6 px-4 pb-16 sm:px-6">
-      <button type="button" onClick={onClose} className="flex min-h-10 items-center gap-1 px-1 text-sm font-bold underline decoration-2 underline-offset-4">
+      <button type="button" onClick={onClose} className="flex min-h-11 items-center gap-1 px-1 text-sm font-bold underline decoration-2 underline-offset-4">
         <ArrowLeft aria-hidden size={16} className="shrink-0 rtl:-scale-x-100" /> {t('deposit.back')}
       </button>
       {done ? (
@@ -74,16 +74,16 @@ function AmountField({ labelKey, value, onChange }) {
   const t = useT()
   return (
     <label>
-      <span className="text-xs font-bold uppercase tracking-wide text-ink/60">{t(labelKey)}</span>
+      <span className="text-xs font-bold uppercase tracking-wide text-ink/70">{t(labelKey)}</span>
       <span className="mt-1 flex min-h-12 items-center rounded-xl border-2 border-ink bg-cream px-3" dir="ltr">
-        <span aria-hidden className="font-bold text-ink/60">$</span>
+        <span aria-hidden className="font-bold text-ink/70">$</span>
         <input
           inputMode="decimal"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder="0"
           maxLength={12}
-          className="ms-1 min-h-12 w-full min-w-0 bg-transparent text-lg font-medium placeholder:text-ink/40 focus:outline-none"
+          className="ms-1 min-h-12 w-full min-w-0 bg-transparent text-lg font-medium placeholder:text-ink/70 focus:outline-none"
         />
       </span>
     </label>
@@ -103,7 +103,7 @@ function Question({ step, steps, answers, set, go }) {
   return (
     <>
       {step === 0 && (
-        <section className="deposit-in pop relative bg-mint p-5 sm:p-7">
+        <section className="deposit-in pop relative bg-tangerine/30 p-5 sm:p-7">
           <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:text-start">
             <Mascot mood="happy" className="h-28 w-28 sm:h-36 sm:w-36" title={t('mascot.vibe')} />
             <div className="min-w-0">
@@ -122,7 +122,7 @@ function Question({ step, steps, answers, set, go }) {
           next()
         }}
       >
-        <p className="text-xs font-bold uppercase tracking-widest text-ink/60">{t('deposit.progress', { n: step + 1, total: steps.length })}</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-ink/70">{t('deposit.progress', { n: step + 1, total: steps.length })}</p>
         <div aria-hidden className="mt-2 flex gap-1.5">
           {steps.map((s, i) => (
             <span key={s} className={`h-2.5 flex-1 rounded-full border-2 border-ink ${i <= step ? 'bg-leaf' : 'bg-paper'}`} />
@@ -280,7 +280,7 @@ function Outcome({ result, answers, onRestart, onEdit }) {
           {t('deposit.restart')}
         </button>
       </div>
-      <p className="deposit-in text-center text-sm text-ink/60">{t('deposit.sources')}</p>
+      <p className="deposit-in text-center text-sm text-ink/70">{t('deposit.sources')}</p>
     </>
   )
 }
@@ -356,7 +356,7 @@ function NextSteps({ result, answers }) {
           <ul className="mt-3 space-y-3">
             {DEPOSIT_ROUTES.map((r) => (
               <li key={r.id}>
-                <a href={r.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1 font-bold underline decoration-2 underline-offset-4">
+                <a href={r.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 font-bold underline decoration-2 underline-offset-4">
                   {t(`deposit.route.${r.id}`)} <ExternalLink aria-hidden size={14} strokeWidth={2.5} className="shrink-0" />
                 </a>
                 <p className="text-sm text-ink/75">{t(`deposit.route.${r.id}.note`)}</p>

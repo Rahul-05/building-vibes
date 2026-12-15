@@ -65,7 +65,7 @@ export default function FeeCheck({ onClose, initial }) {
 
   return (
     <div ref={root} className="mx-auto w-full max-w-3xl scroll-mt-4 space-y-6 px-4 pb-16 sm:px-6">
-      <button type="button" onClick={onClose} className="flex min-h-10 items-center gap-1 px-1 text-sm font-bold underline decoration-2 underline-offset-4">
+      <button type="button" onClick={onClose} className="flex min-h-11 items-center gap-1 px-1 text-sm font-bold underline decoration-2 underline-offset-4">
         <ArrowLeft aria-hidden size={16} className="shrink-0 rtl:-scale-x-100" /> {t('fare.back')}
       </button>
       {done ? <Outcome result={result} onRestart={restart} onEdit={() => go(0)} /> : <Question step={step} answers={answers} set={set} go={go} />}
@@ -105,7 +105,7 @@ function Question({ step, answers, set, go }) {
           next()
         }}
       >
-        <p className="text-xs font-bold uppercase tracking-widest text-ink/60">{t('fare.progress', { n: step + 1, total: STEPS.length })}</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-ink/70">{t('fare.progress', { n: step + 1, total: STEPS.length })}</p>
         <div aria-hidden className="mt-2 flex gap-1.5">
           {STEPS.map((s, i) => (
             <span key={s} className={`h-2.5 flex-1 rounded-full border-2 border-ink ${i <= step ? 'bg-bubblegum' : 'bg-paper'}`} />
@@ -132,27 +132,27 @@ function Question({ step, answers, set, go }) {
               {charges.map((c, i) => (
                 <div key={i} className="pop-sm grid grid-cols-[1fr_auto] gap-2 bg-cream p-3 sm:grid-cols-[1fr_9rem_auto]">
                   <label className="col-span-2 sm:col-span-1">
-                    <span className="text-xs font-bold uppercase tracking-wide text-ink/60">{t('fare.charges.label')}</span>
+                    <span className="text-xs font-bold uppercase tracking-wide text-ink/70">{t('fare.charges.label')}</span>
                     <input
                       dir="auto"
                       value={c.label}
                       onChange={(e) => setCharge(i, 'label', e.target.value)}
                       placeholder={t('fare.charges.labelPlaceholder')}
                       maxLength={80}
-                      className="mt-1 block min-h-12 w-full rounded-xl border-2 border-ink bg-paper px-3 font-medium placeholder:text-ink/40 focus:outline-none"
+                      className="mt-1 block min-h-12 w-full rounded-xl border-2 border-ink bg-paper px-3 font-medium placeholder:text-ink/70 focus:outline-none"
                     />
                   </label>
                   <label>
-                    <span className="text-xs font-bold uppercase tracking-wide text-ink/60">{t('fare.charges.amount')}</span>
+                    <span className="text-xs font-bold uppercase tracking-wide text-ink/70">{t('fare.charges.amount')}</span>
                     <span className="mt-1 flex min-h-12 items-center rounded-xl border-2 border-ink bg-paper px-3" dir="ltr">
-                      <span aria-hidden className="font-bold text-ink/60">$</span>
+                      <span aria-hidden className="font-bold text-ink/70">$</span>
                       <input
                         inputMode="decimal"
                         value={c.amount}
                         onChange={(e) => setCharge(i, 'amount', e.target.value)}
                         placeholder="0"
                         maxLength={12}
-                        className="ms-1 w-full min-w-0 bg-transparent font-medium placeholder:text-ink/40 focus:outline-none"
+                        className="ms-1 w-full min-w-0 bg-transparent font-medium placeholder:text-ink/70 focus:outline-none"
                       />
                     </span>
                   </label>
@@ -167,7 +167,7 @@ function Question({ step, answers, set, go }) {
                 </div>
               ))}
               {charges.length < 8 && (
-                <button type="button" onClick={() => set('charges', [...charges, { label: '', amount: '' }])} className="flex min-h-10 items-center gap-1 font-bold underline decoration-2 underline-offset-4">
+                <button type="button" onClick={() => set('charges', [...charges, { label: '', amount: '' }])} className="flex min-h-11 items-center gap-1 font-bold underline decoration-2 underline-offset-4">
                   <Plus aria-hidden size={16} strokeWidth={2.75} /> {t('fare.charges.add')}
                 </button>
               )}
@@ -178,14 +178,14 @@ function Question({ step, answers, set, go }) {
             <label className="mt-5 block">
               <span className="sr-only">{t('fare.q.rent')}</span>
               <span className="pop-sm flex min-h-12 max-w-xs items-center bg-paper px-4" dir="ltr">
-                <span aria-hidden className="font-bold text-ink/60">$</span>
+                <span aria-hidden className="font-bold text-ink/70">$</span>
                 <input
                   inputMode="decimal"
                   value={answers.rent}
                   onChange={(e) => set('rent', e.target.value)}
                   placeholder={t('fare.rentPlaceholder')}
                   maxLength={12}
-                  className="ms-1 min-h-12 w-full min-w-0 bg-transparent text-lg font-medium placeholder:text-ink/40 focus:outline-none"
+                  className="ms-1 min-h-12 w-full min-w-0 bg-transparent text-lg font-medium placeholder:text-ink/70 focus:outline-none"
                 />
               </span>
             </label>
@@ -267,12 +267,12 @@ function Outcome({ result, onRestart, onEdit }) {
             {charges.map((c, i) => (
               <li key={i} className="pop-sm grid overflow-hidden bg-paper sm:grid-cols-2">
                 <div className="border-b-2 border-dashed border-ink/20 p-4 sm:border-b-0 sm:border-e-2">
-                  <p className="text-xs font-bold uppercase tracking-wide text-ink/55">{t('fare.charges.youTyped')}</p>
+                  <p className="text-xs font-bold uppercase tracking-wide text-ink/70">{t('fare.charges.youTyped')}</p>
                   <p className="badge-row mt-1 font-display text-lg font-bold leading-snug">
                     <span className="wrap-anywhere" dir="auto">{c.label || t('fare.charges.unnamed')}</span>
                     {c.amount != null && <span className="pill bg-ink/10 px-2 py-0.5 text-sm" dir="ltr">{money(t, c.amount)}</span>}
                   </p>
-                  <p className="mt-1 text-sm text-ink/60">{t(`fare.kind.${c.kind}`)}</p>
+                  <p className="mt-1 text-sm text-ink/70">{t(`fare.kind.${c.kind}`)}</p>
                 </div>
                 <div className={`p-4 ${FLAG_STYLES[STATUS_LEVEL[c.status]].soft}`}>
                   <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-ink/70">
@@ -300,7 +300,7 @@ function Outcome({ result, onRestart, onEdit }) {
       </div>
       <div className="text-center">
         <FareDisclaimer />
-        <p className="mt-3 text-sm text-ink/60">{t('fare.sources')}</p>
+        <p className="mt-3 text-sm text-ink/70">{t('fare.sources')}</p>
       </div>
     </>
   )
@@ -435,7 +435,7 @@ function NextSteps({ result }) {
           <ul className="mt-3 space-y-3">
             {ROUTES.map((r) => (
               <li key={r.id}>
-                <a href={r.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1 font-bold underline decoration-2 underline-offset-4">
+                <a href={r.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 font-bold underline decoration-2 underline-offset-4">
                   {t(`fare.route.${r.id}`)} <ExternalLink aria-hidden size={14} strokeWidth={2.5} className="shrink-0" />
                 </a>
                 <p className="text-sm text-ink/75">{t(`fare.route.${r.id}.note`)}</p>

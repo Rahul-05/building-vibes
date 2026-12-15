@@ -1,0 +1,137 @@
+# NYC Rent Hub — Design System
+
+This project's own system, written from zero for this problem, audience, and
+place. It is not a template for other projects, and no other project's look is
+a template for this one.
+
+## Who it serves
+
+New York renters, many reading on a cheap phone, many in a second language,
+often mid-decision: about to sign, being charged a fee, facing a renewal, or
+waiting on a deposit. The design must feel **civic, trustworthy, and warm** —
+a public service with a friendly face, not a startup landing page and not a
+government form. Phone-first at 360px; laptop is secondary.
+
+Hard rules that shape everything:
+
+- **No face on the logo, ever.** The brand mark is a house with lit windows.
+  The mascot (Vibe) stays, shrunk and repositioned as needed, never killed.
+- **No login, nothing stored about the visitor.** The only exceptions, stated
+  in copy: the language preference, a URL the visitor copies (it contains the
+  building/tool they checked), and a public-record AI summary cache.
+- **Pattern language, never verdicts.** Flags are pattern matches in public
+  records, not judgments. No safe/unsafe/avoid/good/bad-building words in any
+  language, UI or AI. Disclaimers stay visible next to any summary.
+- **Multilingual by default.** 41 languages, RTL included. Logical properties
+  (`ms-/me-/ps-/pe-/start-/end-`) everywhere; no physical left/right in new
+  code. Layouts must survive long translations at 360px.
+- **Showcase, don't gate.** Every tool is visible and directly tappable from
+  the landing atlas, grouped by renter journey. Long pages collapse behind
+  honest headers (count + severity + caveat), never behind mystery meat.
+
+## Color: one meaning each
+
+Palette hexes are fixed; roles are binding. A color outside its role is a bug.
+Tokens live in `src/index.css` (`@theme`).
+
+| Token | Hex | Role |
+|---|---|---|
+| ink | `#1d1a3a` | text, borders, shadows |
+| cream | `#fff6e9` | page background |
+| paper | `#fffdf8` | card background |
+| sunny | `#ffd23f` | primary action / active state ONLY |
+| tomato | `#ff4d5e` | red-flag severity ONLY (dot, border, `tomato/15` tint) |
+| tangerine | `#ff8a3d` | yellow-flag severity accent; Deposit identity tint |
+| leaf | `#1fa971` | green-flag severity accent (dot/border) |
+| mint | `#6ee7b7` | Freeze identity + green tint |
+| sky | `#4d7cfe` | links, focus ring, info — never a text-bearing surface |
+| sky-deep | `#3556d4` | text-bearing blue (cream text on it: 5.71:1) |
+| grape / lilac | `#9b6bff` / `#e9defe` | Renewal identity (lilac bg, ink text) |
+| bubblegum | `#ff5ca8` | Story / Ask identity accent |
+
+Tool identity (icon tile + entry tint, ink text always): Story bubblegum,
+Broker fee sunny, Freeze mint, Renewal lilac, Deposit `tangerine/30`.
+Severity colors are never tool identity; sunny never means "yellow flag"
+(flag tiles use a tangerine dot + label text, not a sunny fill).
+
+### Contrast floors (hard)
+
+- Body/metadata text ≥ 4.5:1; large display (≥24px bold) ≥ 3:1.
+- Muted text: `text-ink/70` minimum below 18px (≈6:1 on cream).
+  `ink/50–60` is banned for text (decorative only). Placeholder `ink/70`.
+  Dates, sources, and caveats are metadata — they get the floor, not less.
+- Text on color: ink on sunny/mint/lilac/tangerine-tint/bubblegum; cream only
+  on ink or sky-deep (verified). No cream body text on tomato, sky,
+  bubblegum, grape, or leaf.
+- Severity is never color-only: dot + text label ("Red flags · 3") always.
+
+## Type
+
+Bricolage Grotesque for display, DM Sans for body. Tokens in `index.css`:
+display 40/1.05, h1 32/1.1, h2 22/1.2, h3 18/1.3, body 17/1.55,
+body-sm 15/1.5 (card bodies), meta 13/1.45 (floor for dates/sources/labels),
+micro 12 (uppercase eyebrows only, ink/70+). Nothing below 12px anywhere.
+All section headings are the h2 token; checker outcomes are h1 in all four
+checkers. One name per tool everywhere (tab, card, h1, atlas):
+Broker fee check / Freeze my rent / Renewal check / Deposit check.
+
+## Space, radius, surfaces
+
+4pt spacing scale only: 4/8/12/16/24/32/48. Page padding 16px on mobile;
+24 between groups, 12 within a group (proximity is grouping). Card padding
+20 mobile / 24 sm; inner rows 12–16. Max nested inset 48px per side.
+
+Radius: hero 24, card 20, inner/row/input 14, chip/pill full, badge 8.
+
+Surfaces replace the old one-size `.pop` (kept as a legacy alias during
+migration, deleted when its last use converts):
+
+- `.surface-hero` — radius 24, 3px ink border, 6px hard shadow. Landing hero,
+  results hero, checker outcome only. Max one per screen.
+- `.surface-card` — radius 20, 2.5px border, 3px shadow. Primary cards,
+  atlas/entry cards, flag summary.
+- `.surface-flat` — radius 14, 1.5px `ink/25` border, no shadow, paper bg.
+  Evidence rows, accordion bodies, deeper-record sub-cards, compare rows.
+  This is the evidence-layer flattening; brand loudness stays on
+  hero/landing/outcome.
+- `.btn-primary` sunny / `.btn-secondary` paper, same geometry, press
+  translate. `.chip` full radius, 2px border, no shadow.
+
+## Touch and motion
+
+Interactive minimum 44px tall; primary actions, checker choices, nav, and
+official-route rows 48px. Icon-only buttons 44×44 minimum.
+
+Motion budget: animate state change only (accordion expand 200ms, pin, tab,
+sticky-bar slide) plus the mascot's mood settle. No headline word-tumble, no
+below-fold reveal stagger. `prefers-reduced-motion` is respected everywhere,
+including smooth scroll becoming auto.
+
+## Information hierarchy
+
+Apple/Google discipline: answer first, evidence second, everything findable.
+
+- **Landing:** search above the fold at 360×640 (mascot small, inline, never
+  stacked above search), trust strip directly under search ("No login ·
+  Nothing stored on our servers · Public records, not advice" — body size,
+  not fine print), example + real demo building, language strip, then the
+  capability atlas grouped by journey (Before signing / Living there /
+  Renewal / Moving out / Crisis & help). Roadmap rows are muted, separate,
+  non-tappable, and never counted in headline numbers. Coverage claims are
+  honest ("building story in all languages; checkers in English first").
+- **Results:** hero with flag counts first, failed-sources warning as a
+  severity card (never a footnote), contents index (name + count + severity
+  dot), story display-capped to one paragraph, flags, actions, then evidence
+  accordions. Accordion headers carry icon, title, count, severity dot+label,
+  and the section's one-line caveat. Red sections default open; quiet sections
+  collapse to their header. Content stays in the DOM (find-in-page works,
+  print expands all). A slim sticky bar (address + counts + Compare + Ask +
+  disclaimer affordance) replaces the floating Ask button.
+- **Checkers:** one question at a time, progress shown, letters/scripts never
+  collapsed by default, official routes as full-width 48px rows.
+
+## Print
+
+Print hides chrome (header, capsule, tray, sticky bar), expands every
+accordion, uses flat borders with no shadows, and keeps address, date,
+sources, and disclaimer on the page.

@@ -60,7 +60,7 @@ export default function FlagSummary({ flags, counts, benchmark, basis }) {
         type="button"
         onClick={() => setShowRules((s) => !s)}
         aria-expanded={showRules}
-        className="mt-3 inline-flex min-h-10 items-center gap-1 text-sm font-bold underline decoration-2 underline-offset-4"
+        className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-bold underline decoration-2 underline-offset-4"
       >
         {t('flags.howWePick')}
         <ChevronDown aria-hidden size={16} className={`transition-transform ${showRules ? 'rotate-180' : ''}`} />

@@ -17,7 +17,7 @@ export function HowItCompares({ benchmark }) {
         <>
           <p className="mt-1 font-medium">{benchmark.lines.all}</p>
           <p className="mt-1 text-sm text-ink/75">{benchmark.lines.classC}</p>
-          <p className="mt-2 text-xs text-ink/55">{benchmark.basis}</p>
+          <p className="mt-2 text-xs text-ink/70">{benchmark.basis}</p>
         </>
       )}
     </div>
@@ -60,7 +60,7 @@ function Sparkline({ label, color, points }) {
           </g>
         ))}
       </svg>
-      <ol dir="ltr" className="mt-1 flex max-w-56 justify-between text-[11px] leading-tight text-ink/60">
+      <ol dir="ltr" className="mt-1 flex max-w-56 justify-between text-[11px] leading-tight text-ink/70">
         {points.map((p) => (
           <li key={p.year} className="text-center">
             <span className="block font-bold text-ink">{t.num(p.value)}</span>
@@ -107,7 +107,7 @@ export function TrendAndFixes({ trend, fixRate }) {
             {trend.sources.complaints && <Sparkline label={t('trend.complaintsLabel')} color="#ff8a3d" points={trend.years.map((y) => ({ ...y, value: y.complaints }))} />}
           </div>
           {!(trend.sources.violations && trend.sources.complaints) && (
-            <p className="mt-2 text-xs text-ink/55">{t('trend.oneSource', { source: t(trend.sources.violations ? 'source.complaintHistory' : 'source.violationHistory') })}</p>
+            <p className="mt-2 text-xs text-ink/70">{t('trend.oneSource', { source: t(trend.sources.violations ? 'source.complaintHistory' : 'source.violationHistory') })}</p>
           )}
         </div>
       )}
@@ -123,7 +123,7 @@ export function TrendAndFixes({ trend, fixRate }) {
               {fixRate.openOverYear > 0 && <span className="pop-sm bg-sunny px-3 py-1 font-bold">{t('fix.oldPill', { n: fixRate.openOverYear })}</span>}
             </div>
           )}
-          <p className="mt-3 text-xs text-ink/55">
+          <p className="mt-3 text-xs text-ink/70">
             {t('fix.note')}
             {fixRate.medianSampled && ` ${t('fix.sampled', { max: 5000 })}`}
           </p>
