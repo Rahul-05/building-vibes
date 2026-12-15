@@ -423,5 +423,13 @@
   "count.listing_other": "ကြော်ငြာစာရင်း {n} ခု",
   "count.redFlag_other": "အနီရောင်အလံ {n} ခု",
   "count.yellowFlag_other": "အဝါရောင်အလံ {n} ခု",
-  "count.greenFlag_other": "အစိမ်းရောင်အလံ {n} ခု"
+  "count.greenFlag_other": "အစိမ်းရောင်အလံ {n} ခု",
+  "menu.label": "ပင်မမီနူး",
+  "menu.story": "အဆောက်အအုံ",
+  "menu.fare": "ပွဲခ",
+  "menu.freeze": "အေးခဲ",
+  "menu.renewal": "သက်တမ်းတိုး",
+  "menu.deposit": "စပေါ်",
+  "atlas.selected": "အပေါ်တွင် လိပ်စာရွေးပါ",
+  "atlas.group.renewalMoving": "သက်တမ်းတိုးခြင်းနှင့် ထွက်ခွာခြင်း"
 }

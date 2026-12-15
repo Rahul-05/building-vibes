@@ -467,5 +467,13 @@
   "count.yellowFlag_one": "پرچم زرد با شماره {n}",
   "count.yellowFlag_other": "{n} پرچم زرد",
   "count.greenFlag_one": "پرچم سبز با شماره {n}",
-  "count.greenFlag_other": "{n} پرچم سبز"
+  "count.greenFlag_other": "{n} پرچم سبز",
+  "menu.label": "منوی اصلی",
+  "menu.story": "ساختمان",
+  "menu.fare": "کمیسیون",
+  "menu.freeze": "توقف اجاره",
+  "menu.renewal": "تمدید",
+  "menu.deposit": "ودیعه",
+  "atlas.selected": "نشانی بالا را انتخاب کنید",
+  "atlas.group.renewalMoving": "تمدید و خروج"
 }

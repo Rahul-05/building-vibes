@@ -438,5 +438,13 @@
   "count.buildingComplaint311_other": "{n} ankesa për ndërtesën në 311",
   "count.residentialEviction_one": "{n} dëbim banorësh",
   "count.residentialEviction_other": "{n} dëbime banorësh",
-  "count.eviction_one": "{n} dëbim"
+  "count.eviction_one": "{n} dëbim",
+  "menu.label": "Menuja kryesore",
+  "menu.story": "Ndërtesa",
+  "menu.fare": "Komisioni",
+  "menu.freeze": "Ngrirja",
+  "menu.renewal": "Rinovimi",
+  "menu.deposit": "Depozita",
+  "atlas.selected": "Zgjidhni një adresë më lart",
+  "atlas.group.renewalMoving": "Rinovimi dhe largimi"
 }

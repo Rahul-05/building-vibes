@@ -464,5 +464,13 @@
   "count.yellowFlag_one": "{n} ቢጫ ባንዲራ",
   "count.yellowFlag_other": "{n} ቢጫ ባንዲራዎች",
   "count.greenFlag_one": "{n} አረንጓዴ ባንዲራ",
-  "count.greenFlag_other": "{n} አረንጓዴ ባንዲራዎች"
+  "count.greenFlag_other": "{n} አረንጓዴ ባንዲራዎች",
+  "menu.label": "ዋና ምናሌ",
+  "menu.story": "ሕንፃ",
+  "menu.fare": "የደላላ ክፍያ",
+  "menu.freeze": "ኪራይ ማቆም",
+  "menu.renewal": "እድሳት",
+  "menu.deposit": "ተቀማጭ",
+  "atlas.selected": "ከላይ አድራሻ ይምረጡ",
+  "atlas.group.renewalMoving": "እድሳት እና መውጣት"
 }

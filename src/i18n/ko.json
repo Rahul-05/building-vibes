@@ -437,5 +437,7 @@
   "menu.freeze": "임대료 동결",
   "menu.renewal": "갱신",
   "menu.deposit": "보증금",
+  "atlas.selected": "위에서 주소를 선택하세요",
+  "atlas.group.renewalMoving": "갱신과 퇴거",
   "menu.label": "메인 메뉴"
 }

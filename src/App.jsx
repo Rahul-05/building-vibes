@@ -25,7 +25,8 @@ import { buildUrl, currentUrl, parseUrlState } from './components/urlState.js'
 import { prefersReducedMotion } from './lib/motion.js'
 import { AVAILABLE, LANGUAGE_BY_CODE, NYC_POPULAR, useI18n, useT } from './i18n/index.jsx'
 
-const EXAMPLES = ['1520 Sedgwick Ave, Bronx', '1 Union Sq S, Manhattan', '2 Gold St, Manhattan']
+// Two examples plus the demo building chip (1520 Sedgwick) — chip soup buried the atlas.
+const EXAMPLES = ['1 Union Sq S, Manhattan', '2 Gold St, Manhattan']
 
 // Smooth scroll becomes auto under reduced motion, everywhere.
 const scrollTop = () => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
@@ -320,8 +321,8 @@ export default function App() {
     // dir and lang follow the chosen language; RTL layouts lean on logical (start/end) classes.
     <div dir={t.dir} lang={t.code} className="relative min-h-dvh" style={{ paddingBottom: `calc(var(--tray-space, 0px) + ${view.name === 'results' && !overlayOpen ? '5rem' : '0px'})` }}>
       <Backdrop />
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-2 sm:gap-3 sm:px-6 sm:py-4">
-        <button type="button" onClick={reset} className="pop-sm press flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap bg-paper px-3 py-1.5 font-display text-base font-extrabold sm:text-lg">
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-1.5 sm:gap-3 sm:px-6 sm:py-4">
+        <button type="button" onClick={reset} className="press flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[14px] border-2 border-ink bg-paper px-3 py-1.5 font-display text-base font-extrabold sm:text-lg">
           <BrandMark className="h-7 w-7" />
           {APP_NAME}
         </button>
@@ -336,7 +337,7 @@ export default function App() {
       </header>
 
       {/* Hub menu: the tools in one segmented capsule, active tool a sunny pill.
-          Icons always visible; labels short and single-line at 360px. */}
+          Icon above label on phones so labels wrap instead of truncating at 360px. */}
       <nav aria-label={t('menu.label')} className="no-print mx-auto w-full max-w-5xl px-2 pb-2 sm:px-6">
         <div role="tablist" aria-label={t('menu.label')} className="segmented">
           {tabs.map((tab, i) => {
@@ -356,8 +357,8 @@ export default function App() {
                 onKeyDown={(e) => onTabKeyDown(e, i)}
                 className={`segment ${tab.active ? 'segment-active' : ''}`}
               >
-                <Icon aria-hidden size={15} strokeWidth={2.5} className="shrink-0" />
-                <span className="min-w-0 truncate">{tab.label}</span>
+                <Icon aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+                <span className="min-w-0">{tab.label}</span>
               </button>
             )
           })}
@@ -407,6 +408,7 @@ export default function App() {
             onRenewal={openRenewal}
             onDeposit={openDeposit}
             onCompare={openCompare}
+            compareCount={tray.length}
             onMoreLanguages={() => { scrollTop(); setLangOpenRequest((n) => n + 1) }}
             onPickLanguage={pickLanguage}
             notice={notice}
@@ -439,7 +441,7 @@ export default function App() {
           <StateMessage
             mood="mixed"
             title={t('app.notFoundTitle')}
-            action={<div className="relative z-50 w-full max-w-xl"><AddressSearch onSearch={search} autoFocus /></div>}
+            action={<div className="relative z-50 w-full max-w-xl"><AddressSearch onSearch={search} /></div>}
           >
             {t('app.notFoundBody', { query: typeof view.query === 'string' ? view.query : view.query?.label || '' })}
           </StateMessage>
@@ -490,7 +492,7 @@ function TrustStrip() {
     { icon: FileText, label: t('trust.publicRecords') },
   ]
   return (
-    <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-body-sm font-bold">
+    <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-body-sm font-bold">
       {items.map(({ icon: Icon, label }) => (
         <li key={label} className="flex items-center gap-1.5">
           <Icon aria-hidden size={16} strokeWidth={2.5} className="shrink-0" /> {label}
@@ -506,7 +508,7 @@ function LanguageStrip({ onMoreLanguages, onPickLanguage }) {
   const t = useT()
   const { language, setLanguage } = useI18n()
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-2">
+    <div className="mt-3 flex flex-wrap items-center gap-2">
       <Languages aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
       {NYC_POPULAR.slice(0, 5).map((code) => {
         const lang = LANGUAGE_BY_CODE[code]
@@ -531,7 +533,7 @@ function LanguageStrip({ onMoreLanguages, onPickLanguage }) {
   )
 }
 
-function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCompare, onMoreLanguages, onPickLanguage, notice, pendingArm, onConsumePendingArm }) {
+function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCompare, compareCount = 0, onMoreLanguages, onPickLanguage, notice, pendingArm, onConsumePendingArm }) {
   const t = useT()
   const root = useRef(null)
   const searchRef = useRef(null)
@@ -539,7 +541,7 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCompa
   // the record on that section. (Replaces the old listing switch.)
   const [pending, setPending] = useState(pendingArm)
   useEffect(() => { if (pendingArm) onConsumePendingArm?.() }, [pendingArm])
-  const go = (input) => onSearch(input, pending ? { startWith: pending } : undefined)
+  const go = (input) => onSearch(input, ['check', 'questions', 'ask'].includes(pending) ? { startWith: pending } : undefined)
   const arm = (kind) => () => {
     setPending(kind)
     searchRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' })
@@ -557,9 +559,9 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCompa
   const words = headlineWords(t('landing.headline'))
 
   return (
-    <section ref={root} className="mx-auto w-full max-w-5xl px-4 pb-12 pt-2 sm:px-6 md:pt-8">
+    <section ref={root} className="mx-auto w-full max-w-5xl px-4 pb-12 pt-1 sm:px-6 md:pt-8">
       {notice && (
-        <p className="surface-card mb-4 flex items-start gap-3 border-tangerine bg-paper p-4 font-medium" role="alert">
+        <p className="surface-flat mb-4 flex items-start gap-3 border-tangerine p-4 font-medium" role="alert">
           {notice}
         </p>
       )}
@@ -568,7 +570,7 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCompa
           {/* Headline row: mascot small at the inline end on phones, never stacked
               above the search. Search stays above the fold at 360×640. */}
           <div className="flex items-start gap-3">
-            <h1 className="min-w-0 flex-1 text-display font-extrabold tracking-tight sm:text-6xl">
+            <h1 className="min-w-0 flex-1 text-h1 font-extrabold tracking-tight sm:text-6xl">
               {words.map(({ text, cls, spaced }, i) => (
                 <span key={i} className={`inline-block ${spaced ? 'me-[0.25em]' : cls ? 'mx-[0.08em]' : ''} ${cls ? `rounded-[0.4em] border-[3px] border-ink px-[0.2em] shadow-pop-sm ${cls} ${i % 2 ? 'rotate-2' : '-rotate-2'}` : ''}`}>
                   {text}
@@ -576,22 +578,22 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCompa
               ))}
             </h1>
             <div className="mascot-in shrink-0 md:hidden">
-              <Mascot mood="happy" className="h-24 w-24" title={t('mascot.happy')} />
+              <Mascot mood="happy" className="h-16 w-16" title={t('mascot.happy')} />
             </div>
           </div>
-          <p className="mt-3 max-w-lg text-body-sm text-ink/80 sm:text-body">
+          <p className="mt-2 max-w-lg text-body-sm text-ink/80 sm:text-body">
             {t('landing.intro')}
           </p>
-          <div ref={searchRef} className="relative z-50 mt-4">
-            <AddressSearch onSearch={go} autoFocus />
+          <div ref={searchRef} className="relative z-50 mt-3">
+            <AddressSearch onSearch={go} />
           </div>
           <TrustStrip />
           {pending && (
             <p className="mt-3 max-w-lg text-body-sm font-bold" aria-live="polite">
-              {pending === 'check' ? t('landing.listingNote') : t('landing.pickAddress')}
+              {pending === 'check' ? t('landing.listingNote') : pending === 'compare' ? t('landing.compareNote') : t('landing.pickAddress')}
             </p>
           )}
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="flex items-center gap-1 text-body-sm font-bold"><Sparkles aria-hidden size={16} /> {t('landing.try')}</span>
             {EXAMPLES.map((ex) => (
               <button key={ex} type="button" dir="ltr" onClick={() => go(ex)} className="chip press whitespace-nowrap font-medium hover:bg-sunny">
@@ -614,9 +616,11 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCompa
       </div>
 
       <Atlas
-        onRecord={arm(null)}
+        pending={pending}
+        compareCount={compareCount}
+        onRecord={arm('record')}
         onListing={arm('check')}
-        onCompare={onCompare}
+        onCompare={compareCount > 0 ? onCompare : arm('compare')}
         onQuestions={arm('questions')}
         onAsk={arm('ask')}
         onFeeCheck={onFeeCheck}

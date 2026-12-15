@@ -467,5 +467,13 @@
   "count.yellowFlag_one": "{n} ఎల్లో ఫ్లాగ్",
   "count.yellowFlag_other": "{n} ఎల్లో ఫ్లాగ్స్",
   "count.greenFlag_one": "{n} గ్రీన్ ఫ్లాగ్",
-  "count.greenFlag_other": "{n} గ్రీన్ ఫ్లాగ్స్"
+  "count.greenFlag_other": "{n} గ్రీన్ ఫ్లాగ్స్",
+  "menu.label": "ప్రధాన మెనూ",
+  "menu.story": "భవనం",
+  "menu.fare": "బ్రోకర్ ఫీజు",
+  "menu.freeze": "అద్దె స్థిరం",
+  "menu.renewal": "పునరుద్ధరణ",
+  "menu.deposit": "డిపాజిట్",
+  "atlas.selected": "పైన చిరునామా ఎంచుకోండి",
+  "atlas.group.renewalMoving": "పునరుద్ధరణ మరియు ఖాళీ చేయడం"
 }

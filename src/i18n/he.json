@@ -503,5 +503,13 @@
   "count.yellowFlag_other": "{n} דגלים צהובים",
   "count.greenFlag_one": "{n} דגל ירוק",
   "count.greenFlag_two": "{n} דגלים ירוקים",
-  "count.greenFlag_other": "{n} דגלים ירוקים"
+  "count.greenFlag_other": "{n} דגלים ירוקים",
+  "menu.label": "תפריט ראשי",
+  "menu.story": "בניין",
+  "menu.fare": "דמי תיווך",
+  "menu.freeze": "הקפאה",
+  "menu.renewal": "חידוש",
+  "menu.deposit": "פיקדון",
+  "atlas.selected": "בחרו כתובת למעלה",
+  "atlas.group.renewalMoving": "חידוש ועזיבה"
 }

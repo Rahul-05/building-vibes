@@ -436,5 +436,13 @@
   "count.buildingComplaint311_other": "{n} 311 ਨੂੰ ਇਮਾਰਤ ਦੀਆਂ ਸ਼ਿਕਾਇਤਾਂ",
   "count.residentialEviction_one": "{n} ਰਿਹਾਇਸ਼ੀ ਬੇਦਖਲੀ",
   "count.residentialEviction_other": "{n} ਰਿਹਾਇਸ਼ੀ ਬੇਦਖਲੀਆਂ",
-  "count.eviction_one": "{n} ਬੇਦਖਲੀ"
+  "count.eviction_one": "{n} ਬੇਦਖਲੀ",
+  "menu.label": "ਮੁੱਖ ਮੀਨੂ",
+  "menu.story": "ਇਮਾਰਤ",
+  "menu.fare": "ਦਲਾਲੀ",
+  "menu.freeze": "ਕਿਰਾਇਆ ਸਥਿਰ",
+  "menu.renewal": "ਨਵੀਨੀਕਰਨ",
+  "menu.deposit": "ਜਮ੍ਹਾਂ",
+  "atlas.selected": "ਉੱਪਰ ਪਤਾ ਚੁਣੋ",
+  "atlas.group.renewalMoving": "ਨਵੀਨੀਕਰਨ ਅਤੇ ਖਾਲੀ ਕਰਨਾ"
 }

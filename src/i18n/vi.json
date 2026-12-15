@@ -431,5 +431,13 @@
   "count.listing_other": "{n} tin đăng",
   "count.redFlag_other": "{n} dấu hiệu cảnh báo đỏ",
   "count.yellowFlag_other": "{n} dấu hiệu cảnh báo vàng",
-  "count.greenFlag_other": "{n} dấu hiệu tích cực"
+  "count.greenFlag_other": "{n} dấu hiệu tích cực",
+  "menu.label": "Menu chính",
+  "menu.story": "Tòa nhà",
+  "menu.fare": "Hoa hồng",
+  "menu.freeze": "Đóng băng",
+  "menu.renewal": "Gia hạn",
+  "menu.deposit": "Tiền cọc",
+  "atlas.selected": "Chọn địa chỉ ở trên",
+  "atlas.group.renewalMoving": "Gia hạn và rời đi"
 }

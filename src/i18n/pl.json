@@ -545,5 +545,7 @@
   "menu.freeze": "Zamrożenie",
   "menu.renewal": "Odnowienie",
   "menu.deposit": "Kaucja",
+  "atlas.selected": "Wybierz adres powyżej",
+  "atlas.group.renewalMoving": "Odnowienie i wyprowadzka",
   "menu.label": "Menu główne"
 }

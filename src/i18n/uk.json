@@ -539,5 +539,13 @@
   "count.greenFlag_one": "{n} сприятливий сигнал",
   "count.greenFlag_few": "{n} сприятливі сигнали",
   "count.greenFlag_many": "{n} сприятливих сигналів",
-  "count.greenFlag_other": "{n} сприятливого сигналу"
+  "count.greenFlag_other": "{n} сприятливого сигналу",
+  "menu.label": "Головне меню",
+  "menu.story": "Будівля",
+  "menu.fare": "Комісія",
+  "menu.freeze": "Заморозка",
+  "menu.renewal": "Продовження",
+  "menu.deposit": "Застава",
+  "atlas.selected": "Виберіть адресу вище",
+  "atlas.group.renewalMoving": "Продовження і виїзд"
 }

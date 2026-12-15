@@ -198,5 +198,13 @@
   "q.intro": "Generate dai segnali qui sopra. Falle ad alta voce e vedi cosa scopri.",
   "q.class-c": "HPD elenca qui violazioni aperte Class C (immediatamente pericolose). Quali riguardano questa unità e quando saranno risolte?",
   "q.class-b": "Ci sono diverse violazioni aperte Class C registrate. Qual è il piano e la tempistica per risolverle?",
-  "q.lead": "Alcune violazioni aperte menzionano la vernice al piombo. Questo appartamento è stato testato o trattato per il piombo e posso vedere i risultati?"
+  "q.lead": "Alcune violazioni aperte menzionano la vernice al piombo. Questo appartamento è stato testato o trattato per il piombo e posso vedere i risultati?",
+  "menu.label": "Menu principale",
+  "menu.story": "Edificio",
+  "menu.fare": "Commissione",
+  "menu.freeze": "Congelamento",
+  "menu.renewal": "Rinnovo",
+  "menu.deposit": "Deposito",
+  "atlas.selected": "Scegli un indirizzo sopra",
+  "atlas.group.renewalMoving": "Rinnovo e uscita"
 }

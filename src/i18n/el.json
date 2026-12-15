@@ -467,5 +467,13 @@
   "count.yellowFlag_one": "{n} κίτρινη σημαία",
   "count.yellowFlag_other": "{n} κίτρινες σημαίες",
   "count.greenFlag_one": "{n} πράσινη σημαία",
-  "count.greenFlag_other": "{n} πράσινες σημαίες"
+  "count.greenFlag_other": "{n} πράσινες σημαίες",
+  "menu.label": "Κύριο μενού",
+  "menu.story": "Κτίριο",
+  "menu.fare": "Μεσιτικά",
+  "menu.freeze": "Πάγωμα",
+  "menu.renewal": "Ανανέωση",
+  "menu.deposit": "Εγγύηση",
+  "atlas.selected": "Διαλέξτε διεύθυνση παραπάνω",
+  "atlas.group.renewalMoving": "Ανανέωση και αποχώρηση"
 }

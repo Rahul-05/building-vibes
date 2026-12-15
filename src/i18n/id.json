@@ -431,5 +431,13 @@
   "count.listing_other": "{n} daftar",
   "count.redFlag_other": "{n} bendera merah",
   "count.yellowFlag_other": "{n} bendera kuning",
-  "count.greenFlag_other": "{n} bendera hijau"
+  "count.greenFlag_other": "{n} bendera hijau",
+  "menu.label": "Menu utama",
+  "menu.story": "Gedung",
+  "menu.fare": "Komisi",
+  "menu.freeze": "Bekukan",
+  "menu.renewal": "Perpanjangan",
+  "menu.deposit": "Deposit",
+  "atlas.selected": "Pilih alamat di atas",
+  "atlas.group.renewalMoving": "Perpanjangan dan keluar"
 }

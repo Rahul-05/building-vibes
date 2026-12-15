@@ -503,5 +503,13 @@
   "count.yellowFlag_other": "{n} alertas amarelos",
   "count.greenFlag_one": "{n} sinal verde",
   "count.greenFlag_many": "{n} sinais verdes",
-  "count.greenFlag_other": "{n} sinais verdes"
+  "count.greenFlag_other": "{n} sinais verdes",
+  "menu.label": "Menu principal",
+  "menu.story": "Prédio",
+  "menu.fare": "Comissão",
+  "menu.freeze": "Congelar",
+  "menu.renewal": "Renovação",
+  "menu.deposit": "Depósito",
+  "atlas.selected": "Escolha um endereço acima",
+  "atlas.group.renewalMoving": "Renovação e saída"
 }

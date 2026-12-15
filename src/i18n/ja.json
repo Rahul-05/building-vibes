@@ -431,5 +431,13 @@
   "count.listing_other": "{n} 件の掲載",
   "count.redFlag_other": "{n} 件の赤信号",
   "count.yellowFlag_other": "{n} 件の黄色信号",
-  "count.greenFlag_other": "{n} 件の緑信号"
+  "count.greenFlag_other": "{n} 件の緑信号",
+  "menu.label": "メインメニュー",
+  "menu.story": "建物",
+  "menu.fare": "仲介手数料",
+  "menu.freeze": "家賃凍結",
+  "menu.renewal": "更新",
+  "menu.deposit": "敷金",
+  "atlas.selected": "上で住所を選んでください",
+  "atlas.group.renewalMoving": "更新と退去"
 }

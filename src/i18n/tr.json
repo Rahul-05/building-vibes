@@ -118,5 +118,13 @@
   "rules.4": "Haşere veya küfçe bahseden açık HPD ihlalleri: herhangi biri sarı bir işarettir.",
   "rules.5": "Son 2 yıldaki ısı veya sıcak su 311 şikayetleri: 10 veya daha fazlası ve her {red} daire için en az 1 tanesi kırmızıdır; 3 veya daha fazlası ve her {yellow} daire için en az 1 tanesi sarıdır; hiçbiri yeşildir.",
   "rules.6": "Son 2 yıldaki tesisat veya sızıntı 311 şikayetleri: 10 veya daha fazlası ve her {every} daire için en az 1 tanesi sarı bir işarettir.",
-  "rules.7": "Son 2 yıldaki asansör 311 şikayetleri: 5 veya daha fazlası sarı bir işarettir. Tek bir asansör bütün binaya hizmet ettiği için bu düz bir sayım olarak kalır."
+  "rules.7": "Son 2 yıldaki asansör 311 şikayetleri: 5 veya daha fazlası sarı bir işarettir. Tek bir asansör bütün binaya hizmet ettiği için bu düz bir sayım olarak kalır.",
+  "menu.label": "Ana menü",
+  "menu.story": "Bina",
+  "menu.fare": "Komisyon",
+  "menu.freeze": "Dondurma",
+  "menu.renewal": "Yenileme",
+  "menu.deposit": "Depozito",
+  "atlas.selected": "Yukarıdan bir adres seçin",
+  "atlas.group.renewalMoving": "Yenileme ve çıkış"
 }

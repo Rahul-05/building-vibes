@@ -467,5 +467,13 @@
   "count.yellowFlag_one": "{n} gelbe Flagge",
   "count.yellowFlag_other": "{n} gelbe Flaggen",
   "count.greenFlag_one": "{n} grüne Flagge",
-  "count.greenFlag_other": "{n} grüne Flaggen"
+  "count.greenFlag_other": "{n} grüne Flaggen",
+  "menu.label": "Hauptmenü",
+  "menu.story": "Gebäude",
+  "menu.fare": "Makler",
+  "menu.freeze": "Mietstopp",
+  "menu.renewal": "Erneuern",
+  "menu.deposit": "Kaution",
+  "atlas.selected": "Adresse oben wählen",
+  "atlas.group.renewalMoving": "Erneuerung und Auszug"
 }

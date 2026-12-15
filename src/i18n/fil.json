@@ -467,5 +467,13 @@
   "count.yellowFlag_one": "{n} dilaw na bandila",
   "count.yellowFlag_other": "{n} dilaw na bandila",
   "count.greenFlag_one": "{n} berdeng bandila",
-  "count.greenFlag_other": "{n} berdeng bandila"
+  "count.greenFlag_other": "{n} berdeng bandila",
+  "menu.label": "Pangunahing menu",
+  "menu.story": "Gusali",
+  "menu.fare": "Komisyon",
+  "menu.freeze": "Pag freeze",
+  "menu.renewal": "Renewal",
+  "menu.deposit": "Deposito",
+  "atlas.selected": "Pumili ng address sa itaas",
+  "atlas.group.renewalMoving": "Renewal at pag alis"
 }

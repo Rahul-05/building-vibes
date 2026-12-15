@@ -467,5 +467,13 @@
   "count.yellowFlag_one": "{n} યલો ફ્લેગ",
   "count.yellowFlag_other": "{n} યલો ફ્લેગ",
   "count.greenFlag_one": "{n} ગ્રીન ફ્લેગ",
-  "count.greenFlag_other": "{n} ગ્રીન ફ્લેગ"
+  "count.greenFlag_other": "{n} ગ્રીન ફ્લેગ",
+  "menu.label": "મુખ્ય મેનૂ",
+  "menu.story": "ઇમારત",
+  "menu.fare": "દલાલી",
+  "menu.freeze": "ભાડું સ્થિર",
+  "menu.renewal": "નવીકરણ",
+  "menu.deposit": "થાપણ",
+  "atlas.selected": "ઉપર સરનામું પસંદ કરો",
+  "atlas.group.renewalMoving": "નવીકરણ અને ખાલી કરવું"
 }

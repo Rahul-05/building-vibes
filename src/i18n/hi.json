@@ -467,5 +467,13 @@
   "count.yellowFlag_one": "{n} पीला झंडा",
   "count.yellowFlag_other": "{n} पीले झंडे",
   "count.greenFlag_one": "{n} हरा झंडा",
-  "count.greenFlag_other": "{n} हरे झंडे"
+  "count.greenFlag_other": "{n} हरे झंडे",
+  "menu.label": "मुख्य मेनू",
+  "menu.story": "इमारत",
+  "menu.fare": "दलाली",
+  "menu.freeze": "किराया स्थिर",
+  "menu.renewal": "नवीनीकरण",
+  "menu.deposit": "जमा",
+  "atlas.selected": "ऊपर पता चुनें",
+  "atlas.group.renewalMoving": "नवीनीकरण और खाली करना"
 }

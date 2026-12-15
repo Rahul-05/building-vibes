@@ -467,5 +467,13 @@
   "count.yellowFlag_one": "{n} ژیړ بیرغ",
   "count.yellowFlag_other": "{n} ژیړ بیرغونه",
   "count.greenFlag_one": "{n} شین بیرغ",
-  "count.greenFlag_other": "{n} شین بیرغونه"
+  "count.greenFlag_other": "{n} شین بیرغونه",
+  "menu.label": "اصلي مینو",
+  "menu.story": "ودانۍ",
+  "menu.fare": "کمیشن",
+  "menu.freeze": "کنګل",
+  "menu.renewal": "نوي کول",
+  "menu.deposit": "زیرمه",
+  "atlas.selected": "پورته پته وټاکئ",
+  "atlas.group.renewalMoving": "نوي کول او وتل"
 }

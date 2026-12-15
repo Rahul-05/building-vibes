@@ -86,7 +86,7 @@ export default function AddressSearch({
   return (
     <form onSubmit={submit} role="search" className="relative z-50 w-full">
       <label htmlFor={`${listId}-input`} className="sr-only">{t('search.label')}</label>
-      <div className={`surface-hero flex items-center gap-2 bg-paper ${compact ? 'p-1.5 ps-4' : 'p-2 ps-4 sm:p-2.5 sm:ps-5'}`}>
+      <div className={`surface-card focus-shell flex items-center gap-2 bg-paper ${compact ? 'p-1.5 ps-4' : 'p-2 ps-4 sm:p-2.5 sm:ps-5'}`}>
         <MapPin aria-hidden className="shrink-0 text-bubblegum" size={compact ? 20 : 26} strokeWidth={2.5} />
         <input
           id={`${listId}-input`}
@@ -110,7 +110,7 @@ export default function AddressSearch({
         <button
           type="submit"
           disabled={disabled}
-          className={`pop-sm press flex shrink-0 items-center gap-2 bg-ink font-display font-bold text-cream hover:bg-bubblegum hover:text-ink disabled:opacity-50 ${compact ? 'min-h-12 px-3 py-2 text-body-sm' : 'max-w-[9rem] px-3.5 py-3 text-center text-base leading-tight sm:max-w-none sm:whitespace-nowrap sm:px-6 sm:text-lg'}`}
+          className={`press flex shrink-0 items-center gap-2 rounded-[14px] border-[2.5px] border-ink bg-ink font-display font-bold text-cream shadow-pop-sm hover:bg-bubblegum hover:text-ink disabled:opacity-50 ${compact ? 'min-h-12 px-3 py-2 text-body-sm' : 'max-w-[9rem] px-3.5 py-3 text-center text-base leading-tight sm:max-w-none sm:whitespace-nowrap sm:px-6 sm:text-lg'}`}
         >
           <Search aria-hidden size={compact ? 16 : 20} strokeWidth={3} className="shrink-0" />
           <span className={compact ? 'sr-only sm:not-sr-only' : ''}>{submitLabel ?? t('search.submit')}</span>

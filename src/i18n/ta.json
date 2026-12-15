@@ -467,5 +467,13 @@
   "count.yellowFlag_one": "{n} மஞ்சள் கொடி",
   "count.yellowFlag_other": "{n} மஞ்சள் கொடிகள்",
   "count.greenFlag_one": "{n} பச்சை கொடி",
-  "count.greenFlag_other": "{n} பச்சை கொடிகள்"
+  "count.greenFlag_other": "{n} பச்சை கொடிகள்",
+  "menu.label": "முதன்மை மெனு",
+  "menu.story": "கட்டிடம்",
+  "menu.fare": "தரகு கட்டணம்",
+  "menu.freeze": "வாடகை முடக்கம்",
+  "menu.renewal": "புதுப்பித்தல்",
+  "menu.deposit": "வைப்பு",
+  "atlas.selected": "மேலே முகவரியைத் தேர்ந்தெடுக்கவும்",
+  "atlas.group.renewalMoving": "புதுப்பித்தலும் வெளியேறுதலும்"
 }

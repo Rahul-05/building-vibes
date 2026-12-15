@@ -467,5 +467,13 @@
   "count.yellowFlag_one": "{n} ಹಳದಿ ಧ್ವಜ",
   "count.yellowFlag_other": "{n} ಹಳದಿ ಧ್ವಜಗಳು",
   "count.greenFlag_one": "{n} ಹಸಿರು ಧ್ವಜ",
-  "count.greenFlag_other": "{n} ಹಸಿರು ಧ್ವಜಗಳು"
+  "count.greenFlag_other": "{n} ಹಸಿರು ಧ್ವಜಗಳು",
+  "menu.label": "ಮುಖ್ಯ ಮೆನು",
+  "menu.story": "ಕಟ್ಟಡ",
+  "menu.fare": "ದಲ್ಲಾಳಿ ಶುಲ್ಕ",
+  "menu.freeze": "ಬಾಡಿಗೆ ಸ್ಥಿರ",
+  "menu.renewal": "ನವೀಕರಣ",
+  "menu.deposit": "ಠೇವಣಿ",
+  "atlas.selected": "ಮೇಲೆ ವಿಳಾಸ ಆರಿಸಿ",
+  "atlas.group.renewalMoving": "ನವೀಕರಣ ಮತ್ತು ಖಾಲಿ ಮಾಡುವುದು"
 }

@@ -437,5 +437,13 @@
   "count.buildingComplaint311_other": "311 मा {n} भवन गुनासोहरू",
   "count.residentialEviction_one": "{n} आवासीय निष्कासन",
   "count.residentialEviction_other": "{n} आवासीय निष्कासनहरू",
-  "count.eviction_one": "{n} निष्कासन"
+  "count.eviction_one": "{n} निष्कासन",
+  "menu.label": "मुख्य मेनु",
+  "menu.story": "भवन",
+  "menu.fare": "दलाली",
+  "menu.freeze": "भाडा स्थिर",
+  "menu.renewal": "नवीकरण",
+  "menu.deposit": "धरौटी",
+  "atlas.selected": "माथि ठेगाना छान्नुहोस्",
+  "atlas.group.renewalMoving": "नवीकरण र छोड्ने"
 }

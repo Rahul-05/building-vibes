@@ -466,5 +466,13 @@
   "count.yellowFlag_one": "bendera ya manjano {n}",
   "count.yellowFlag_other": "bendera za manjano {n}",
   "count.greenFlag_one": "bendera ya kijani {n}",
-  "count.greenFlag_other": "bendera za kijani {n}"
+  "count.greenFlag_other": "bendera za kijani {n}",
+  "menu.label": "Menyu kuu",
+  "menu.story": "Jengo",
+  "menu.fare": "Kamisheni",
+  "menu.freeze": "Kugandisha",
+  "menu.renewal": "Kuhuisha",
+  "menu.deposit": "Amana",
+  "atlas.selected": "Chagua anwani hapo juu",
+  "atlas.group.renewalMoving": "Kuhuisha na kuondoka"
 }

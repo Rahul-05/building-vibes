@@ -509,5 +509,7 @@
   "menu.freeze": "Gel du loyer",
   "menu.renewal": "Renouvellement",
   "menu.deposit": "Dépôt",
+  "atlas.selected": "Choisissez une adresse en haut",
+  "atlas.group.renewalMoving": "Renouvellement et départ",
   "menu.label": "Menu principal"
 }

@@ -118,5 +118,13 @@
   "rules.4": "Zararkunandalar yoki mold tilga olingan ochiq HPD qoidabuzarliklari: har qanday biri sariq belgi.",
   "rules.5": "Oxirgi 2 yildagi isitish yoki issiq suv bo'yicha 311 shikoyatlari: 10 yoki undan ko'pi va har {red} ta kvartiraga kamida 1 tasi qizil; 3 yoki undan ko'pi va har {yellow} ta kvartiraga kamida 1 tasi sariq; yo'qligi yashil.",
   "rules.6": "Oxirgi 2 yildagi quvur yoki sizib chiqish bo'yicha 311 shikoyatlari: 10 yoki undan ko'pi va har {every} ta kvartiraga kamida 1 tasi sariq belgi.",
-  "rules.7": "Oxirgi 2 yildagi lift bo'yicha 311 shikoyatlari: 5 yoki undan ko'pi sariq belgi. Bitta lift butun binoga xizmat qilgani uchun bu oddiy son bo'lib qoladi."
+  "rules.7": "Oxirgi 2 yildagi lift bo'yicha 311 shikoyatlari: 5 yoki undan ko'pi sariq belgi. Bitta lift butun binoga xizmat qilgani uchun bu oddiy son bo'lib qoladi.",
+  "menu.label": "Asosiy menyu",
+  "menu.story": "Bino",
+  "menu.fare": "Komissiya",
+  "menu.freeze": "Muzlatish",
+  "menu.renewal": "Yangilash",
+  "menu.deposit": "Depozit",
+  "atlas.selected": "Yuqoridan manzil tanlang",
+  "atlas.group.renewalMoving": "Yangilash va chiqish"
 }

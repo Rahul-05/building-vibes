@@ -467,5 +467,13 @@
   "count.yellowFlag_one": "{n} ყვითელი დროშა",
   "count.yellowFlag_other": "{n} ყვითელი დროშა",
   "count.greenFlag_one": "{n} მწვანე დროშა",
-  "count.greenFlag_other": "{n} მწვანე დროშა"
+  "count.greenFlag_other": "{n} მწვანე დროშა",
+  "menu.label": "მთავარი მენიუ",
+  "menu.story": "შენობა",
+  "menu.fare": "საკომისიო",
+  "menu.freeze": "გაყინვა",
+  "menu.renewal": "განახლება",
+  "menu.deposit": "დეპოზიტი",
+  "atlas.selected": "აირჩიეთ მისამართი ზემოთ",
+  "atlas.group.renewalMoving": "განახლება და გასვლა"
 }

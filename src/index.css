@@ -62,9 +62,16 @@
     outline: 3px solid var(--color-sky);
     outline-offset: 3px;
   }
-  /* Anchored sections clear the slim sticky bar when jumped to. */
+  /* The sticky results bar and compare tray sit at the BOTTOM edge, so anchored
+     sections and focused controls clear them at the bottom, not the top. The
+     tray and sticky bar publish their heights as --tray-space/--sticky-space. */
+  html {
+    scroll-padding-top: 1rem;
+    scroll-padding-bottom: calc(var(--tray-space, 0px) + var(--sticky-space, 0px) + 1rem);
+  }
   section[id] {
-    scroll-margin-top: 5.5rem;
+    scroll-margin-top: 1rem;
+    scroll-margin-bottom: calc(var(--tray-space, 0px) + var(--sticky-space, 0px) + 1rem);
   }
 }
 
@@ -112,10 +119,24 @@
      menu). The active segment is a sunny pill inside the capsule; the inactive segments are
      plain text on paper. Never three separate buttons for a tab-like choice. */
   .segmented {
-    @apply flex rounded-full border-[2.5px] border-ink bg-paper p-1 shadow-pop-sm;
+    @apply flex rounded-[20px] border-[2.5px] border-ink bg-paper p-1 shadow-pop-sm;
   }
+  /* Icon above label, label wraps to two lines: at 360px each segment is ~68px,
+     too narrow for icon+label on one line in English, let alone longer
+     translations. Nothing truncates; long words break. 56px+ target. */
   .segment {
-    @apply flex min-h-12 min-w-0 flex-1 items-center justify-center gap-0.5 whitespace-nowrap rounded-full px-0.5 py-2 text-center text-meta font-bold leading-tight text-ink/70 transition-colors sm:gap-1 sm:px-2 sm:text-body-sm;
+    @apply flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] px-0.5 py-1.5 text-center text-meta font-bold leading-[1.15] text-ink/70 transition-colors sm:min-h-12 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-2 sm:text-body-sm;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .segment:focus-visible {
+    outline-offset: -3px;
+  }
+  /* Input shells (search, ask, listing): the ring lives on the shell so the
+     inner input can stay outline-free without losing visible focus. */
+  .focus-shell:focus-within {
+    outline: 3px solid var(--color-sky);
+    outline-offset: 2px;
   }
   .segment:hover {
     @apply bg-ink/5 text-ink;
@@ -167,6 +188,10 @@
   }
   .accordion-body[hidden] {
     display: block !important;
+  }
+  /* Sliced lists stay in the DOM hidden; print shows every row. */
+  .sliced[hidden] {
+    display: list-item !important;
   }
   section {
     break-inside: avoid-page;
