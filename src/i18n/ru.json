@@ -539,5 +539,20 @@
   "count.greenFlag_one": "{n} положительный знак",
   "count.greenFlag_few": "{n} положительных знака",
   "count.greenFlag_many": "{n} положительных знаков",
-  "count.greenFlag_other": "{n} положительных знаков"
+  "count.greenFlag_other": "{n} положительных знаков",
+  "menu.story": "Здание",
+  "menu.fare": "Комиссия",
+  "menu.freeze": "Заморозка",
+  "menu.renewal": "Продление",
+  "menu.deposit": "Залог",
+  "menu.label": "Главное меню",
+  "atlas.title": "Всё, что умеет",
+  "atlas.group.before": "Перед подписанием",
+  "atlas.group.living": "Пока живёте там",
+  "atlas.group.renewal": "Продление",
+  "atlas.group.moving": "При выезде",
+  "atlas.group.crisis": "Кризис и помощь",
+  "trust.noLogin": "Без входа",
+  "trust.nothingStored": "Ничего не хранится на наших серверах",
+  "trust.publicRecords": "Публичные записи, не совет"
 }

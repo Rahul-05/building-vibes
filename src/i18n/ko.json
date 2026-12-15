@@ -431,5 +431,11 @@
   "count.listing_other": "매물 {n}개",
   "count.redFlag_other": "적색 경고 {n}개",
   "count.yellowFlag_other": "황색 경고 {n}개",
-  "count.greenFlag_other": "녹색 신호 {n}개"
+  "count.greenFlag_other": "녹색 신호 {n}개",
+  "menu.story": "건물",
+  "menu.fare": "중개수수료",
+  "menu.freeze": "임대료 동결",
+  "menu.renewal": "갱신",
+  "menu.deposit": "보증금",
+  "menu.label": "메인 메뉴"
 }

@@ -467,5 +467,11 @@
   "count.yellowFlag_one": "{n} drapo jòn",
   "count.yellowFlag_other": "{n} drapo jòn",
   "count.greenFlag_one": "{n} drapo vèt",
-  "count.greenFlag_other": "{n} drapo vèt"
+  "count.greenFlag_other": "{n} drapo vèt",
+  "menu.story": "Bilding",
+  "menu.fare": "Frè koutye",
+  "menu.freeze": "Jele lwaye",
+  "menu.renewal": "Renouvèlman",
+  "menu.deposit": "Depo",
+  "menu.label": "Meni prensipal"
 }

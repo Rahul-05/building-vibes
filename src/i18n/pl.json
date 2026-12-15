@@ -539,5 +539,11 @@
   "count.greenFlag_one": "{n} zielona flaga",
   "count.greenFlag_few": "{n} zielone flagi",
   "count.greenFlag_many": "{n} zielonych flag",
-  "count.greenFlag_other": "{n} zielonej flagi"
+  "count.greenFlag_other": "{n} zielonej flagi",
+  "menu.story": "Budynek",
+  "menu.fare": "Prowizja",
+  "menu.freeze": "Zamrożenie",
+  "menu.renewal": "Odnowienie",
+  "menu.deposit": "Kaucja",
+  "menu.label": "Menu główne"
 }

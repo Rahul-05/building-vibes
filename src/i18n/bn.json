@@ -467,5 +467,20 @@
   "count.yellowFlag_one": "{n} টি হলুদ পতাকা",
   "count.yellowFlag_other": "{n} টি হলুদ পতাকা",
   "count.greenFlag_one": "{n} টি সবুজ পতাকা",
-  "count.greenFlag_other": "{n} টি সবুজ পতাকা"
+  "count.greenFlag_other": "{n} টি সবুজ পতাকা",
+  "menu.story": "ভবন",
+  "menu.fare": "দালাল ফি",
+  "menu.freeze": "ভাড়া স্থির",
+  "menu.renewal": "নবায়ন",
+  "menu.deposit": "জামানত",
+  "menu.label": "প্রধান মেনু",
+  "atlas.title": "যা যা করা যায়",
+  "atlas.group.before": "চুক্তির আগে",
+  "atlas.group.living": "থাকার সময়",
+  "atlas.group.renewal": "নবায়ন",
+  "atlas.group.moving": "ছাড়ার সময়",
+  "atlas.group.crisis": "সংকট ও সাহায্য",
+  "trust.noLogin": "লগইন লাগবে না",
+  "trust.nothingStored": "আমাদের সার্ভারে কিছু সংরক্ষিত হয় না",
+  "trust.publicRecords": "সরকারি রেকর্ড, পরামর্শ নয়"
 }

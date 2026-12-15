@@ -431,5 +431,20 @@
   "count.listing_other": "{n} 个房源",
   "count.redFlag_other": "{n} 个红灯警示",
   "count.yellowFlag_other": "{n} 个黄灯警示",
-  "count.greenFlag_other": "{n} 个绿灯正常"
+  "count.greenFlag_other": "{n} 个绿灯正常",
+  "menu.story": "楼宇",
+  "menu.fare": "中介费",
+  "menu.freeze": "冻结租金",
+  "menu.renewal": "续租",
+  "menu.deposit": "押金",
+  "menu.label": "主菜单",
+  "atlas.title": "它能做什么",
+  "atlas.group.before": "签约前",
+  "atlas.group.living": "入住期间",
+  "atlas.group.renewal": "续租",
+  "atlas.group.moving": "搬出时",
+  "atlas.group.crisis": "危机与帮助",
+  "trust.noLogin": "无需登录",
+  "trust.nothingStored": "我们的服务器不存储任何信息",
+  "trust.publicRecords": "公共记录，非建议"
 }

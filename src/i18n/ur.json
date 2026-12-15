@@ -466,5 +466,11 @@
   "count.yellowFlag_one": "{n} پیلی جھنڈی",
   "count.yellowFlag_other": "{n} پیلی جھنڈیاں",
   "count.greenFlag_one": "{n} سبز جھنڈی",
-  "count.greenFlag_other": "{n} سبز جھنڈیاں"
+  "count.greenFlag_other": "{n} سبز جھنڈیاں",
+  "menu.story": "عمارت",
+  "menu.fare": "بروکر فیس",
+  "menu.freeze": "کرایہ منجمد",
+  "menu.renewal": "تجدید",
+  "menu.deposit": "ڈپازٹ",
+  "menu.label": "مرکزی مینو"
 }

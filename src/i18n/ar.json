@@ -611,5 +611,20 @@
   "count.greenFlag_two": "{n} green flags",
   "count.greenFlag_few": "{n} green flags",
   "count.greenFlag_many": "{n} green flags",
-  "count.greenFlag_other": "{n} green flags"
+  "count.greenFlag_other": "{n} green flags",
+  "menu.story": "المبنى",
+  "menu.fare": "رسوم الوسيط",
+  "menu.freeze": "تجميد الإيجار",
+  "menu.renewal": "التجديد",
+  "menu.deposit": "التأمين",
+  "menu.label": "القائمة الرئيسية",
+  "atlas.title": "كل ما يقدمه",
+  "atlas.group.before": "قبل التوقيع",
+  "atlas.group.living": "أثناء السكن",
+  "atlas.group.renewal": "التجديد",
+  "atlas.group.moving": "عند المغادرة",
+  "atlas.group.crisis": "الأزمات والمساعدة",
+  "trust.noLogin": "بدون تسجيل دخول",
+  "trust.nothingStored": "لا يُحفظ شيء على خوادمنا",
+  "trust.publicRecords": "سجلات عامة، ليست نصيحة"
 }

@@ -503,5 +503,11 @@
   "count.yellowFlag_other": "{n} drapeaux jaunes",
   "count.greenFlag_one": "{n} drapeau vert",
   "count.greenFlag_many": "{n} drapeaux verts",
-  "count.greenFlag_other": "{n} drapeaux verts"
+  "count.greenFlag_other": "{n} drapeaux verts",
+  "menu.story": "Immeuble",
+  "menu.fare": "Frais d'agence",
+  "menu.freeze": "Gel du loyer",
+  "menu.renewal": "Renouvellement",
+  "menu.deposit": "Dépôt",
+  "menu.label": "Menu principal"
 }

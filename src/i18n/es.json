@@ -503,5 +503,20 @@
   "count.yellowFlag_other": "{n} banderas amarillas",
   "count.greenFlag_one": "{n} bandera verde",
   "count.greenFlag_many": "{n} banderas verdes",
-  "count.greenFlag_other": "{n} banderas verdes"
+  "count.greenFlag_other": "{n} banderas verdes",
+  "menu.story": "Edificio",
+  "menu.fare": "Comisión",
+  "menu.freeze": "Congelar",
+  "menu.renewal": "Renovación",
+  "menu.deposit": "Depósito",
+  "menu.label": "Menú principal",
+  "atlas.title": "Todo lo que hace",
+  "atlas.group.before": "Antes de firmar",
+  "atlas.group.living": "Viviendo allí",
+  "atlas.group.renewal": "Renovación",
+  "atlas.group.moving": "Al mudarte",
+  "atlas.group.crisis": "Crisis y ayuda",
+  "trust.noLogin": "Sin cuenta",
+  "trust.nothingStored": "Nada se guarda en nuestros servidores",
+  "trust.publicRecords": "Registros públicos, no asesoría"
 }
