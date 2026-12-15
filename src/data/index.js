@@ -12,6 +12,7 @@ import { fetchOwnership } from './ownership.js'
 import { fetchLastSale } from './sales.js'
 import { fetchBuildingFacts } from './pluto.js'
 import { fetch311History, fetchViolationHistory } from './history.js'
+import { fetchHealthHeat } from './healthHeat.js'
 
 export { suggestAddresses, geocodeAddress }
 export { fetchStory, askBuilding, checkListing } from './ai.js'
@@ -50,6 +51,8 @@ export async function getBuildingRecord(input, opts = {}) {
     building: fetchBuildingFacts,
     violationHistory: fetchViolationHistory,
     complaintHistory: fetch311History,
+    // Lead + heat layer
+    healthHeat: fetchHealthHeat,
   }
 
   const keys = Object.keys(sources)

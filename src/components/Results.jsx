@@ -12,7 +12,7 @@ import AskFab from './AskFab.jsx'
 import ListingCheck from './ListingCheck.jsx'
 import DeeperRecord from './DeeperRecord.jsx'
 import { TrendAndFixes } from './Context.jsx'
-import { ComplaintsSection, DobSection, EvictionsSection, ViolationsSection } from './RecordSections.jsx'
+import { ComplaintsSection, DobSection, EvictionsSection, HealthHeatSection, ViolationsSection } from './RecordSections.jsx'
 import { ArrowRight, Check, ClipboardList, GitCompareArrows, ReceiptText } from 'lucide-react'
 import { moodBlurb, moodLabel, scoreRecord, scoringBasis } from '../lib/scoring.js'
 import { computeInsights } from '../lib/insights.js'
@@ -23,7 +23,7 @@ import { useT } from '../i18n/index.jsx'
 
 const HERO_BG = { happy: 'bg-mint', mixed: 'bg-sunny', worried: 'bg-tangerine' }
 // Sources whose failure we call out (source.<key> in the dictionary).
-const SOURCES = ['violations', 'complaints311', 'dob', 'evictions', 'aep', 'vacateOrders', 'litigations', 'bedbugs', 'building', 'violationHistory', 'complaintHistory']
+const SOURCES = ['violations', 'complaints311', 'dob', 'evictions', 'aep', 'vacateOrders', 'litigations', 'bedbugs', 'building', 'violationHistory', 'complaintHistory', 'healthHeat']
 
 // Jump to the listing checker and focus its text box (inside a tap, so phones open the keyboard).
 function openListingCheck() {
@@ -134,6 +134,7 @@ export default function Results({ record, compare, startWith, onFeeCheck }) {
       <FlagSummary flags={flags} counts={counts} benchmark={insights.benchmark} basis={scoringBasis(record, t)} />
       <ViolationsSection data={record.violations} />
       <ComplaintsSection data={record.complaints311} />
+      <HealthHeatSection violations={record.violations} complaints={record.complaints311} healthHeat={record.healthHeat} />
       <DobSection data={record.dob} />
       <EvictionsSection data={record.evictions} />
       <DeeperRecord record={record} />

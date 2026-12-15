@@ -30,7 +30,7 @@ const meetsRate = (count, units, every) => !units || count * every >= units
 
 // The explainer lines, in the visitor's language (rules.* in the dictionary).
 export function rulesFor(t = EN) {
-  const keys = Array.from({ length: 16 }, (_, i) => `rules.${i + 1}`)
+  const keys = Array.from({ length: 17 }, (_, i) => `rules.${i + 1}`)
   const vars = {
     'rules.1': { every: EVERY.classCRed },
     'rules.2': { every: EVERY.classBYellow },
@@ -81,7 +81,15 @@ function violationFlags(v, flags, units, t) {
   const checked = v.openItems.length
   const mentions = (n, what) => t(checked < v.openTotal ? 'flag.mentionsSample' : 'flag.mentionsAll', { n, checked, what: t(`flag.what.${what}`) })
 
-  if (lead) flags.push({ id: 'lead', level: 'red', source: 'HPD', title: t('flag.lead.title'), reason: mentions(lead, 'lead') })
+  // Lead by order number when the split loaded: 617 tested positive is the hardest signal,
+  // 616 presumed and 624 inconclusive still count as open lead orders.
+  if (v.lead && v.lead.openTotal > 0) {
+    const parts = []
+    if (v.lead.open['617']) parts.push(t('flag.lead.tested', { n: v.lead.open['617'] }))
+    if (v.lead.open['616']) parts.push(t('flag.lead.presumed', { n: v.lead.open['616'] }))
+    if (v.lead.open['624']) parts.push(t('flag.lead.inconclusive', { n: v.lead.open['624'] }))
+    flags.push({ id: 'lead', level: 'red', source: 'HPD', title: t('flag.lead.title'), reason: t('flag.lead.reason', { parts: parts.join(', ') }) })
+  } else if (lead) flags.push({ id: 'lead', level: 'red', source: 'HPD', title: t('flag.lead.title'), reason: mentions(lead, 'lead') })
   if (pests) flags.push({ id: 'pests', level: 'yellow', source: 'HPD', title: t('flag.pests.title'), reason: mentions(pests, 'pests') })
   if (mold) flags.push({ id: 'mold', level: 'yellow', source: 'HPD', title: t('flag.mold.title'), reason: mentions(mold, 'mold') })
 }
@@ -90,7 +98,10 @@ function complaintFlags(c, flags, units, t) {
   const heat = count311(c, (type) => HEAT_RE.test(type))
   if (heat === null) return
 
-  const heatReason = t('flag.to311', { count: withRate(t.count('heatComplaint', heat), heat, units, t) })
+  const seasonsWithHeat = c.heat?.seasons?.filter((s) => s.count > 0).length || 0
+  const heatReason =
+    t('flag.to311', { count: withRate(t.count('heatComplaint', heat), heat, units, t) }) +
+    (seasonsWithHeat >= 2 ? ` ${t('flag.heat.seasons', { n: seasonsWithHeat })}` : '')
   if (heat >= 10 && meetsRate(heat, units, EVERY.heatRed)) flags.push({ id: 'heat', level: 'red', source: '311', title: t('flag.heat.redTitle'), reason: heatReason })
   else if (heat >= 3 && meetsRate(heat, units, EVERY.heatYellow)) flags.push({ id: 'heat', level: 'yellow', source: '311', title: t('flag.heat.yellowTitle'), reason: heatReason })
   else if (heat === 0) flags.push({ id: 'heat', level: 'green', source: '311', title: t('flag.heat.greenTitle'), reason: t('flag.heat.greenReason') })

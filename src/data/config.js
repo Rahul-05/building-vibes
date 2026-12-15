@@ -22,6 +22,9 @@ export const DATASETS = {
   acrisMaster: 'bnx9-e6tj', // ACRIS Real Property Master (document type, date, amount)
   // Phase 4 "Smarts"
   pluto: '64uk-42ks', // Primary Land Use Tax Lot Output (apartment count, year built, building class)
+  // Lead + heat layer (schemas verified live Dec 15, 2026)
+  heatSensors: 'h4mf-f24e', // HPD Heat Sensor Program buildings (bbl/bin, current_status)
+  underlyingConditions: 'xpbf-ithr', // HPD Underlying Conditions orders (bbl/bin, current_status)
 }
 
 // How far back we look for "recent" activity, in years.

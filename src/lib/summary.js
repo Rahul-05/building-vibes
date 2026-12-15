@@ -17,6 +17,16 @@ function violationsSummary(v) {
     openTotal: v.openTotal,
     openByClass: { C: v.openByClass.C, B: v.openByClass.B, A: v.openByClass.A },
     issuedLast5Years: v.recentTotal,
+    leadOrders: v.lead
+      ? {
+          openTestedPositive617: v.lead.open['617'],
+          openPresumed616: v.lead.open['616'],
+          openInconclusive624: v.lead.open['624'],
+          closedLeadOrders: v.lead.closed,
+          latestOpenLeadOrder: day(v.lead.latestOpen),
+          note: 'absence of lead orders does not prove there is no lead paint',
+        }
+      : undefined,
     topOpenIssues: groupViolations(v.openItems).slice(0, 6).map((g) => ({
       issue: plainViolation(g.description, 110),
       class: g.class,
@@ -35,6 +45,14 @@ function complaintsSummary(c) {
     buildingComplaintsLast2Years: housing.reduce((n, t) => n + t.count, 0),
     themes: housing.slice(0, 6).map((t) => ({ theme: plainComplaintType(t.type), count: t.count, latest: day(t.lastDate) })),
     streetOrNeighborhoodComplaints: street.reduce((n, t) => n + t.count, 0),
+    heatBySeason: c.heat
+      ? {
+          seasonsOctToMay: c.heat.seasons.map((s) => ({ season: `${s.startYear}-${s.startYear + 1}`, heatOrHotWaterComplaints: s.count })),
+          entireBuildingReports: c.heat.entireBuilding,
+          apartmentOnlyReports: c.heat.apartmentOnly,
+          note: 'complaints are reports, not findings',
+        }
+      : undefined,
   }
 }
 
