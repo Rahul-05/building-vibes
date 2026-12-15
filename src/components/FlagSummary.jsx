@@ -94,8 +94,7 @@ export default function FlagSummary({ flags, counts, benchmark, basis }) {
         {t('flags.howWePick')}
         <ChevronDown aria-hidden size={16} className={`transition-transform ${showRules ? 'rotate-180' : ''}`} />
       </button>
-      {showRules && (
-        <div className="mt-3 space-y-3 text-body-sm text-ink/80">
+      <div hidden={!showRules} className="accordion-body mt-3 space-y-3 text-body-sm text-ink/80">
           {basis && <p className="font-bold text-ink">{basis}</p>}
           <ul className="list-disc space-y-1 ps-5">
             {rulesFor(t).map((r) => <li key={r}>{r}</li>)}
@@ -104,7 +103,6 @@ export default function FlagSummary({ flags, counts, benchmark, basis }) {
             {contextRulesFor(t).map((r) => <li key={r}>{r}</li>)}
           </ul>
         </div>
-      )}
     </section>
   )
 }

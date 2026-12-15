@@ -10,7 +10,6 @@ import { useT } from '../i18n/index.jsx'
 export default function AddressSearch({
   onSearch,
   compact = false,
-  autoFocus = false,
   initialValue = '',
   dropUp = false,
   listMaxHeight,
@@ -94,7 +93,6 @@ export default function AddressSearch({
           dir="auto"
           inputMode="search"
           autoComplete="off"
-          autoFocus={autoFocus}
           placeholder={placeholder ?? t('search.placeholder')}
           value={text}
           onChange={(e) => setText(e.target.value)}

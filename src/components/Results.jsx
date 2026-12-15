@@ -336,7 +336,7 @@ function StickyBar({ heroRef, place, counts, compare, record, hasTray }) {
     >
       <div className="mx-auto w-full max-w-3xl px-3 pb-2 sm:px-6">
         {showDisclaimer && (
-          <p id="sticky-disclaimer" className="surface-flat mb-2 max-h-[30dvh] overflow-y-auto p-3 text-body-sm font-bold" role="note">
+          <p id="sticky-disclaimer" style={{ maxHeight: hasTray ? '18dvh' : '30dvh' }} className="surface-flat mb-2 overflow-y-auto p-3 text-body-sm font-bold" role="note">
             {t('disclaimer')} {t('results.sources')}
           </p>
         )}
