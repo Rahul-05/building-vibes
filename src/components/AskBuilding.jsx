@@ -51,14 +51,14 @@ export default function AskBuilding({ summary, mood }) {
   }, [exchange, asking, t.dir])
 
   return (
-    <section ref={root} id="ask" aria-labelledby="ask-heading" className="surface-card bg-mint/50 p-5 sm:p-6">
+    <section ref={root} id="ask" aria-labelledby="ask-heading" className="surface-flat p-4 sm:p-5">
       <h2 id="ask-heading" className="flex items-center gap-2 text-h2 font-extrabold">
         <MessageCircle aria-hidden strokeWidth={2.75} /> {t('ask.heading')}
       </h2>
 
-      <div className="mt-5 flex items-end gap-3 sm:gap-4">
+      <div className="mt-3 flex items-end gap-3 sm:gap-4">
         <div className="shrink-0 overflow-visible pt-2">
-          <Mascot mood={asking ? 'searching' : mood} className="h-24 w-24 sm:h-28 sm:w-28" title={t('mascot.vibe')} />
+          <Mascot mood={asking ? 'searching' : mood} className="h-16 w-16 sm:h-20 sm:w-20" title={t('mascot.vibe')} />
         </div>
         <div className="min-w-0 flex-1 space-y-3 pb-2" aria-live="polite">
           {exchange && (
@@ -66,7 +66,7 @@ export default function AskBuilding({ summary, mood }) {
               {exchange.q}
             </p>
           )}
-          <div className="answer-bubble pop-sm relative bg-paper p-4">
+          <div className="answer-bubble surface-flat relative p-4">
             {/* Speech bubble tail, pointing at the mascot (mirrored for right to left). */}
             <span aria-hidden className="absolute -start-[9px] bottom-5 h-4 w-4 rotate-45 border-b-[2.5px] border-l-[2.5px] border-ink bg-paper rtl:-rotate-45 rtl:border-l-0 rtl:border-r-[2.5px]" />
             {asking ? (
@@ -86,7 +86,7 @@ export default function AskBuilding({ summary, mood }) {
       </div>
 
       <form
-        className="mt-5 flex gap-2"
+        className="focus-shell mt-4 flex gap-2 rounded-[14px]"
         onSubmit={(e) => {
           e.preventDefault()
           ask(question)
@@ -103,12 +103,12 @@ export default function AskBuilding({ summary, mood }) {
           disabled={asking}
           placeholder={t('ask.placeholder')}
           autoComplete="off"
-          className="pop-sm min-w-0 flex-1 bg-paper px-4 py-3 font-medium placeholder:text-ink/70 focus:outline-none disabled:opacity-60"
+          className="min-w-0 flex-1 rounded-[14px] border-[1.5px] border-ink/40 bg-paper px-4 py-3 font-medium placeholder:text-ink/70 focus:outline-none disabled:opacity-60"
         />
         <button
           type="submit"
           disabled={asking || !question.trim()}
-          className="pop-sm press flex shrink-0 items-center gap-2 bg-bubblegum px-4 py-3 font-display font-bold disabled:opacity-50 disabled:active:translate-x-0 disabled:active:translate-y-0"
+          className="btn-secondary press shrink-0 disabled:opacity-50 disabled:active:translate-x-0 disabled:active:translate-y-0"
         >
           <Send aria-hidden size={18} strokeWidth={2.5} className="rtl:-scale-x-100" /> {t('ask.submit')}
         </button>
@@ -128,7 +128,7 @@ export default function AskBuilding({ summary, mood }) {
         ))}
       </div>
 
-      <p className="mt-4 text-sm text-ink/70">
+      <p className="mt-3 text-body-sm text-ink/70">
         {t('ask.note')}
       </p>
     </section>

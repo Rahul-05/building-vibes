@@ -15,8 +15,8 @@ import ShareLink from './ShareLink.jsx'
 import { TrendAndFixes } from './Context.jsx'
 import { ComplaintsSection, DobSection, EvictionsSection, HealthHeatSection, ViolationsSection } from './RecordSections.jsx'
 import {
-  AlertTriangle, ArrowRight, CalendarClock, Check, ClipboardList, GitCompareArrows,
-  Info, MessagesSquare, PiggyBank, ReceiptText, Snowflake,
+  AlertTriangle, ArrowRight, Check, ClipboardList, GitCompareArrows,
+  Info, MessagesSquare, ReceiptText, Snowflake,
 } from 'lucide-react'
 import { moodBlurb, moodLabel, scoreRecord, scoringBasis } from '../lib/scoring.js'
 import { computeInsights } from '../lib/insights.js'
@@ -42,7 +42,7 @@ const openAsk = () => openSectionInput('ask', 'ask-input')
 // compare: { pinned, full, onToggle } from App's compare tray (optional).
 // startWith: 'check' | 'ask' | 'questions' when chosen from the landing atlas.
 // onFeeCheck/onFreeze/onRenewal/onDeposit: open the checkers (App).
-export default function Results({ record, compare, startWith, onFeeCheck, onFreeze, onRenewal, onDeposit, onSectionJump, initialSection }) {
+export default function Results({ record, compare, startWith, onFeeCheck, onFreeze, onRenewal, onDeposit, onSectionJump, initialSection, hasTray = false }) {
   const t = useT()
   // The AI summary is always built in English; what the page shows is in the visitor's language.
   const summary = useMemo(() => buildSummary(record, scoreRecord(record), computeInsights(record)), [record])
@@ -74,13 +74,14 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
     }
   }, [mood])
 
-  // Arriving from the landing atlas or a deep link: open on the chosen
-  // section once settled.
+  // Arriving from the landing atlas or a deep link: scroll to the chosen
+  // section once settled. Scroll only — focusing an input here would raise
+  // the phone keyboard with no gesture (deep-link focus hijack).
   useEffect(() => {
     if (!startWith && !initialSection) return
     const timer = setTimeout(() => {
-      if (startWith === 'check') openListingCheck()
-      else if (startWith === 'ask') openAsk()
+      if (startWith === 'check') jumpToSection('check-listing')
+      else if (startWith === 'ask') jumpToSection('ask')
       else if (startWith === 'questions') jumpToSection('questions')
       else if (initialSection) jumpToSection(initialSection)
     }, prefersReducedMotion() ? 0 : 700)
@@ -103,25 +104,37 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
     ...(record.complaints311 && !record.complaints311.error
       ? [{ id: 'complaints', label: t('complaints.title'), count: record.complaints311.total, severity: sev(record.complaints311.total > 0) }]
       : [{ id: 'complaints', label: t('complaints.title') }]),
-    { id: 'health', label: t('health.title') },
+    (() => {
+      const lead = record.violations && !record.violations.error ? record.violations.lead : null
+      const heat = record.complaints311 && !record.complaints311.error ? record.complaints311.heat : null
+      const esc = record.healthHeat && !record.healthHeat.error ? record.healthHeat : null
+      if (!lead && !heat && !esc) return { id: 'health', label: t('health.title') }
+      const severity = (lead && (lead.open['617'] > 0 || lead.open['616'] > 0)) || esc?.heatSensor?.active || esc?.underlying?.active
+        ? 'red'
+        : (lead && lead.openTotal > 0) || (heat && heat.total > 0) || esc?.heatSensor || esc?.underlying ? 'yellow' : 'green'
+      return { id: 'health', label: t('health.title'), count: (lead?.openTotal || 0) + (heat?.total || 0), severity }
+    })(),
     ...(record.dob && !record.dob.error
       ? [{ id: 'dob', label: t('dob.title'), count: record.dob.total, severity: sev(record.dob.active > 0) }]
       : [{ id: 'dob', label: t('dob.title') }]),
     ...(record.evictions && !record.evictions.error
       ? [{ id: 'evictions', label: t('evictions.title'), count: record.evictions.total, severity: sev(record.evictions.total > 0) }]
       : [{ id: 'evictions', label: t('evictions.title') }]),
-    { id: 'deeper', label: t('deeper.heading') },
-    { id: 'trend', label: t('trend.heading') },
+    (() => {
+      const danger = record.aep?.listings?.some((l) => l.active) || record.vacateOrders?.orders?.some((o) => !o.lifted) || record.litigations?.recentHarassmentFindings > 0
+      const notable = (record.aep?.listings?.length || 0) + (record.vacateOrders?.orders?.length || 0) + (record.litigations?.recentTotal || 0) + (record.bedbugs?.latest?.infested > 0 ? 1 : 0)
+      return { id: 'deeper', label: t('deeper.heading'), count: notable, severity: danger ? 'red' : notable > 0 ? 'yellow' : 'green' }
+    })(),
+    insights.trend.unavailable
+      ? { id: 'trend', label: t('trend.heading') }
+      : { id: 'trend', label: t('trend.heading'), count: insights.trend.lastTotal, severity: insights.trend.direction === 'up' ? 'yellow' : 'green' },
     { id: 'vibecard', label: t('vibecard.heading') },
   ]
 
-  // Cross-sell by journey: broker fee always, plus one rotating relevant tool.
-  const rotating = [
-    onFreeze && { id: 'freeze', icon: Snowflake, bg: 'bg-mint/50', title: t('freeze.entry.title'), body: t('freeze.entry.body'), onClick: onFreeze },
-    onRenewal && { id: 'renewal', icon: CalendarClock, bg: 'bg-lilac', title: t('renewal.entry.title'), body: t('renewal.entry.body'), onClick: onRenewal },
-    onDeposit && { id: 'deposit', icon: PiggyBank, bg: 'bg-tangerine/30', title: t('deposit.entry.title'), body: t('deposit.entry.body'), onClick: onDeposit },
-  ].filter(Boolean)
-  const rotatingTool = rotating.length ? rotating[new Date().getDate() % rotating.length] : null
+  // Cross-sell by journey: broker fee, plus the freeze check (living there).
+  // Fixed, not rotating — the same building must not offer a different tool
+  // tomorrow. Renewal/deposit live in the capsule and atlas.
+  const secondTool = onFreeze && { id: 'freeze', icon: Snowflake, tile: 'bg-mint', title: t('freeze.entry.title'), body: t('freeze.entry.body'), onClick: onFreeze }
 
   return (
     <div ref={root} className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-16 sm:px-6">
@@ -132,24 +145,26 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
           <div className="absolute -end-16 -top-16 h-48 w-48 rounded-full border-[3px] border-ink bg-paper/30" />
         </div>
-        <div className="relative flex items-start gap-4">
+        <div className="relative flex items-start gap-3">
           <div className="shrink-0 overflow-visible py-1">
-            <Mascot mood={shownMood} className="h-28 w-28 sm:h-44 sm:w-44" title={t('mascot.mood', { label: moodLabel(mood, t) })} />
+            <Mascot mood={shownMood} className="h-20 w-20 sm:h-36 sm:w-36" title={t('mascot.mood', { label: moodLabel(mood, t) })} />
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-micro font-bold uppercase tracking-widest text-ink/70">{place.borough}</p>
             <h1 className="mt-1 break-words text-h1 font-extrabold sm:text-display">{place.name}</h1>
             {insights.factsLine && <p className="mt-1 font-bold text-ink/80">{insights.factsLine}</p>}
-            <p className="mt-2 font-display text-h2 font-bold">{moodLabel(mood, t)}</p>
-            <p className="mt-1 text-body-sm text-ink/80">{moodBlurb(mood, t)}</p>
           </div>
+        </div>
+        <div className="relative mt-2">
+          <p className="font-display text-h2 font-bold">{moodLabel(mood, t)}</p>
+          <p className="mt-1 text-body-sm text-ink/80">{moodBlurb(mood, t)}</p>
         </div>
         <div className="relative mt-4">
           <FlagTiles counts={counts} compact />
           {topFlag && (
             <p className="mt-3 flex items-start gap-2 font-medium">
               <FlagDot level={topFlag.level} size="mt-1 h-4 w-4" />
-              <span className="min-w-0">{topFlag.title}</span>
+              <span className="min-w-0"><span className="font-bold">{t(`level.${topFlag.level}`)} · </span>{topFlag.title}</span>
             </p>
           )}
           <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -162,7 +177,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
                 onClick={() => compare.onToggle(record)}
                 disabled={!compare.pinned && compare.full}
                 aria-pressed={compare.pinned}
-                className={`btn-secondary press ${compare.pinned ? 'bg-sunny' : ''} disabled:cursor-not-allowed disabled:opacity-60`}
+                className={`${compare.pinned ? 'btn-secondary bg-sunny' : 'btn-primary'} press disabled:cursor-not-allowed disabled:opacity-60`}
               >
                 {compare.pinned ? <Check aria-hidden size={18} strokeWidth={3} className="shrink-0" /> : <GitCompareArrows aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />}
                 {compare.pinned ? t('results.pinned') : compare.full ? t('results.trayFull', { max: 3 }) : t('results.compareThis')}
@@ -171,7 +186,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
             <button type="button" onClick={openListingCheck} className="btn-secondary press">
               <ClipboardList aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {t('results.checkListing')}
             </button>
-            <ShareLink place={place} />
+            <ShareLink place={place} variant="ghost" />
           </div>
           <p className="mt-2 text-meta text-ink/70">{t('share.note')}</p>
           <p className="mt-4 flex flex-wrap gap-x-2 text-meta text-ink/70">
@@ -183,7 +198,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
       </section>
 
       {failed.length > 0 && (
-        <p className="surface-card flex items-start gap-3 border-tangerine bg-paper p-4 font-medium" role="alert">
+        <p className="surface-flat flex items-start gap-3 border-tangerine p-4 font-medium" role="alert">
           <AlertTriangle aria-hidden size={22} strokeWidth={2.5} className="mt-0.5 shrink-0" />
           <span className="min-w-0">{t('results.failedSources', { sources: failed.map((k) => t(`source.${k}`)).join(', ') })}</span>
         </p>
@@ -191,35 +206,50 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
 
       <nav aria-label={t('results.contents')} className="no-print">
         <h2 className="text-micro font-bold uppercase tracking-widest text-ink/70">{t('results.contents')}</h2>
-        <ul className="mt-2 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
-          {contents.map((item) => (
-            <li key={item.id} className="shrink-0">
-              <button type="button" onClick={() => { jumpToSection(item.id); onSectionJump?.(item.id) }} className="chip press whitespace-nowrap">
-                {item.severity && <FlagDot level={item.severity} size="h-2.5 w-2.5" />}
-                {item.label}
-                {item.count != null && <span className="text-ink/70">{t.num(item.count)}</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="relative">
+          <ul
+            className="mt-2 flex gap-2 overflow-x-auto pb-1 pe-8 sm:flex-wrap sm:overflow-visible sm:pe-0"
+            style={{ maskImage: `linear-gradient(to ${t.dir === 'rtl' ? 'left' : 'right'}, black calc(100% - 2rem), transparent)`, WebkitMaskImage: `linear-gradient(to ${t.dir === 'rtl' ? 'left' : 'right'}, black calc(100% - 2rem), transparent)` }}
+          >
+            {contents.map((item) => (
+              <li key={item.id} className="shrink-0">
+                <button type="button" onClick={() => { jumpToSection(item.id); onSectionJump?.(item.id) }} className="chip press whitespace-nowrap">
+                  {item.label}
+                  {item.count != null && <span className="text-ink/70">{t.num(item.count)}</span>}
+                  {item.severity && (
+                    <span className="flex items-center gap-1 text-meta font-bold">
+                      <FlagDot level={item.severity} size="h-2.5 w-2.5" /> {t(`level.${item.severity}`)}
+                    </span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </nav>
 
-      <BuildingStory summary={summary} fallback={fallbackStory} />
-      <FlagSummary flags={flags} counts={counts} benchmark={insights.benchmark} basis={scoringBasis(record, t)} />
-      <Questions questions={questions} />
-      <ListingCheck summary={summary} mood={mood} onFeeCheck={onFeeCheck} />
-      <AskBuilding summary={summary} mood={mood} />
-      <ViolationsSection data={record.violations} />
-      <ComplaintsSection data={record.complaints311} />
-      <HealthHeatSection violations={record.violations} complaints={record.complaints311} healthHeat={record.healthHeat} />
-      <DobSection data={record.dob} />
-      <EvictionsSection data={record.evictions} />
-      <DeeperRecord record={record} />
-      <TrendAndFixes trend={insights.trend} fixRate={insights.fixRate} />
+      <div className="space-y-3">
+        <BuildingStory summary={summary} fallback={fallbackStory} />
+        <FlagSummary flags={flags} counts={counts} benchmark={insights.benchmark} basis={scoringBasis(record, t)} />
+      </div>
+      <div className="space-y-3">
+        <Questions questions={questions} />
+        <ListingCheck summary={summary} mood={mood} onFeeCheck={onFeeCheck} />
+        <AskBuilding summary={summary} mood={mood} />
+      </div>
+      <div className="space-y-2">
+        <ViolationsSection data={record.violations} />
+        <ComplaintsSection data={record.complaints311} />
+        <HealthHeatSection violations={record.violations} complaints={record.complaints311} healthHeat={record.healthHeat} />
+        <DobSection data={record.dob} />
+        <EvictionsSection data={record.evictions} />
+        <DeeperRecord record={record} />
+        <TrendAndFixes trend={insights.trend} fixRate={insights.fixRate} />
+      </div>
       <VibeCard place={place} mood={mood} counts={counts} />
 
       {onFeeCheck && (
-        <button type="button" onClick={onFeeCheck} className="surface-card press flex w-full items-center gap-3 bg-sunny/40 p-4 text-start sm:p-5">
+        <button type="button" onClick={onFeeCheck} className="surface-flat press flex w-full items-center gap-3 p-4 text-start hover:border-ink/50">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border-2 border-ink bg-sunny">
             <ReceiptText aria-hidden size={22} strokeWidth={2.5} />
           </span>
@@ -230,14 +260,14 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
           <ArrowRight aria-hidden size={22} strokeWidth={2.75} className="shrink-0 rtl:-scale-x-100" />
         </button>
       )}
-      {rotatingTool && (
-        <button type="button" onClick={rotatingTool.onClick} className={`surface-card press flex w-full items-center gap-3 p-4 text-start sm:p-5 ${rotatingTool.bg}`}>
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border-2 border-ink bg-paper">
-            <rotatingTool.icon aria-hidden size={22} strokeWidth={2.5} />
+      {secondTool && (
+        <button type="button" onClick={secondTool.onClick} className="surface-flat press flex w-full items-center gap-3 p-4 text-start hover:border-ink/50">
+          <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border-2 border-ink ${secondTool.tile}`}>
+            <secondTool.icon aria-hidden size={22} strokeWidth={2.5} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-display text-h3 font-extrabold leading-tight">{rotatingTool.title}</span>
-            <span className="mt-0.5 block text-body-sm text-ink/80">{rotatingTool.body}</span>
+            <span className="block font-display text-h3 font-extrabold leading-tight">{secondTool.title}</span>
+            <span className="mt-0.5 block text-body-sm text-ink/80">{secondTool.body}</span>
           </span>
           <ArrowRight aria-hidden size={22} strokeWidth={2.75} className="shrink-0 rtl:-scale-x-100" />
         </button>
@@ -248,18 +278,23 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
         <p className="mt-3 text-body-sm text-ink/70">{t('results.sources')}</p>
       </div>
 
-      <StickyBar heroRef={heroRef} place={place} counts={counts} compare={compare} record={record} />
+      <StickyBar heroRef={heroRef} place={place} counts={counts} compare={compare} record={record} hasTray={hasTray} />
     </div>
   )
 }
 
-// Slim sticky bar once the hero scrolls off: address, severity counts, Compare
-// and Ask, and a disclaimer affordance (the verdict is never shown without
-// one). Replaces the floating Ask button. Tray z-60 sits above this z-50.
-function StickyBar({ heroRef, place, counts, compare, record }) {
+// Slim sticky bar once the hero scrolls off: address, severity counts, labeled
+// Compare and Ask, and a disclaimer affordance (the flags are never shown
+// without one). Tray z-60 sits above this z-50. Safe area is counted once:
+// when the tray is present its published height already includes it, so the
+// bar adds env() only when there is no tray. The bar publishes --sticky-space
+// (including the open disclaimer popover) so page bottom padding and
+// scroll-padding clear the whole stack.
+function StickyBar({ heroRef, place, counts, compare, record, hasTray }) {
   const t = useT()
   const [visible, setVisible] = useState(false)
   const [showDisclaimer, setShowDisclaimer] = useState(false)
+  const barRef = useRef(null)
 
   useEffect(() => {
     const hero = heroRef.current
@@ -272,25 +307,46 @@ function StickyBar({ heroRef, place, counts, compare, record }) {
     return () => io.disconnect()
   }, [heroRef])
 
+  // Publish occupied height; cap the popover so bar + tray cannot cover the
+  // screen (popover scrolls internally past 30dvh).
+  useEffect(() => {
+    const root = document.documentElement
+    if (!visible) {
+      root.style.removeProperty('--sticky-space')
+      return
+    }
+    root.style.setProperty('--sticky-space', showDisclaimer ? 'min(24rem, 42dvh)' : '5rem')
+    return () => root.style.removeProperty('--sticky-space')
+  }, [visible, showDisclaimer])
+
+  // inert toggling must not strand focus inside a hidden bar.
+  useEffect(() => {
+    if (!visible && barRef.current?.contains(document.activeElement)) {
+      document.activeElement.blur()
+    }
+    if (!visible) setShowDisclaimer(false)
+  }, [visible])
+
   return (
     <div
+      ref={barRef}
       inert={!visible}
-      style={{ bottom: 'calc(var(--tray-space, 0px) + env(safe-area-inset-bottom, 0px))' }}
+      style={{ bottom: hasTray ? 'var(--tray-space, 0px)' : 'env(safe-area-inset-bottom, 0px)' }}
       className={`no-print fixed inset-x-0 z-50 transition-[opacity,translate] duration-200 ${visible ? '' : 'pointer-events-none translate-y-4 opacity-0'}`}
     >
-      <div className="mx-auto w-full max-w-3xl px-3 pb-3 sm:px-6">
+      <div className="mx-auto w-full max-w-3xl px-3 pb-2 sm:px-6">
         {showDisclaimer && (
-          <p className="surface-card mb-2 bg-paper p-3 text-body-sm font-bold" role="note">
+          <p id="sticky-disclaimer" className="surface-flat mb-2 max-h-[30dvh] overflow-y-auto p-3 text-body-sm font-bold" role="note">
             {t('disclaimer')} {t('results.sources')}
           </p>
         )}
-        <div className="surface-card flex items-center gap-2 bg-paper p-2 ps-4">
-          <span className="min-w-0 flex-1 truncate font-display font-extrabold">{place.name}</span>
-          <span className="flex shrink-0 items-center gap-2 text-meta font-bold" aria-label={`${t('flags.red')} ${counts.red}, ${t('flags.yellow')} ${counts.yellow}, ${t('flags.green')} ${counts.green}`}>
+        <div className="surface-card flex items-center gap-1.5 bg-paper p-1.5 ps-3">
+          <span className="min-w-0 flex-1 truncate font-display text-body-sm font-extrabold">{place.name}</span>
+          <span className="flex shrink-0 items-center gap-1.5 text-meta font-bold" role="img" aria-label={`${t('flags.red')} ${counts.red}, ${t('flags.yellow')} ${counts.yellow}, ${t('flags.green')} ${counts.green}`}>
             {['red', 'yellow', 'green'].map((level) => (
-              <span key={level} className="flex items-center gap-1">
+              <span key={level} aria-hidden className="flex items-center gap-1">
                 <FlagDot level={level} size="h-2.5 w-2.5" />
-                <span aria-hidden>{t.num(counts[level])}</span>
+                {t.num(counts[level])}
               </span>
             ))}
           </span>
@@ -298,7 +354,8 @@ function StickyBar({ heroRef, place, counts, compare, record }) {
             type="button"
             onClick={() => setShowDisclaimer((v) => !v)}
             aria-expanded={showDisclaimer}
-            aria-label={t('disclaimer')}
+            aria-controls="sticky-disclaimer"
+            aria-label={t('results.disclaimerLabel')}
             className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-full hover:bg-ink/5"
           >
             <Info aria-hidden size={20} strokeWidth={2.5} />
@@ -309,10 +366,11 @@ function StickyBar({ heroRef, place, counts, compare, record }) {
               onClick={() => compare.onToggle(record)}
               disabled={!compare.pinned && compare.full}
               aria-pressed={compare.pinned}
-              aria-label={compare.pinned ? t('results.pinned') : t('results.compareThis')}
-              className={`grid min-h-11 min-w-11 shrink-0 place-items-center rounded-full border-2 border-ink disabled:opacity-60 ${compare.pinned ? 'bg-sunny' : 'bg-paper'}`}
+              aria-label={compare.pinned ? t('results.pinned') : compare.full ? t('results.trayFull', { max: 3 }) : t('results.compareThis')}
+              className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-ink px-3 font-display text-body-sm font-bold disabled:opacity-60 ${compare.pinned ? 'bg-sunny' : 'bg-paper'}`}
             >
-              {compare.pinned ? <Check aria-hidden size={18} strokeWidth={3} /> : <GitCompareArrows aria-hidden size={18} strokeWidth={2.5} />}
+              {compare.pinned ? <Check aria-hidden size={16} strokeWidth={3} /> : <GitCompareArrows aria-hidden size={16} strokeWidth={2.5} />}
+              {t('results.compareShort')}
             </button>
           )}
           <button

@@ -42,12 +42,10 @@ export default function BuildingStory({ summary, fallback }) {
   const text = story.status === 'fallback' ? fallback : story.text
 
   return (
-    <section ref={root} id="story" aria-labelledby="story-heading" aria-busy={story.status === 'loading'} className="surface-card relative overflow-hidden bg-paper p-5 sm:p-6">
-      <div aria-hidden className="absolute -bottom-14 -end-10 h-36 w-36 rounded-full border-[3px] border-ink bg-sunny/60" />
-      <div aria-hidden className="absolute -end-4 top-6 h-10 w-10 rounded-full border-[3px] border-ink bg-bubblegum/70" />
+    <section ref={root} id="story" aria-labelledby="story-heading" aria-busy={story.status === 'loading'} className="surface-flat relative p-4 sm:p-5">
 
       <header className="relative flex items-start gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border-2 border-ink bg-bubblegum">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] border-[1.5px] border-ink/40 bg-bubblegum">
           <BookOpen aria-hidden size={22} strokeWidth={2.5} />
         </span>
         <div className="min-w-0">
@@ -56,7 +54,7 @@ export default function BuildingStory({ summary, fallback }) {
         </div>
       </header>
 
-      <div className="relative mt-5" aria-live="polite">
+      <div className="relative mt-3" aria-live="polite">
         {story.status === 'loading' ? (
           <div>
             <div className="flex items-center gap-2">

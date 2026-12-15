@@ -10,17 +10,24 @@ import { useT } from '../i18n/index.jsx'
 // Shared shell: an evidence accordion whose header carries count, severity,
 // and the caveat, with unavailable/empty states inside. Quiet or empty
 // sections collapse to the header, which then carries the empty line itself.
-function Section({ id, icon, title, subtitle, accent, data, isEmpty, emptyText, severity, count, defaultOpen, children }) {
+function Section({ id, icon, title, subtitle, caveat, data, isEmpty, emptyText, severity, count, defaultOpen, children }) {
   const t = useT()
   let body = children
   if (data?.error) {
     body = (
-      <p className="flex items-center gap-2 rounded-[14px] bg-ink/5 p-4 text-ink/70">
+      <p className="flex items-center gap-2 rounded-[14px] bg-ink/5 p-3 text-ink/80">
         <AlertTriangle aria-hidden size={18} className="shrink-0" /> {t('section.error')}
       </p>
     )
   } else if (isEmpty) {
-    body = <p className="rounded-[14px] bg-mint/25 p-4 font-medium">{emptyText}</p>
+    body = <p className="rounded-[14px] bg-mint/25 p-3 font-medium">{emptyText}</p>
+  } else if (subtitle) {
+    body = (
+      <>
+        <p className="text-meta font-medium text-ink/70">{subtitle}</p>
+        <div className="mt-2">{children}</div>
+      </>
+    )
   }
 
   return (
@@ -28,14 +35,31 @@ function Section({ id, icon, title, subtitle, accent, data, isEmpty, emptyText, 
       id={id}
       icon={icon}
       title={title}
-      caveat={data?.error ? t('section.error') : isEmpty ? `${emptyText} ${subtitle}` : subtitle}
-      accent={accent}
+      caveat={data?.error ? t('section.error') : isEmpty ? emptyText : caveat}
+      accent="bg-paper"
       severity={data?.error ? null : severity}
       count={data?.error ? null : count}
       defaultOpen={defaultOpen && !data?.error && !isEmpty}
     >
       {body}
     </Accordion>
+  )
+}
+
+// Show-more toggle for sliced lists. Sliced rows stay in the DOM hidden, so
+// print expands every row and find-in-page sees the whole list.
+function ShowMore({ total, shown, showAll, onToggle }) {
+  const t = useT()
+  if (total <= shown) return null
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={showAll}
+      className="mt-1 inline-flex min-h-11 items-center text-body-sm font-bold underline decoration-2 underline-offset-4"
+    >
+      {showAll ? t('section.showFewer') : t('section.showMore', { more: total - shown })}
+    </button>
   )
 }
 
@@ -50,7 +74,7 @@ export function ViolationsSection({ data }) {
   const t = useT()
   const [showAll, setShowAll] = useState(false)
   const items = groupViolations(data?.openItems || [])
-  const visible = showAll ? items.slice(0, 20) : items.slice(0, 5)
+  const shown = showAll ? items.length : 5
 
   return (
     <Section
@@ -61,7 +85,7 @@ export function ViolationsSection({ data }) {
       icon={Wrench}
       title={t('viol.title')}
       subtitle={t('viol.subtitle')}
-      accent="bg-tangerine"
+      caveat={t('viol.caveat')}
       data={data}
       isEmpty={data && !data.error && data.openTotal === 0}
       emptyText={`${t('viol.empty')}${data?.recentTotal ? ` ${t('viol.emptyClosed', { count: t.count('violation', data.recentTotal) })}` : ''}`}
@@ -80,9 +104,9 @@ export function ViolationsSection({ data }) {
 
           <h3 className="mt-5 font-display text-h3 font-bold">{t('viol.telling')}</h3>
           <ul className="mt-2 divide-y-2 divide-dashed divide-ink/15">
-            {visible.map((v) => (
-              <li key={`${v.class}|${v.text}`} className="flex gap-3 py-3">
-                <span className={`mt-0.5 h-fit shrink-0 rounded-lg border-2 border-ink px-1.5 text-meta font-extrabold ${CLASS_INFO[v.class]?.cls || 'bg-lilac'}`}>
+            {items.map((v, i) => (
+              <li key={`${v.class}|${v.text}`} hidden={i >= shown} className="sliced flex gap-3 py-3">
+                <span className={`mt-0.5 h-fit shrink-0 rounded-lg border-2 border-ink px-1.5 text-meta font-extrabold ${CLASS_INFO[v.class]?.cls || 'bg-paper'}`}>
                   {v.class}
                 </span>
                 <div className="min-w-0">
@@ -99,11 +123,7 @@ export function ViolationsSection({ data }) {
               </li>
             ))}
           </ul>
-          {items.length > 5 && (
-            <button type="button" onClick={() => setShowAll((s) => !s)} className="mt-1 min-h-11 text-body-sm font-bold underline decoration-2 underline-offset-4">
-              {showAll ? t('viol.showFewer') : t('viol.showMore', { more: Math.min(items.length, 20) - 5 })}
-            </button>
-          )}
+          <ShowMore total={items.length} shown={5} showAll={showAll} onToggle={() => setShowAll((s) => !s)} />
         </>
       )}
     </Section>
@@ -112,6 +132,7 @@ export function ViolationsSection({ data }) {
 
 export function ComplaintsSection({ data }) {
   const t = useT()
+  const [showAll, setShowAll] = useState(false)
   const housing = data?.byType?.filter((t) => isHousingComplaint(t.type)) || []
   const other = data?.byType?.filter((t) => !isHousingComplaint(t.type)) || []
   const otherTotal = other.reduce((n, t) => n + t.count, 0)
@@ -125,7 +146,7 @@ export function ComplaintsSection({ data }) {
       icon={Phone}
       title={t('complaints.title')}
       subtitle={t('complaints.subtitle')}
-      accent="bg-sky"
+      caveat={t('complaints.caveat')}
       data={data}
       isEmpty={data && !data.error && data.total === 0}
       emptyText={t('complaints.empty')}
@@ -134,8 +155,8 @@ export function ComplaintsSection({ data }) {
         <>
           {housing.length > 0 ? (
             <ul className="space-y-3">
-              {housing.slice(0, 7).map((c) => (
-                <li key={c.type}>
+              {housing.map((c, i) => (
+                <li key={c.type} hidden={!showAll && i >= 7} className="sliced">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="min-w-0 font-medium">{plainComplaintType(c.type, t)}</span>
                     <span className="shrink-0 font-display text-lg font-extrabold">{t.num(c.count)}</span>
@@ -148,8 +169,9 @@ export function ComplaintsSection({ data }) {
               ))}
             </ul>
           ) : (
-            <p className="rounded-[14px] bg-mint/25 p-4 font-medium">{t('complaints.noInside')}</p>
+            <p className="rounded-[14px] bg-mint/25 p-3 font-medium">{t('complaints.noInside')}</p>
           )}
+          <ShowMore total={housing.length} shown={7} showAll={showAll} onToggle={() => setShowAll((s) => !s)} />
           {otherTotal > 0 && (
             <p className="mt-4 text-body-sm text-ink/70">{t('complaints.street', { count: t.count('streetComplaint', otherTotal) })}</p>
           )}
@@ -161,6 +183,7 @@ export function ComplaintsSection({ data }) {
 
 export function DobSection({ data }) {
   const t = useT()
+  const [showAll, setShowAll] = useState(false)
   const items = data?.items || []
   return (
     <Section
@@ -170,7 +193,7 @@ export function DobSection({ data }) {
       icon={Building2}
       title={t('dob.title')}
       subtitle={t('dob.subtitle')}
-      accent="bg-grape"
+      caveat={t('dob.caveat')}
       data={data}
       isEmpty={!data || (!data.error && data.total === 0)}
       emptyText={data ? t('dob.empty') : t('dob.noBin')}
@@ -179,8 +202,8 @@ export function DobSection({ data }) {
         <>
           <p className="text-body-sm text-ink/70">{t('dob.summary', { count: t.count('complaint', data.total), active: data.active })}</p>
           <ul className="mt-2 divide-y-2 divide-dashed divide-ink/15">
-            {items.slice(0, 6).map((c) => (
-              <li key={c.id} className="flex items-start justify-between gap-3 py-3">
+            {items.map((c, i) => (
+              <li key={c.id} hidden={!showAll && i >= 6} className="sliced flex items-start justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <p lang="en" className="font-medium">{c.label}</p>
                   <p className="text-body-sm text-ink/70">{t.date(c.date)}</p>
@@ -191,6 +214,7 @@ export function DobSection({ data }) {
               </li>
             ))}
           </ul>
+          <ShowMore total={items.length} shown={6} showAll={showAll} onToggle={() => setShowAll((s) => !s)} />
         </>
       )}
     </Section>
@@ -207,8 +231,8 @@ export function EvictionsSection({ data }) {
       count={data && !data.error ? data.total : null}
       icon={Gavel}
       title={t('evictions.title')}
-      subtitle={t('evictions.caveat')}
-      accent="bg-bubblegum"
+      subtitle={t('evictions.subtitle')}
+      caveat={t('evictions.caveat')}
       data={data}
       isEmpty={data && !data.error && data.total === 0}
       emptyText={t('evictions.empty')}
@@ -218,7 +242,7 @@ export function EvictionsSection({ data }) {
           <p className="font-medium">{t('evictions.summary', { count: t.count('eviction', data.total), date: t.date(data.lastDate) })}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {years.map(([y, n]) => (
-              <span key={y} className="whitespace-nowrap rounded-[14px] border-2 border-ink bg-lilac px-3 py-1 text-body-sm font-bold">{y}: {t.num(n)}</span>
+              <span key={y} className="whitespace-nowrap rounded-[14px] border-[1.5px] border-ink/40 bg-paper px-3 py-1 text-body-sm font-bold">{y}: {t.num(n)}</span>
             ))}
           </div>
           <p className="mt-3 text-meta text-ink/70">{t('evictions.note')}</p>
@@ -254,7 +278,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
       icon={Flame}
       title={t('health.title')}
       subtitle={t('health.subtitle')}
-      accent="bg-tangerine"
+      caveat={t('health.caveat')}
       data={null}
       isEmpty={false}
     >

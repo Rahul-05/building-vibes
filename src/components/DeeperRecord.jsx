@@ -14,7 +14,7 @@ function Block({ icon: Icon, title, accent, danger = false, children }) {
   return (
     <div className={`surface-flat p-4 ${danger ? 'border-tomato bg-tomato/15' : ''}`}>
       <h3 className="flex items-center gap-2 font-display text-h3 font-bold leading-tight">
-        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl border-2 border-ink ${accent}`}>
+        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl border-[1.5px] border-ink/40 ${accent}`}>
           <Icon aria-hidden size={17} strokeWidth={2.5} />
         </span>
         <span className="min-w-0">{title}</span>
@@ -76,8 +76,8 @@ function StatusBlock({ aep, vacate }) {
         <div>
           <p className="text-body-sm font-bold">{t.count('hpdVacateOrder', vacate.orders.length)}</p>
           <ul className="mt-1 divide-y-2 divide-dashed divide-ink/15">
-            {vacate.orders.slice(0, 4).map((o) => (
-              <li key={o.id} className="flex items-start justify-between gap-3 py-2">
+            {vacate.orders.map((o, i) => (
+              <li key={o.id} hidden={i >= 4} className="sliced flex items-start justify-between gap-3 py-2">
                 <div className="min-w-0">
                   <p className="font-medium">{[o.type && t('deeper.vacate.type', { type: o.type }), o.reason.toLowerCase()].filter(Boolean).join(' · ')}</p>
                   <p className="text-body-sm text-ink/70">
@@ -100,7 +100,7 @@ function StatusBlock({ aep, vacate }) {
 function CourtBlock({ data }) {
   const t = useT()
   return (
-    <Block icon={Scale} title={t('deeper.court.title')} accent="bg-lilac" danger={data?.recentHarassmentFindings > 0}>
+    <Block icon={Scale} title={t('deeper.court.title')} accent="bg-paper" danger={data?.recentHarassmentFindings > 0}>
       {data?.error ? (
         <Unavailable what="court" />
       ) : !data || data.total === 0 ? (
@@ -113,8 +113,8 @@ function CourtBlock({ data }) {
           </p>
           {data.byType.length > 0 && (
             <ul className="space-y-1 text-body-sm">
-              {data.byType.slice(0, 4).map((c) => (
-                <li key={c.type} className="flex justify-between gap-3">
+              {data.byType.map((c, i) => (
+                <li key={c.type} hidden={i >= 4} className="sliced flex justify-between gap-3">
                   <span lang="en" className="min-w-0">{c.type}</span>
                   <span className="shrink-0 font-display font-extrabold">{t.num(c.count)}</span>
                 </li>
@@ -141,7 +141,7 @@ function BedbugBlock({ data }) {
   const t = useT()
   const f = data?.latest
   return (
-    <Block icon={Bug} title={t('deeper.bedbugs.title')} accent="bg-sunny/40">
+    <Block icon={Bug} title={t('deeper.bedbugs.title')} accent="bg-paper">
       {data?.error ? (
         <Unavailable what="bedbugs" />
       ) : !f ? (
@@ -208,7 +208,7 @@ function OwnershipBlock({ owner, sale }) {
   const t = useT()
   if (!owner && !sale) return null
   return (
-    <Block icon={KeyRound} title={t('deeper.owner.title')} accent="bg-mint/50">
+    <Block icon={KeyRound} title={t('deeper.owner.title')} accent="bg-paper">
       {owner?.error && <Unavailable what="registration" />}
       {owner && !owner.error && (
         <dl className="space-y-2">
@@ -263,8 +263,8 @@ export default function DeeperRecord({ record }) {
       id="deeper"
       icon={Layers}
       title={t('deeper.heading')}
-      caveat={t('deeper.intro')}
-      accent="bg-sky/30"
+      caveat={t('deeper.caveat')}
+      accent="bg-paper"
       severity={danger ? 'red' : notable > 0 ? 'yellow' : 'green'}
       count={notable}
       defaultOpen={!!danger}

@@ -42,27 +42,29 @@ export default function Accordion({
   }, [id])
 
   return (
-    <section id={id} aria-labelledby={headingId} className="surface-card bg-paper">
+    <section id={id} aria-labelledby={headingId} className="surface-flat">
       <h2 id={headingId} className="text-h2 font-extrabold">
         <button
           type="button"
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={() => setOpen((o) => !o)}
-          className="flex min-h-12 w-full items-center gap-3 p-4 text-start sm:p-5"
+          className="flex min-h-12 w-full items-center gap-3 p-3 text-start sm:p-4"
         >
-          <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border-2 border-ink ${accent}`}>
-            <Icon aria-hidden size={22} strokeWidth={2.5} />
+          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[14px] border-[1.5px] border-ink/40 ${accent}`}>
+            <Icon aria-hidden size={20} strokeWidth={2.5} />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block leading-tight">{title}</span>
             {caveat && <span className="mt-0.5 block font-sans text-meta font-medium text-ink/70">{caveat}</span>}
           </span>
           {severity && (
-            <span className="flex shrink-0 items-center gap-1.5 text-meta font-bold">
-              <FlagDot level={severity} />
-              <span className="sr-only">{t(`flags.${severity}`)}</span>
-              {count != null && <span aria-hidden>{typeof count === 'number' ? t.num(count) : count}</span>}
+            <span className="flex shrink-0 flex-col items-end gap-0.5 text-meta font-bold leading-tight">
+              <span className="flex items-center gap-1.5">
+                <FlagDot level={severity} size="h-3 w-3" />
+                {t(`level.${severity}`)}
+                {count != null && <span>· {typeof count === 'number' ? t.num(count) : count}</span>}
+              </span>
             </span>
           )}
           {!severity && count != null && (
@@ -76,7 +78,7 @@ export default function Accordion({
           />
         </button>
       </h2>
-      <div id={bodyId} hidden={!open} className="accordion-body px-4 pb-5 sm:px-5">
+      <div id={bodyId} hidden={!open} className="accordion-body px-3 pb-4 sm:px-4">
         {children}
       </div>
     </section>

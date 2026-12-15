@@ -95,27 +95,26 @@ export function CompareTray({ tray, adding, onAdd, onRemove, onClear, onView }) 
       style={vp.inset ? { bottom: vp.inset } : undefined}
       className="fixed inset-x-0 bottom-0 z-[60] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-5"
     >
-      <div className="pop mx-auto flex max-w-3xl flex-col gap-3 bg-paper p-3 sm:p-4">
+      <div className="surface-card mx-auto flex max-h-[38dvh] max-w-3xl flex-col gap-2 overflow-y-auto bg-paper p-2.5 sm:p-3">
         <CompareAdd count={tray.length} adding={adding} onAdd={onAdd} dropUp listMaxHeight={listMaxHeight} />
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <ul className="flex min-w-0 flex-1 flex-wrap gap-2">
             {tray.map(({ bbl, record }) => (
-              <li key={bbl} className="flex min-w-0 max-w-full items-center gap-1 rounded-full border-2 border-ink bg-lilac py-0.5 ps-3 pe-1 text-sm font-bold">
+              <li key={bbl} className="flex min-h-11 min-w-0 max-w-full items-center gap-1 rounded-full border-2 border-ink bg-paper ps-3 pe-0.5 text-body-sm font-bold">
                 <span className="truncate">{record.place.name}</span>
-                {/* 40px tap target; the negative margin keeps the pill itself slim. */}
-                <button type="button" onClick={() => onRemove(bbl)} aria-label={t('compare.remove', { name: record.place.name })} className="-my-2 grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-ink/10">
+                <button type="button" onClick={() => onRemove(bbl)} aria-label={t('compare.remove', { name: record.place.name })} className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-ink/10">
                   <X aria-hidden size={14} strokeWidth={3} />
                 </button>
               </li>
             ))}
           </ul>
           <div className="flex shrink-0 items-center justify-end gap-2">
-            <button type="button" onClick={onClear} className="min-h-11 px-2 text-sm font-bold underline decoration-2 underline-offset-4">{t('compare.clear')}</button>
+            <button type="button" onClick={onClear} className="min-h-11 px-2 text-body-sm font-bold underline decoration-2 underline-offset-4">{t('compare.clear')}</button>
             <button
               type="button"
               onClick={onView}
               disabled={tray.length < 2}
-              className="pop-sm press inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap bg-sunny px-4 py-2 font-display font-bold disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-primary press min-h-11 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50"
             >
               <GitCompareArrows aria-hidden size={18} strokeWidth={2.5} /> {t('compare.view')}
             </button>
@@ -260,7 +259,7 @@ function Head({ entry, onRemove }) {
         <p className="text-xs font-bold uppercase tracking-wide text-ink/70">{record.place.borough}</p>
         <p className="text-sm font-medium">{moodLabel(scored.mood, t)}</p>
       </div>
-      <button type="button" onClick={() => onRemove(record.place.bbl)} aria-label={t('compare.remove', { name: record.place.name })} className="grid h-10 w-10 shrink-0 place-items-center self-start rounded-full border-2 border-ink bg-paper hover:bg-ink/10">
+      <button type="button" onClick={() => onRemove(record.place.bbl)} aria-label={t('compare.remove', { name: record.place.name })} className="grid h-11 w-11 shrink-0 place-items-center self-start rounded-full border-2 border-ink bg-paper hover:bg-ink/10">
         <X aria-hidden size={16} strokeWidth={3} />
       </button>
     </div>
@@ -291,11 +290,11 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
       </div>
 
       {entries.length === 0 ? (
-        <p className="pop bg-paper p-6 font-medium">{t('compare.empty')}</p>
+        <p className="surface-flat p-5 font-medium">{t('compare.empty')}</p>
       ) : (
         <>
           {/* Wide screens: one column per building. */}
-          <div className="pop hidden overflow-x-auto bg-paper md:block">
+          <div className="surface-flat hidden overflow-x-auto md:block">
             <table className="w-full table-fixed border-collapse text-sm">
               <caption className="sr-only">{t('compare.caption')}</caption>
               <thead>
@@ -324,7 +323,7 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
           {/* Phones: stacked cards with the same rows in the same order. */}
           <div className="space-y-4 md:hidden">
             {entries.map((e) => (
-              <article key={e.record.place.bbl} className="pop bg-paper p-4">
+              <article key={e.record.place.bbl} className="surface-flat p-4">
                 <Head entry={e} onRemove={onRemove} />
                 <dl className="mt-3 divide-y-2 divide-dashed divide-ink/15 text-sm">
                   {ROWS.map((row) => (

@@ -5,7 +5,7 @@ import ShareLink from './ShareLink.jsx'
 import { useT } from '../i18n/index.jsx'
 
 // Contrasting backgrounds so the mascot (whose body color tracks mood) always pops.
-const MOOD_BG = { happy: 'bg-sunny/40', mixed: 'bg-sky/30', worried: 'bg-lilac' }
+const MOOD_BG = { happy: 'bg-sunny/40', mixed: 'bg-paper', worried: 'bg-tangerine/30' }
 
 // Static share card (Phase 1). Phase 2: export to image / share link.
 export default function VibeCard({ place, mood, counts }) {
@@ -13,7 +13,7 @@ export default function VibeCard({ place, mood, counts }) {
   return (
     <section id="vibecard" aria-labelledby="vibecard-heading">
       <h2 id="vibecard-heading" className="mb-3 text-h2 font-extrabold">{t('vibecard.heading')}</h2>
-      <div className={`surface-hero relative mx-auto max-w-sm p-5 sm:p-6 ${MOOD_BG[mood]}`}>
+      <div className={`surface-card relative mx-auto max-w-sm p-5 sm:p-6 ${MOOD_BG[mood]}`}>
         {/* decorative shapes, clipped to the card on their own layer so the mascot never is */}
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[25px]">
           <div className="absolute -end-10 -top-10 h-36 w-36 rounded-full border-[3px] border-ink bg-paper/40" />

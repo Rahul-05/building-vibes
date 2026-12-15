@@ -17,7 +17,8 @@ export function FlagDot({ level, size = 'h-3.5 w-3.5' }) {
   return <span aria-hidden className={`inline-block shrink-0 rounded-full border-2 border-ink ${size} ${FLAG_STYLES[level].dot}`} />
 }
 
-// The three count tiles, shared by the results hero and the flags card.
+// The three count tiles, in the results hero only (the flags section below
+// lists the flags themselves; rendering tiles twice was duplicate noise).
 // Severity is never color-only: dot + label + count.
 export function FlagTiles({ counts, compact = false }) {
   const t = useT()
@@ -43,20 +44,19 @@ export default function FlagSummary({ flags, counts, benchmark, basis }) {
   // Grouped red → yellow → green; long lists collapse behind "Show all N".
   const order = { red: 0, yellow: 1, green: 2 }
   const grouped = [...flags].sort((a, b) => order[a.level] - order[b.level])
-  const visible = showAll ? grouped : grouped.slice(0, 6)
+  // Sliced rows stay in the DOM hidden, so print (which expands them) and
+  // find-in-page see every flag, not just the first six.
 
   return (
-    <section id="flags" aria-labelledby="flags-heading" className="surface-card bg-paper p-5 sm:p-6">
+    <section id="flags" aria-labelledby="flags-heading" className="surface-flat p-4 sm:p-5">
       <h2 id="flags-heading" className="flex items-center gap-2 text-h2 font-extrabold">
         <Flag aria-hidden strokeWidth={2.75} /> {t('flags.heading')}
       </h2>
 
-      <div className="mt-4"><FlagTiles counts={counts} /></div>
-
       {flags.length > 0 ? (
-        <ul className="mt-6 space-y-3">
-          {visible.map((f) => (
-            <li key={f.id} className={`flex items-start gap-3 rounded-[14px] p-3 ${FLAG_STYLES[f.level].soft}`}>
+        <ul className="mt-3 space-y-2">
+          {grouped.map((f, i) => (
+            <li key={f.id} hidden={!showAll && i >= 6} className={`sliced flex items-start gap-3 rounded-[14px] p-3 ${FLAG_STYLES[f.level].soft}`}>
               <FlagDot level={f.level} size="mt-1 h-4 w-4" />
               <div className="min-w-0 flex-1">
                 <p className="badge-row font-bold">
@@ -69,7 +69,7 @@ export default function FlagSummary({ flags, counts, benchmark, basis }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-6 text-ink/70">{t('flags.none')}</p>
+        <p className="mt-3 text-ink/70">{t('flags.none')}</p>
       )}
       {grouped.length > 6 && (
         <button
@@ -95,7 +95,7 @@ export default function FlagSummary({ flags, counts, benchmark, basis }) {
         <ChevronDown aria-hidden size={16} className={`transition-transform ${showRules ? 'rotate-180' : ''}`} />
       </button>
       {showRules && (
-        <div className="mt-3 space-y-3 text-sm text-ink/75">
+        <div className="mt-3 space-y-3 text-body-sm text-ink/80">
           {basis && <p className="font-bold text-ink">{basis}</p>}
           <ul className="list-disc space-y-1 ps-5">
             {rulesFor(t).map((r) => <li key={r}>{r}</li>)}

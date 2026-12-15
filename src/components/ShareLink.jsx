@@ -6,7 +6,7 @@ import { useT } from '../i18n/index.jsx'
 // Copy-link for a building record. The link contains the building (and the
 // explicit language, if any) — never checker answers, listing text, Ask
 // questions, or floor/unit. The note beside it says so.
-export default function ShareLink({ place, withNote = false, className = '' }) {
+export default function ShareLink({ place, withNote = false, className = '', variant = 'secondary' }) {
   const t = useT()
   const [copied, setCopied] = useState(false)
 
@@ -30,7 +30,7 @@ export default function ShareLink({ place, withNote = false, className = '' }) {
 
   return (
     <span className={`inline-flex flex-wrap items-center gap-x-3 gap-y-1 ${className}`}>
-      <button type="button" onClick={copy} className="btn-secondary press no-print">
+      <button type="button" onClick={copy} className={variant === 'ghost' ? 'press no-print inline-flex min-h-12 items-center gap-2 px-2 font-display font-bold underline decoration-2 underline-offset-4' : 'btn-secondary press no-print'}>
         {copied ? <Check aria-hidden size={18} strokeWidth={3} className="shrink-0" /> : <Link2 aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />}
         {copied ? t('share.copied') : t('share.copy')}
       </button>

@@ -319,7 +319,7 @@ export default function App() {
   return (
     // Bottom padding clears the compare tray (it publishes its height) and the sticky results bar.
     // dir and lang follow the chosen language; RTL layouts lean on logical (start/end) classes.
-    <div dir={t.dir} lang={t.code} className="relative min-h-dvh" style={{ paddingBottom: `calc(var(--tray-space, 0px) + ${view.name === 'results' && !overlayOpen ? '5rem' : '0px'})` }}>
+    <div dir={t.dir} lang={t.code} className="relative min-h-dvh" style={{ paddingBottom: 'calc(var(--tray-space, 0px) + var(--sticky-space, 0px))' }}>
       <Backdrop />
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-1.5 sm:gap-3 sm:px-6 sm:py-4">
         <button type="button" onClick={reset} className="press flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[14px] border-2 border-ink bg-paper px-3 py-1.5 font-display text-base font-extrabold sm:text-lg">
@@ -420,7 +420,7 @@ export default function App() {
         {view.name === 'results' && (
           <>
             {/* Positioned + z-50 so the suggestions list stacks over the results below. */}
-            <div className="relative z-50 mx-auto mb-6 w-full max-w-3xl px-4 sm:px-6">
+            <div className="relative z-50 mx-auto mb-3 w-full max-w-3xl px-4 sm:px-6">
               <AddressSearch onSearch={search} compact />
             </div>
             <Results
@@ -434,6 +434,7 @@ export default function App() {
               onDeposit={openDeposit}
               onSectionJump={setSection}
               initialSection={restoreSection}
+              hasTray={tray.length > 0}
             />
           </>
         )}
