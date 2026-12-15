@@ -46,6 +46,9 @@ export default function App() {
   const [freezing, setFreezing] = useState(false)
   const [renewing, setRenewing] = useState(false)
   const [depositing, setDepositing] = useState(false)
+  // Checkers mount on first open and stay mounted (hidden) after that, so
+  // switching tabs or pressing Back never loses answers mid-checker.
+  const [visited, setVisited] = useState({})
   const [adding, setAdding] = useState(null) // compare search: { status: 'loading', label } | { status: 'error', message }
   const [langOpenRequest, setLangOpenRequest] = useState(0)
   // URL state (chunk 2): explicit language only, current section hash, a
@@ -60,6 +63,8 @@ export default function App() {
   const addRef = useRef(null)
   const pendingPushRef = useRef(false)
   const restoringRef = useRef(false)
+  const restoreTokenRef = useRef(0) // race guard: only the latest restore may write state
+  const restoreAbortRef = useRef(null)
   const viewRef = useRef(view)
   viewRef.current = view
   const trayRef = useRef(tray)
@@ -113,20 +118,28 @@ export default function App() {
     setRenewing(false)
     setDepositing(false)
   }
-  const openOverlay = (set) => () => {
-    pendingPushRef.current = true
+  // History semantics: opening a tool from content pushes; switching tabs and
+  // closing an overlay replace, so Back leaves instead of cycling tabs.
+  const openOverlay = (id, set, { push = true } = {}) => () => {
+    pendingPushRef.current = push
     setSection(null)
     closeOverlays()
+    if (id) setVisited((v) => (v[id] ? v : { ...v, [id]: true }))
     set(true)
     scrollTop()
   }
-  const openFeeCheck = openOverlay(setCheckingFee)
-  const openFreeze = openOverlay(setFreezing)
-  const openRenewal = openOverlay(setRenewing)
-  const openDeposit = openOverlay(setDepositing)
-  const openCompare = openOverlay(setComparing)
+  const openFeeCheck = openOverlay('fare', setCheckingFee)
+  const openFreeze = openOverlay('freeze', setFreezing)
+  const openRenewal = openOverlay('renewal', setRenewing)
+  const openDeposit = openOverlay('deposit', setDepositing)
+  const openCompare = openOverlay(null, setComparing)
+  // Capsule tab switches replace the current history entry.
+  const tabFeeCheck = openOverlay('fare', setCheckingFee, { push: false })
+  const tabFreeze = openOverlay('freeze', setFreezing, { push: false })
+  const tabRenewal = openOverlay('renewal', setRenewing, { push: false })
+  const tabDeposit = openOverlay('deposit', setDepositing, { push: false })
   const closeOverlay = (set) => () => {
-    pendingPushRef.current = true
+    pendingPushRef.current = false
     set(false)
     scrollTop()
   }
@@ -134,7 +147,7 @@ export default function App() {
   // Story tab: return to whatever the story view holds (landing or the current
   // result). Never destructive — reset is only via the logo / New search.
   const openStory = () => {
-    pendingPushRef.current = true
+    pendingPushRef.current = false
     closeOverlays()
     scrollTop()
   }
@@ -142,6 +155,8 @@ export default function App() {
   // opts.startWith: 'check' | 'ask' | 'questions' opens the results on that section
   // (chosen from the landing atlas).
   async function search(input, { startWith } = {}) {
+    restoreTokenRef.current++
+    restoreAbortRef.current?.abort()
     pendingPushRef.current = true
     setSection(null)
     setRestoreSection(null)
@@ -164,6 +179,8 @@ export default function App() {
   }
 
   const reset = () => {
+    restoreTokenRef.current++
+    restoreAbortRef.current?.abort()
     pendingPushRef.current = true
     setSection(null)
     setRestoreSection(null)
@@ -180,6 +197,11 @@ export default function App() {
   const overlaySetters = { fare: setCheckingFee, freeze: setFreezing, renewal: setRenewing, deposit: setDepositing, compare: setComparing }
 
   async function restoreFromUrl(state) {
+    const token = ++restoreTokenRef.current
+    restoreAbortRef.current?.abort()
+    const controller = new AbortController()
+    restoreAbortRef.current = controller
+    const stale = () => token !== restoreTokenRef.current || controller.signal.aborted
     restoringRef.current = true
     try {
       if (state.lang && AVAILABLE.has(state.lang)) {
@@ -188,22 +210,29 @@ export default function App() {
       }
       if (state.compare.join(',') !== trayRef.current.map((x) => x.bbl).join(',')) {
         const kept = new Map(trayRef.current.map((x) => [x.bbl, x]))
+        const needFetch = state.compare.some((bbl) => !kept.has(bbl))
+        if (needFetch) setAdding({ status: 'loading', label: t('compare.restoring') })
         const fetched = await Promise.all(state.compare.map(async (bbl) => {
           if (kept.has(bbl)) return kept.get(bbl)
           try {
-            const place = await fetchPlaceByBbl(bbl)
+            const place = await fetchPlaceByBbl(bbl, null, { signal: controller.signal })
             if (!place) return null
-            const record = await getBuildingRecord(place)
+            const record = await getBuildingRecord(place, { signal: controller.signal })
             return { bbl, record }
           } catch {
             return null
           }
         }))
+        if (stale()) return
         setTray(fetched.filter(Boolean))
+        if (needFetch) setAdding(null)
       }
       const openTool = () => {
         closeOverlays()
-        if (overlaySetters[state.tool]) overlaySetters[state.tool](true)
+        if (overlaySetters[state.tool]) {
+          if (state.tool !== 'compare') setVisited((v) => (v[state.tool] ? v : { ...v, [state.tool]: true }))
+          overlaySetters[state.tool](true)
+        }
       }
       if (state.b) {
         setSection(state.section)
@@ -213,8 +242,10 @@ export default function App() {
           return
         }
         setView({ name: 'loading', query: '' })
-        const place = await fetchPlaceByBbl(state.b, state.bin).catch(() => null)
-        const record = place ? await getBuildingRecord(place).catch(() => null) : null
+        const place = await fetchPlaceByBbl(state.b, state.bin, { signal: controller.signal }).catch(() => null)
+        if (stale()) return
+        const record = place ? await getBuildingRecord(place, { signal: controller.signal }).catch(() => null) : null
+        if (stale()) return
         if (!record) {
           setNotice(t('app.linkFailed'))
           setView({ name: 'idle' })
@@ -243,8 +274,10 @@ export default function App() {
         setView({ name: 'idle' })
       }
     } finally {
-      restoringRef.current = false
-      pendingPushRef.current = false
+      if (token === restoreTokenRef.current) {
+        restoringRef.current = false
+        pendingPushRef.current = false
+      }
     }
   }
 
@@ -260,8 +293,12 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Keep the URL in step with the view: push on search/tool open, replace on
-  // section jump, language pick, and tray change.
+  const overlayOpen = comparing || checkingFee || freezing || renewing || depositing
+
+  // Keep the URL in step with the view: push on search/tool open from
+  // content, replace on tab switch, overlay close, section jump, language
+  // pick, and tray change. tool=listing is a one-time deep-link instruction:
+  // consumed by restore, never written back, so refresh does not re-hijack.
   useEffect(() => {
     if (restoringRef.current || view.name === 'loading') return
     const tool = checkingFee ? 'fare'
@@ -269,7 +306,6 @@ export default function App() {
       : renewing ? 'renewal'
       : depositing ? 'deposit'
       : comparing ? 'compare'
-      : view.name === 'results' && view.startWith === 'check' ? 'listing'
       : null
     const place = view.name === 'results' ? view.record.place : null
     const url = buildUrl({
@@ -291,16 +327,14 @@ export default function App() {
     setExplicitLang(code)
   }
 
-  const overlayOpen = comparing || checkingFee || freezing || renewing || depositing
-
   // Hub menu as one segmented control: five tabs in a single capsule, the active one a
   // sunny pill inside it. Arrow keys move between tabs (and switch to them); Home/End jump.
   const tabs = [
     { id: 'story', label: t('menu.story'), icon: Building2, active: !overlayOpen, onSelect: openStory, panel: 'panel-story' },
-    { id: 'fare', label: t('menu.fare'), icon: ReceiptText, active: checkingFee, onSelect: openFeeCheck, panel: 'panel-fare' },
-    { id: 'freeze', label: t('menu.freeze'), icon: Snowflake, active: freezing, onSelect: openFreeze, panel: 'panel-freeze' },
-    { id: 'renewal', label: t('menu.renewal'), icon: CalendarClock, active: renewing, onSelect: openRenewal, panel: 'panel-renewal' },
-    { id: 'deposit', label: t('menu.deposit'), icon: PiggyBank, active: depositing, onSelect: openDeposit, panel: 'panel-deposit' },
+    { id: 'fare', label: t('menu.fare'), icon: ReceiptText, active: checkingFee, onSelect: tabFeeCheck, panel: 'panel-fare' },
+    { id: 'freeze', label: t('menu.freeze'), icon: Snowflake, active: freezing, onSelect: tabFreeze, panel: 'panel-freeze' },
+    { id: 'renewal', label: t('menu.renewal'), icon: CalendarClock, active: renewing, onSelect: tabRenewal, panel: 'panel-renewal' },
+    { id: 'deposit', label: t('menu.deposit'), icon: PiggyBank, active: depositing, onSelect: tabDeposit, panel: 'panel-deposit' },
   ]
   const tabRefs = useRef([])
   const onTabKeyDown = (e, i) => {
@@ -370,29 +404,29 @@ export default function App() {
           <CompareView tray={tray} adding={adding} onAdd={addToCompare} onRemove={unpin} onBack={closeOverlay(setComparing)} />
         </main>
       )}
-      {checkingFee && (
-        <main>
+      {visited.fare && (
+        <main hidden={!checkingFee}>
           <div role="tabpanel" id="panel-fare" aria-labelledby="tab-fare" tabIndex={0}>
             <FeeCheck onClose={closeOverlay(setCheckingFee)} />
           </div>
         </main>
       )}
-      {freezing && (
-        <main>
+      {visited.freeze && (
+        <main hidden={!freezing}>
           <div role="tabpanel" id="panel-freeze" aria-labelledby="tab-freeze" tabIndex={0}>
             <FreezeCheck onClose={closeOverlay(setFreezing)} />
           </div>
         </main>
       )}
-      {renewing && (
-        <main>
+      {visited.renewal && (
+        <main hidden={!renewing}>
           <div role="tabpanel" id="panel-renewal" aria-labelledby="tab-renewal" tabIndex={0}>
             <RenewalCheck onClose={closeOverlay(setRenewing)} />
           </div>
         </main>
       )}
-      {depositing && (
-        <main>
+      {visited.deposit && (
+        <main hidden={!depositing}>
           <div role="tabpanel" id="panel-deposit" aria-labelledby="tab-deposit" tabIndex={0}>
             <DepositCheck onClose={closeOverlay(setDepositing)} />
           </div>

@@ -363,6 +363,7 @@
   "fix.sampled": "The typical fix is based on the most recent {max} closed violations.",
   "vibecard.heading": "Your vibe card",
   "compare.trayLabel": "Compare tray",
+  "compare.restoring": "Loading pinned buildings…",
   "compare.trayFull": "The tray holds {max} buildings. Remove one to add another.",
   "compare.addSecond": "Add a second building…",
   "compare.addAnother": "Add another building…",

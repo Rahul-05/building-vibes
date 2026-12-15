@@ -21,7 +21,7 @@ export function parseUrlState(search = '', hash = '') {
   const bin = params.get('bin')
   const tool = params.get('tool')
   const lang = params.get('lang')
-  const compare = (params.get('c') || '').split(',').filter(isBbl).slice(0, 3)
+  const compare = [...new Set((params.get('c') || '').split(',').filter(isBbl))].slice(0, 3)
   const section = hash.replace(/^#/, '')
   return {
     b: isBbl(b) ? b : null,
@@ -38,7 +38,7 @@ export function buildUrl({ b, bin, tool, compare = [], lang, section } = {}) {
   if (isBbl(b)) params.set('b', b)
   if (isBbl(b) && isBin(bin)) params.set('bin', bin)
   if (URL_TOOLS.has(tool)) params.set('tool', tool)
-  const c = compare.filter(isBbl).slice(0, 3)
+  const c = [...new Set(compare.filter(isBbl))].slice(0, 3)
   if (c.length) params.set('c', c.join(','))
   if (lang) params.set('lang', lang)
   const query = params.toString()
