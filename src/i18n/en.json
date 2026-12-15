@@ -39,7 +39,7 @@
   "disclaimer": "Based on public records, not advice.",
   "results.disclaimerLabel": "Disclaimer",
   "ai.footer": "This is public record information, not advice.",
-  "ai.disclosure": "AI can make mistakes, so check the official record on this page. What is sent goes to a free AI service, which may use it to improve its products, and people there may review it. Please do not type private details.",
+  "ai.disclosure": "AI can make mistakes, so check the official record on this page. What is sent goes to a free AI service, which may use it to improve its products, and people there may review it. Please do not type private details. Story summaries of public records may be cached for a day.",
   "ai.resting": "The AI helper is resting right now. The full public record below is still complete.",
   "ai.citedSections": "Sections this mentions:",
   "ai.explainSimpler": "Explain simpler",

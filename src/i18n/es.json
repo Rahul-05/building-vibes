@@ -38,7 +38,7 @@
   "loading.6": "Sumando las señales…",
   "disclaimer": "Basado en registros públicos, no es asesoramiento.",
   "ai.footer": "Esta es información de registros públicos, no es asesoramiento.",
-  "ai.disclosure": "La IA puede cometer errores, así que revise el registro oficial en esta página. Lo que se envía va a un servicio gratuito de IA, que puede usarlo para mejorar sus productos, y personas de ese servicio pueden revisarlo. Por favor no escriba datos privados.",
+  "ai.disclosure": "La IA puede cometer errores, así que revise el registro oficial en esta página. Lo que se envía va a un servicio gratuito de IA, que puede usarlo para mejorar sus productos, y personas de ese servicio pueden revisarlo. Por favor no escriba datos privados. Los resúmenes de la historia basados en registros públicos pueden guardarse en caché por un día.",
   "ai.resting": "El asistente de IA está descansando ahora. El registro público completo de abajo sigue estando completo.",
   "ai.citedSections": "Secciones que menciona:",
   "ai.explainSimpler": "Explicar más simple",
