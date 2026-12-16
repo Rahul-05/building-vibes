@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
 import Mascot from './Mascot.jsx'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
@@ -18,10 +17,16 @@ export default function LoadingView({ query }) {
 
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
-    const ctx = gsap.context(() => {
-      gsap.to('.dot', { y: -18, duration: 0.4, yoyo: true, repeat: -1, ease: 'power2.out', stagger: { each: 0.12 } })
-    }, dots)
-    return () => ctx.revert()
+    let ctx
+    let cancelled = false
+    // gsap is a lazy chunk: the landing bundle does not carry it.
+    import('gsap').then(({ default: gsap }) => {
+      if (cancelled) return
+      ctx = gsap.context(() => {
+        gsap.to('.dot', { y: -18, duration: 0.4, yoyo: true, repeat: -1, ease: 'power2.out', stagger: { each: 0.12 } })
+      }, dots)
+    }).catch(() => {})
+    return () => { cancelled = true; ctx?.revert() }
   }, [])
 
   return (

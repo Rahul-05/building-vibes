@@ -3,6 +3,7 @@
 export const PUBLIC_SOURCES = 17 // 16 NYC Open Data datasets (src/data/config.js) + GeoSearch
 export const TOOLS = 11 // record, listing, compare, ask, questions, broker fee, freeze, renewal, deposit, 3D story map, 311 coach
 export const LANGUAGE_COUNT = 41 // dictionaries in src/i18n/
+export const MAX_PINNED = 3 // compare tray cap; lives here so App stays out of the lazy Compare chunk
 
 // One real building with a rich record, for the demo deep link. Never a fake
 // address or sample verdict. BBL/BIN verified against GeoSearch Dec 15, 2026.

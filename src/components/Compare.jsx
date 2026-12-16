@@ -12,7 +12,8 @@ import { useT } from '../i18n/index.jsx'
 // Phase 4 compare mode. The tray lives in App state only (no storage). The comparison is a
 // plain side by side table: no winner, no ranking, the visitor reads the numbers.
 
-export const MAX_PINNED = 3
+export { MAX_PINNED } from './capabilities.js'
+import { MAX_PINNED } from './capabilities.js'
 
 // Phones: when the keyboard opens, a bottom fixed bar would sit behind it, so the tray rides on
 // the visual viewport instead. Pinch zoom also shrinks the visual viewport; ignore it then.

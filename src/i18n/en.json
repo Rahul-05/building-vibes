@@ -1038,6 +1038,7 @@
   "share.copied": "Link copied",
   "share.note": "The link contains the building you checked. Nothing is stored on our servers.",
   "app.linkFailed": "That link’s building couldn’t be reopened. Search for the address instead.",
+  "app.loadingTool": "Loading this tool…",
   "section.showFewer": "Show fewer",
   "checker.close": "Close",
   "checker.step": "Step {n} of {total}",

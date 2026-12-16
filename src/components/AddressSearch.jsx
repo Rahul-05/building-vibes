@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { MapPin, Search } from 'lucide-react'
-import { suggestAddresses } from '../data/index.js'
+// Direct geosearch import (not data/index.js): suggestions are on the landing
+// page, the rest of the data layer is a lazy chunk loaded on search.
+import { suggestAddresses } from '../data/geosearch.js'
 import { useT } from '../i18n/index.jsx'
 import { MicButton, VoiceNote } from './VoiceButtons.jsx'
 

@@ -1,5 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   ArrowLeft, Building2, CalendarClock, EyeOff, FileText, Languages, Lock,
   PiggyBank, ReceiptText, Snowflake, Sparkles,
@@ -9,22 +8,37 @@ import BrandMark from './components/BrandMark.jsx'
 import Mascot from './components/Mascot.jsx'
 import AddressSearch from './components/AddressSearch.jsx'
 import LoadingView from './components/LoadingView.jsx'
-import Results from './components/Results.jsx'
 import StateMessage from './components/StateMessage.jsx'
 import LanguagePicker from './components/LanguagePicker.jsx'
 import Atlas from './components/Atlas.jsx'
-import { DEMO_BUILDING } from './components/capabilities.js'
-import FeeCheck from './components/FeeCheck.jsx'
-import FreezeCheck from './components/FreezeCheck.jsx'
-import RenewalCheck from './components/RenewalCheck.jsx'
-import DepositCheck from './components/DepositCheck.jsx'
-import CoachCheck from './components/CoachCheck.jsx'
+import { DEMO_BUILDING, MAX_PINNED } from './components/capabilities.js'
 import { APP_NAME } from './lib/brand.js'
-import { CompareTray, CompareView, MAX_PINNED } from './components/Compare.jsx'
-import { AddressNotFoundError, fetchPlaceByBbl, getBuildingRecord } from './data/index.js'
+// Code-split (chunk 0): checkers, results, compare, and the data layer load
+// on first use, not on the landing page. Each visited checker stays mounted
+// (hidden) after its chunk arrives, so answers survive tab switches.
+const FeeCheck = lazy(() => import('./components/FeeCheck.jsx'))
+const FreezeCheck = lazy(() => import('./components/FreezeCheck.jsx'))
+const RenewalCheck = lazy(() => import('./components/RenewalCheck.jsx'))
+const DepositCheck = lazy(() => import('./components/DepositCheck.jsx'))
+const CoachCheck = lazy(() => import('./components/CoachCheck.jsx'))
+const Results = lazy(() => import('./components/Results.jsx'))
+const CompareView = lazy(() => import('./components/Compare.jsx').then((m) => ({ default: m.CompareView })))
+const CompareTray = lazy(() => import('./components/Compare.jsx').then((m) => ({ default: m.CompareTray })))
+const loadData = () => import('./data/index.js')
+const isNotFound = (err) => err?.name === 'AddressNotFoundError'
+
 import { buildUrl, currentUrl, parseUrlState } from './components/urlState.js'
 import { prefersReducedMotion } from './lib/motion.js'
 import { AVAILABLE, LANGUAGE_BY_CODE, NYC_POPULAR, useI18n, useT } from './i18n/index.jsx'
+
+function ToolLoading() {
+  const t = useT()
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 pb-16 sm:px-6" role="status" aria-busy="true">
+      <p className="surface-card animate-pulse bg-paper p-5 font-bold sm:p-6">{t('app.loadingTool')}</p>
+    </div>
+  )
+}
 
 // Two examples plus the demo building chip (1520 Sedgwick) — chip soup buried the atlas.
 const EXAMPLES = ['1 Union Sq S, Manhattan', '2 Gold St, Manhattan']
@@ -98,6 +112,7 @@ export default function App() {
     const label = typeof input === 'string' ? `“${input}”` : input.label
     setAdding({ status: 'loading', label })
     try {
+      const { getBuildingRecord } = await loadData()
       const record = await getBuildingRecord(input, { signal: controller.signal })
       if (controller.signal.aborted) return
       const bbl = record.place.bbl
@@ -108,7 +123,7 @@ export default function App() {
       if (controller.signal.aborted) return
       setAdding({
         status: 'error',
-        message: err instanceof AddressNotFoundError ? t('app.compareNotFound', { label }) : t('app.dataError'),
+        message: isNotFound(err) ? t('app.compareNotFound', { label }) : t('app.dataError'),
       })
     }
   }
@@ -175,11 +190,12 @@ export default function App() {
     scrollTop()
 
     try {
+      const { getBuildingRecord } = await loadData()
       const record = await getBuildingRecord(input, { signal: controller.signal })
       if (!controller.signal.aborted) setView({ name: 'results', record, startWith })
     } catch (err) {
       if (controller.signal.aborted) return
-      if (err instanceof AddressNotFoundError) setView({ name: 'notFound', query: input })
+      if (isNotFound(err)) setView({ name: 'notFound', query: input })
       else setView({ name: 'error', message: err.message, input })
     }
   }
@@ -187,6 +203,7 @@ export default function App() {
   // Tapped neighbor on the story map → its record, normal search flow + URL.
   async function openBuildingFromMap(input) {
     if (input?.name && input?.bbl) return search(input)
+    const { fetchPlaceByBbl } = await loadData()
     const place = await fetchPlaceByBbl(input?.bbl, input?.bin).catch(() => null)
     if (place) return search(place)
     setNotice(t('app.linkFailed'))
@@ -226,6 +243,7 @@ export default function App() {
         const kept = new Map(trayRef.current.map((x) => [x.bbl, x]))
         const needFetch = state.compare.some((bbl) => !kept.has(bbl))
         if (needFetch) setAdding({ status: 'loading', label: t('compare.restoring') })
+        const { fetchPlaceByBbl, getBuildingRecord } = await loadData()
         const fetched = await Promise.all(state.compare.map(async (bbl) => {
           if (kept.has(bbl)) return kept.get(bbl)
           try {
@@ -256,6 +274,7 @@ export default function App() {
           return
         }
         setView({ name: 'loading', query: '' })
+        const { fetchPlaceByBbl, getBuildingRecord } = await loadData()
         const place = await fetchPlaceByBbl(state.b, state.bin, { signal: controller.signal }).catch(() => null)
         if (stale()) return
         const record = place ? await getBuildingRecord(place, { signal: controller.signal }).catch(() => null) : null
@@ -416,39 +435,42 @@ export default function App() {
 
       {comparing && (
         <main>
+          <Suspense fallback={<ToolLoading />}>
           <CompareView tray={tray} adding={adding} onAdd={addToCompare} onRemove={unpin} onBack={closeOverlay(setComparing)} />
+          </Suspense>
         </main>
       )}
       {visited.fare && (
         <main hidden={!checkingFee}>
           <div role="tabpanel" id="panel-fare" aria-labelledby="tab-fare" tabIndex={0}>
-            <FeeCheck onClose={closeOverlay(setCheckingFee)} />
+            <Suspense fallback={<ToolLoading />}><FeeCheck onClose={closeOverlay(setCheckingFee)} /></Suspense>
           </div>
         </main>
       )}
       {visited.freeze && (
         <main hidden={!freezing}>
           <div role="tabpanel" id="panel-freeze" aria-labelledby="tab-freeze" tabIndex={0}>
-            <FreezeCheck onClose={closeOverlay(setFreezing)} />
+            <Suspense fallback={<ToolLoading />}><FreezeCheck onClose={closeOverlay(setFreezing)} /></Suspense>
           </div>
         </main>
       )}
       {visited.renewal && (
         <main hidden={!renewing}>
           <div role="tabpanel" id="panel-renewal" aria-labelledby="tab-renewal" tabIndex={0}>
-            <RenewalCheck onClose={closeOverlay(setRenewing)} />
+            <Suspense fallback={<ToolLoading />}><RenewalCheck onClose={closeOverlay(setRenewing)} /></Suspense>
           </div>
         </main>
       )}
       {visited.deposit && (
         <main hidden={!depositing}>
           <div role="tabpanel" id="panel-deposit" aria-labelledby="tab-deposit" tabIndex={0}>
-            <DepositCheck onClose={closeOverlay(setDepositing)} />
+            <Suspense fallback={<ToolLoading />}><DepositCheck onClose={closeOverlay(setDepositing)} /></Suspense>
           </div>
         </main>
       )}
       {visited['311'] && (
         <main hidden={!coaching} aria-label={t('coach.heading')}>
+          <Suspense fallback={<ToolLoading />}>
           <CoachCheck
             onClose={closeOverlay(setCoaching)}
             building={
@@ -461,6 +483,7 @@ export default function App() {
                 : null
             }
           />
+          </Suspense>
         </main>
       )}
       <main hidden={overlayOpen}>
@@ -489,6 +512,7 @@ export default function App() {
             <div className="relative z-50 mx-auto mb-3 w-full max-w-3xl px-4 sm:px-6">
               <AddressSearch onSearch={search} compact />
             </div>
+            <Suspense fallback={<ToolLoading />}>
             <Results
               key={view.record.place.bbl + view.record.fetchedAt}
               record={view.record}
@@ -501,6 +525,7 @@ export default function App() {
               initialSection={restoreSection}
               hasTray={tray.length > 0}
             />
+            </Suspense>
           </>
         )}
         {view.name === 'notFound' && (
@@ -531,7 +556,11 @@ export default function App() {
       <footer className="px-4 pb-8 text-center text-meta text-ink/70">
         {t('app.footer')}
       </footer>
-      {!overlayOpen && <CompareTray tray={tray} adding={adding} onAdd={addToCompare} onRemove={unpin} onClear={clearTray} onView={openCompare} />}
+      {!overlayOpen && tray.length > 0 && (
+        <Suspense fallback={null}>
+          <CompareTray tray={tray} adding={adding} onAdd={addToCompare} onRemove={unpin} onClear={clearTray} onView={openCompare} />
+        </Suspense>
+      )}
     </div>
   )
 }
@@ -616,10 +645,15 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
 
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
-    const ctx = gsap.context(() => {
-      gsap.from('.mascot-in', { scale: 0.98, opacity: 0, duration: 0.8, ease: 'power1.out' })
-    }, root)
-    return () => ctx.revert()
+    let ctx
+    let cancelled = false
+    import('gsap').then(({ default: gsap }) => {
+      if (cancelled) return
+      ctx = gsap.context(() => {
+        gsap.from('.mascot-in', { scale: 0.98, opacity: 0, duration: 0.8, ease: 'power1.out' })
+      }, root)
+    }).catch(() => {})
+    return () => { cancelled = true; ctx?.revert() }
   }, [])
 
   const words = headlineWords(t('landing.headline'))
