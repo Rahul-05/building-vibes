@@ -6,7 +6,7 @@ import { jumpToSection } from './Accordion.jsx'
 // frontend adds it (not the Worker), so it reads right in every language.
 export default function AiFooter({ className = '' }) {
   const t = useT()
-  return <p className={`inline-block rounded-[1.1rem] border-2 border-ink bg-lilac px-4 py-1 text-sm font-bold ${className}`}>{t('ai.footer')}</p>
+  return <p className={`inline-block rounded-2xl border-2 border-ink/10 bg-sky/10 px-4 py-1 text-sm font-bold ${className}`}>{t('ai.footer')}</p>
 }
 
 // Honest short disclosure near every AI surface: mistakes happen, check the

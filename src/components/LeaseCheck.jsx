@@ -15,7 +15,7 @@ import {
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-const HERO_BG = { green: 'bg-mint', yellow: 'bg-sunny', red: 'bg-tomato/15' }
+const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 const STEPS = ['invoice', 'broker', 'paste']
 const HIRED = ['landlord', 'me', 'unsure', 'none']
 const EMPTY = {
@@ -392,7 +392,7 @@ function Outcome({ result, onRestart, onEdit }) {
                   </p>
                   <p className="mt-1">{t(`lease.clause.${f.id}.body`)}</p>
                   {f.snippet && (
-                    <blockquote className="mt-2 rounded-[14px] border-2 border-dashed border-ink/40 bg-paper p-3 text-body-sm wrap-anywhere">
+                    <blockquote className="mt-2 rounded-2xl border-2 border-dashed border-ink/40 bg-paper p-3 text-body-sm wrap-anywhere">
                       <span className="mb-1 block text-meta font-bold uppercase tracking-wide text-ink/70">
                         {t('lease.clause.snippet')}
                       </span>

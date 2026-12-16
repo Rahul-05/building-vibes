@@ -136,7 +136,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
                       <span className="min-w-0">{t(`scam.flag.${f.id}.title`)}</span>
                     </p>
                     <p className="mt-1 text-body-sm">{t(`scam.flag.${f.id}.body`)}</p>
-                    <p className="mt-2 rounded-[14px] bg-paper p-3 text-body-sm font-medium" dir="auto" lang="en">
+                    <p className="mt-2 rounded-2xl bg-paper p-3 text-body-sm font-medium" dir="auto" lang="en">
                       “{f.snippet}”
                     </p>
                     <p className="mt-2 text-body-sm font-bold">{t(`scam.flag.${f.id}.ask`)}</p>

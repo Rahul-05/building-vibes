@@ -51,7 +51,7 @@ export default function Accordion({
           onClick={() => setOpen((o) => !o)}
           className="flex min-h-12 w-full items-center gap-3 p-3 text-start sm:p-4"
         >
-          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[14px] border-[1.5px] border-ink/40 ${accent}`}>
+          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-2xl border-[1.5px] border-ink/40 ${accent}`}>
             <Icon aria-hidden size={20} strokeWidth={2.5} />
           </span>
           <span className="min-w-0 flex-1">

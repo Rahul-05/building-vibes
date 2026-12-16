@@ -71,7 +71,7 @@ export default function LanguagePicker({ openRequest = 0, onPick } = {}) {
         type="button"
         onClick={() => choose(e.code)}
         aria-current={e.code === language ? 'true' : undefined}
-        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-start hover:bg-lilac ${popular ? 'min-h-12 text-lg' : 'min-h-11'} ${e.code === language ? 'bg-sunny' : ''}`}
+        className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-start hover:bg-sky/10 ${popular ? 'min-h-12 text-lg' : 'min-h-11'} ${e.code === language ? 'bg-sunny' : ''}`}
       >
         <span className="min-w-0 flex-1">
           <span lang={e.code} dir="auto" className="block font-bold leading-tight">{e.native}</span>

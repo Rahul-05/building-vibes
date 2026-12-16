@@ -52,8 +52,8 @@ export const BENEFIT_PROGRAMS = {
 }
 
 const PATTERN_CHIP = {
-  likely: 'bg-mint/50',
-  worth: 'bg-sunny/40',
+  likely: 'bg-mint/45',
+  worth: 'bg-tangerine/15',
   unlikely: 'bg-paper',
 }
 const PATTERN_DOT = {
@@ -190,7 +190,7 @@ function Outcome({ result, onFreeze, onRestart, onEdit }) {
     <>
       <div className="benefits-in">
         <OutcomeHero
-          bg={crisis ? 'bg-tomato/15' : counts.likely > 0 ? 'bg-mint' : 'bg-sunny'}
+          bg={crisis ? 'bg-tomato/12' : counts.likely > 0 ? 'bg-mint/45' : 'bg-tangerine/15'}
           level={crisis ? 'red' : counts.likely > 0 ? 'green' : 'yellow'}
           eyebrow={t('benefits.heading')}
           title={t(`benefits.outcome.${outcome}`)}
@@ -300,7 +300,7 @@ function ProgramCard({ result, vars, onFreeze }) {
       className="benefits-in surface-card scroll-mt-4 bg-paper p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border-2 border-ink bg-bubblegum/25">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-bubblegum/25">
           <Icon aria-hidden size={22} strokeWidth={2.5} />
         </span>
         <h2 id={`benefits-${id}-heading`} className="min-w-0 flex-1 text-h2 font-extrabold">

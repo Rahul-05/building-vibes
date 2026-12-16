@@ -74,7 +74,7 @@ export function FutureSection({ record }) {
       defaultOpen={ok && signals.length > 0}
     >
       {!ok ? (
-        <p className="flex items-center gap-2 rounded-[14px] bg-ink/5 p-3 text-ink/80">
+        <p className="flex items-center gap-2 rounded-2xl bg-ink/5 p-3 text-ink/80">
           <AlertTriangle aria-hidden size={18} className="shrink-0" /> {t('section.error')}
         </p>
       ) : (
@@ -93,7 +93,7 @@ export function FutureSection({ record }) {
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 rounded-[14px] bg-mint/25 p-3 font-medium">{t('future.signals.none')}</p>
+              <p className="mt-2 rounded-2xl bg-mint/25 p-3 font-medium">{t('future.signals.none')}</p>
             )}
             {checked.length > 0 && (
               <Note>

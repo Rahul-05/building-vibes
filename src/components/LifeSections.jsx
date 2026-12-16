@@ -15,7 +15,7 @@ import { useT } from '../i18n/index.jsx'
 const Note = ({ children }) => <p className="text-meta text-ink/70">{children}</p>
 
 function Gap({ children }) {
-  return <p className="rounded-[14px] bg-ink/5 p-3 text-body-sm font-medium">{children}</p>
+  return <p className="rounded-2xl bg-ink/5 p-3 text-body-sm font-medium">{children}</p>
 }
 
 // Minutes after midnight -> localized clock time, rounded to about a

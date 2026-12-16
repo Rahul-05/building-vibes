@@ -14,7 +14,7 @@ import {
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-const HERO_BG = { red: 'bg-tomato/15', yellow: 'bg-sunny' }
+const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 const STEPS = ['crisis', 'sender', 'ask', 'paste', 'dates', 'zip']
 const CHOICES = {
   crisis: ['lockout', 'shutoff', 'marshalSoon', 'none'],

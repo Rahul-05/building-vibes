@@ -17,7 +17,7 @@ import { useT } from '../i18n/index.jsx'
 const Note = ({ children }) => <p className="text-meta text-ink/70">{children}</p>
 
 function Gap({ children }) {
-  return <p className="rounded-[14px] bg-ink/5 p-3 text-body-sm font-medium">{children}</p>
+  return <p className="rounded-2xl bg-ink/5 p-3 text-body-sm font-medium">{children}</p>
 }
 
 // Straight-line metres -> "320 m · about 4 min walk, straight line".
@@ -28,7 +28,7 @@ function Row({ icon: Icon, label, count, children }) {
   const t = useT()
   return (
     <li className="flex items-start gap-3 py-3">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] border-[1.5px] border-ink/40 bg-paper">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border-[1.5px] border-ink/40 bg-paper">
         <Icon aria-hidden size={20} strokeWidth={2.5} />
       </span>
       <div className="min-w-0 flex-1">

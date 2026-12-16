@@ -45,14 +45,14 @@ export default function LoadingView({ query }) {
           <div className="h-5 w-1/3 rounded-full bg-ink/10" />
           <div className="mt-3 h-8 w-2/3 rounded-full bg-ink/10" />
           <div className="mt-4 grid grid-cols-3 gap-2">
-            <div className="h-16 rounded-[14px] bg-tomato/15" />
-            <div className="h-16 rounded-[14px] bg-sunny/40" />
-            <div className="h-16 rounded-[14px] bg-mint/50" />
+            <div className="h-16 rounded-2xl bg-tomato/15" />
+            <div className="h-16 rounded-2xl bg-sunny/40" />
+            <div className="h-16 rounded-2xl bg-mint/50" />
           </div>
         </div>
         {[0, 1, 2].map((i) => (
           <div key={i} className="surface-flat flex items-center gap-3 p-4">
-            <div className="h-11 w-11 shrink-0 rounded-[14px] bg-ink/10" />
+            <div className="h-11 w-11 shrink-0 rounded-2xl bg-ink/10" />
             <div className="min-w-0 flex-1 space-y-2">
               <div className="h-4 w-1/2 rounded-full bg-ink/10" />
               <div className="h-3 w-3/4 rounded-full bg-ink/10" />

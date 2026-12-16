@@ -110,7 +110,7 @@ function ModePicker({ mode, onMode }) {
             role="radio"
             aria-checked={mode === id}
             onClick={() => onMode(id)}
-            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'border-[2.5px] border-ink bg-sunny shadow-pop-sm' : 'bg-cream hover:border-ink/50'}`}
+            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'border-2 border-ink/15 bg-sunny shadow-pop-sm' : 'bg-cream hover:border-ink/50'}`}
           >
             <Icon aria-hidden size={24} strokeWidth={2.5} />
             <span className="mt-2 block font-display text-h3 font-extrabold leading-tight">{t(`tour.mode.${id}`)}</span>
@@ -340,7 +340,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
               return (
                 <label
                   key={p}
-                  className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 font-bold ${active ? 'border-[2.5px] border-ink bg-sunny shadow-pop-sm' : 'bg-paper'}`}
+                  className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 font-bold ${active ? 'border-2 border-ink/15 bg-sunny shadow-pop-sm' : 'bg-paper'}`}
                 >
                   <input type="checkbox" checked={active} onChange={() => togglePhoto(p)} className="h-5 w-5 shrink-0 accent-ink" />
                   <Camera aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />
@@ -490,7 +490,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
     const level = tally.pattern === 'serious' ? 'red' : tally.pattern === 'clear' ? 'green' : 'yellow'
     hero = (
       <OutcomeHero
-        bg={level === 'red' ? 'bg-tomato/15' : level === 'green' ? 'bg-mint' : 'bg-sunny'}
+        bg={level === 'red' ? 'bg-tomato/12' : level === 'green' ? 'bg-mint/45' : 'bg-tangerine/15'}
         level={level}
         eyebrow={t('tour.mode.tour')}
         title={t(`tour.outcome.${tally.pattern}`)}
@@ -505,7 +505,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
     const level = move.pattern === 'noted' ? 'yellow' : 'green'
     hero = (
       <OutcomeHero
-        bg={level === 'green' ? 'bg-mint' : 'bg-sunny'}
+        bg={level === 'green' ? 'bg-mint/45' : 'bg-tangerine/15'}
         level={level}
         eyebrow={t('tour.mode.movein')}
         title={t(`tour.moutcome.${move.pattern}`)}
@@ -573,7 +573,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
           <Card heading={t('tour.sheet.heading')} icon={FileText}>
             <div ref={sheetRef} className="print-target">
               <p className="text-body-sm font-bold text-ink/80">{t('tour.sheet.note')}</p>
-              <pre data-testid="tour-sheet" className="mt-3 whitespace-pre-wrap rounded-[14px] border-2 border-dashed border-ink/40 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere">
+              <pre data-testid="tour-sheet" className="mt-3 whitespace-pre-wrap rounded-2xl border-2 border-dashed border-ink/40 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere">
                 {sheetText}
               </pre>
               <TextActions text={sheetText} title={t('tour.sheet.title')} filename="tour-sheet.txt" printRef={sheetRef} />
@@ -587,7 +587,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
           <Card heading={t('tour.record.heading')} icon={FileText}>
             <div ref={recordRef} className="print-target">
               <p className="text-body-sm font-bold text-ink/80">{t('tour.record.note')}</p>
-              <pre data-testid="movein-record" className="mt-3 whitespace-pre-wrap rounded-[14px] border-2 border-dashed border-ink/40 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere">
+              <pre data-testid="movein-record" className="mt-3 whitespace-pre-wrap rounded-2xl border-2 border-dashed border-ink/40 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere">
                 {recordText}
               </pre>
               <TextActions text={recordText} title={t('tour.record.title')} filename="move-in-condition-record.txt" printRef={recordRef} />
@@ -599,7 +599,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
           <Card heading={t('tour.email.heading')} icon={FileText}>
             <div ref={emailRef} className="print-target">
               <p className="text-body-sm font-bold text-ink/80">{t('tour.email.note')}</p>
-              <pre data-testid="movein-email" className="mt-3 whitespace-pre-wrap rounded-[14px] border-2 border-dashed border-ink/40 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere">
+              <pre data-testid="movein-email" className="mt-3 whitespace-pre-wrap rounded-2xl border-2 border-dashed border-ink/40 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere">
                 {emailText}
               </pre>
               <TextActions text={emailText} title={t('tour.email.heading')} filename="move-in-email.txt" printRef={emailRef} />

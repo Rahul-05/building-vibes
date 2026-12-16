@@ -5,7 +5,7 @@ import ShareLink from './ShareLink.jsx'
 import { useT } from '../i18n/index.jsx'
 
 // Contrasting backgrounds so the mascot (whose body color tracks mood) always pops.
-const MOOD_BG = { happy: 'bg-sunny/40', mixed: 'bg-paper', worried: 'bg-tangerine/30' }
+const MOOD_BG = { happy: 'bg-mint/45', mixed: 'bg-tangerine/15', worried: 'bg-tomato/12' }
 
 // Static share card (Phase 1). Phase 2: export to image / share link.
 export default function VibeCard({ place, mood, counts }) {
@@ -16,8 +16,8 @@ export default function VibeCard({ place, mood, counts }) {
       <div className={`surface-card relative mx-auto max-w-sm p-5 sm:p-6 ${MOOD_BG[mood]}`}>
         {/* decorative shapes, clipped to the card on their own layer so the mascot never is */}
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[25px]">
-          <div className="absolute -end-10 -top-10 h-36 w-36 rounded-full border-[3px] border-ink bg-paper/40" />
-          <div className="absolute -bottom-8 -start-6 h-24 w-24 rotate-12 rounded-[30%] border-[3px] border-ink bg-mint/70" />
+          <div className="absolute -end-10 -top-10 h-36 w-36 rounded-full border-2 border-ink/10 bg-paper/50" />
+          <div className="absolute -bottom-8 -start-6 h-24 w-24 rotate-12 rounded-[30%] border-2 border-ink/10 bg-mint/60" />
         </div>
 
         <p className="relative font-display text-sm font-extrabold uppercase tracking-[0.2em]">{APP_NAME}</p>
@@ -33,8 +33,8 @@ export default function VibeCard({ place, mood, counts }) {
         </div>
 
         <div className="relative mt-4 grid grid-cols-3 gap-2 text-center">
-          {[['red', 'bg-tomato/15'], ['yellow', 'bg-sunny/40'], ['green', 'bg-mint/50']].map(([level, bg]) => (
-            <div key={level} className={`rounded-[14px] border-2 border-ink py-2 ${bg}`}>
+          {[['red', 'bg-tomato/12'], ['yellow', 'bg-tangerine/15'], ['green', 'bg-mint/45']].map(([level, bg]) => (
+            <div key={level} className={`rounded-2xl border-2 border-ink py-2 ${bg}`}>
               <p className="font-display text-2xl font-extrabold">{t.num(counts[level])}</p>
               <p className="text-meta font-bold uppercase">{t(`level.${level}`)}</p>
             </div>

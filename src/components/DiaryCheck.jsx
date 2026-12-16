@@ -382,7 +382,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
     const level = diary.pattern === 'urgent' ? 'red' : diary.pattern === 'pattern' ? 'yellow' : 'green'
     hero = (
       <OutcomeHero
-        bg={level === 'red' ? 'bg-tomato/15' : level === 'yellow' ? 'bg-sunny' : 'bg-mint'}
+        bg={level === 'red' ? 'bg-tomato/12' : level === 'yellow' ? 'bg-tangerine/15' : 'bg-mint/45'}
         level={level}
         eyebrow={t('diary.mode.diary')}
         title={t(`diary.outcome.${diary.pattern}`)}
@@ -397,7 +397,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
     const level = hp.pattern === 'serious' ? 'red' : 'yellow'
     hero = (
       <OutcomeHero
-        bg={level === 'red' ? 'bg-tomato/15' : 'bg-sunny'}
+        bg={level === 'red' ? 'bg-tomato/12' : 'bg-tangerine/15'}
         level={level}
         eyebrow={t('diary.mode.hp')}
         title={t(`hp.outcome.${hp.pattern}`)}

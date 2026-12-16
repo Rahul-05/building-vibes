@@ -15,7 +15,7 @@ import {
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-const HERO_BG = { red: 'bg-tomato/15', yellow: 'bg-sunny', green: 'bg-mint' }
+const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 const STEPS = ['source', 'rows']
 const SOURCES = ['history', 'leases', 'none']
 const blankRow = (year = '') => ({ year, legal: '', pref: '', term: null, vacancy: false })
@@ -333,7 +333,7 @@ function TableCard({ result }) {
                 {row.pref != null && <> · {t('history.table.pref', { amount: money(t, row.pref) })}</>}
               </span>
               {row.vacancy && (
-                <span className="rounded-badge border-2 border-ink bg-paper px-2 py-0.5 text-meta font-bold">
+                <span className="rounded-lg border-2 border-ink bg-paper px-2 py-0.5 text-meta font-bold">
                   {t('history.row.vacancy')}
                 </span>
               )}
@@ -497,7 +497,7 @@ function Outcome({ result, onRestart, onEdit, onProtected, onRenewal }) {
     <>
       <div className="history-in">
         <OutcomeHero
-          bg={audit ? HERO_BG[audit.level] : 'bg-sunny'}
+          bg={audit ? HERO_BG[audit.level] : 'bg-tangerine/15'}
           level={audit ? audit.level : 'yellow'}
           eyebrow={t('history.heading')}
           title={title}

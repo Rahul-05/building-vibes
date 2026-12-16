@@ -5,16 +5,19 @@ import { HowItCompares } from './Context.jsx'
 import { useT } from '../i18n/index.jsx'
 
 // Labels are flags.red / flags.yellow / flags.green in the dictionary.
-// Severity semantics: tomato = red only, tangerine dot = yellow (tile sunny/40,
-// sunny itself means primary action), leaf dot = green (tile mint/50).
+// One severity dialect everywhere (Skyline Civic): red tomato/12 + tomato dot
+// + tomato-ink label; yellow tangerine/15 + tangerine dot + tangerine-ink
+// (never solid sunny — sunny is the primary action); green mint/45 + leaf dot
+// + leaf-ink. Ringed dot + word + count, never color-only.
 export const FLAG_STYLES = {
-  red: { bg: 'bg-tomato/15', dot: 'bg-tomato', soft: 'bg-tomato/15', text: 'text-ink' },
-  yellow: { bg: 'bg-sunny/40', dot: 'bg-tangerine', soft: 'bg-sunny/25', text: 'text-ink' },
-  green: { bg: 'bg-mint/50', dot: 'bg-leaf', soft: 'bg-mint/30', text: 'text-ink' },
+  red: { bg: 'bg-tomato/12', dot: 'bg-tomato', soft: 'bg-tomato/12', text: 'text-tomato-ink' },
+  yellow: { bg: 'bg-tangerine/15', dot: 'bg-tangerine', soft: 'bg-tangerine/15', text: 'text-tangerine-ink' },
+  green: { bg: 'bg-mint/45', dot: 'bg-leaf', soft: 'bg-mint/35', text: 'text-leaf-ink' },
 }
+export const SEVERITY_BG = { red: 'bg-tomato/12', yellow: 'bg-tangerine/15', green: 'bg-mint/45' }
 
 export function FlagDot({ level, size = 'h-3.5 w-3.5' }) {
-  return <span aria-hidden className={`inline-block shrink-0 rounded-full border-2 border-ink ${size} ${FLAG_STYLES[level].dot}`} />
+  return <span aria-hidden className={`inline-block shrink-0 rounded-full border-2 border-ink/70 ${size} ${FLAG_STYLES[level].dot}`} />
 }
 
 // The three count tiles, in the results hero only (the flags section below
@@ -25,7 +28,7 @@ export function FlagTiles({ counts, compact = false }) {
   return (
     <div className="grid grid-cols-3 gap-2 sm:gap-3">
       {['red', 'yellow', 'green'].map((level) => (
-        <div key={level} className={`flex min-w-0 flex-col items-center rounded-[14px] border-2 border-ink px-1 text-center ${compact ? 'py-2' : 'py-3'} ${FLAG_STYLES[level].bg}`}>
+        <div key={level} className={`flex min-w-0 flex-col items-center rounded-2xl border-2 border-ink/10 px-1 text-center ${compact ? 'py-2' : 'py-3'} ${FLAG_STYLES[level].bg}`}>
           <span className={`font-display font-extrabold leading-none ${compact ? 'text-2xl' : 'text-4xl sm:text-5xl'}`}>{t.num(counts[level])}</span>
           <span className="mt-1 flex items-center gap-1 text-meta font-bold uppercase leading-tight tracking-wide">
             <FlagDot level={level} size="h-2.5 w-2.5" />
@@ -56,7 +59,7 @@ export default function FlagSummary({ flags, counts, benchmark, basis }) {
       {flags.length > 0 ? (
         <ul className="mt-3 space-y-2">
           {grouped.map((f, i) => (
-            <li key={f.id} hidden={!showAll && i >= 6} className={`sliced flex items-start gap-3 rounded-[14px] p-3 ${FLAG_STYLES[f.level].soft}`}>
+            <li key={f.id} hidden={!showAll && i >= 6} className={`sliced flex items-start gap-3 rounded-2xl p-3 ${FLAG_STYLES[f.level].soft}`}>
               <FlagDot level={f.level} size="mt-1 h-4 w-4" />
               <div className="min-w-0 flex-1">
                 <p className="badge-row font-bold">

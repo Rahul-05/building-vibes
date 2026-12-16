@@ -32,7 +32,7 @@ import { useT } from '../i18n/index.jsx'
 
 // Hero tint by mood, ink text throughout. Severity colors stay on the flag
 // tiles/dots; the hero itself never paints a verdict.
-const HERO_BG = { happy: 'bg-mint/50', mixed: 'bg-sunny/40', worried: 'bg-tangerine/30' }
+const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 // Sources whose failure we call out (source.<key> in the dictionary).
 const SOURCES = ['violations', 'complaints311', 'dob', 'evictions', 'aep', 'vacateOrders', 'litigations', 'bedbugs', 'building', 'violationHistory', 'complaintHistory', 'healthHeat', 'construction', 'distress', 'life', 'essentials', 'future']
 
@@ -172,7 +172,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
       {/* Answer-first hero: address, mood, flag counts, top flag, actions. */}
       <section ref={heroRef} className={`hero surface-hero relative p-5 sm:p-6 ${HERO_BG[mood]}`}>
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
-          <div className="absolute -end-16 -top-16 h-48 w-48 rounded-full border-[3px] border-ink bg-paper/30" />
+          <div className="absolute -end-16 -top-16 h-48 w-48 rounded-full border-2 border-ink/15 bg-paper/30" />
         </div>
         <div className="relative flex items-start gap-3">
           <div className="shrink-0 overflow-visible py-1">
@@ -308,7 +308,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
 
       {onFeeCheck && (
         <button type="button" onClick={onFeeCheck} className="surface-flat press flex w-full items-center gap-3 p-4 text-start hover:border-ink/50">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border-2 border-ink bg-sunny">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-sunny">
             <ReceiptText aria-hidden size={22} strokeWidth={2.5} />
           </span>
           <span className="min-w-0 flex-1">
@@ -320,7 +320,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
       )}
       {onTrueCost && (
         <button type="button" onClick={onTrueCost} className="surface-flat press flex w-full items-center gap-3 p-4 text-start hover:border-ink/50">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border-2 border-ink bg-grape/10">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-grape/10">
             <Calculator aria-hidden size={22} strokeWidth={2.5} />
           </span>
           <span className="min-w-0 flex-1">
@@ -332,7 +332,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
       )}
       {onScam && (
         <button type="button" onClick={onScam} className="surface-flat press flex w-full items-center gap-3 p-4 text-start hover:border-ink/50">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border-2 border-ink bg-sky/10">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-sky/10">
             <ShieldAlert aria-hidden size={22} strokeWidth={2.5} />
           </span>
           <span className="min-w-0 flex-1">
@@ -344,7 +344,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
       )}
       {secondTool && (
         <button type="button" onClick={secondTool.onClick} className="surface-flat press flex w-full items-center gap-3 p-4 text-start hover:border-ink/50">
-          <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border-2 border-ink ${secondTool.tile}`}>
+          <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink ${secondTool.tile}`}>
             <secondTool.icon aria-hidden size={22} strokeWidth={2.5} />
           </span>
           <span className="min-w-0 flex-1">
@@ -356,7 +356,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
       )}
       {thirdTool && (
         <button type="button" onClick={thirdTool.onClick} className="surface-flat press flex w-full items-center gap-3 p-4 text-start hover:border-ink/50">
-          <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border-2 border-ink ${thirdTool.tile}`}>
+          <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink ${thirdTool.tile}`}>
             <thirdTool.icon aria-hidden size={22} strokeWidth={2.5} />
           </span>
           <span className="min-w-0 flex-1">

@@ -415,7 +415,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
           ref={containerRef}
           role="region"
           aria-label={`${t('map.heading')} — ${place.name}. ${t('map.hint')}`}
-          className={`story-map h-[26rem] w-full overflow-hidden rounded-[20px] border-[2.5px] border-ink sm:h-[30rem] ${view === 'list' ? 'hidden' : ''}`}
+          className={`story-map h-[26rem] w-full overflow-hidden rounded-[20px] border-2 border-ink/15 sm:h-[30rem] ${view === 'list' ? 'hidden' : ''}`}
         />
         {view !== 'list' && selected && (
           <div className="surface-card absolute inset-x-3 bottom-3 max-h-[62%] overflow-y-auto bg-paper p-4">
@@ -553,7 +553,7 @@ function SheetBody({ t, place, selected, selectedName, selectedPlace, selectedFl
                 id={`map-floor-${selected.fid}`}
                 value={floor ?? ''}
                 onChange={(e) => setFloor(e.target.value ? Number(e.target.value) : null)}
-                className="mt-1 min-h-12 w-full rounded-[14px] border-2 border-ink bg-paper px-3 font-display font-bold"
+                className="mt-1 min-h-12 w-full rounded-2xl border-2 border-ink bg-paper px-3 font-display font-bold"
               >
                 <option value="">{t('map.floorNone')}</option>
                 {Array.from({ length: selectedFloors }, (_, i) => i + 1).map((f) => (

@@ -86,7 +86,7 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
           rows={6}
           placeholder={t('check.placeholder')}
           autoComplete="off"
-          className="block min-h-36 w-full resize-y rounded-[14px] border-[1.5px] border-ink/40 bg-paper px-4 py-3 font-medium placeholder:text-ink/70 disabled:opacity-60"
+          className="block min-h-36 w-full resize-y rounded-2xl border-[1.5px] border-ink/40 bg-paper px-4 py-3 font-medium placeholder:text-ink/70 disabled:opacity-60"
         />
         <p className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
           <span className="font-medium text-ink/80">{t('check.privacy')}</span>

@@ -474,7 +474,7 @@ export default function App() {
     <div dir={t.dir} lang={t.code} className="relative min-h-dvh" style={{ paddingBottom: 'calc(var(--tray-space, 0px) + var(--sticky-space, 0px))' }}>
       <Backdrop />
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-1.5 sm:gap-3 sm:px-6 sm:py-4">
-        <button type="button" onClick={reset} className="press flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[14px] border-2 border-ink bg-paper px-3 py-1.5 font-display text-base font-extrabold sm:text-lg">
+        <button type="button" onClick={reset} className="press flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl border-2 border-ink bg-paper px-3 py-1.5 font-display text-base font-extrabold sm:text-lg">
           <BrandMark className="h-7 w-7" />
           {APP_NAME}
         </button>
@@ -869,7 +869,7 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
           <div className="flex items-start gap-3">
             <h1 className="min-w-0 flex-1 text-h1 font-extrabold tracking-tight sm:text-6xl">
               {words.map(({ text, cls, spaced }, i) => (
-                <span key={i} className={`inline-block ${spaced ? 'me-[0.25em]' : cls ? 'mx-[0.08em]' : ''} ${cls ? `rounded-[0.4em] border-[3px] border-ink px-[0.2em] shadow-pop-sm ${cls} ${i % 2 ? 'rotate-2' : '-rotate-2'}` : ''}`}>
+                <span key={i} className={`inline-block ${spaced ? 'me-[0.25em]' : cls ? 'mx-[0.08em]' : ''} ${cls ? `rounded-[0.4em] border-2 border-ink/15 px-[0.2em] shadow-pop-sm ${cls} ${i % 2 ? 'rotate-2' : '-rotate-2'}` : ''}`}>
                   {text}
                 </span>
               ))}

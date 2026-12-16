@@ -14,7 +14,7 @@ function Block({ icon: Icon, title, accent, danger = false, children }) {
   return (
     <div className={`surface-flat p-4 ${danger ? 'border-tomato bg-tomato/15' : ''}`}>
       <h3 className="flex items-center gap-2 font-display text-h3 font-bold leading-tight">
-        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl border-[1.5px] border-ink/40 ${accent}`}>
+        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-2xl border-[1.5px] border-ink/40 ${accent}`}>
           <Icon aria-hidden size={17} strokeWidth={2.5} />
         </span>
         <span className="min-w-0">{title}</span>
@@ -27,7 +27,7 @@ function Block({ icon: Icon, title, accent, danger = false, children }) {
 function Unavailable({ what }) {
   const t = useT()
   return (
-    <p className="flex items-center gap-2 rounded-xl bg-ink/5 p-3 text-body-sm text-ink/70">
+    <p className="flex items-center gap-2 rounded-2xl bg-ink/5 p-3 text-body-sm text-ink/70">
       <AlertTriangle aria-hidden size={16} className="shrink-0" /> {t('deeper.unavailable', { what: t(`deeper.what.${what}`) })}
     </p>
   )
@@ -36,7 +36,7 @@ function SameLot() {
   const t = useT()
   return <Note>{t('deeper.sameLot')}</Note>
 }
-const Quiet = ({ children }) => <p className="rounded-xl bg-ink/5 p-3 text-body-sm font-medium text-ink/75">{children}</p>
+const Quiet = ({ children }) => <p className="rounded-2xl bg-ink/5 p-3 text-body-sm font-medium text-ink/75">{children}</p>
 const Note = ({ children }) => <p className="text-meta text-ink/70">{children}</p>
 const Badge = ({ cls, children }) => <span className={`pill border-2 border-ink px-2.5 py-0.5 text-meta font-bold ${cls}`}>{children}</span>
 
@@ -53,7 +53,7 @@ function StatusBlock({ aep, vacate }) {
       {aep?.error && <Unavailable what="aep" />}
       {aep && !aep.error && !hasAep && <Quiet>{t('deeper.status.notOnAep')}</Quiet>}
       {listing && (
-        <div className={`rounded-xl p-3 ${listing.active ? 'bg-tomato/15' : 'bg-ink/5'}`}>
+        <div className={`rounded-2xl p-3 ${listing.active ? 'bg-tomato/15' : 'bg-ink/5'}`}>
           <p className="font-bold">
             {listing.active ? t('deeper.status.aepNow') : t('deeper.status.aepWas')}
           </p>
@@ -127,7 +127,7 @@ function CourtBlock({ data }) {
             </p>
           )}
           {data.recentHarassmentFindings > 0 && (
-            <p className="rounded-xl bg-tomato/15 p-2 text-body-sm font-bold">{t('deeper.court.harassment', { count: t.count('case', data.recentHarassmentFindings) })}</p>
+            <p className="rounded-2xl bg-tomato/15 p-2 text-body-sm font-bold">{t('deeper.court.harassment', { count: t.count('case', data.recentHarassmentFindings) })}</p>
           )}
           {data.scope === 'lot' && <SameLot />}
           <Note>{t('deeper.court.note', { count: t.count('case', data.total) })}</Note>
@@ -148,7 +148,7 @@ function BedbugBlock({ data }) {
         <Quiet>{t('deeper.bedbugs.none')}</Quiet>
       ) : (
         <>
-          <p className={`rounded-xl p-3 font-bold ${f.infested ? 'bg-sunny/30' : 'bg-ink/5'}`}>
+          <p className={`rounded-2xl p-3 font-bold ${f.infested ? 'bg-sunny/30' : 'bg-ink/5'}`}>
             {t('deeper.bedbugs.infested', { infested: f.infested, count: t.count('apartment', f.units) })}
           </p>
           <p className="text-body-sm text-ink/70">

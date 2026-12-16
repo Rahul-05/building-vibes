@@ -43,7 +43,7 @@ export default function StoryMap({ place, building, open, onOpenChange, onOpenBu
   return (
     <section id="map" aria-labelledby="map-heading" className="surface-card bg-paper p-5 sm:p-6">
       <div className="flex items-start gap-3">
-        <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border-2 border-ink bg-bubblegum">
+        <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-bubblegum">
           <Box size={22} strokeWidth={2.5} />
         </span>
         <div className="min-w-0 flex-1">

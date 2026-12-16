@@ -383,7 +383,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
     const level = succ.pattern === 'strong' ? 'green' : succ.pattern === 'gaps' || succ.pattern === 'notRegulated' ? 'red' : 'yellow'
     hero = (
       <OutcomeHero
-        bg={level === 'green' ? 'bg-mint' : level === 'red' ? 'bg-tomato/15' : 'bg-sunny'}
+        bg={level === 'green' ? 'bg-mint/45' : level === 'red' ? 'bg-tomato/12' : 'bg-tangerine/15'}
         level={level}
         eyebrow={t('succ.mode.succession')}
         title={t(`succ.outcome.${succ.pattern}`)}
@@ -398,7 +398,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
     const level = soi.pattern === 'pattern' ? 'red' : 'yellow'
     hero = (
       <OutcomeHero
-        bg={level === 'red' ? 'bg-tomato/15' : 'bg-sunny'}
+        bg={level === 'red' ? 'bg-tomato/12' : 'bg-tangerine/15'}
         level={level}
         eyebrow={t('succ.mode.soi')}
         title={t(`soi.outcome.${soi.pattern}`)}

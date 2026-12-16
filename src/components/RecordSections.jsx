@@ -15,12 +15,12 @@ function Section({ id, icon, title, subtitle, caveat, data, isEmpty, emptyText, 
   let body = children
   if (data?.error) {
     body = (
-      <p className="flex items-center gap-2 rounded-[14px] bg-ink/5 p-3 text-ink/80">
+      <p className="flex items-center gap-2 rounded-2xl bg-ink/5 p-3 text-ink/80">
         <AlertTriangle aria-hidden size={18} className="shrink-0" /> {t('section.error')}
       </p>
     )
   } else if (isEmpty) {
-    body = <p className="rounded-[14px] bg-mint/25 p-3 font-medium">{emptyText}</p>
+    body = <p className="rounded-2xl bg-mint/25 p-3 font-medium">{emptyText}</p>
   } else if (subtitle) {
     body = (
       <>
@@ -94,7 +94,7 @@ export function ViolationsSection({ data }) {
         <>
           <div className="flex flex-wrap gap-2">
             {['C', 'B', 'A'].map((c) => (
-              <span key={c} className={`inline-flex rounded-[14px] border-2 border-ink flex-wrap gap-x-1 px-3 py-1.5 text-body-sm font-bold ${CLASS_INFO[c].cls}`}>
+              <span key={c} className={`inline-flex rounded-2xl border-2 border-ink flex-wrap gap-x-1 px-3 py-1.5 text-body-sm font-bold ${CLASS_INFO[c].cls}`}>
                 <span className="whitespace-nowrap">{t('viol.openClass', { n: data.openByClass[c], cls: c })}</span>
                 <span className="whitespace-nowrap font-medium opacity-75">· {t(`class.${c}.note`)}</span>
               </span>
@@ -169,7 +169,7 @@ export function ComplaintsSection({ data }) {
               ))}
             </ul>
           ) : (
-            <p className="rounded-[14px] bg-mint/25 p-3 font-medium">{t('complaints.noInside')}</p>
+            <p className="rounded-2xl bg-mint/25 p-3 font-medium">{t('complaints.noInside')}</p>
           )}
           <ShowMore total={housing.length} shown={7} showAll={showAll} onToggle={() => setShowAll((s) => !s)} />
           {otherTotal > 0 && (
@@ -242,7 +242,7 @@ export function EvictionsSection({ data }) {
           <p className="font-medium">{t('evictions.summary', { count: t.count('eviction', data.total), date: t.date(data.lastDate) })}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {years.map(([y, n]) => (
-              <span key={y} className="whitespace-nowrap rounded-[14px] border-[1.5px] border-ink/40 bg-paper px-3 py-1 text-body-sm font-bold">{y}: {t.num(n)}</span>
+              <span key={y} className="whitespace-nowrap rounded-2xl border-[1.5px] border-ink/40 bg-paper px-3 py-1 text-body-sm font-bold">{y}: {t.num(n)}</span>
             ))}
           </div>
           <p className="mt-3 text-meta text-ink/70">{t('evictions.note')}</p>
@@ -290,13 +290,13 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
               <>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {lead.open['617'] > 0 && (
-                    <span className="rounded-[14px] border-2 border-ink bg-tomato/15 px-3 py-1.5 text-body-sm font-bold">{t('health.lead.tested', { n: lead.open['617'] })}</span>
+                    <span className="rounded-2xl border-2 border-ink bg-tomato/15 px-3 py-1.5 text-body-sm font-bold">{t('health.lead.tested', { n: lead.open['617'] })}</span>
                   )}
                   {lead.open['616'] > 0 && (
-                    <span className="rounded-[14px] border-2 border-ink bg-sunny/40 px-3 py-1.5 text-body-sm font-bold">{t('health.lead.presumed', { n: lead.open['616'] })}</span>
+                    <span className="rounded-2xl border-2 border-ink bg-sunny/40 px-3 py-1.5 text-body-sm font-bold">{t('health.lead.presumed', { n: lead.open['616'] })}</span>
                   )}
                   {lead.open['624'] > 0 && (
-                    <span className="rounded-[14px] border-2 border-ink bg-paper px-3 py-1.5 text-body-sm font-bold">{t('health.lead.inconclusive', { n: lead.open['624'] })}</span>
+                    <span className="rounded-2xl border-2 border-ink bg-paper px-3 py-1.5 text-body-sm font-bold">{t('health.lead.inconclusive', { n: lead.open['624'] })}</span>
                   )}
                 </div>
                 <p className="mt-3 text-body-sm text-ink/70">
@@ -306,7 +306,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
                 </p>
               </>
             ) : (
-              <p className="mt-2 rounded-[14px] bg-mint/25 p-4 font-medium">
+              <p className="mt-2 rounded-2xl bg-mint/25 p-4 font-medium">
                 {t('health.lead.none')}
                 {lead.closed ? ` ${t('health.lead.closed', { n: lead.closed })}` : ''}
               </p>
@@ -339,7 +339,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
                 </p>
               </>
             ) : (
-              <p className="mt-2 rounded-[14px] bg-mint/25 p-4 font-medium">{t('health.heat.none')}</p>
+              <p className="mt-2 rounded-2xl bg-mint/25 p-4 font-medium">{t('health.heat.none')}</p>
             )}
             <p className="mt-2 text-meta text-ink/70">{t('health.heat.caveat')}</p>
           </div>
@@ -350,7 +350,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
             <h3 className="font-display text-h3 font-bold">{t('health.city.heading')}</h3>
             <ul className="mt-3 space-y-3">
               {escalated.heatSensor && (
-                <li className="flex items-start gap-3 rounded-[14px] bg-sunny/40 p-3">
+                <li className="flex items-start gap-3 rounded-2xl bg-sunny/40 p-3">
                   <Flame aria-hidden size={18} strokeWidth={2.5} className="mt-0.5 shrink-0" />
                   <p className="min-w-0 flex-1">
                     {t(escalated.heatSensor.active ? 'health.city.sensorActive' : 'health.city.sensorPast', {
@@ -361,7 +361,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
                 </li>
               )}
               {escalated.underlying && (
-                <li className="flex items-start gap-3 rounded-[14px] bg-sunny/40 p-3">
+                <li className="flex items-start gap-3 rounded-2xl bg-sunny/40 p-3">
                   <Wrench aria-hidden size={18} strokeWidth={2.5} className="mt-0.5 shrink-0" />
                   <p className="min-w-0 flex-1">
                     {t(escalated.underlying.active ? 'health.city.underlyingActive' : 'health.city.underlyingPast', {

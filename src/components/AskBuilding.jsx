@@ -98,7 +98,7 @@ export default function AskBuilding({ summary, mood }) {
         </div>
         <div className="min-w-0 flex-1 space-y-3 pb-2" aria-live="polite">
           {exchange && (
-            <p dir="auto" className="asked-bubble ms-auto w-fit max-w-[90%] rounded-2xl rounded-ee-md border-[2.5px] border-ink bg-sunny px-4 py-2 font-medium wrap-anywhere">
+            <p dir="auto" className="asked-bubble ms-auto w-fit max-w-[90%] rounded-2xl rounded-ee-md border-2 border-ink/15 bg-sunny px-4 py-2 font-medium wrap-anywhere">
               {exchange.q}
             </p>
           )}
@@ -162,7 +162,7 @@ export default function AskBuilding({ summary, mood }) {
       </div>
 
       <form
-        className="focus-shell mt-4 flex items-center gap-2 rounded-[14px]"
+        className="focus-shell mt-4 flex items-center gap-2 rounded-2xl"
         onSubmit={(e) => {
           e.preventDefault()
           ask(question)
@@ -179,7 +179,7 @@ export default function AskBuilding({ summary, mood }) {
           disabled={asking}
           placeholder={t('ask.placeholder')}
           autoComplete="off"
-          className="min-w-0 flex-1 rounded-[14px] border-[1.5px] border-ink/40 bg-paper px-4 py-3 font-medium placeholder:text-ink/70 focus:outline-none disabled:opacity-60"
+          className="min-w-0 flex-1 rounded-2xl border-[1.5px] border-ink/40 bg-paper px-4 py-3 font-medium placeholder:text-ink/70 focus:outline-none disabled:opacity-60"
         />
         <MicButton
           disabled={asking}

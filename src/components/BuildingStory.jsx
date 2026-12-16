@@ -47,7 +47,7 @@ export default function BuildingStory({ summary, fallback }) {
     <section ref={root} id="story" aria-labelledby="story-heading" aria-busy={story.status === 'loading'} className="surface-flat relative p-4 sm:p-5">
 
       <header className="relative flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] border-[1.5px] border-ink/40 bg-bubblegum">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border-[1.5px] border-ink/40 bg-bubblegum">
           <BookOpen aria-hidden size={22} strokeWidth={2.5} />
         </span>
         <div className="min-w-0">

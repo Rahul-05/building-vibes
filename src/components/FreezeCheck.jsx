@@ -120,8 +120,7 @@ export default function FreezeCheck({ onClose, initial }) {
       {step === 0 && !skipped && (
         <div className="freeze-in">
           <IntroHero
-            bg="bg-sky-deep"
-            dark
+            bg="bg-mint"
             icon={Snowflake}
             title={t('freeze.heading')}
             intro={t('freeze.intro')}
@@ -238,7 +237,7 @@ function Question({ step, answers, set, go, onSkip }) {
 function Outcome({ result, gap, onRestart, onEdit, onCalculator }) {
   const t = useT()
   const level = result.level
-  const heroBg = level === 'green' ? 'bg-mint' : level === 'yellow' ? 'bg-sunny' : 'bg-tangerine'
+  const heroBg = level === 'green' ? 'bg-mint/45' : level === 'yellow' ? 'bg-tangerine/15' : 'bg-tomato/12'
   return (
     <div className="space-y-6">
       <div className="freeze-in">

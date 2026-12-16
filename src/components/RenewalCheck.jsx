@@ -22,7 +22,7 @@ import { assessRenewal, parseAmount } from '../lib/renewal.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-const HERO_BG = { green: 'bg-mint', yellow: 'bg-sunny', red: 'bg-tangerine' }
+const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 const CHOICES = {
   status: ['stabilized', 'market', 'unsure'],
   start: ['window', 'before', 'after', 'unsure'],
@@ -178,7 +178,7 @@ function Question({ step, steps, answers, set, go }) {
                         <label
                           key={b}
                           className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-2 px-3 py-2 font-bold ${
-                            answers.bedrooms === b ? 'border-[2.5px] border-ink bg-sunny shadow-pop-sm' : 'bg-paper'
+                            answers.bedrooms === b ? 'border-2 border-ink/15 bg-sunny shadow-pop-sm' : 'bg-paper'
                           }`}
                         >
                           <input

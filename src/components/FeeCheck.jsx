@@ -22,7 +22,7 @@ import { assessFee, parseAmount } from '../lib/fare.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-const HERO_BG = { green: 'bg-mint', yellow: 'bg-sunny', red: 'bg-tangerine' }
+const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 const STATUS_LEVEL = { banned: 'red', unclear: 'yellow', consistent: 'green' }
 const STEPS = ['signed', 'hired', 'extra', 'paid', 'paper', 'rent']
 const CHOICES = {
@@ -194,7 +194,7 @@ function Question({ step, answers, set, go }) {
                         type="button"
                         onClick={() => set('charges', charges.length > 1 ? charges.filter((_, j) => j !== i) : [{ label: '', amount: '' }])}
                         aria-label={t('fare.charges.remove')}
-                        className="mt-6 grid h-11 w-11 shrink-0 place-items-center self-start rounded-[14px] hover:bg-ink/10"
+                        className="mt-6 grid h-11 w-11 shrink-0 place-items-center self-start rounded-2xl hover:bg-ink/10"
                       >
                         <Trash2 aria-hidden size={18} strokeWidth={2.5} />
                       </button>

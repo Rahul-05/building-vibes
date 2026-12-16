@@ -82,7 +82,7 @@ export function ModePicker({ label, modes, mode, onMode, labelFor, bodyFor, clas
             role="radio"
             aria-checked={mode === id}
             onClick={() => onMode(id)}
-            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'border-[2.5px] border-ink bg-sunny shadow-pop-sm' : 'bg-cream hover:border-ink/50'}`}
+            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'border-2 border-ink/15 bg-sunny shadow-pop-sm' : 'bg-cream hover:border-ink/50'}`}
           >
             <Icon aria-hidden size={24} strokeWidth={2.5} />
             <span className="mt-2 block font-display text-h3 font-extrabold leading-tight">{labelFor(id)}</span>
@@ -116,7 +116,7 @@ export function SheetCard({ heading, note, text, title, filename, testId, classN
         {note && <p className="text-body-sm font-bold text-ink/80">{note}</p>}
         <pre
           data-testid={testId}
-          className="mt-3 whitespace-pre-wrap rounded-[14px] border-2 border-dashed border-ink/40 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere"
+          className="mt-3 whitespace-pre-wrap rounded-2xl border-2 border-dashed border-ink/40 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere"
         >
           {text}
         </pre>

@@ -22,7 +22,7 @@ import { assessDeposit, parseAmount, parseDate } from '../lib/deposit.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-const HERO_BG = { green: 'bg-mint', yellow: 'bg-sunny', red: 'bg-tangerine' }
+const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 const CHOICES = {
   stage: ['out', 'still'],
   statement: ['yes', 'no', 'unsure'],

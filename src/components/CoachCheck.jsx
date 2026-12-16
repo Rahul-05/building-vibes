@@ -11,7 +11,7 @@ import { assessCoach, choicesFor, stepsFor } from '../lib/coach311.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-const HERO_BG = { green: 'bg-mint', yellow: 'bg-sunny', red: 'bg-tangerine' }
+const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 const EMPTY = {
   problem: null, detail: null, housing: null, duration: null, told: null, toldWhen: null,
   safety: null, address: '',

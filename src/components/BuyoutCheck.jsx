@@ -101,7 +101,7 @@ function ModePicker({ mode, onMode }) {
             role="radio"
             aria-checked={mode === id}
             onClick={() => onMode(id)}
-            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'border-[2.5px] border-ink bg-sunny shadow-pop-sm' : 'bg-cream hover:border-ink/50'}`}
+            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'border-2 border-ink/15 bg-sunny shadow-pop-sm' : 'bg-cream hover:border-ink/50'}`}
           >
             <Icon aria-hidden size={24} strokeWidth={2.5} />
             <span className="mt-2 block font-display text-h3 font-extrabold leading-tight">{t(`buyout.mode.${id}`)}</span>
@@ -247,7 +247,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                     return (
                       <label
                         key={flag}
-                        className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 font-bold ${active ? 'border-[2.5px] border-ink bg-sunny shadow-pop-sm' : 'bg-paper'}`}
+                        className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 font-bold ${active ? 'border-2 border-ink/15 bg-sunny shadow-pop-sm' : 'bg-paper'}`}
                       >
                         <input type="checkbox" checked={active} onChange={() => toggleFlag(flag)} className="h-5 w-5 shrink-0 accent-ink" />
                         <span className="min-w-0">{t(`buyout.a.flags.${flag}`)}</span>
@@ -383,7 +383,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
     const level = buyout.pattern === 'pressure' || buyout.pattern === 'small' ? 'red' : buyout.pattern === 'covers' ? 'green' : 'yellow'
     hero = (
       <OutcomeHero
-        bg={level === 'red' ? 'bg-tomato/15' : level === 'green' ? 'bg-mint' : 'bg-sunny'}
+        bg={level === 'red' ? 'bg-tomato/12' : level === 'green' ? 'bg-mint/45' : 'bg-tangerine/15'}
         level={level}
         eyebrow={t('buyout.mode.buyout')}
         title={t(`buyout.outcome.${buyout.pattern}`)}
@@ -410,7 +410,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
     const level = room.pattern === 'overcrowd' || room.pattern === 'overCap' ? 'red' : room.pattern === 'withinCap' ? 'green' : 'yellow'
     hero = (
       <OutcomeHero
-        bg={level === 'red' ? 'bg-tomato/15' : level === 'green' ? 'bg-mint' : 'bg-sunny'}
+        bg={level === 'red' ? 'bg-tomato/12' : level === 'green' ? 'bg-mint/45' : 'bg-tangerine/15'}
         level={level}
         eyebrow={t('buyout.mode.roommate')}
         title={t(`buyout.room.outcome.${room.pattern}`)}
@@ -431,7 +431,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
     const level = sub.pattern === 'overTwo' || sub.pattern === 'overCap' ? 'red' : sub.pattern === 'tight' ? 'yellow' : 'green'
     hero = (
       <OutcomeHero
-        bg={level === 'red' ? 'bg-tomato/15' : level === 'green' ? 'bg-mint' : 'bg-sunny'}
+        bg={level === 'red' ? 'bg-tomato/12' : level === 'green' ? 'bg-mint/45' : 'bg-tangerine/15'}
         level={level}
         eyebrow={t('buyout.mode.sublet')}
         title={t(`buyout.sub.outcome.${sub.pattern}`)}

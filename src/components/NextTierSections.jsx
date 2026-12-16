@@ -23,12 +23,12 @@ function Shell({ id, icon, title, subtitle, caveat, data, isEmpty, emptyText, se
   let body = children
   if (data?.error) {
     body = (
-      <p className="flex items-center gap-2 rounded-[14px] bg-ink/5 p-3 text-ink/80">
+      <p className="flex items-center gap-2 rounded-2xl bg-ink/5 p-3 text-ink/80">
         <AlertTriangle aria-hidden size={18} className="shrink-0" /> {t('section.error')}
       </p>
     )
   } else if (isEmpty) {
-    body = <p className="rounded-[14px] bg-mint/25 p-3 font-medium">{emptyText}</p>
+    body = <p className="rounded-2xl bg-mint/25 p-3 font-medium">{emptyText}</p>
   } else if (subtitle) {
     body = (
       <>
@@ -173,7 +173,7 @@ export function DistressSection({ data }) {
     >
       {ok && (
         <div className="space-y-3">
-          {data.present === 0 && <p className="rounded-[14px] bg-mint/25 p-3 font-medium">{t('distress.empty')}</p>}
+          {data.present === 0 && <p className="rounded-2xl bg-mint/25 p-3 font-medium">{t('distress.empty')}</p>}
           {(!data.sources.taxLien || !data.sources.ecb || !data.sources.speculation) && (
             <Note>{t('distress.oneSource')}</Note>
           )}

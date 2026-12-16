@@ -114,7 +114,7 @@ export default function AddressSearch({
         <button
           type="submit"
           disabled={disabled}
-          className={`press flex shrink-0 items-center gap-2 rounded-[14px] border-[2.5px] border-ink bg-ink font-display font-bold text-cream shadow-pop-sm hover:bg-bubblegum hover:text-ink disabled:opacity-50 ${compact ? 'min-h-12 px-3 py-2 text-body-sm' : 'max-w-[9rem] px-3.5 py-3 text-center text-base leading-tight sm:max-w-none sm:whitespace-nowrap sm:px-6 sm:text-lg'}`}
+          className={`press flex shrink-0 items-center gap-2 rounded-2xl border-2 border-ink/15 bg-ink font-display font-bold text-cream shadow-pop-sm hover:bg-bubblegum hover:text-ink disabled:opacity-50 ${compact ? 'min-h-12 px-3 py-2 text-body-sm' : 'max-w-[9rem] px-3.5 py-3 text-center text-base leading-tight sm:max-w-none sm:whitespace-nowrap sm:px-6 sm:text-lg'}`}
         >
           <Search aria-hidden size={compact ? 16 : 20} strokeWidth={3} className="shrink-0" />
           <span className={compact ? 'sr-only sm:not-sr-only' : ''}>{submitLabel ?? t('search.submit')}</span>
@@ -127,7 +127,7 @@ export default function AddressSearch({
           id={listId}
           role="listbox"
           style={listMaxHeight ? { maxHeight: listMaxHeight } : undefined}
-          className={`absolute inset-x-2 z-[60] max-h-80 overflow-y-auto overscroll-contain rounded-[14px] ${dropUp ? 'bottom-full mb-2' : 'top-full mt-2'} border-[2.5px] border-ink bg-paper text-start shadow-pop-sm`}
+          className={`absolute inset-x-2 z-[60] max-h-80 overflow-y-auto overscroll-contain rounded-2xl ${dropUp ? 'bottom-full mb-2' : 'top-full mt-2'} border-2 border-ink/15 bg-paper text-start shadow-pop-sm`}
         >
           {suggestions.map((s, i) => (
             <li
@@ -137,7 +137,7 @@ export default function AddressSearch({
               aria-selected={i === active}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => choose(s)}
-              className={`flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 ${i === active ? 'bg-sunny' : 'hover:bg-lilac'}`}
+              className={`flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 ${i === active ? 'bg-sunny' : 'hover:bg-sky/10'}`}
             >
               <MapPin aria-hidden size={16} className="shrink-0" />
               <span className="min-w-0 font-medium">{s.name}</span>

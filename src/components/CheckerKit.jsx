@@ -95,7 +95,7 @@ export function ValidationError({ id, error, nonce = 0 }) {
       id={id}
       tabIndex={-1}
       role="alert"
-      className="mt-4 flex items-start gap-2 rounded-[14px] border-2 border-tomato bg-tomato/15 p-3 font-bold text-ink"
+      className="mt-4 flex items-start gap-2 rounded-2xl border-2 border-tomato bg-tomato/15 p-3 font-bold text-ink"
     >
       <AlertCircle aria-hidden size={20} strokeWidth={2.5} className="mt-0.5 shrink-0" />
       <span className="min-w-0">{error}</span>
@@ -144,7 +144,7 @@ export function ChoiceList({ name, choices, value, onChange, labelFor, errorId, 
         <label
           key={c}
           className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 font-bold ${
-            value === c ? 'border-[2.5px] border-ink bg-sunny shadow-pop-sm' : 'bg-paper'
+            value === c ? 'border-2 border-sky-deep bg-sky/12 shadow-pop-sm' : 'bg-paper'
           }`}
         >
           <input
@@ -222,7 +222,7 @@ export function StepNav({ onBack, nextLabel, onSkip, skipLabel }) {
 
 export function DisclaimerChip({ text }) {
   return (
-    <p className="inline-flex max-w-full items-center gap-2 rounded-[14px] border-2 border-ink bg-paper px-3 py-2 text-start text-body-sm font-bold text-ink">
+    <p className="inline-flex max-w-full items-center gap-2 rounded-2xl border-2 border-ink bg-paper px-3 py-2 text-start text-body-sm font-bold text-ink">
       <Scale aria-hidden size={16} strokeWidth={2.5} className="shrink-0" />
       <span className="min-w-0">{text}</span>
     </p>
@@ -520,7 +520,7 @@ export function LetterCard({ title, note, text, filename, testId, fields = ['nam
       )}
       <pre
         data-testid={testId}
-        className="mt-3 whitespace-pre-wrap rounded-[14px] border-2 border-dashed border-ink/40 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere"
+        className="mt-3 whitespace-pre-wrap rounded-2xl border-2 border-dashed border-ink/40 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere"
       >
         {shown}
       </pre>
