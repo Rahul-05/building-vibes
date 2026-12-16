@@ -6,7 +6,7 @@
 // Only the whitelisted params below are ever written; anything else in an
 // incoming link is ignored, never an error page.
 
-export const URL_TOOLS = new Set(['fare', 'freeze', 'renewal', 'deposit', '311', 'protected', 'lease', 'eviction', 'history', 'listing', 'compare', 'map', 'atlas'])
+export const URL_TOOLS = new Set(['fare', 'freeze', 'renewal', 'deposit', '311', 'protected', 'lease', 'eviction', 'history', 'benefits', 'listing', 'compare', 'map', 'atlas'])
 export const URL_SECTIONS = new Set([
   'story', 'flags', 'questions', 'check-listing', 'ask', 'violations',
   'complaints', 'health', 'dob', 'evictions', 'deeper', 'trend', 'vibecard', 'atlas', 'map',
