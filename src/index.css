@@ -1,26 +1,47 @@
 @import "tailwindcss";
 
-/* Design tokens — see DESIGN.md. Color = one meaning each; a color used outside
-   its role is a bug. Contrast floors: body/metadata text ≥4.5:1, large display
-   ≥3:1. Muted text is ink/70 minimum below 18px; ink/50–60 is decorative only. */
+/* Skyline Civic theme (Dec 16, 2026) — see DESIGN.md. shadcn-style semantic
+   tokens (21st.dev architecture, patterns reimplemented, no copied code) +
+   Duolingo ledge geometry. Color = one meaning each; outside its role = bug.
+   Contrast: ink/cream 11.9:1, ink/paper 12.8:1, ink/sunny 8.2:1,
+   paper/sky-deep 4.56:1, ink/70 on cream 4.86:1. */
 @theme {
-  --font-display: "Bricolage Grotesque", ui-rounded, system-ui, sans-serif;
-  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-display: "Nunito", "Noto Sans", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Nunito", "Noto Sans", system-ui, sans-serif;
 
-  --color-ink: #1d1a3a; /* text, borders, shadows */
-  --color-cream: #fff6e9; /* page background */
-  --color-paper: #fffdf8; /* card background */
-  --color-sunny: #ffd23f; /* primary action / active state ONLY */
-  --color-tomato: #ff4d5e; /* red-flag severity ONLY (dot, border, tomato/15 tint) */
-  --color-tangerine: #ff8a3d; /* yellow-flag severity accent; Deposit identity tint */
-  --color-leaf: #1fa971; /* green-flag severity accent (dot/border) */
-  --color-mint: #6ee7b7; /* Freeze identity + green tint */
-  --color-sky: #4d7cfe; /* links, focus ring, info — never a text-bearing surface */
-  --color-sky-deep: #3556d4; /* text-bearing blue; cream on it is 5.71:1 */
-  --color-grape: #9b6bff; /* Renewal accent (never cream text on it) */
-  --color-lilac: #e9defe; /* Renewal identity background, ink text */
-  --color-bubblegum: #ff5ca8; /* Story / Ask identity accent, ink text */
+  --color-ink: #26324b; /* text; borders/shadows at low alpha */
+  --color-cream: #eff6ec; /* page background */
+  --color-paper: #ffffff; /* card background */
+  --color-sunny: #ffc800; /* primary action / active state ONLY */
+  --color-sunny-edge: #d9a400; /* primary button ledge */
+  --color-tomato: #ff4b4b; /* red-flag severity ONLY */
+  --color-tomato-ink: #c6283c; /* red-flag label text */
+  --color-tangerine: #ff9600; /* yellow-flag severity ONLY */
+  --color-tangerine-ink: #9a5200; /* yellow-flag label text */
+  --color-leaf: #46a302; /* green-flag severity accent */
+  --color-leaf-ink: #357a00; /* green-flag label text */
+  --color-mint: #b8f28b; /* Freeze identity + green tint */
+  --color-sky: #1cb0f6; /* info accent / selected tint — never text-bearing */
+  --color-sky-deep: #1479c9; /* links, focus ring, text-bearing blue */
+  --color-grape: #ce82ff; /* Renewal accent */
+  --color-lilac: #f0e2ff; /* Renewal identity background, ink text */
+  --color-bubblegum: #ff86d0; /* Story / Ask identity accent, ink text */
 
+  /* Semantic aliases (shadcn names, our values) for shared/new components. */
+  --color-background: var(--color-cream);
+  --color-foreground: var(--color-ink);
+  --color-card: var(--color-paper);
+  --color-card-foreground: var(--color-ink);
+  --color-primary: var(--color-sunny);
+  --color-primary-foreground: var(--color-ink);
+  --color-secondary: var(--color-paper);
+  --color-secondary-foreground: var(--color-ink);
+  --color-accent: var(--color-lilac);
+  --color-accent-foreground: var(--color-ink);
+  --color-destructive: var(--color-tomato-ink);
+  --color-ring: var(--color-sky-deep);
+
+  --radius: 1rem;
   /* Type scale. Nothing below 12px; 12px is uppercase eyebrows only. */
   --text-display: 2.5rem;
   --text-display--line-height: 1.05;
@@ -39,8 +60,11 @@
   --text-micro: 0.75rem;
   --text-micro--line-height: 1.4;
 
-  --shadow-pop: 6px 6px 0 0 var(--color-ink);
-  --shadow-pop-sm: 3px 3px 0 0 var(--color-ink);
+  /* Duolingo ledge: solid vertical bottom edge, RTL-neutral, collapses on press. */
+  --shadow-pop: 0 4px 0 0 rgb(38 50 75 / 0.12);
+  --shadow-pop-sm: 0 3px 0 0 rgb(38 50 75 / 0.10);
+  --shadow-ledge: 0 4px 0 0 var(--color-sunny-edge);
+  --shadow-ledge-soft: 0 4px 0 0 rgb(38 50 75 / 0.15);
 }
 
 @layer base {
@@ -59,7 +83,7 @@
     @apply font-display;
   }
   :focus-visible {
-    outline: 3px solid var(--color-sky);
+    outline: 3px solid var(--color-sky-deep);
     outline-offset: 3px;
   }
   /* The sticky results bar and compare tray sit at the BOTTOM edge, so anchored
@@ -79,31 +103,31 @@
   /* Surface hierarchy (replaces one-size .pop in migrated surfaces).
      Spacing is a 4pt scale: 4/8/12/16/24/32/48. Card padding 20 mobile / 24 sm. */
   .surface-hero {
-    @apply rounded-3xl border-[3px] border-ink shadow-pop;
+    @apply rounded-3xl border-2 border-ink/12 shadow-pop;
   }
   .surface-card {
-    @apply rounded-[20px] border-[2.5px] border-ink shadow-pop-sm;
+    @apply rounded-[20px] border-2 border-ink/12 bg-paper shadow-pop-sm;
   }
-  /* Evidence layer: flat, quiet, no shadow. Brand loudness stays on hero/landing/outcome. */
+  /* Evidence layer: flat, quiet, no shadow. */
   .surface-flat {
-    @apply rounded-[14px] border-[1.5px] border-ink/25 bg-paper;
+    @apply rounded-2xl border-2 border-ink/8 bg-paper;
   }
   .btn-primary {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-[14px] border-[2.5px] border-ink bg-sunny px-4 py-2 text-start font-display font-bold text-ink shadow-pop-sm;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-sunny-edge/40 bg-sunny px-4 py-2 text-start font-display font-extrabold text-ink shadow-ledge;
   }
   .btn-secondary {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-[14px] border-[2.5px] border-ink bg-paper px-4 py-2 text-start font-display font-bold text-ink shadow-pop-sm;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-ink/15 bg-paper px-4 py-2 text-start font-display font-extrabold text-ink shadow-ledge-soft;
   }
   .chip {
-    @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-ink bg-paper px-3 py-1.5 text-body-sm font-bold text-ink;
+    @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-ink/12 bg-paper px-3 py-1.5 text-body-sm font-bold text-ink;
+    box-shadow: 0 2px 0 0 rgb(38 50 75 / 0.10);
   }
-  /* Legacy sticker surfaces, kept as aliases during migration; deleted when the
-     last use converts. New code uses the surface-* classes above. */
+  /* Legacy aliases, now identical to the new surfaces. */
   .pop {
-    @apply rounded-[28px] border-[3px] border-ink shadow-pop;
+    @apply rounded-3xl border-2 border-ink/12 shadow-pop;
   }
   .pop-sm {
-    @apply rounded-2xl border-[2.5px] border-ink shadow-pop-sm;
+    @apply rounded-2xl border-2 border-ink/12 shadow-pop-sm;
   }
   /* Badge pattern: a text line with a pill beside it is a .badge-row, which wraps only BETWEEN
      its children; the .pill itself never breaks or shrinks, so on a narrow screen it drops whole
@@ -119,13 +143,13 @@
      menu). The active segment is a sunny pill inside the capsule; the inactive segments are
      plain text on paper. Never three separate buttons for a tab-like choice. */
   .segmented {
-    @apply flex rounded-[20px] border-[2.5px] border-ink bg-paper p-1 shadow-pop-sm;
+    @apply flex rounded-[20px] border-2 border-ink/10 bg-ink/5 p-1;
   }
   /* Icon above label, label wraps to two lines: at 360px each segment is ~68px,
      too narrow for icon+label on one line in English, let alone longer
      translations. Nothing truncates; long words break. 56px+ target. */
   .segment {
-    @apply flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] px-0.5 py-1.5 text-center text-meta font-bold leading-[1.15] text-ink/70 transition-colors sm:min-h-12 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-2 sm:text-body-sm;
+    @apply flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] px-0.5 py-1.5 text-center text-meta font-bold leading-[1.15] text-ink/70 transition-colors sm:min-h-12 sm:flex-row sm:gap-1.5 sm:rounded-2xl sm:px-2 sm:text-body-sm;
     overflow-wrap: anywhere;
     hyphens: auto;
   }
@@ -135,7 +159,7 @@
   /* Input shells (search, ask, listing): the ring lives on the shell so the
      inner input can stay outline-free without losing visible focus. */
   .focus-shell:focus-within {
-    outline: 3px solid var(--color-sky);
+    outline: 3px solid var(--color-sky-deep);
     outline-offset: 2px;
   }
   .segment:hover {
@@ -143,7 +167,7 @@
   }
   .segment-active {
     @apply bg-sunny text-ink;
-    box-shadow: 2px 2px 0 0 var(--color-ink);
+    box-shadow: 0 3px 0 0 var(--color-sunny-edge);
   }
   .segment-active:hover {
     @apply bg-sunny;
@@ -152,7 +176,7 @@
     @apply inline-flex shrink-0 items-center whitespace-nowrap rounded-full;
   }
   .press {
-    @apply transition-transform duration-150 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none;
+    @apply transition-transform duration-150 active:translate-y-[3px] active:shadow-none;
   }
   /* Accordion bodies stay in the DOM (find-in-page, print); expansion animates
      only the chevron + a short fade so layout never jumps twice. */
@@ -163,9 +187,9 @@
      overrides keep its controls inside the design system — 44px touch
      targets, nothing below 12px, ink borders. */
   .story-map .maplibregl-ctrl-group {
-    border: 2px solid var(--color-ink);
-    border-radius: 14px;
-    box-shadow: 3px 3px 0 0 var(--color-ink);
+    border: 2px solid rgb(38 50 75 / 0.15);
+    border-radius: 16px;
+    box-shadow: 0 3px 0 0 rgb(38 50 75 / 0.15);
     overflow: hidden;
   }
   .story-map .maplibregl-ctrl-group button {
@@ -174,19 +198,19 @@
   }
   .story-map .maplibregl-ctrl-attrib {
     font-size: 12px;
-    background: rgba(255, 253, 248, 0.9);
+    background: rgba(255, 255, 255, 0.92);
   }
   .story-map .maplibregl-cooperative-gesture-screen {
     font-size: 15px;
     font-weight: 700;
     color: var(--color-ink);
-    background: rgba(255, 246, 233, 0.85);
+    background: rgba(239, 246, 236, 0.9);
   }
   .story-map .maplibregl-ctrl-scale {
     font-size: 12px;
     color: var(--color-ink);
     border-color: var(--color-ink);
-    background: rgba(255, 253, 248, 0.85);
+    background: rgba(255, 255, 255, 0.9);
   }
   @keyframes accordion-in {
     from { opacity: 0; }
