@@ -28,6 +28,8 @@ const HistoryCheck = lazy(() => import('./components/HistoryCheck.jsx'))
 const BenefitsCheck = lazy(() => import('./components/BenefitsCheck.jsx'))
 const BuyoutCheck = lazy(() => import('./components/BuyoutCheck.jsx'))
 const TourCheck = lazy(() => import('./components/TourCheck.jsx'))
+const DiaryCheck = lazy(() => import('./components/DiaryCheck.jsx'))
+const RightsCheck = lazy(() => import('./components/RightsCheck.jsx'))
 const Results = lazy(() => import('./components/Results.jsx'))
 const CompareView = lazy(() => import('./components/Compare.jsx').then((m) => ({ default: m.CompareView })))
 const CompareTray = lazy(() => import('./components/Compare.jsx').then((m) => ({ default: m.CompareTray })))
@@ -76,6 +78,12 @@ export default function App() {
   const [benefiting, setBenefiting] = useState(false)
   const [buyouting, setBuyouting] = useState(false)
   const [touring, setTouring] = useState(false)
+  // Two overlays, four tools: diary/hp share DiaryCheck, succession/soi share
+  // RightsCheck. The mode state is what the URL writes (?tool=hp etc.).
+  const [diarying, setDiarying] = useState(false)
+  const [diaryMode, setDiaryMode] = useState('diary')
+  const [rightsing, setRightsing] = useState(false)
+  const [rightsMode, setRightsMode] = useState('succession')
   // Checkers mount on first open and stay mounted (hidden) after that, so
   // switching tabs or pressing Back never loses answers mid-checker.
   const [visited, setVisited] = useState({})
@@ -156,6 +164,8 @@ export default function App() {
     setBenefiting(false)
     setBuyouting(false)
     setTouring(false)
+    setDiarying(false)
+    setRightsing(false)
   }
   // History semantics: opening a tool from content pushes; switching tabs and
   // closing an overlay replace, so Back leaves instead of cycling tabs.
@@ -188,6 +198,12 @@ export default function App() {
   const openBuyout = openOverlay('buyout', setBuyouting)
   // No capsule tab either (see coach): atlas Before signing group and ?tool=tour.
   const openTour = openOverlay('tour', setTouring)
+  // No capsule tab either (see coach): atlas Crisis group and ?tool=diary / ?tool=hp.
+  const openDiary = () => { setDiaryMode('diary'); openOverlay('diary', setDiarying)() }
+  const openHp = () => { setDiaryMode('hp'); openOverlay('hp', setDiarying)() }
+  // No capsule tab either (see coach): atlas and ?tool=succession / ?tool=soi.
+  const openSuccession = () => { setRightsMode('succession'); openOverlay('succession', setRightsing)() }
+  const openSoi = () => { setRightsMode('soi'); openOverlay('soi', setRightsing)() }
   const openCompare = openOverlay(null, setComparing)
   // Capsule tab switches replace the current history entry.
   const tabFeeCheck = openOverlay('fare', setCheckingFee, { push: false })
@@ -260,7 +276,7 @@ export default function App() {
   // ---- URL state -----------------------------------------------------------
   // Written: building, tool, compare tray, explicit language, section hash.
   // Never written: checker answers, listing text, Ask questions, floor/unit.
-  const overlaySetters = { fare: setCheckingFee, freeze: setFreezing, renewal: setRenewing, deposit: setDepositing, 311: setCoaching, protected: setProtecting, lease: setLeasing, eviction: setEvicting, history: setHistorying, benefits: setBenefiting, buyout: setBuyouting, tour: setTouring, compare: setComparing }
+  const overlaySetters = { fare: setCheckingFee, freeze: setFreezing, renewal: setRenewing, deposit: setDepositing, 311: setCoaching, protected: setProtecting, lease: setLeasing, eviction: setEvicting, history: setHistorying, benefits: setBenefiting, buyout: setBuyouting, tour: setTouring, diary: setDiarying, hp: setDiarying, succession: setRightsing, soi: setRightsing, compare: setComparing }
 
   async function restoreFromUrl(state) {
     const token = ++restoreTokenRef.current
@@ -298,6 +314,8 @@ export default function App() {
         closeOverlays()
         if (overlaySetters[state.tool]) {
           if (state.tool !== 'compare') setVisited((v) => (v[state.tool] ? v : { ...v, [state.tool]: true }))
+          if (state.tool === 'diary' || state.tool === 'hp') setDiaryMode(state.tool)
+          if (state.tool === 'succession' || state.tool === 'soi') setRightsMode(state.tool)
           overlaySetters[state.tool](true)
         }
       }
@@ -361,7 +379,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const overlayOpen = comparing || checkingFee || freezing || renewing || depositing || coaching || protecting || leasing || evicting || historying || benefiting || buyouting || touring
+  const overlayOpen = comparing || checkingFee || freezing || renewing || depositing || coaching || protecting || leasing || evicting || historying || benefiting || buyouting || touring || diarying || rightsing
 
   // Keep the URL in step with the view: push on search/tool open from
   // content, replace on tab switch, overlay close, section jump, language
@@ -381,6 +399,8 @@ export default function App() {
       : benefiting ? 'benefits'
       : buyouting ? 'buyout'
       : touring ? 'tour'
+      : diarying ? diaryMode
+      : rightsing ? rightsMode
       : comparing ? 'compare'
       : null
     const place = view.name === 'results' ? view.record.place : null
@@ -396,7 +416,7 @@ export default function App() {
       window.history[pendingPushRef.current ? 'pushState' : 'replaceState'](null, '', url)
     }
     pendingPushRef.current = false
-  }, [view, comparing, checkingFee, freezing, renewing, depositing, coaching, protecting, leasing, evicting, historying, benefiting, buyouting, touring, tray, explicitLang, section])
+  }, [view, comparing, checkingFee, freezing, renewing, depositing, coaching, protecting, leasing, evicting, historying, benefiting, buyouting, touring, diarying, diaryMode, rightsing, rightsMode, tray, explicitLang, section])
 
   const pickLanguage = (code) => {
     pendingPushRef.current = false
@@ -461,7 +481,7 @@ export default function App() {
                 role="tab"
                 aria-selected={tab.active}
                 aria-controls={tab.panel}
-                tabIndex={tab.active || ((coaching || protecting || leasing || evicting || historying || benefiting || buyouting || touring) && tab.id === 'story') ? 0 : -1}
+                tabIndex={tab.active || ((coaching || protecting || leasing || evicting || historying || benefiting || buyouting || touring || diarying || rightsing) && tab.id === 'story') ? 0 : -1}
                 title={tab.label}
                 onClick={tab.onSelect}
                 onKeyDown={(e) => onTabKeyDown(e, i)}
@@ -577,6 +597,20 @@ export default function App() {
           </Suspense>
         </main>
       )}
+      {(visited.diary || visited.hp) && (
+        <main hidden={!diarying} aria-label={t(diaryMode === 'hp' ? 'hp.heading' : 'diary.heading')}>
+          <Suspense fallback={<ToolLoading />}>
+            <DiaryCheck onClose={closeOverlay(setDiarying)} mode={diaryMode} onModeChange={(m) => { setDiaryMode(m); setVisited((v) => (v[m] ? v : { ...v, [m]: true })) }} />
+          </Suspense>
+        </main>
+      )}
+      {(visited.succession || visited.soi) && (
+        <main hidden={!rightsing} aria-label={t(rightsMode === 'soi' ? 'soi.heading' : 'succ.heading')}>
+          <Suspense fallback={<ToolLoading />}>
+            <RightsCheck onClose={closeOverlay(setRightsing)} mode={rightsMode} onModeChange={(m) => { setRightsMode(m); setVisited((v) => (v[m] ? v : { ...v, [m]: true })) }} />
+          </Suspense>
+        </main>
+      )}
       <main hidden={overlayOpen}>
         <div role="tabpanel" id="panel-story" aria-labelledby="tab-story" tabIndex={0}>
         {view.name === 'idle' && (
@@ -594,6 +628,10 @@ export default function App() {
             onBenefits={openBenefits}
             onBuyout={openBuyout}
             onTour={openTour}
+            onDiary={openDiary}
+            onHp={openHp}
+            onSuccession={openSuccession}
+            onSoi={openSoi}
             onCompare={openCompare}
             compareCount={tray.length}
             onMoreLanguages={() => { scrollTop(); setLangOpenRequest((n) => n + 1) }}
@@ -727,7 +765,7 @@ function LanguageStrip({ onMoreLanguages, onPickLanguage }) {
   )
 }
 
-function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction, onHistory, onBenefits, onBuyout, onTour, onCompare, compareCount = 0, onMoreLanguages, onPickLanguage, notice, pendingArm, onConsumePendingArm }) {
+function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction, onHistory, onBenefits, onBuyout, onTour, onDiary, onHp, onSuccession, onSoi, onCompare, compareCount = 0, onMoreLanguages, onPickLanguage, notice, pendingArm, onConsumePendingArm }) {
   const t = useT()
   const root = useRef(null)
   const searchRef = useRef(null)
@@ -842,6 +880,10 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
         onBenefits={onBenefits}
         onBuyout={onBuyout}
         onTour={onTour}
+        onDiary={onDiary}
+        onHp={onHp}
+        onSuccession={onSuccession}
+        onSoi={onSoi}
       />
       <p className="mt-8 text-body-sm font-bold">{t('landing.disclaimer')}</p>
     </section>

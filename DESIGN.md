@@ -79,7 +79,15 @@ there, buyout/roommate/sublet from Renewal and moving out, tour/move-in
 from Before signing), the results cross-link (coach/screener), checker cross-links
 (protected/renewal/history, benefits→freeze), and `?tool=311` /
 `?tool=protected` / `?tool=lease` / `?tool=eviction` / `?tool=history` /
-`?tool=benefits` / `?tool=buyout` / `?tool=tour`.
+`?tool=benefits` / `?tool=buyout` / `?tool=tour`. Harassment diary + HP packet
+builder share one overlay at `tangerine/15` (tile and intro, ink text): the
+lightest tangerine step, distinct from Deposit's `tangerine/30`, because
+tomato stays the urgent severity tint there, never identity; reached from
+Crisis & help and `?tool=diary` / `?tool=hp`. Succession screener + source of
+income kit share one overlay at `mint/50` (tile and intro, ink text): half
+Freeze's mint, because green there is a result pattern, never identity;
+succession sits in Renewal and moving out, the kit in Before signing, deep
+links `?tool=succession` / `?tool=soi`.
 Severity colors are never tool identity; sunny never means "yellow flag"
 (flag tiles use a tangerine dot + label text, not a sunny fill).
 
@@ -104,7 +112,9 @@ All section headings are the h2 token; checker outcomes are h1 in all checkers. 
 Broker fee check / Freeze my rent / Renewal check / Deposit check /
 311 coach / Am I protected? / Lease + invoice check / Eviction paper decoder /
 Rent-history reader / Benefits check /
-Buyout, roommate + sublet / Tour + move-in record
+Buyout, roommate + sublet / Tour + move-in record /
+Harassment diary / HP packet builder / Succession screener /
+Source of income kit
 
 ## Space, radius, surfaces
 
