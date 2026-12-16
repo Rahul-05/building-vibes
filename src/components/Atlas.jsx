@@ -1,6 +1,6 @@
 import {
   ArrowRight, Box, Building2, CalendarClock, Check, ClipboardList, GitCompareArrows,
-  Hammer, MessageCircleQuestion, MessagesSquare, PiggyBank, ReceiptText, ShieldCheck, Snowflake, Wrench,
+  FileSearch, Hammer, MessageCircleQuestion, MessagesSquare, PiggyBank, ReceiptText, ShieldCheck, Snowflake, Wrench,
 } from 'lucide-react'
 import { LANGUAGE_COUNT, PUBLIC_SOURCES, TOOLS } from './capabilities.js'
 import { useT } from '../i18n/index.jsx'
@@ -14,7 +14,7 @@ import { useT } from '../i18n/index.jsx'
 // broker fee / primary action. Roadmap items are plain text, visibly not
 // tappable, and never counted. Eligibility sentences from the old entry
 // cards are preserved on the checker rows — they are triage, not decoration.
-export default function Atlas({ pending, compareCount = 0, onRecord, onListing, onCompare, onQuestions, onAsk, onMap, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected }) {
+export default function Atlas({ pending, compareCount = 0, onRecord, onListing, onCompare, onQuestions, onAsk, onMap, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease }) {
   const t = useT()
   const groups = [
     {
@@ -27,6 +27,7 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
         { id: 'compare', arm: 'compare', icon: GitCompareArrows, tile: 'bg-paper', title: t('atlas.compare.title'), body: t('atlas.compare.body'), onClick: onCompare },
         { id: 'questions', arm: 'questions', icon: MessageCircleQuestion, tile: 'bg-paper', title: t('atlas.questions.title'), body: t('atlas.questions.body'), onClick: onQuestions },
         { id: 'fare', icon: ReceiptText, tile: 'bg-sunny', title: t('fare.entry.title'), body: t('fare.entry.body'), onClick: onFeeCheck },
+        { id: 'lease', icon: FileSearch, tile: 'bg-sky-deep text-cream', title: t('lease.entry.title'), body: t('lease.entry.body'), onClick: onLease },
       ],
     },
     {
@@ -48,7 +49,7 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
       ],
     },
   ]
-  const roadmap = ['lease', 'eviction', 'history', 'benefits', 'buyout']
+  const roadmap = ['eviction', 'history', 'benefits', 'buyout']
 
   return (
     <section id="atlas" aria-labelledby="atlas-heading" className="mt-8">

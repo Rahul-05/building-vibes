@@ -53,10 +53,13 @@ Tool identity (icon tile + entry tint, ink text always): Story bubblegum,
 Broker fee sunny, Freeze mint, Renewal lilac, Deposit `tangerine/30`,
 311 coach bubblegum (tile) / `bubblegum/40` (intro); Protected screener
 `sky/30` (tile) / `sky/25` (intro) — sky as an info tint with ink text/icon
-only, never a text-bearing fill. The coach and the screener have no capsule
-tab: six segments at 360px leave ~56px each and crush the labels, so they
-are reached from the atlas, the results cross-link, and `?tool=311` /
-`?tool=protected`.
+only, never a text-bearing fill. Lease + invoice check is the one dark
+identity: `sky-deep` tile and intro with cream text/icon (the verified
+cream on sky-deep pairing), because every light tint is taken and a
+document audit reads civic. The coach, the screener, and the lease check
+have no capsule tab: six segments at 360px leave ~56px each and crush the
+labels, so they are reached from the atlas, the results cross-link
+(coach/screener), and `?tool=311` / `?tool=protected` / `?tool=lease`.
 Severity colors are never tool identity; sunny never means "yellow flag"
 (flag tiles use a tangerine dot + label text, not a sunny fill).
 
@@ -79,7 +82,7 @@ body-sm 15/1.5 (card bodies), meta 13/1.45 (floor for dates/sources/labels),
 micro 12 (uppercase eyebrows only, ink/70+). Nothing below 12px anywhere.
 All section headings are the h2 token; checker outcomes are h1 in all checkers. One name per tool everywhere (tab, card, h1, atlas):
 Broker fee check / Freeze my rent / Renewal check / Deposit check /
-311 coach / Am I protected?
+311 coach / Am I protected? / Lease + invoice check
 
 ## Space, radius, surfaces
 
