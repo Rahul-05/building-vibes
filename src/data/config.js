@@ -49,6 +49,10 @@ export const DATASETS = {
   rodent: 'p937-wjvj', // Rodent Inspection (bbl + point, result; denominator = pass/fail inspections)
   leadServiceLine: 'jqfp-uff7', // Lead Service Line Location Coordinates (tbbl = BBL, material, record_ty)
   lepLanguages: 'ajin-gkbp', // LEP languages by community district (ACS 2015-2019 vintage, borough_cd_code = PLUTO cd)
+  // Chunk D3 building future (schemas + joins verified live Dec 15, 2026; see src/data/future.js)
+  acrisParties: '636b-3b5g', // ACRIS Real Property Parties (document_id -> party_type, name)
+  abatement: 'rgyu-ii48', // DOF Property Abatement Detail (parid = BBL; J51/421G/MCI rows, no 421A code)
+  exemption: 'muvi-b6kx', // DOF Property Exemption Detail (parid = BBL; nys_exmp_code 48806 = 421A)
   // Not shipped: DCWP license applications ptev-4hud / issued licenses w7w3-xahh
   // carry only Industrial Laundry categories — retail laundromats are not in
   // either list, so a count would mislead. Sidewalk sheds 2jy7-cddj errors

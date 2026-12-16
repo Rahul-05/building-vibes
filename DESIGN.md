@@ -106,6 +106,21 @@ identity there; reached from Before signing, the results cross-link, and
 `?tool=truecost`. Life-layer bands (sleep, heat, flood, air, sunlight
 confidence) are pattern bands with reasons, never severity dots, and never
 convert complaints to decibels or area bands to a unit reading.
+Building future is likewise a record section (paper accent, no identity
+tint, contents index and `#future`): sale/mortgage/benefit/carbon signals
+each name their input, there is no total score and no default prediction,
+lis pendens is named as not checked (County Clerk/NYSCEF, not ACRIS), and
+the LL97 dollar figure is a labeled estimate (multifamily factors only).
+Scam + broker truth check is `sky/10` (tile and intro, ink text): the
+lightest sky step, distinct from tour at `/15` and the screener at `/30`,
+because tomato/tangerine there are flag severity, never identity; reached
+from Before signing, the results cross-link, and `?tool=scam`; the paste
+never leaves the device and flags are patterns, never a scam verdict.
+Negotiation leverage card is a record section with an atlas arm row
+(paper tile, like sunlight/essentials) and counts as a tool because it is
+a named, directly tappable capability with its own inputs; comparison
+rents are the visitor's own (no bundled SAFMR/ZORI figure), and its
+letter is never collapsed.
 15-minute essentials and language/community access are likewise record
 sections (paper accent, no identity tint; essentials gets an atlas arm row
 because the picker needs a building and counts as a tool like sunlight,
@@ -148,7 +163,8 @@ Rent-history reader / Benefits check /
 Buyout, roommate + sublet / Tour + move-in record /
 Harassment diary / HP packet builder / Succession screener /
 Source of income kit / Affordable lottery pre-check / Sunlight at breakfast /
-True monthly cost / 15-minute essentials /
+True monthly cost / 15-minute essentials / Building future /
+Scam + broker truth check / Negotiation leverage card /
 Language and community access
 
 ## Space, radius, surfaces

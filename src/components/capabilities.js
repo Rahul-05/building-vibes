@@ -1,7 +1,7 @@
 // Honest counts for the capability atlas. Update in the same commit as any
 // feature ship; roadmap rows are never counted here.
-export const PUBLIC_SOURCES = 35 // 32 NYC Open Data + 2 NYS Open Data datasets (src/data/config.js) + GeoSearch
-export const TOOLS = 29 // record, listing, compare, ask, questions, broker fee, freeze, renewal, deposit, 3D story map, 311 coach, protected screener, lease + invoice check, eviction paper decoder, rent-history reader, benefits check, buyout evaluator, roommate share, sublet/assignment timeline, tour checklist, move-in condition record, harassment diary, HP packet builder, succession screener, source of income kit, affordable lottery pre-check, sunlight at breakfast, true monthly cost, 15-minute essentials
+export const PUBLIC_SOURCES = 38 // 35 NYC Open Data + 2 NYS Open Data datasets (src/data/config.js) + GeoSearch
+export const TOOLS = 31 // record, listing, compare, ask, questions, broker fee, freeze, renewal, deposit, 3D story map, 311 coach, protected screener, lease + invoice check, eviction paper decoder, rent-history reader, benefits check, buyout evaluator, roommate share, sublet/assignment timeline, tour checklist, move-in condition record, harassment diary, HP packet builder, succession screener, source of income kit, affordable lottery pre-check, sunlight at breakfast, true monthly cost, 15-minute essentials, scam + broker truth check, negotiation leverage card
 export const LANGUAGE_COUNT = 41 // dictionaries in src/i18n/
 export const MAX_PINNED = 3 // compare tray cap; lives here so App stays out of the lazy Compare chunk
 

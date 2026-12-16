@@ -18,9 +18,10 @@ import { ComplaintsSection, DobSection, EvictionsSection, HealthHeatSection, Vio
 import { ConstructionSection, DistressSection, WhatChangedSection } from './NextTierSections.jsx'
 import { ClimateSection, SleepSection, SunlightSection } from './LifeSections.jsx'
 import { EssentialsSection, LanguageSection } from './EssentialsSections.jsx'
+import { FutureSection, NegotiateSection } from './FutureSections.jsx'
 import {
   AlertTriangle, ArrowRight, Box, Check, ClipboardList, GitCompareArrows,
-  Calculator, Info, MessagesSquare, ReceiptText, ShieldCheck, Wrench,
+  Calculator, Info, MessagesSquare, ReceiptText, ShieldAlert, ShieldCheck, Wrench,
 } from 'lucide-react'
 import { moodBlurb, moodLabel, scoreRecord, scoringBasis } from '../lib/scoring.js'
 import { computeInsights } from '../lib/insights.js'
@@ -33,7 +34,7 @@ import { useT } from '../i18n/index.jsx'
 // tiles/dots; the hero itself never paints a verdict.
 const HERO_BG = { happy: 'bg-mint/50', mixed: 'bg-sunny/40', worried: 'bg-tangerine/30' }
 // Sources whose failure we call out (source.<key> in the dictionary).
-const SOURCES = ['violations', 'complaints311', 'dob', 'evictions', 'aep', 'vacateOrders', 'litigations', 'bedbugs', 'building', 'violationHistory', 'complaintHistory', 'healthHeat', 'construction', 'distress', 'life', 'essentials']
+const SOURCES = ['violations', 'complaints311', 'dob', 'evictions', 'aep', 'vacateOrders', 'litigations', 'bedbugs', 'building', 'violationHistory', 'complaintHistory', 'healthHeat', 'construction', 'distress', 'life', 'essentials', 'future']
 
 // Jump to a section and focus its input (inside a tap, so phones open the keyboard).
 function openSectionInput(sectionId, inputId) {
@@ -46,7 +47,7 @@ const openAsk = () => openSectionInput('ask', 'ask-input')
 // compare: { pinned, full, onToggle } from App's compare tray (optional).
 // startWith: 'check' | 'ask' | 'questions' when chosen from the landing atlas.
 // onFeeCheck/onCoach: open the checkers (App).
-export default function Results({ record, compare, startWith, onFeeCheck, onCoach, onProtected, onTrueCost, onOpenBuilding, onSectionJump, initialSection, hasTray = false, since, onSinceChange }) {
+export default function Results({ record, compare, startWith, onFeeCheck, onCoach, onProtected, onTrueCost, onScam, onOpenBuilding, onSectionJump, initialSection, hasTray = false, since, onSinceChange }) {
   const t = useT()
   // The AI summary is always built in English; what the page shows is in the visitor's language.
   const summary = useMemo(() => buildSummary(record, scoreRecord(record), computeInsights(record)), [record])
@@ -91,6 +92,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
       else if (startWith === 'map') jumpToSection('map')
       else if (startWith === 'sunlight') jumpToSection('sunlight')
       else if (startWith === 'essentials') jumpToSection('essentials')
+      else if (startWith === 'negotiate') jumpToSection('negotiate')
       else if (initialSection) jumpToSection(initialSection)
     }, prefersReducedMotion() ? 0 : 700)
     return () => clearTimeout(timer)
@@ -147,6 +149,8 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
     ...(record.distress && !record.distress.error
       ? [{ id: 'distress', label: t('distress.title'), count: record.distress.present, severity: sev(record.distress.present > 0) }]
       : [{ id: 'distress', label: t('distress.title') }]),
+    { id: 'future', label: t('future.title') },
+    { id: 'negotiate', label: t('negotiate.title') },
     { id: 'changed', label: t('changed.title') },
     insights.trend.unavailable
       ? { id: 'trend', label: t('trend.heading') }
@@ -295,6 +299,8 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
         <EvictionsSection data={record.evictions} />
         <DeeperRecord record={record} />
         <DistressSection data={record.distress} />
+        <FutureSection record={record} />
+        <NegotiateSection record={record} />
         <WhatChangedSection record={record} since={since} onSinceChange={onSinceChange} />
         <TrendAndFixes trend={insights.trend} fixRate={insights.fixRate} />
       </div>
@@ -320,6 +326,18 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
           <span className="min-w-0 flex-1">
             <span className="block font-display text-h3 font-extrabold leading-tight">{t('cost.results.title')}</span>
             <span className="mt-0.5 block text-body-sm text-ink/80">{t('cost.results.body')}</span>
+          </span>
+          <ArrowRight aria-hidden size={22} strokeWidth={2.75} className="shrink-0 rtl:-scale-x-100" />
+        </button>
+      )}
+      {onScam && (
+        <button type="button" onClick={onScam} className="surface-flat press flex w-full items-center gap-3 p-4 text-start hover:border-ink/50">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border-2 border-ink bg-sky/10">
+            <ShieldAlert aria-hidden size={22} strokeWidth={2.5} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-h3 font-extrabold leading-tight">{t('scam.results.title')}</span>
+            <span className="mt-0.5 block text-body-sm text-ink/80">{t('scam.results.body')}</span>
           </span>
           <ArrowRight aria-hidden size={22} strokeWidth={2.75} className="shrink-0 rtl:-scale-x-100" />
         </button>

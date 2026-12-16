@@ -1,6 +1,6 @@
 import {
   ArrowRight, Box, Building2, CalendarClock, Check, ClipboardCheck, ClipboardList, GitCompareArrows,
-  Calculator, FileSearch, Footprints, FileWarning, Hammer, HandCoins, HandHeart, History, KeyRound, MessageCircleQuestion, MessagesSquare, NotebookPen, PiggyBank, ReceiptText, ShieldCheck, Snowflake, Sun, TicketCheck, Wrench,
+  Calculator, FileSearch, Footprints, FileWarning, Hammer, HandCoins, ShieldAlert, HandHeart, History, KeyRound, MessageCircleQuestion, MessagesSquare, NotebookPen, PiggyBank, ReceiptText, ShieldCheck, Snowflake, Sun, TicketCheck, Wrench,
 } from 'lucide-react'
 import { LANGUAGE_COUNT, PUBLIC_SOURCES, TOOLS } from './capabilities.js'
 import { useT } from '../i18n/index.jsx'
@@ -14,7 +14,7 @@ import { useT } from '../i18n/index.jsx'
 // broker fee / primary action. Roadmap items are plain text, visibly not
 // tappable, and never counted. Eligibility sentences from the old entry
 // cards are preserved on the checker rows — they are triage, not decoration.
-export default function Atlas({ pending, compareCount = 0, onRecord, onListing, onCompare, onQuestions, onAsk, onMap, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction, onHistory, onBenefits, onBuyout, onTour, onDiary, onHp, onSuccession, onSoi, onLottery, onTrueCost, onSunlight, onEssentials }) {
+export default function Atlas({ pending, compareCount = 0, onRecord, onListing, onCompare, onQuestions, onAsk, onMap, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction, onHistory, onBenefits, onBuyout, onTour, onDiary, onHp, onSuccession, onSoi, onLottery, onTrueCost, onSunlight, onEssentials, onScam, onNegotiate }) {
   const t = useT()
   const groups = [
     {
@@ -34,6 +34,7 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
         { id: 'sunlight', arm: 'sunlight', icon: Sun, tile: 'bg-paper', title: t('sun.entry.title'), body: t('sun.entry.body'), onClick: onSunlight },
         { id: 'essentials', arm: 'essentials', icon: Footprints, tile: 'bg-paper', title: t('ess.entry.title'), body: t('ess.entry.body'), onClick: onEssentials },
         { id: 'truecost', icon: Calculator, tile: 'bg-grape/10', title: t('cost.entry.title'), body: t('cost.entry.body'), onClick: onTrueCost },
+        { id: 'scam', icon: ShieldAlert, tile: 'bg-sky/10', title: t('scam.entry.title'), body: t('scam.entry.body'), onClick: onScam },
       ],
     },
     {
@@ -65,6 +66,7 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
         { id: 'deposit', icon: PiggyBank, tile: 'bg-tangerine/30', title: t('deposit.entry.title'), body: t('deposit.entry.body'), onClick: onDeposit },
         { id: 'buyout', icon: HandCoins, tile: 'bg-grape/20', title: t('buyout.entry.title'), body: t('buyout.entry.body'), onClick: onBuyout },
         { id: 'succession', icon: KeyRound, tile: 'bg-mint/50', title: t('succ.entry.title'), body: t('succ.entry.body'), onClick: onSuccession },
+        { id: 'negotiate', arm: 'negotiate', icon: HandCoins, tile: 'bg-paper', title: t('negotiate.entry.title'), body: t('negotiate.entry.body'), onClick: onNegotiate },
       ],
     },
   ]
