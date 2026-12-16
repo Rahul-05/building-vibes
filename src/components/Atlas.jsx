@@ -1,6 +1,6 @@
 import {
   ArrowRight, Box, Building2, CalendarClock, Check, ClipboardList, GitCompareArrows,
-  FileSearch, FileWarning, Hammer, HandHeart, History, MessageCircleQuestion, MessagesSquare, PiggyBank, ReceiptText, ShieldCheck, Snowflake, Wrench,
+  FileSearch, FileWarning, Hammer, HandCoins, HandHeart, History, MessageCircleQuestion, MessagesSquare, PiggyBank, ReceiptText, ShieldCheck, Snowflake, Wrench,
 } from 'lucide-react'
 import { LANGUAGE_COUNT, PUBLIC_SOURCES, TOOLS } from './capabilities.js'
 import { useT } from '../i18n/index.jsx'
@@ -14,7 +14,7 @@ import { useT } from '../i18n/index.jsx'
 // broker fee / primary action. Roadmap items are plain text, visibly not
 // tappable, and never counted. Eligibility sentences from the old entry
 // cards are preserved on the checker rows — they are triage, not decoration.
-export default function Atlas({ pending, compareCount = 0, onRecord, onListing, onCompare, onQuestions, onAsk, onMap, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction, onHistory, onBenefits }) {
+export default function Atlas({ pending, compareCount = 0, onRecord, onListing, onCompare, onQuestions, onAsk, onMap, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction, onHistory, onBenefits, onBuyout }) {
   const t = useT()
   const groups = [
     {
@@ -55,10 +55,11 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
       rows: [
         { id: 'renewal', icon: CalendarClock, tile: 'bg-lilac', title: t('renewal.entry.title'), body: t('renewal.entry.body'), onClick: onRenewal },
         { id: 'deposit', icon: PiggyBank, tile: 'bg-tangerine/30', title: t('deposit.entry.title'), body: t('deposit.entry.body'), onClick: onDeposit },
+        { id: 'buyout', icon: HandCoins, tile: 'bg-grape/20', title: t('buyout.entry.title'), body: t('buyout.entry.body'), onClick: onBuyout },
       ],
     },
   ]
-  const roadmap = ['buyout']
+  const roadmap = []
 
   return (
     <section id="atlas" aria-labelledby="atlas-heading" className="mt-8">
@@ -103,6 +104,7 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
         </div>
       ))}
 
+      {roadmap.length > 0 && (
       <div className="mt-6">
         <h3 className="flex items-center gap-1.5 text-micro font-bold uppercase tracking-widest text-ink/70">
           <Hammer aria-hidden size={14} strokeWidth={2.5} /> {t('atlas.group.roadmap')}
@@ -118,6 +120,7 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
         </ul>
         <p className="mt-2 text-meta text-ink/70">{t('atlas.roadmapNote')}</p>
       </div>
+      )}
     </section>
   )
 }

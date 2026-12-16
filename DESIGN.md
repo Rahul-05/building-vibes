@@ -65,14 +65,17 @@ never identity, and a ledger of years reads as ink on paper. Benefits check
 is `bubblegum/25` (tile and intro, ink text): the help family at its lightest
 step, distinct from the coach's solid tile and `bubblegum/40` intro, because
 severity colors (leaf/mint for "likely") are result patterns there, never
-identity. The coach, the screener, the lease check, the eviction decoder,
-the history reader, and the benefits check have no capsule tab: six segments
+identity. Buyout, roommate + sublet is `grape/20` (tile and intro, ink
+text): the lightest grape step, distinct from the decoder's `grape/40`,
+because tomato and tangerine stay severity there and sunny stays the
+primary action. The coach, the screener, the lease check, the eviction decoder,
+the history reader, the benefits check, and buyout/roommate/sublet have no capsule tab: six segments
 at 360px leave ~56px each and crush the labels, so they are reached from the
 atlas (the decoder and benefits from Crisis & help, the reader from Living
-there), the results cross-link (coach/screener), checker cross-links
+there, buyout/roommate/sublet from Renewal and moving out), the results cross-link (coach/screener), checker cross-links
 (protected/renewal/history, benefits→freeze), and `?tool=311` /
 `?tool=protected` / `?tool=lease` / `?tool=eviction` / `?tool=history` /
-`?tool=benefits`.
+`?tool=benefits` / `?tool=buyout`.
 Severity colors are never tool identity; sunny never means "yellow flag"
 (flag tiles use a tangerine dot + label text, not a sunny fill).
 
@@ -96,7 +99,8 @@ micro 12 (uppercase eyebrows only, ink/70+). Nothing below 12px anywhere.
 All section headings are the h2 token; checker outcomes are h1 in all checkers. One name per tool everywhere (tab, card, h1, atlas):
 Broker fee check / Freeze my rent / Renewal check / Deposit check /
 311 coach / Am I protected? / Lease + invoice check / Eviction paper decoder /
-Rent-history reader / Benefits check
+Rent-history reader / Benefits check /
+Buyout, roommate + sublet
 
 ## Space, radius, surfaces
 
