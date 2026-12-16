@@ -1,6 +1,6 @@
 import {
   ArrowRight, Box, Building2, CalendarClock, Check, ClipboardCheck, ClipboardList, GitCompareArrows,
-  FileSearch, FileWarning, Hammer, HandCoins, HandHeart, History, KeyRound, MessageCircleQuestion, MessagesSquare, NotebookPen, PiggyBank, ReceiptText, ShieldCheck, Snowflake, TicketCheck, Wrench,
+  Calculator, FileSearch, FileWarning, Hammer, HandCoins, HandHeart, History, KeyRound, MessageCircleQuestion, MessagesSquare, NotebookPen, PiggyBank, ReceiptText, ShieldCheck, Snowflake, Sun, TicketCheck, Wrench,
 } from 'lucide-react'
 import { LANGUAGE_COUNT, PUBLIC_SOURCES, TOOLS } from './capabilities.js'
 import { useT } from '../i18n/index.jsx'
@@ -14,7 +14,7 @@ import { useT } from '../i18n/index.jsx'
 // broker fee / primary action. Roadmap items are plain text, visibly not
 // tappable, and never counted. Eligibility sentences from the old entry
 // cards are preserved on the checker rows — they are triage, not decoration.
-export default function Atlas({ pending, compareCount = 0, onRecord, onListing, onCompare, onQuestions, onAsk, onMap, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction, onHistory, onBenefits, onBuyout, onTour, onDiary, onHp, onSuccession, onSoi, onLottery }) {
+export default function Atlas({ pending, compareCount = 0, onRecord, onListing, onCompare, onQuestions, onAsk, onMap, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction, onHistory, onBenefits, onBuyout, onTour, onDiary, onHp, onSuccession, onSoi, onLottery, onTrueCost, onSunlight }) {
   const t = useT()
   const groups = [
     {
@@ -31,6 +31,8 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
         { id: 'tour', icon: ClipboardCheck, tile: 'bg-sky/15', title: t('tour.entry.title'), body: t('tour.entry.body'), onClick: onTour },
         { id: 'soi', icon: TicketCheck, tile: 'bg-mint/50', title: t('soi.entry.title'), body: t('soi.entry.body'), onClick: onSoi },
         { id: 'lottery', icon: TicketCheck, tile: 'bg-bubblegum/15', title: t('lottery.entry.title'), body: t('lottery.entry.body'), onClick: onLottery },
+        { id: 'sunlight', arm: 'sunlight', icon: Sun, tile: 'bg-paper', title: t('sun.entry.title'), body: t('sun.entry.body'), onClick: onSunlight },
+        { id: 'truecost', icon: Calculator, tile: 'bg-grape/10', title: t('cost.entry.title'), body: t('cost.entry.body'), onClick: onTrueCost },
       ],
     },
     {

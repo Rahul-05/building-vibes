@@ -14,6 +14,7 @@ import { fetchBuildingFacts, fetchPlaceByBbl } from './pluto.js'
 import { fetch311History, fetchViolationHistory } from './history.js'
 import { fetchHealthHeat } from './healthHeat.js'
 import { fetchConstruction, fetchDistress } from './nextTier.js'
+import { fetchLife } from './life.js'
 
 export { suggestAddresses, geocodeAddress, fetchPlaceByBbl }
 export { fetchStory, askBuilding, checkListing } from './ai.js'
@@ -57,6 +58,8 @@ export async function getBuildingRecord(input, opts = {}) {
     // Chunk 8b next tier
     construction: fetchConstruction,
     distress: fetchDistress,
+    // Chunk D1 life layer: sunlight inputs, sleep/climate cards, LL84 energy
+    life: fetchLife,
   }
 
   const keys = Object.keys(sources)

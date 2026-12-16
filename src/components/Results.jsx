@@ -16,9 +16,10 @@ import StoryMap from './StoryMap.jsx'
 import { TrendAndFixes } from './Context.jsx'
 import { ComplaintsSection, DobSection, EvictionsSection, HealthHeatSection, ViolationsSection } from './RecordSections.jsx'
 import { ConstructionSection, DistressSection, WhatChangedSection } from './NextTierSections.jsx'
+import { ClimateSection, SleepSection, SunlightSection } from './LifeSections.jsx'
 import {
   AlertTriangle, ArrowRight, Box, Check, ClipboardList, GitCompareArrows,
-  Info, MessagesSquare, ReceiptText, ShieldCheck, Wrench,
+  Calculator, Info, MessagesSquare, ReceiptText, ShieldCheck, Wrench,
 } from 'lucide-react'
 import { moodBlurb, moodLabel, scoreRecord, scoringBasis } from '../lib/scoring.js'
 import { computeInsights } from '../lib/insights.js'
@@ -31,7 +32,7 @@ import { useT } from '../i18n/index.jsx'
 // tiles/dots; the hero itself never paints a verdict.
 const HERO_BG = { happy: 'bg-mint/50', mixed: 'bg-sunny/40', worried: 'bg-tangerine/30' }
 // Sources whose failure we call out (source.<key> in the dictionary).
-const SOURCES = ['violations', 'complaints311', 'dob', 'evictions', 'aep', 'vacateOrders', 'litigations', 'bedbugs', 'building', 'violationHistory', 'complaintHistory', 'healthHeat', 'construction', 'distress']
+const SOURCES = ['violations', 'complaints311', 'dob', 'evictions', 'aep', 'vacateOrders', 'litigations', 'bedbugs', 'building', 'violationHistory', 'complaintHistory', 'healthHeat', 'construction', 'distress', 'life']
 
 // Jump to a section and focus its input (inside a tap, so phones open the keyboard).
 function openSectionInput(sectionId, inputId) {
@@ -44,7 +45,7 @@ const openAsk = () => openSectionInput('ask', 'ask-input')
 // compare: { pinned, full, onToggle } from App's compare tray (optional).
 // startWith: 'check' | 'ask' | 'questions' when chosen from the landing atlas.
 // onFeeCheck/onCoach: open the checkers (App).
-export default function Results({ record, compare, startWith, onFeeCheck, onCoach, onProtected, onOpenBuilding, onSectionJump, initialSection, hasTray = false, since, onSinceChange }) {
+export default function Results({ record, compare, startWith, onFeeCheck, onCoach, onProtected, onTrueCost, onOpenBuilding, onSectionJump, initialSection, hasTray = false, since, onSinceChange }) {
   const t = useT()
   // The AI summary is always built in English; what the page shows is in the visitor's language.
   const summary = useMemo(() => buildSummary(record, scoreRecord(record), computeInsights(record)), [record])
@@ -87,6 +88,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
       else if (startWith === 'ask') jumpToSection('ask')
       else if (startWith === 'questions') jumpToSection('questions')
       else if (startWith === 'map') jumpToSection('map')
+      else if (startWith === 'sunlight') jumpToSection('sunlight')
       else if (initialSection) jumpToSection(initialSection)
     }, prefersReducedMotion() ? 0 : 700)
     return () => clearTimeout(timer)
@@ -100,6 +102,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
     { id: 'story', label: t('story.heading') },
     { id: 'flags', label: t('flags.heading'), count: flags.length, severity: counts.red ? 'red' : counts.yellow ? 'yellow' : 'green' },
     { id: 'map', label: t('map.heading') },
+    { id: 'sunlight', label: t('sun.title') },
     { id: 'questions', label: t('q.heading'), count: questions.length },
     { id: 'check-listing', label: t('check.heading') },
     { id: 'ask', label: t('ask.heading') },
@@ -119,6 +122,10 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
         : (lead && lead.openTotal > 0) || (heat && heat.total > 0) || esc?.heatSensor || esc?.underlying ? 'yellow' : 'green'
       return { id: 'health', label: t('health.title'), count: (lead?.openTotal || 0) + (heat?.total || 0), severity }
     })(),
+    ...(record.life && !record.life.error && record.life.noise
+      ? [{ id: 'sleep', label: t('sleep.title'), count: record.life.noise.total }]
+      : [{ id: 'sleep', label: t('sleep.title') }]),
+    { id: 'climate', label: t('climate.title') },
     ...(record.dob && !record.dob.error
       ? [{ id: 'dob', label: t('dob.title'), count: record.dob.total, severity: sev(record.dob.active > 0) }]
       : [{ id: 'dob', label: t('dob.title') }]),
@@ -260,6 +267,12 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
         onOpenChange={setMapOpen}
         onOpenBuilding={onOpenBuilding}
       />
+      <div className="space-y-2">
+        <SunlightSection
+          place={place}
+          building={record.building && !record.building.error ? record.building : null}
+        />
+      </div>
       <div className="space-y-3">
         <Questions questions={questions} placeName={place.name} />
         <ListingCheck summary={summary} mood={mood} onFeeCheck={onFeeCheck} />
@@ -269,6 +282,8 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
         <ViolationsSection data={record.violations} />
         <ComplaintsSection data={record.complaints311} />
         <HealthHeatSection violations={record.violations} complaints={record.complaints311} healthHeat={record.healthHeat} />
+        <SleepSection life={record.life} />
+        <ClimateSection life={record.life} />
         <DobSection data={record.dob} />
         <ConstructionSection data={record.construction} onCoach={onCoach} />
         <EvictionsSection data={record.evictions} />
@@ -287,6 +302,18 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
           <span className="min-w-0 flex-1">
             <span className="block font-display text-h3 font-extrabold leading-tight">{t('fare.results.title')}</span>
             <span className="mt-0.5 block text-body-sm text-ink/80">{t('fare.results.body')}</span>
+          </span>
+          <ArrowRight aria-hidden size={22} strokeWidth={2.75} className="shrink-0 rtl:-scale-x-100" />
+        </button>
+      )}
+      {onTrueCost && (
+        <button type="button" onClick={onTrueCost} className="surface-flat press flex w-full items-center gap-3 p-4 text-start hover:border-ink/50">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border-2 border-ink bg-grape/10">
+            <Calculator aria-hidden size={22} strokeWidth={2.5} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-h3 font-extrabold leading-tight">{t('cost.results.title')}</span>
+            <span className="mt-0.5 block text-body-sm text-ink/80">{t('cost.results.body')}</span>
           </span>
           <ArrowRight aria-hidden size={22} strokeWidth={2.75} className="shrink-0 rtl:-scale-x-100" />
         </button>

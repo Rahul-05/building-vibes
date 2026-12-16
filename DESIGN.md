@@ -93,7 +93,19 @@ distinct from benefits at `/25` and the coach at `/40`, because green there is
 a result pattern, never identity; reached from Before signing and
 `?tool=lottery`. Construction permits, distress flags, and what changed are
 record sections, not tools: no identity tint, no atlas row of their own, and
-they never move the tool count. What changed carries its date in the URL
+they never move the tool count. Sunlight at breakfast, sleep pattern, and
+heat/flood/air are likewise record sections (paper accent, no identity tint;
+sunlight gets an atlas arm row because the picker needs a building, sleep and
+climate are found from the contents index and `#sleep` / `#climate` links) —
+except sunlight counts as a tool in the atlas total because it is a named,
+directly tappable capability with its own picker, while sleep/climate are
+evidence cards. True monthly cost is `grape/10` (tile and intro, ink text):
+the lightest grape step, distinct from buyout at `/20` and the decoder at
+`/40`, because sunny stays the primary action and severity colors are never
+identity there; reached from Before signing, the results cross-link, and
+`?tool=truecost`. Life-layer bands (sleep, heat, flood, air, sunlight
+confidence) are pattern bands with reasons, never severity dots, and never
+convert complaints to decibels or area bands to a unit reading. What changed carries its date in the URL
 (`?since=YYYY-MM-DD`) as the one stated exception beside the building link:
 a bare date is about the record, not the visitor, and it is what makes a
 revisit link bookmarkable without storage.
@@ -123,7 +135,8 @@ Broker fee check / Freeze my rent / Renewal check / Deposit check /
 Rent-history reader / Benefits check /
 Buyout, roommate + sublet / Tour + move-in record /
 Harassment diary / HP packet builder / Succession screener /
-Source of income kit / Affordable lottery pre-check
+Source of income kit / Affordable lottery pre-check / Sunlight at breakfast /
+True monthly cost
 
 ## Space, radius, surfaces
 

@@ -33,6 +33,11 @@ export const DATASETS = {
   taxLienSale: '9rz4-mjek', // Tax Lien Sale Lists (borough/block/lot, month, cycle; latest month Jun 2025 at verification, so stale by design)
   ecbViolations: '6bgk-3dad', // DOB ECB Violations (bin, boro/block/lot, status, balance_due, YYYYMMDD text dates)
   speculationWatch: 'adax-9mit', // Speculation Watch List (bbl, bin, deed_date, cap_rate vs borough_cap_rate; small selected list)
+  // Chunk D1 life layer (schemas + joins verified live Dec 15, 2026; see src/data/life.js)
+  ll84: '5zyy-y8am', // LL84 energy/water disclosure (nyc_borough_block_and_lot text, site EUI; >25k sq ft only)
+  heatVulnerability: '4mhf-duep', // Heat Vulnerability Index by ZCTA (zcta20, hvi 1-5)
+  floodVulnerability: 'mrjc-v9pm', // Flood Vulnerability Index tract polygons (geoid, fshri, surge/tidal bands)
+  airQuality: 'c3uy-2p5r', // NYCCAS air quality (CD annual means, geo_join_id = PLUTO cd)
 }
 
 // How far back we look for "recent" activity, in years.
