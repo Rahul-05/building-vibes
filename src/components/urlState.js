@@ -9,7 +9,7 @@
 export const URL_TOOLS = new Set(['fare', 'freeze', 'renewal', 'deposit', 'listing', 'compare', 'map', 'atlas'])
 export const URL_SECTIONS = new Set([
   'story', 'flags', 'questions', 'check-listing', 'ask', 'violations',
-  'complaints', 'health', 'dob', 'evictions', 'deeper', 'trend', 'vibecard', 'atlas',
+  'complaints', 'health', 'dob', 'evictions', 'deeper', 'trend', 'vibecard', 'atlas', 'map',
 ])
 
 const isBbl = (v) => /^\d{10}$/.test(v || '')

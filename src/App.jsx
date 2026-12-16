@@ -178,6 +178,14 @@ export default function App() {
     }
   }
 
+  // Tapped neighbor on the story map → its record, normal search flow + URL.
+  async function openBuildingFromMap(input) {
+    if (input?.name && input?.bbl) return search(input)
+    const place = await fetchPlaceByBbl(input?.bbl, input?.bin).catch(() => null)
+    if (place) return search(place)
+    setNotice(t('app.linkFailed'))
+  }
+
   const reset = () => {
     restoreTokenRef.current++
     restoreAbortRef.current?.abort()
@@ -253,7 +261,7 @@ export default function App() {
           window.history.replaceState(null, '', buildUrl({ compare: state.compare, lang: state.lang }))
           return
         }
-        setView({ name: 'results', record, startWith: state.tool === 'listing' ? 'check' : undefined })
+        setView({ name: 'results', record, startWith: state.tool === 'listing' ? 'check' : state.tool === 'map' ? 'map' : undefined })
         openTool()
         return
       }
@@ -261,10 +269,10 @@ export default function App() {
       setRestoreSection(null)
       if (overlaySetters[state.tool]) {
         openTool()
-      } else if (state.tool === 'listing') {
+      } else if (state.tool === 'listing' || state.tool === 'map') {
         closeOverlays()
         setView({ name: 'idle' })
-        setPendingArm('check')
+        setPendingArm(state.tool === 'map' ? 'map' : 'check')
       } else if (state.tool === 'atlas') {
         closeOverlays()
         setView({ name: 'idle' })
@@ -466,6 +474,7 @@ export default function App() {
               onFreeze={openFreeze}
               onRenewal={openRenewal}
               onDeposit={openDeposit}
+              onOpenBuilding={openBuildingFromMap}
               onSectionJump={setSection}
               initialSection={restoreSection}
               hasTray={tray.length > 0}
@@ -576,7 +585,7 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCompa
   // the record on that section. (Replaces the old listing switch.)
   const [pending, setPending] = useState(pendingArm)
   useEffect(() => { if (pendingArm) onConsumePendingArm?.() }, [pendingArm])
-  const go = (input) => onSearch(input, ['check', 'questions', 'ask'].includes(pending) ? { startWith: pending } : undefined)
+  const go = (input) => onSearch(input, ['check', 'questions', 'ask', 'map'].includes(pending) ? { startWith: pending } : undefined)
   const arm = (kind) => () => {
     setPending(kind)
     searchRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' })
@@ -658,6 +667,7 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCompa
         onCompare={compareCount > 0 ? onCompare : arm('compare')}
         onQuestions={arm('questions')}
         onAsk={arm('ask')}
+        onMap={arm('map')}
         onFeeCheck={onFeeCheck}
         onFreeze={onFreeze}
         onRenewal={onRenewal}

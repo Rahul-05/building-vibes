@@ -159,6 +159,35 @@
   .accordion-body {
     animation: accordion-in 200ms ease-out;
   }
+  /* Story map (chunk 4): MapLibre's own CSS ships in the lazy chunk; these
+     overrides keep its controls inside the design system — 44px touch
+     targets, nothing below 12px, ink borders. */
+  .story-map .maplibregl-ctrl-group {
+    border: 2px solid var(--color-ink);
+    border-radius: 14px;
+    box-shadow: 3px 3px 0 0 var(--color-ink);
+    overflow: hidden;
+  }
+  .story-map .maplibregl-ctrl-group button {
+    width: 44px;
+    height: 44px;
+  }
+  .story-map .maplibregl-ctrl-attrib {
+    font-size: 12px;
+    background: rgba(255, 253, 248, 0.9);
+  }
+  .story-map .maplibregl-cooperative-gesture-screen {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-ink);
+    background: rgba(255, 246, 233, 0.85);
+  }
+  .story-map .maplibregl-ctrl-scale {
+    font-size: 12px;
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+    background: rgba(255, 253, 248, 0.85);
+  }
   @keyframes accordion-in {
     from { opacity: 0; }
     to { opacity: 1; }

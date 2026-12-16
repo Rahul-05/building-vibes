@@ -12,10 +12,11 @@ import ListingCheck from './ListingCheck.jsx'
 import DeeperRecord from './DeeperRecord.jsx'
 import { jumpToSection } from './Accordion.jsx'
 import ShareLink from './ShareLink.jsx'
+import StoryMap from './StoryMap.jsx'
 import { TrendAndFixes } from './Context.jsx'
 import { ComplaintsSection, DobSection, EvictionsSection, HealthHeatSection, ViolationsSection } from './RecordSections.jsx'
 import {
-  AlertTriangle, ArrowRight, Check, ClipboardList, GitCompareArrows,
+  AlertTriangle, ArrowRight, Box, Check, ClipboardList, GitCompareArrows,
   Info, MessagesSquare, ReceiptText, Snowflake,
 } from 'lucide-react'
 import { moodBlurb, moodLabel, scoreRecord, scoringBasis } from '../lib/scoring.js'
@@ -42,7 +43,7 @@ const openAsk = () => openSectionInput('ask', 'ask-input')
 // compare: { pinned, full, onToggle } from App's compare tray (optional).
 // startWith: 'check' | 'ask' | 'questions' when chosen from the landing atlas.
 // onFeeCheck/onFreeze/onRenewal/onDeposit: open the checkers (App).
-export default function Results({ record, compare, startWith, onFeeCheck, onFreeze, onRenewal, onDeposit, onSectionJump, initialSection, hasTray = false }) {
+export default function Results({ record, compare, startWith, onFeeCheck, onFreeze, onRenewal, onDeposit, onOpenBuilding, onSectionJump, initialSection, hasTray = false }) {
   const t = useT()
   // The AI summary is always built in English; what the page shows is in the visitor's language.
   const summary = useMemo(() => buildSummary(record, scoreRecord(record), computeInsights(record)), [record])
@@ -55,6 +56,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
   const heroRef = useRef(null)
   // Mascot arrives "searching", then settles into its computed mood.
   const [shownMood, setShownMood] = useState('searching')
+  const [mapOpen, setMapOpen] = useState(false)
   const celebrate = mood === 'happy' && counts.red === 0 && counts.yellow === 0 && shownMood === 'happy'
 
   const failed = SOURCES.filter((k) => record[k]?.error)
@@ -83,6 +85,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
       if (startWith === 'check') jumpToSection('check-listing')
       else if (startWith === 'ask') jumpToSection('ask')
       else if (startWith === 'questions') jumpToSection('questions')
+      else if (startWith === 'map') jumpToSection('map')
       else if (initialSection) jumpToSection(initialSection)
     }, prefersReducedMotion() ? 0 : 700)
     return () => clearTimeout(timer)
@@ -95,6 +98,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
   const contents = [
     { id: 'story', label: t('story.heading') },
     { id: 'flags', label: t('flags.heading'), count: flags.length, severity: counts.red ? 'red' : counts.yellow ? 'yellow' : 'green' },
+    { id: 'map', label: t('map.heading') },
     { id: 'questions', label: t('q.heading'), count: questions.length },
     { id: 'check-listing', label: t('check.heading') },
     { id: 'ask', label: t('ask.heading') },
@@ -186,6 +190,13 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
             <button type="button" onClick={openListingCheck} className="btn-secondary press">
               <ClipboardList aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {t('results.checkListing')}
             </button>
+            <button
+              type="button"
+              onClick={() => { setMapOpen(true); jumpToSection('map'); onSectionJump?.('map') }}
+              className="btn-secondary press"
+            >
+              <Box aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {t('results.mapButton')}
+            </button>
             <ShareLink place={place} variant="ghost" />
           </div>
           <p className="mt-2 text-meta text-ink/70">{t('share.note')}</p>
@@ -232,6 +243,13 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
         <BuildingStory summary={summary} fallback={fallbackStory} />
         <FlagSummary flags={flags} counts={counts} benchmark={insights.benchmark} basis={scoringBasis(record, t)} />
       </div>
+      <StoryMap
+        place={place}
+        building={record.building && !record.building.error ? record.building : null}
+        open={mapOpen}
+        onOpenChange={setMapOpen}
+        onOpenBuilding={onOpenBuilding}
+      />
       <div className="space-y-3">
         <Questions questions={questions} placeName={place.name} />
         <ListingCheck summary={summary} mood={mood} onFeeCheck={onFeeCheck} />

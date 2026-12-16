@@ -1,7 +1,7 @@
 // Honest counts for the capability atlas. Update in the same commit as any
 // feature ship; roadmap rows are never counted here.
-export const PUBLIC_SOURCES = 16 // 15 NYC Open Data datasets (src/data/config.js) + GeoSearch
-export const TOOLS = 9 // record, listing, compare, ask, questions, broker fee, freeze, renewal, deposit
+export const PUBLIC_SOURCES = 17 // 16 NYC Open Data datasets (src/data/config.js) + GeoSearch
+export const TOOLS = 10 // record, listing, compare, ask, questions, broker fee, freeze, renewal, deposit, 3D story map
 export const LANGUAGE_COUNT = 41 // dictionaries in src/i18n/
 
 // One real building with a rich record, for the demo deep link. Never a fake
