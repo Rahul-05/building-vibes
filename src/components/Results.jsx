@@ -17,7 +17,7 @@ import { TrendAndFixes } from './Context.jsx'
 import { ComplaintsSection, DobSection, EvictionsSection, HealthHeatSection, ViolationsSection } from './RecordSections.jsx'
 import {
   AlertTriangle, ArrowRight, Box, Check, ClipboardList, GitCompareArrows,
-  Info, MessagesSquare, ReceiptText, Snowflake,
+  Info, MessagesSquare, ReceiptText, Wrench,
 } from 'lucide-react'
 import { moodBlurb, moodLabel, scoreRecord, scoringBasis } from '../lib/scoring.js'
 import { computeInsights } from '../lib/insights.js'
@@ -42,8 +42,8 @@ const openAsk = () => openSectionInput('ask', 'ask-input')
 
 // compare: { pinned, full, onToggle } from App's compare tray (optional).
 // startWith: 'check' | 'ask' | 'questions' when chosen from the landing atlas.
-// onFeeCheck/onFreeze/onRenewal/onDeposit: open the checkers (App).
-export default function Results({ record, compare, startWith, onFeeCheck, onFreeze, onRenewal, onDeposit, onOpenBuilding, onSectionJump, initialSection, hasTray = false }) {
+// onFeeCheck/onCoach: open the checkers (App).
+export default function Results({ record, compare, startWith, onFeeCheck, onCoach, onOpenBuilding, onSectionJump, initialSection, hasTray = false }) {
   const t = useT()
   // The AI summary is always built in English; what the page shows is in the visitor's language.
   const summary = useMemo(() => buildSummary(record, scoreRecord(record), computeInsights(record)), [record])
@@ -135,10 +135,11 @@ export default function Results({ record, compare, startWith, onFeeCheck, onFree
     { id: 'vibecard', label: t('vibecard.heading') },
   ]
 
-  // Cross-sell by journey: broker fee, plus the freeze check (living there).
-  // Fixed, not rotating — the same building must not offer a different tool
-  // tomorrow. Renewal/deposit live in the capsule and atlas.
-  const secondTool = onFreeze && { id: 'freeze', icon: Snowflake, tile: 'bg-mint', title: t('freeze.entry.title'), body: t('freeze.entry.body'), onClick: onFreeze }
+  // Cross-sell by journey: broker fee (before signing), plus the 311 coach
+  // (living there — the record above is exactly what it acts on). Fixed, not
+  // rotating — the same building must not offer a different tool tomorrow.
+  // Freeze/renewal/deposit live in the capsule and atlas.
+  const secondTool = onCoach && { id: 'coach', icon: Wrench, tile: 'bg-bubblegum', title: t('coach.entry.title'), body: t('coach.entry.body'), onClick: onCoach }
 
   return (
     <div ref={root} className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-16 sm:px-6">

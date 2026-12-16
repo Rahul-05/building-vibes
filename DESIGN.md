@@ -50,7 +50,10 @@ Tokens live in `src/index.css` (`@theme`).
 | bubblegum | `#ff5ca8` | Story / Ask identity accent |
 
 Tool identity (icon tile + entry tint, ink text always): Story bubblegum,
-Broker fee sunny, Freeze mint, Renewal lilac, Deposit `tangerine/30`.
+Broker fee sunny, Freeze mint, Renewal lilac, Deposit `tangerine/30`,
+311 coach bubblegum (tile) / `bubblegum/40` (intro). The coach has no
+capsule tab: six segments at 360px leave ~56px each and crush the labels,
+so it is reached from the atlas, the results cross-link, and `?tool=311`.
 Severity colors are never tool identity; sunny never means "yellow flag"
 (flag tiles use a tangerine dot + label text, not a sunny fill).
 
@@ -73,7 +76,8 @@ body-sm 15/1.5 (card bodies), meta 13/1.45 (floor for dates/sources/labels),
 micro 12 (uppercase eyebrows only, ink/70+). Nothing below 12px anywhere.
 All section headings are the h2 token; checker outcomes are h1 in all four
 checkers. One name per tool everywhere (tab, card, h1, atlas):
-Broker fee check / Freeze my rent / Renewal check / Deposit check.
+Broker fee check / Freeze my rent / Renewal check / Deposit check /
+311 coach.
 
 ## Space, radius, surfaces
 
