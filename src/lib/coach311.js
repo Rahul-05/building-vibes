@@ -116,7 +116,13 @@ export function stepsFor(answers) {
   const steps = ['problem']
   if (!answers.problem) return steps
   if (DETAIL_CHOICES[answers.problem]) steps.push('detail')
-  if (isEmergency(answers)) return steps
+  // Only a detail-level emergency (gas smell, trapped) truncates here; a
+  // danger answer at the safety step truncates after that step, below.
+  if (
+    (answers.problem === 'utility' && answers.detail === 'smellGas') ||
+    (answers.problem === 'elevator' && answers.detail === 'trapped')
+  )
+    return steps
   steps.push('duration', 'told')
   if (answers.told && answers.told !== 'no') steps.push('toldWhen')
   steps.push('safety')
