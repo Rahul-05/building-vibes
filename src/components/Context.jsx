@@ -47,12 +47,12 @@ function Sparkline({ label, color, points }) {
         <span aria-hidden className="h-1 w-4 rounded-full" style={{ background: color }} /> {label}
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-1 h-12 w-full max-w-56 overflow-visible" role="img" aria-label={t('trend.byYear', { label, values: points.map((p) => `${p.year}${p.partial ? ` ${t('trend.soFar')}` : ''} ${t.num(p.value)}`).join(', ') })}>
-        <line x1={pad} x2={W - pad} y1={H - pad} y2={H - pad} stroke="#1d1a3a" strokeOpacity="0.15" strokeWidth="1" />
+        <line x1={pad} x2={W - pad} y1={H - pad} y2={H - pad} stroke="#26324b" strokeOpacity="0.15" strokeWidth="1" />
         <polyline points={solid} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
         <polyline points={tail} fill="none" stroke={color} strokeWidth="2" strokeDasharray="3 3" strokeLinecap="round" />
         {points.map((p, i) => (
           <g key={p.year}>
-            <circle cx={x(i)} cy={y(p.value)} r="4" fill={p.partial ? '#fffdf8' : color} stroke={p.partial ? color : '#fffdf8'} strokeWidth="2" />
+            <circle cx={x(i)} cy={y(p.value)} r="4" fill={p.partial ? '#ffffff' : color} stroke={p.partial ? color : '#ffffff'} strokeWidth="2" />
             {/* larger invisible hit target carries the hover tooltip */}
             <circle cx={x(i)} cy={y(p.value)} r="10" fill="transparent">
               <title>{`${p.year}${p.partial ? ` ${t('trend.soFar')}` : ''}: ${t.num(p.value)}`}</title>
@@ -103,8 +103,8 @@ export function TrendAndFixes({ trend, fixRate }) {
           </p>
           <p className="mt-2 text-ink/80">{trend.detail}</p>
           <div className="mt-4 grid gap-5 sm:grid-cols-2">
-            {trend.sources.violations && <Sparkline label={t('trend.violationsLabel')} color="#4d7cfe" points={trend.years.map((y) => ({ ...y, value: y.violations }))} />}
-            {trend.sources.complaints && <Sparkline label={t('trend.complaintsLabel')} color="#ff8a3d" points={trend.years.map((y) => ({ ...y, value: y.complaints }))} />}
+            {trend.sources.violations && <Sparkline label={t('trend.violationsLabel')} color="#1cb0f6" points={trend.years.map((y) => ({ ...y, value: y.violations }))} />}
+            {trend.sources.complaints && <Sparkline label={t('trend.complaintsLabel')} color="#ff9600" points={trend.years.map((y) => ({ ...y, value: y.complaints }))} />}
           </div>
           {!(trend.sources.violations && trend.sources.complaints) && (
             <p className="mt-2 text-meta text-ink/70">{t('trend.oneSource', { source: t(trend.sources.violations ? 'source.complaintHistory' : 'source.violationHistory') })}</p>

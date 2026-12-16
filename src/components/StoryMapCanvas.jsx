@@ -32,14 +32,14 @@ setWorkerCount(2) // cap worker memory on cheap phones; one small GeoJSON source
 // tint. No severity paint on homes, ever — risk lives in the record, not
 // on the map.
 const CLAY = {
-  ground: '#f7ecd4',
+  ground: '#e6f0e0',
   neighbor: ['interpolate', ['linear'], ['get', 'heightM'],
-    0, '#e8dcc4', 30, '#dbcdb1', 100, '#c9b797', 300, '#b3a284'],
-  exact: '#f2a007',
-  selected: '#f0a6c4',
-  outline: 'rgba(29,26,58,0.35)',
-  halo: '#f2a007',
-  floor: '#ff5ca8',
+    0, '#eef2e6', 30, '#dde6d2', 100, '#c3d2b2', 300, '#a3ba8c'],
+  exact: '#ffc800',
+  selected: '#ffb3df',
+  outline: 'rgba(38,50,75,0.30)',
+  halo: '#ffc800',
+  floor: '#ff86d0',
 }
 
 const ft = (m) => `${Math.round(m / 0.3048).toLocaleString('en-US')} ft`

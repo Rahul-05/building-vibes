@@ -3,33 +3,34 @@ import gsap from 'gsap'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-// "Vibe" — a calm line-art building. The face is strokes only (no filled eyes); every
-// mood-dependent path shares the same command structure (M x y Q cx cy x y), so GSAP can
-// tween `d` between moods without plugins.
-const INK = '#1d1a3a'
-const STROKE = 3.5
+// "Vibe" — Duolingo-grade flat building (Skyline Civic): chunky rounded body,
+// one flat side-shade step + soft top highlight, lit windows, arched door,
+// pill floor shadow. Mood palettes derive from theme hues. Face is strokes
+// only; every mood path shares command structure so GSAP can tween `d`.
+const INK = '#26324b'
+const STROKE = 4
 
 const MOODS = {
   happy: {
-    body: '#f6bfcf', door: '#e79bb2',
+    body: '#ffd6ee', door: '#ff86d0', shade: '#ffb3df', cap: '#ff86d0',
     eyeL: 'M73 103 Q80 95 87 103', eyeR: 'M113 103 Q120 95 127 103',
     browL: 'M73 87 Q80 85 87 87', browR: 'M113 87 Q120 85 127 87', brow: 0,
     mouth: 'M90 124 Q100 132 110 124',
   },
   mixed: {
-    body: '#f5dc9a', door: '#e3c172',
+    body: '#ffe9a8', door: '#ffc800', shade: '#ffd964', cap: '#ffc800',
     eyeL: 'M74 101 Q80 104 86 101', eyeR: 'M114 101 Q120 104 126 101',
     browL: 'M73 87 Q80 85 87 87', browR: 'M113 87 Q120 85 127 87', brow: 0,
     mouth: 'M92 127 Q100 129 108 127',
   },
   worried: {
-    body: '#b9c5ee', door: '#97a6db',
+    body: '#cdebff', door: '#1cb0f6', shade: '#a8dcfa', cap: '#1cb0f6',
     eyeL: 'M74 104 Q80 101 86 100', eyeR: 'M114 100 Q120 101 126 104',
     browL: 'M73 90 Q80 88 86 85', browR: 'M114 85 Q120 88 127 90', brow: 0.65,
     mouth: 'M92 129 Q100 124 108 129',
   },
   searching: {
-    body: '#b4e3cf', door: '#8fcfb4',
+    body: '#dff7c8', door: '#8fdc5a', shade: '#c2ee9e', cap: '#8fdc5a',
     eyeL: 'M74 102 Q80 97 86 102', eyeR: 'M114 102 Q120 97 126 102',
     browL: 'M73 87 Q80 85 87 87', browR: 'M113 87 Q120 85 127 87', brow: 0,
     mouth: 'M94 126 Q100 129 106 126',
@@ -73,6 +74,8 @@ export default function Mascot({ mood = 'happy', className = '', title }) {
 
     gsap.to(q('.body'), { attr: { fill: cfg.body }, duration: d, ease })
     gsap.to(q('.door'), { attr: { fill: cfg.door }, duration: d, ease })
+    gsap.to(q('.shade'), { attr: { fill: cfg.shade }, duration: d, ease })
+    gsap.to(q('.cap'), { attr: { fill: cfg.cap }, duration: d, ease })
     gsap.to(q('.eye-l'), { attr: { d: cfg.eyeL }, duration: d, ease })
     gsap.to(q('.eye-r'), { attr: { d: cfg.eyeR }, duration: d, ease })
     gsap.to(q('.brow-l'), { attr: { d: cfg.browL }, duration: d, ease })
@@ -118,17 +121,21 @@ export default function Mascot({ mood = 'happy', className = '', title }) {
           <g className="figure">
             {/* antenna */}
             <path d="M100 44 L100 29" {...line} />
-            <circle cx="100" cy="24" r="4" fill="#fffaf0" stroke={INK} strokeWidth={STROKE} />
+            <circle cx="100" cy="24" r="6" fill="#ffc800" stroke={INK} strokeWidth={STROKE} />
 
-            {/* body */}
-            <rect className="body" x="48" y="44" width="104" height="162" rx="24" fill={initial.body} stroke={INK} strokeWidth={STROKE} />
-            {/* soft highlight */}
-            <path d="M62 70 Q62 58 74 58" stroke="#fff" strokeOpacity="0.5" strokeWidth={STROKE} strokeLinecap="round" fill="none" />
+            {/* body: chunky rounded tower, flat side shade, roof cap */}
+            <rect className="body" x="48" y="44" width="104" height="162" rx="28" fill={initial.body} stroke={INK} strokeWidth={STROKE} />
+            <path className="shade" d="M124 48 h4 a24 24 0 0 1 24 24 v110 a24 24 0 0 1-24 24 h-4 Z" fill={initial.shade} />
+            <path className="cap" d="M48 72 V68 a24 24 0 0 1 24-24 h56 a24 24 0 0 1 24 24 v4 Z" fill={initial.cap} stroke={INK} strokeWidth={STROKE} strokeLinejoin="round" />
+            {/* soft top highlight */}
+            <path d="M62 96 Q62 84 74 82" stroke="#ffffff" strokeOpacity="0.65" strokeWidth={5} strokeLinecap="round" fill="none" />
 
-            {/* windows + door */}
-            {[64, 116].map((x) => (
-              <rect key={x} x={x} y="150" width="20" height="18" rx="5" fill="#fffaf0" stroke={INK} strokeWidth={STROKE} />
+            {/* lit windows + door */}
+            {[62, 118].map((x) => (
+              <rect key={x} x={x} y="148" width="20" height="20" rx="6" fill="#ffffff" stroke={INK} strokeWidth={STROKE} />
             ))}
+            <rect x="67" y="153" width="10" height="10" rx="3" fill="#ffc800" />
+            <rect x="123" y="153" width="10" height="10" rx="3" fill="#ffc800" />
             <path className="door" d="M88 206 L88 180 Q88 170 100 170 Q112 170 112 180 L112 206" fill={initial.door} stroke={INK} strokeWidth={STROKE} strokeLinejoin="round" />
 
             {/* face: stroke eyes, a faint brow line (worried only), one small mouth curve */}

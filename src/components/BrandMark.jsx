@@ -1,18 +1,23 @@
-// Brand mark: a cute little house with no face — soft domed roof, two lit windows
-// and a mint door, plus a small floating heart. Bubblegum pink body, sunny roof,
-// mint door, warm white windows. The old mark had a staring face (two big dark
-// eyes + a wide grin) and a spiky snowflake badge that read as a spot on its
-// cheek; both are gone. Big shapes only, so it still reads at favicon size.
-// Used in the masthead; the favicon is the same mark without the heart.
+// Brand mark (Skyline Civic, Dec 16 2026): three chunky rounded skyline
+// buildings, no face ever — bubblegum side building, tall sky-deep center
+// tower with sunny lit windows and an arched door, mint side building, one
+// sunny sun disc behind, on a paper tile. Flat Duolingo-style shapes only,
+// readable at 16px. Same geometry in favicon.svg and the OG image.
 export default function BrandMark({ className = 'h-6 w-6' }) {
   return (
     <svg aria-hidden viewBox="0 0 64 64" className={`block shrink-0 ${className}`}>
-      <path d="M11 22 Q32 -6 53 22 Z" fill="#ffd23f" stroke="#1d1a3a" strokeWidth="3" strokeLinejoin="round" />
-      <rect x="13" y="22" width="38" height="36" rx="12" fill="#ff5ca8" stroke="#1d1a3a" strokeWidth="3" />
-      <rect x="19" y="30" width="9" height="9" rx="3" fill="#ffffff" stroke="#1d1a3a" strokeWidth="2.5" />
-      <rect x="36" y="30" width="9" height="9" rx="3" fill="#ffffff" stroke="#1d1a3a" strokeWidth="2.5" />
-      <rect x="27" y="41" width="10" height="17" rx="5" fill="#6ee7b7" stroke="#1d1a3a" strokeWidth="2.5" />
-      <path d="M51 15 C47.5 11.8 45.5 9.8 46.4 7.9 C47.1 6.4 49.2 6.2 50.2 7.6 C50.5 8 51 8.8 51 8.8 C51 8.8 51.5 8 51.8 7.6 C52.8 6.2 54.9 6.4 55.6 7.9 C56.5 9.8 54.5 11.8 51 15 Z" fill="#ff5ca8" stroke="#1d1a3a" strokeWidth="1.8" strokeLinejoin="round" transform="rotate(8 51 10)" />
+      <rect x="2" y="2" width="60" height="60" rx="16" fill="#ffffff" stroke="#26324b" strokeOpacity="0.14" strokeWidth="2" />
+      <circle cx="47" cy="15" r="7" fill="#ffc800" />
+      <path d="M8 56 V34 a6 6 0 0 1 6-6 h6 a6 6 0 0 1 6 6 v22 Z" fill="#ff86d0" />
+      <path d="M38 56 V38 a6 6 0 0 1 6-6 h6 a6 6 0 0 1 6 6 v18 Z" fill="#8fdc5a" />
+      <path d="M22 56 V18 a7 7 0 0 1 7-7 h6 a7 7 0 0 1 7 7 v38 Z" fill="#1479c9" />
+      <rect x="27" y="17" width="4.5" height="4.5" rx="1.6" fill="#ffc800" />
+      <rect x="33.5" y="17" width="4.5" height="4.5" rx="1.6" fill="#ffffff" />
+      <rect x="27" y="25" width="4.5" height="4.5" rx="1.6" fill="#ffffff" />
+      <rect x="33.5" y="25" width="4.5" height="4.5" rx="1.6" fill="#ffc800" />
+      <rect x="12.5" y="36" width="4" height="4" rx="1.4" fill="#ffffff" />
+      <rect x="45.5" y="40" width="4" height="4" rx="1.4" fill="#ffffff" />
+      <path d="M28.5 56 V46 a3.5 3.5 0 0 1 7 0 v10 Z" fill="#eff6ec" />
     </svg>
   )
 }

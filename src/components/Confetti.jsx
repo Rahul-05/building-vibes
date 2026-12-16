@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { prefersReducedMotion } from '../lib/motion.js'
 
-const COLORS = ['#ff5ca8', '#ffd23f', '#4d7cfe', '#6ee7b7', '#ff8a3d', '#9b6bff']
+const COLORS = ['#ff86d0', '#ffc800', '#1cb0f6', '#8fdc5a', '#ff9600', '#ce82ff']
 const PIECES = 70
 
 // One-shot celebratory burst. Re-mount (change `key`) to fire again.
