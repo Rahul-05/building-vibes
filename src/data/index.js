@@ -13,6 +13,7 @@ import { fetchLastSale } from './sales.js'
 import { fetchBuildingFacts, fetchPlaceByBbl } from './pluto.js'
 import { fetch311History, fetchViolationHistory } from './history.js'
 import { fetchHealthHeat } from './healthHeat.js'
+import { fetchConstruction, fetchDistress } from './nextTier.js'
 
 export { suggestAddresses, geocodeAddress, fetchPlaceByBbl }
 export { fetchStory, askBuilding, checkListing } from './ai.js'
@@ -53,6 +54,9 @@ export async function getBuildingRecord(input, opts = {}) {
     complaintHistory: fetch311History,
     // Lead + heat layer
     healthHeat: fetchHealthHeat,
+    // Chunk 8b next tier
+    construction: fetchConstruction,
+    distress: fetchDistress,
   }
 
   const keys = Object.keys(sources)

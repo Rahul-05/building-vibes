@@ -13,7 +13,7 @@ import { useT } from '../i18n/index.jsx'
 
 const HERO_BG = { green: 'bg-mint', yellow: 'bg-sunny', red: 'bg-tangerine' }
 const EMPTY = {
-  problem: null, detail: null, duration: null, told: null, toldWhen: null,
+  problem: null, detail: null, housing: null, duration: null, told: null, toldWhen: null,
   safety: null, address: '',
 }
 
@@ -30,11 +30,15 @@ export const COACH_ROUTES = {
   elevator: { id: 'elevator', href: 'https://www.nyc.gov/site/buildings/tenant/elevator-issues.page', icon: Landmark },
   heat: { id: 'heat', href: 'https://www.nyc.gov/site/hpd/services-and-information/heat-and-hot-water-information.page', icon: Landmark },
   lead: { id: 'lead', href: 'https://www.nyc.gov/site/hpd/services-and-information/lead-based-paint.page', icon: Landmark },
+  mynycha: { id: 'mynycha', href: 'https://www.nyc.gov/site/nycha/residents/customer-contact-center.page', icon: ClipboardList },
+  nychaCall: { id: 'nychaCall', href: 'tel:+17187077771', icon: PhoneCall, external: false },
 }
 
 function routesFor(result) {
   const ids = []
   if (result.emergency) ids.push('emergency')
+  // NYCHA repairs start as work orders; 311 stays listed after, for the record.
+  if (result.routeKind === 'nycha') ids.push('mynycha', 'nychaCall')
   ids.push('online', 'call')
   if (result.problem === 'heat') ids.push('heat')
   else if (result.problem === 'lead') ids.push('lead')
@@ -136,7 +140,7 @@ function Question({ step, steps, answers, set, go, building }) {
   const labelFor = (c) => {
     if (id === 'problem') return t(`coach.problem.${c}`)
     if (id === 'detail') return t(`coach.detail.${c}`)
-    return t(`coach.${id}.${c}`)
+    return t(`coach.${id}.${c}`) // housing, duration, told, toldWhen, safety
   }
 
   return (
@@ -230,6 +234,8 @@ export function coachScriptFor(result, answers, t) {
       ? t('coach.script.address', { address: answers.address.trim() })
       : t('coach.script.addressBlank'),
   )
+  if (result.housing === 'nycha') lines.push(t('coach.script.housingNycha'))
+  if (result.housing === 'coopCondo') lines.push(t('coach.script.housingCoop'))
   if (answers.safety === 'vulnerable') lines.push(t('coach.script.vulnerable'))
   if (answers.safety === 'wholeBuilding') lines.push(t('coach.script.wholeBuilding'))
   if (!result.emergency) lines.push(t('coach.script.closing'))
@@ -246,8 +252,14 @@ export function coachLetterFor(result, answers, t) {
   if (result.detail) body.push(t('coach.letter.detail', { detail: t(`coach.detail.${result.detail}`) }))
   if (answers.duration) body.push(t('coach.letter.since', { duration: t(`coach.duration.${answers.duration}`) }))
   body.push(t(toldKey), t('coach.letter.ask'), t('coach.letter.next'), t('coach.letter.records'))
+  const hello =
+    result.housing === 'nycha'
+      ? t('coach.letter.helloNycha')
+      : result.housing === 'coopCondo'
+        ? t('coach.letter.helloCoop')
+        : t('coach.letter.hello')
   return [
-    t('coach.letter.hello'),
+    hello,
     '',
     ...body,
     '',
@@ -289,6 +301,13 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
           }))}
         />
       </div>
+
+      {!emergency && (
+        <section aria-labelledby="coach-route-kind" className="coach-in surface-card bg-bubblegum/15 p-5 sm:p-6">
+          <h2 id="coach-route-kind" className="text-h2 font-extrabold">{t('coach.routeKind.heading')}</h2>
+          <p className="mt-2 font-medium">{t(`coach.routeKind.${result.routeKind === 'emergency' ? 'rental' : result.routeKind}`)}</p>
+        </section>
+      )}
 
       <section aria-labelledby="coach-pattern" className="coach-in surface-card bg-paper p-5 sm:p-6">
         <h2 id="coach-pattern" className="flex items-center gap-2 text-h2 font-extrabold">
@@ -399,6 +418,7 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
           lines={[
             { label: t('checker.receipt.result'), value: t(`coach.level.${level}`) },
             { label: t('coach.receipt.problem'), value: t(`coach.problem.${problem}`) },
+            { label: t('coach.receipt.housing'), value: t(`coach.housing.${result.housing}`) },
             { label: t('coach.receipt.category'), value: result.category },
             { label: t('checker.receipt.nextRoute'), value: t(`coach.route.${routes[0].id}`) },
             t('coach.disclaimer'),

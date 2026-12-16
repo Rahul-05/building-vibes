@@ -15,6 +15,7 @@ import ShareLink from './ShareLink.jsx'
 import StoryMap from './StoryMap.jsx'
 import { TrendAndFixes } from './Context.jsx'
 import { ComplaintsSection, DobSection, EvictionsSection, HealthHeatSection, ViolationsSection } from './RecordSections.jsx'
+import { ConstructionSection, DistressSection, WhatChangedSection } from './NextTierSections.jsx'
 import {
   AlertTriangle, ArrowRight, Box, Check, ClipboardList, GitCompareArrows,
   Info, MessagesSquare, ReceiptText, ShieldCheck, Wrench,
@@ -30,7 +31,7 @@ import { useT } from '../i18n/index.jsx'
 // tiles/dots; the hero itself never paints a verdict.
 const HERO_BG = { happy: 'bg-mint/50', mixed: 'bg-sunny/40', worried: 'bg-tangerine/30' }
 // Sources whose failure we call out (source.<key> in the dictionary).
-const SOURCES = ['violations', 'complaints311', 'dob', 'evictions', 'aep', 'vacateOrders', 'litigations', 'bedbugs', 'building', 'violationHistory', 'complaintHistory', 'healthHeat']
+const SOURCES = ['violations', 'complaints311', 'dob', 'evictions', 'aep', 'vacateOrders', 'litigations', 'bedbugs', 'building', 'violationHistory', 'complaintHistory', 'healthHeat', 'construction', 'distress']
 
 // Jump to a section and focus its input (inside a tap, so phones open the keyboard).
 function openSectionInput(sectionId, inputId) {
@@ -43,7 +44,7 @@ const openAsk = () => openSectionInput('ask', 'ask-input')
 // compare: { pinned, full, onToggle } from App's compare tray (optional).
 // startWith: 'check' | 'ask' | 'questions' when chosen from the landing atlas.
 // onFeeCheck/onCoach: open the checkers (App).
-export default function Results({ record, compare, startWith, onFeeCheck, onCoach, onProtected, onOpenBuilding, onSectionJump, initialSection, hasTray = false }) {
+export default function Results({ record, compare, startWith, onFeeCheck, onCoach, onProtected, onOpenBuilding, onSectionJump, initialSection, hasTray = false, since, onSinceChange }) {
   const t = useT()
   // The AI summary is always built in English; what the page shows is in the visitor's language.
   const summary = useMemo(() => buildSummary(record, scoreRecord(record), computeInsights(record)), [record])
@@ -121,6 +122,9 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
     ...(record.dob && !record.dob.error
       ? [{ id: 'dob', label: t('dob.title'), count: record.dob.total, severity: sev(record.dob.active > 0) }]
       : [{ id: 'dob', label: t('dob.title') }]),
+    ...(record.construction && !record.construction.error
+      ? [{ id: 'construction', label: t('construction.title'), count: record.construction.total, severity: sev(record.construction.active > 0) }]
+      : [{ id: 'construction', label: t('construction.title') }]),
     ...(record.evictions && !record.evictions.error
       ? [{ id: 'evictions', label: t('evictions.title'), count: record.evictions.total, severity: sev(record.evictions.total > 0) }]
       : [{ id: 'evictions', label: t('evictions.title') }]),
@@ -129,6 +133,10 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
       const notable = (record.aep?.listings?.length || 0) + (record.vacateOrders?.orders?.length || 0) + (record.litigations?.recentTotal || 0) + (record.bedbugs?.latest?.infested > 0 ? 1 : 0)
       return { id: 'deeper', label: t('deeper.heading'), count: notable, severity: danger ? 'red' : notable > 0 ? 'yellow' : 'green' }
     })(),
+    ...(record.distress && !record.distress.error
+      ? [{ id: 'distress', label: t('distress.title'), count: record.distress.present, severity: sev(record.distress.present > 0) }]
+      : [{ id: 'distress', label: t('distress.title') }]),
+    { id: 'changed', label: t('changed.title') },
     insights.trend.unavailable
       ? { id: 'trend', label: t('trend.heading') }
       : { id: 'trend', label: t('trend.heading'), count: insights.trend.lastTotal, severity: insights.trend.direction === 'up' ? 'yellow' : 'green' },
@@ -262,8 +270,11 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
         <ComplaintsSection data={record.complaints311} />
         <HealthHeatSection violations={record.violations} complaints={record.complaints311} healthHeat={record.healthHeat} />
         <DobSection data={record.dob} />
+        <ConstructionSection data={record.construction} onCoach={onCoach} />
         <EvictionsSection data={record.evictions} />
         <DeeperRecord record={record} />
+        <DistressSection data={record.distress} />
+        <WhatChangedSection record={record} since={since} onSinceChange={onSinceChange} />
         <TrendAndFixes trend={insights.trend} fixRate={insights.fixRate} />
       </div>
       <VibeCard place={place} mood={mood} counts={counts} />

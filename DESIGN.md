@@ -87,7 +87,16 @@ Crisis & help and `?tool=diary` / `?tool=hp`. Succession screener + source of
 income kit share one overlay at `mint/50` (tile and intro, ink text): half
 Freeze's mint, because green there is a result pattern, never identity;
 succession sits in Renewal and moving out, the kit in Before signing, deep
-links `?tool=succession` / `?tool=soi`.
+links `?tool=succession` / `?tool=soi`. Affordable lottery pre-check is
+`bubblegum/15` (tile and intro, ink text): the lightest bubblegum step,
+distinct from benefits at `/25` and the coach at `/40`, because green there is
+a result pattern, never identity; reached from Before signing and
+`?tool=lottery`. Construction permits, distress flags, and what changed are
+record sections, not tools: no identity tint, no atlas row of their own, and
+they never move the tool count. What changed carries its date in the URL
+(`?since=YYYY-MM-DD`) as the one stated exception beside the building link:
+a bare date is about the record, not the visitor, and it is what makes a
+revisit link bookmarkable without storage.
 Severity colors are never tool identity; sunny never means "yellow flag"
 (flag tiles use a tangerine dot + label text, not a sunny fill).
 
@@ -114,7 +123,7 @@ Broker fee check / Freeze my rent / Renewal check / Deposit check /
 Rent-history reader / Benefits check /
 Buyout, roommate + sublet / Tour + move-in record /
 Harassment diary / HP packet builder / Succession screener /
-Source of income kit
+Source of income kit / Affordable lottery pre-check
 
 ## Space, radius, surfaces
 

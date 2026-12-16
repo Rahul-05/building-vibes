@@ -14,7 +14,7 @@ import { useT } from '../i18n/index.jsx'
 // broker fee / primary action. Roadmap items are plain text, visibly not
 // tappable, and never counted. Eligibility sentences from the old entry
 // cards are preserved on the checker rows — they are triage, not decoration.
-export default function Atlas({ pending, compareCount = 0, onRecord, onListing, onCompare, onQuestions, onAsk, onMap, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction, onHistory, onBenefits, onBuyout, onTour, onDiary, onHp, onSuccession, onSoi }) {
+export default function Atlas({ pending, compareCount = 0, onRecord, onListing, onCompare, onQuestions, onAsk, onMap, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction, onHistory, onBenefits, onBuyout, onTour, onDiary, onHp, onSuccession, onSoi, onLottery }) {
   const t = useT()
   const groups = [
     {
@@ -30,6 +30,7 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
         { id: 'lease', icon: FileSearch, tile: 'bg-sky-deep text-cream', title: t('lease.entry.title'), body: t('lease.entry.body'), onClick: onLease },
         { id: 'tour', icon: ClipboardCheck, tile: 'bg-sky/15', title: t('tour.entry.title'), body: t('tour.entry.body'), onClick: onTour },
         { id: 'soi', icon: TicketCheck, tile: 'bg-mint/50', title: t('soi.entry.title'), body: t('soi.entry.body'), onClick: onSoi },
+        { id: 'lottery', icon: TicketCheck, tile: 'bg-bubblegum/15', title: t('lottery.entry.title'), body: t('lottery.entry.body'), onClick: onLottery },
       ],
     },
     {

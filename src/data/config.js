@@ -27,6 +27,12 @@ export const DATASETS = {
   underlyingConditions: 'xpbf-ithr', // HPD Underlying Conditions orders (bbl/bin, current_status)
   // Chunk 4 story map (schemas verified live Dec 15, 2026)
   footprints: '5zhs-2jue', // Building Footprints (the_geom, bin, base_bbl, height_roof ft, construction_year, name)
+  // Chunk 8b next tier (schemas verified live Dec 15, 2026; see src/data/nextTier.js)
+  dobNowPermits: 'rbx6-tga4', // DOB NOW: Build Approved Permits (bin, bbl, work_type, issued/expired dates; no tenant protection plan field)
+  dobBisPermits: 'ipu4-2q9a', // DOB Permit Issuance, BIS era (bin__, bbl, job_type/work_type codes, text dates; no TPP field either)
+  taxLienSale: '9rz4-mjek', // Tax Lien Sale Lists (borough/block/lot, month, cycle; latest month Jun 2025 at verification, so stale by design)
+  ecbViolations: '6bgk-3dad', // DOB ECB Violations (bin, boro/block/lot, status, balance_due, YYYYMMDD text dates)
+  speculationWatch: 'adax-9mit', // Speculation Watch List (bbl, bin, deed_date, cap_rate vs borough_cap_rate; small selected list)
 }
 
 // How far back we look for "recent" activity, in years.
@@ -36,6 +42,7 @@ export const LOOKBACK_YEARS = {
   dob: 3,
   evictions: 5,
   litigations: 5,
+  permits: 3,
   bedbugs: 2, // a filing whose period ended longer ago than this is shown but not scored
 }
 

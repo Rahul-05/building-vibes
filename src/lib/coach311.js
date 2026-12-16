@@ -37,6 +37,17 @@
 //   Action in Housing Court asks a judge to order repairs; free legal help
 //   via 311 and ask for the Tenant Helpline.
 //   https://www.nyc.gov/site/hpd/services-and-information/tenants-rights-and-responsibilities.page
+// - Housing type routing (chunk 8b, verified Dec 15, 2026): NYCHA residents
+//   request repairs as work orders first, through MyNYCHA or the Customer
+//   Contact Center at 718-707-7771 (24/7 emergencies, routine Mon to Fri
+//   6am to midnight), keeping the work order number. A 311/HPD complaint is
+//   still possible and HPD can cite NYCHA, but it is not the repair queue.
+//   https://www.nyc.gov/site/nycha/residents/customer-contact-center.page
+//   Co-op and condo homes route through the board and managing agent first
+//   (proprietary lease / bylaws and house rules govern who repairs what);
+//   311 still takes code conditions, and an HP action is a tenant remedy, so
+//   shareholders are pointed at the board, the agent, and legal advice rather
+//   than promised the rental path.
 
 export const PROBLEMS = [
   'heat',
@@ -66,6 +77,7 @@ export const DETAIL_CHOICES = {
 export const DURATIONS = ['today', 'days', 'weeks', 'months']
 export const TOLD = ['no', 'written', 'verbal', 'both']
 export const TOLD_WHEN = ['thisWeek', 'weeksAgo', 'monthsAgo']
+export const HOUSING = ['rental', 'nycha', 'coopCondo', 'unsure']
 export const SAFETY = ['danger', 'vulnerable', 'wholeBuilding', 'contained', 'unsure']
 
 // Exact 311 portal category wording, kept in English in every language: it is
@@ -123,7 +135,7 @@ export function stepsFor(answers) {
     (answers.problem === 'elevator' && answers.detail === 'trapped')
   )
     return steps
-  steps.push('duration', 'told')
+  steps.push('housing', 'duration', 'told')
   if (answers.told && answers.told !== 'no') steps.push('toldWhen')
   steps.push('safety')
   if (answers.safety === 'danger') return steps
@@ -134,6 +146,7 @@ export function stepsFor(answers) {
 export function choicesFor(step, answers) {
   if (step === 'problem') return PROBLEMS
   if (step === 'detail') return DETAIL_CHOICES[answers.problem] || []
+  if (step === 'housing') return HOUSING
   if (step === 'duration') return DURATIONS
   if (step === 'told') return TOLD
   if (step === 'toldWhen') return TOLD_WHEN
@@ -156,7 +169,7 @@ function categoryFor(answers) {
   return CATEGORIES[problem] || CATEGORIES.other
 }
 
-// answers: { problem, detail, duration, told, toldWhen, safety, address }
+// answers: { problem, detail, housing, duration, told, toldWhen, safety, address }
 // today: injectable for tests (heat-season edge).
 export function assessCoach(answers, today = new Date()) {
   const problem = PROBLEMS.includes(answers.problem) ? answers.problem : 'other'
@@ -187,8 +200,13 @@ export function assessCoach(answers, today = new Date()) {
   // emergencies and essential-service losses do not wait for a letter.
   const landlordFirst = !emergency && !urgentCondition && answers.told === 'no'
 
+  const housing = HOUSING.includes(answers.housing) ? answers.housing : 'rental'
   return {
     problem,
+    housing,
+    // First route pattern: NYCHA work order, co-op board/agent, or the usual
+    // landlord then 311 path. Emergency always wins over housing type.
+    routeKind: emergency ? 'emergency' : housing === 'nycha' ? 'nycha' : housing === 'coopCondo' ? 'coop' : housing === 'unsure' ? 'unsure' : 'rental',
     detail: answers.detail || null,
     emergency,
     heatSeason,

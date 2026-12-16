@@ -30,6 +30,7 @@ const BuyoutCheck = lazy(() => import('./components/BuyoutCheck.jsx'))
 const TourCheck = lazy(() => import('./components/TourCheck.jsx'))
 const DiaryCheck = lazy(() => import('./components/DiaryCheck.jsx'))
 const RightsCheck = lazy(() => import('./components/RightsCheck.jsx'))
+const LotteryCheck = lazy(() => import('./components/LotteryCheck.jsx'))
 const Results = lazy(() => import('./components/Results.jsx'))
 const CompareView = lazy(() => import('./components/Compare.jsx').then((m) => ({ default: m.CompareView })))
 const CompareTray = lazy(() => import('./components/Compare.jsx').then((m) => ({ default: m.CompareTray })))
@@ -84,6 +85,8 @@ export default function App() {
   const [diaryMode, setDiaryMode] = useState('diary')
   const [rightsing, setRightsing] = useState(false)
   const [rightsMode, setRightsMode] = useState('succession')
+  const [lotterying, setLotterying] = useState(false)
+  const [since, setSince] = useState(null) // what changed date, URL only, never stored
   // Checkers mount on first open and stay mounted (hidden) after that, so
   // switching tabs or pressing Back never loses answers mid-checker.
   const [visited, setVisited] = useState({})
@@ -166,6 +169,7 @@ export default function App() {
     setTouring(false)
     setDiarying(false)
     setRightsing(false)
+    setLotterying(false)
   }
   // History semantics: opening a tool from content pushes; switching tabs and
   // closing an overlay replace, so Back leaves instead of cycling tabs.
@@ -204,6 +208,8 @@ export default function App() {
   // No capsule tab either (see coach): atlas and ?tool=succession / ?tool=soi.
   const openSuccession = () => { setRightsMode('succession'); openOverlay('succession', setRightsing)() }
   const openSoi = () => { setRightsMode('soi'); openOverlay('soi', setRightsing)() }
+  // No capsule tab either (see coach): atlas Before signing group and ?tool=lottery.
+  const openLottery = openOverlay('lottery', setLotterying)
   const openCompare = openOverlay(null, setComparing)
   // Capsule tab switches replace the current history entry.
   const tabFeeCheck = openOverlay('fare', setCheckingFee, { push: false })
@@ -231,6 +237,7 @@ export default function App() {
     restoreAbortRef.current?.abort()
     pendingPushRef.current = true
     setSection(null)
+    setSince(null)
     setRestoreSection(null)
     setNotice(null)
     closeOverlays()
@@ -276,7 +283,7 @@ export default function App() {
   // ---- URL state -----------------------------------------------------------
   // Written: building, tool, compare tray, explicit language, section hash.
   // Never written: checker answers, listing text, Ask questions, floor/unit.
-  const overlaySetters = { fare: setCheckingFee, freeze: setFreezing, renewal: setRenewing, deposit: setDepositing, 311: setCoaching, protected: setProtecting, lease: setLeasing, eviction: setEvicting, history: setHistorying, benefits: setBenefiting, buyout: setBuyouting, tour: setTouring, diary: setDiarying, hp: setDiarying, succession: setRightsing, soi: setRightsing, compare: setComparing }
+  const overlaySetters = { fare: setCheckingFee, freeze: setFreezing, renewal: setRenewing, deposit: setDepositing, 311: setCoaching, protected: setProtecting, lease: setLeasing, eviction: setEvicting, history: setHistorying, benefits: setBenefiting, buyout: setBuyouting, tour: setTouring, diary: setDiarying, hp: setDiarying, succession: setRightsing, soi: setRightsing, lottery: setLotterying, compare: setComparing }
 
   async function restoreFromUrl(state) {
     const token = ++restoreTokenRef.current
@@ -320,6 +327,7 @@ export default function App() {
         }
       }
       if (state.b) {
+        setSince(state.since)
         setSection(state.section)
         setRestoreSection(state.section)
         if (viewRef.current.name === 'results' && viewRef.current.record.place.bbl === state.b) {
@@ -370,7 +378,7 @@ export default function App() {
   // Refresh / deep link on first load, then Back/Forward.
   useEffect(() => {
     const initial = parseUrlState(window.location.search, window.location.hash)
-    if (initial.b || initial.tool || initial.compare.length || initial.lang || initial.section) {
+    if (initial.b || initial.tool || initial.compare.length || initial.lang || initial.section || initial.since) {
       restoreFromUrl(initial)
     }
     const onPop = () => restoreFromUrl(parseUrlState(window.location.search, window.location.hash))
@@ -379,7 +387,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const overlayOpen = comparing || checkingFee || freezing || renewing || depositing || coaching || protecting || leasing || evicting || historying || benefiting || buyouting || touring || diarying || rightsing
+  const overlayOpen = comparing || checkingFee || freezing || renewing || depositing || coaching || protecting || leasing || evicting || historying || benefiting || buyouting || touring || diarying || rightsing || lotterying
 
   // Keep the URL in step with the view: push on search/tool open from
   // content, replace on tab switch, overlay close, section jump, language
@@ -401,6 +409,7 @@ export default function App() {
       : touring ? 'tour'
       : diarying ? diaryMode
       : rightsing ? rightsMode
+      : lotterying ? 'lottery'
       : comparing ? 'compare'
       : null
     const place = view.name === 'results' ? view.record.place : null
@@ -411,12 +420,13 @@ export default function App() {
       compare: tray.map((x) => x.bbl),
       lang: explicitLang,
       section: view.name === 'results' && !overlayOpen ? section : null,
+      since: view.name === 'results' ? since : null,
     })
     if (url !== currentUrl()) {
       window.history[pendingPushRef.current ? 'pushState' : 'replaceState'](null, '', url)
     }
     pendingPushRef.current = false
-  }, [view, comparing, checkingFee, freezing, renewing, depositing, coaching, protecting, leasing, evicting, historying, benefiting, buyouting, touring, diarying, diaryMode, rightsing, rightsMode, tray, explicitLang, section])
+  }, [view, comparing, checkingFee, freezing, renewing, depositing, coaching, protecting, leasing, evicting, historying, benefiting, buyouting, touring, diarying, diaryMode, rightsing, rightsMode, lotterying, tray, explicitLang, section, since])
 
   const pickLanguage = (code) => {
     pendingPushRef.current = false
@@ -481,7 +491,7 @@ export default function App() {
                 role="tab"
                 aria-selected={tab.active}
                 aria-controls={tab.panel}
-                tabIndex={tab.active || ((coaching || protecting || leasing || evicting || historying || benefiting || buyouting || touring || diarying || rightsing) && tab.id === 'story') ? 0 : -1}
+                tabIndex={tab.active || ((coaching || protecting || leasing || evicting || historying || benefiting || buyouting || touring || diarying || rightsing || lotterying) && tab.id === 'story') ? 0 : -1}
                 title={tab.label}
                 onClick={tab.onSelect}
                 onKeyDown={(e) => onTabKeyDown(e, i)}
@@ -611,6 +621,13 @@ export default function App() {
           </Suspense>
         </main>
       )}
+      {visited.lottery && (
+        <main hidden={!lotterying} aria-label={t('lottery.heading')}>
+          <Suspense fallback={<ToolLoading />}>
+            <LotteryCheck onClose={closeOverlay(setLotterying)} />
+          </Suspense>
+        </main>
+      )}
       <main hidden={overlayOpen}>
         <div role="tabpanel" id="panel-story" aria-labelledby="tab-story" tabIndex={0}>
         {view.name === 'idle' && (
@@ -632,6 +649,7 @@ export default function App() {
             onHp={openHp}
             onSuccession={openSuccession}
             onSoi={openSoi}
+            onLottery={openLottery}
             onCompare={openCompare}
             compareCount={tray.length}
             onMoreLanguages={() => { scrollTop(); setLangOpenRequest((n) => n + 1) }}
@@ -661,6 +679,8 @@ export default function App() {
               onSectionJump={setSection}
               initialSection={restoreSection}
               hasTray={tray.length > 0}
+              since={since}
+              onSinceChange={(v) => { pendingPushRef.current = false; setSince(v) }}
             />
             </Suspense>
           </>
@@ -765,7 +785,7 @@ function LanguageStrip({ onMoreLanguages, onPickLanguage }) {
   )
 }
 
-function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction, onHistory, onBenefits, onBuyout, onTour, onDiary, onHp, onSuccession, onSoi, onCompare, compareCount = 0, onMoreLanguages, onPickLanguage, notice, pendingArm, onConsumePendingArm }) {
+function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction, onHistory, onBenefits, onBuyout, onTour, onDiary, onHp, onSuccession, onSoi, onLottery, onCompare, compareCount = 0, onMoreLanguages, onPickLanguage, notice, pendingArm, onConsumePendingArm }) {
   const t = useT()
   const root = useRef(null)
   const searchRef = useRef(null)
@@ -884,6 +904,7 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
         onHp={onHp}
         onSuccession={onSuccession}
         onSoi={onSoi}
+        onLottery={onLottery}
       />
       <p className="mt-8 text-body-sm font-bold">{t('landing.disclaimer')}</p>
     </section>
