@@ -105,7 +105,19 @@ the lightest grape step, distinct from buyout at `/20` and the decoder at
 identity there; reached from Before signing, the results cross-link, and
 `?tool=truecost`. Life-layer bands (sleep, heat, flood, air, sunlight
 confidence) are pattern bands with reasons, never severity dots, and never
-convert complaints to decibels or area bands to a unit reading. What changed carries its date in the URL
+convert complaints to decibels or area bands to a unit reading.
+15-minute essentials and language/community access are likewise record
+sections (paper accent, no identity tint; essentials gets an atlas arm row
+because the picker needs a building and counts as a tool like sunlight,
+language is found from the contents index and `#language`). Essentials
+counts are options on a public list within about 800 m with straight-line
+walk estimates labeled — never a walkability score, never desirability
+steering; absence copy says the list can miss places, and a category with
+no honest public list (retail laundromats) shows why instead of a false
+zero. Language access lists services people nearby have needed (ACS
+limited-English table by community district, vintage shown) and lets the
+visitor choose their own needs; it never infers ethnicity or religion and
+never ranks neighborhoods. What changed carries its date in the URL
 (`?since=YYYY-MM-DD`) as the one stated exception beside the building link:
 a bare date is about the record, not the visitor, and it is what makes a
 revisit link bookmarkable without storage.
@@ -136,7 +148,8 @@ Rent-history reader / Benefits check /
 Buyout, roommate + sublet / Tour + move-in record /
 Harassment diary / HP packet builder / Succession screener /
 Source of income kit / Affordable lottery pre-check / Sunlight at breakfast /
-True monthly cost
+True monthly cost / 15-minute essentials /
+Language and community access
 
 ## Space, radius, surfaces
 

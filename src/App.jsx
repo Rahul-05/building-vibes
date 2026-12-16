@@ -818,7 +818,7 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
   // the record on that section. (Replaces the old listing switch.)
   const [pending, setPending] = useState(pendingArm)
   useEffect(() => { if (pendingArm) onConsumePendingArm?.() }, [pendingArm])
-  const go = (input) => onSearch(input, ['check', 'questions', 'ask', 'map', 'sunlight'].includes(pending) ? { startWith: pending } : undefined)
+  const go = (input) => onSearch(input, ['check', 'questions', 'ask', 'map', 'sunlight', 'essentials'].includes(pending) ? { startWith: pending } : undefined)
   const arm = (kind) => () => {
     setPending(kind)
     searchRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' })
@@ -914,6 +914,7 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
         onAsk={arm('ask')}
         onMap={arm('map')}
         onSunlight={arm('sunlight')}
+        onEssentials={arm('essentials')}
         onFeeCheck={onFeeCheck}
         onFreeze={onFreeze}
         onRenewal={onRenewal}

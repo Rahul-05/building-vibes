@@ -42,16 +42,16 @@ export async function getJson(url, { signal, timeout = REQUEST_TIMEOUT_MS, retri
 }
 
 // Build a SoQL query URL. `params` keys are SoQL clauses without the `$` (where, select, order, limit...).
-export function soqlUrl(datasetId, params) {
+export function soqlUrl(datasetId, params, base = SOCRATA_BASE) {
   const qs = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined && value !== null) qs.set(`$${key}`, String(value))
   }
-  return `${SOCRATA_BASE}/${datasetId}.json?${qs.toString()}`
+  return `${base}/${datasetId}.json?${qs.toString()}`
 }
 
-export function querySocrata(datasetId, params, opts) {
-  return getJson(soqlUrl(datasetId, params), opts)
+export function querySocrata(datasetId, params, opts, base) {
+  return getJson(soqlUrl(datasetId, params, base), opts)
 }
 
 // Socrata floating timestamp for "N years ago", e.g. 2021-10-20T00:00:00

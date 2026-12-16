@@ -17,6 +17,7 @@ import { TrendAndFixes } from './Context.jsx'
 import { ComplaintsSection, DobSection, EvictionsSection, HealthHeatSection, ViolationsSection } from './RecordSections.jsx'
 import { ConstructionSection, DistressSection, WhatChangedSection } from './NextTierSections.jsx'
 import { ClimateSection, SleepSection, SunlightSection } from './LifeSections.jsx'
+import { EssentialsSection, LanguageSection } from './EssentialsSections.jsx'
 import {
   AlertTriangle, ArrowRight, Box, Check, ClipboardList, GitCompareArrows,
   Calculator, Info, MessagesSquare, ReceiptText, ShieldCheck, Wrench,
@@ -32,7 +33,7 @@ import { useT } from '../i18n/index.jsx'
 // tiles/dots; the hero itself never paints a verdict.
 const HERO_BG = { happy: 'bg-mint/50', mixed: 'bg-sunny/40', worried: 'bg-tangerine/30' }
 // Sources whose failure we call out (source.<key> in the dictionary).
-const SOURCES = ['violations', 'complaints311', 'dob', 'evictions', 'aep', 'vacateOrders', 'litigations', 'bedbugs', 'building', 'violationHistory', 'complaintHistory', 'healthHeat', 'construction', 'distress', 'life']
+const SOURCES = ['violations', 'complaints311', 'dob', 'evictions', 'aep', 'vacateOrders', 'litigations', 'bedbugs', 'building', 'violationHistory', 'complaintHistory', 'healthHeat', 'construction', 'distress', 'life', 'essentials']
 
 // Jump to a section and focus its input (inside a tap, so phones open the keyboard).
 function openSectionInput(sectionId, inputId) {
@@ -89,6 +90,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
       else if (startWith === 'questions') jumpToSection('questions')
       else if (startWith === 'map') jumpToSection('map')
       else if (startWith === 'sunlight') jumpToSection('sunlight')
+      else if (startWith === 'essentials') jumpToSection('essentials')
       else if (initialSection) jumpToSection(initialSection)
     }, prefersReducedMotion() ? 0 : 700)
     return () => clearTimeout(timer)
@@ -126,6 +128,8 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
       ? [{ id: 'sleep', label: t('sleep.title'), count: record.life.noise.total }]
       : [{ id: 'sleep', label: t('sleep.title') }]),
     { id: 'climate', label: t('climate.title') },
+    { id: 'essentials', label: t('ess.title') },
+    { id: 'language', label: t('lang.title') },
     ...(record.dob && !record.dob.error
       ? [{ id: 'dob', label: t('dob.title'), count: record.dob.total, severity: sev(record.dob.active > 0) }]
       : [{ id: 'dob', label: t('dob.title') }]),
@@ -284,6 +288,8 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
         <HealthHeatSection violations={record.violations} complaints={record.complaints311} healthHeat={record.healthHeat} />
         <SleepSection life={record.life} />
         <ClimateSection life={record.life} />
+        <EssentialsSection essentials={record.essentials} />
+        <LanguageSection essentials={record.essentials} />
         <DobSection data={record.dob} />
         <ConstructionSection data={record.construction} onCoach={onCoach} />
         <EvictionsSection data={record.evictions} />

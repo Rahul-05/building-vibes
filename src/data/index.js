@@ -15,6 +15,7 @@ import { fetch311History, fetchViolationHistory } from './history.js'
 import { fetchHealthHeat } from './healthHeat.js'
 import { fetchConstruction, fetchDistress } from './nextTier.js'
 import { fetchLife } from './life.js'
+import { fetchEssentials } from './essentials.js'
 
 export { suggestAddresses, geocodeAddress, fetchPlaceByBbl }
 export { fetchStory, askBuilding, checkListing } from './ai.js'
@@ -60,6 +61,8 @@ export async function getBuildingRecord(input, opts = {}) {
     distress: fetchDistress,
     // Chunk D1 life layer: sunlight inputs, sleep/climate cards, LL84 energy
     life: fetchLife,
+    // Chunk D2 essentials + language/community + block record
+    essentials: fetchEssentials,
   }
 
   const keys = Object.keys(sources)

@@ -5,6 +5,7 @@
 export const GEOSEARCH_BASE = 'https://geosearch.planninglabs.nyc/v2'
 
 export const SOCRATA_BASE = 'https://data.cityofnewyork.us/resource'
+export const NY_SOCRATA_BASE = 'https://data.ny.gov/resource'
 
 export const DATASETS = {
   hpdViolations: 'wvxf-dwi5', // HPD Housing Maintenance Code Violations
@@ -38,6 +39,21 @@ export const DATASETS = {
   heatVulnerability: '4mhf-duep', // Heat Vulnerability Index by ZCTA (zcta20, hvi 1-5)
   floodVulnerability: 'mrjc-v9pm', // Flood Vulnerability Index tract polygons (geoid, fshri, surge/tidal bands)
   airQuality: 'c3uy-2p5r', // NYCCAS air quality (CD annual means, geo_join_id = PLUTO cd)
+  // Chunk D2 essentials + language (schemas verified live Dec 15, 2026; see src/data/essentials.js)
+  retailFood: '9a8c-vfzj', // NYS Retail Food Stores, data.ny.gov (georeference point, square_footage; updated Oct 2026)
+  farmersMarkets: '8vwk-6iz2', // NYC Farmers Markets, data.ny.gov (one row per market-year; dedupe, label year)
+  parks: 'enfh-gkve', // Parks Properties (multipolygon; within_box + nearest-vertex distance)
+  facilities: 'ji82-xba5', // Facilities Database (library/clinic/childcare points; semiannual, updated Jul 2026)
+  restaurants: '43nn-pn8j', // DOHMH Restaurant Inspection Results (camis, grade; dedupe to latest graded inspection)
+  trees: 'hn5i-inap', // Forestry Tree Points (location point, tpcondition, dbh)
+  rodent: 'p937-wjvj', // Rodent Inspection (bbl + point, result; denominator = pass/fail inspections)
+  leadServiceLine: 'jqfp-uff7', // Lead Service Line Location Coordinates (tbbl = BBL, material, record_ty)
+  lepLanguages: 'ajin-gkbp', // LEP languages by community district (ACS 2015-2019 vintage, borough_cd_code = PLUTO cd)
+  // Not shipped: DCWP license applications ptev-4hud / issued licenses w7w3-xahh
+  // carry only Industrial Laundry categories — retail laundromats are not in
+  // either list, so a count would mislead. Sidewalk sheds 2jy7-cddj errors
+  // server-side on every query (owner_s_phone__ column mismatch, verified
+  // Dec 15, 2026); shed age comes from dobNowPermits work_type instead.
 }
 
 // How far back we look for "recent" activity, in years.
