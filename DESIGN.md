@@ -68,14 +68,18 @@ severity colors (leaf/mint for "likely") are result patterns there, never
 identity. Buyout, roommate + sublet is `grape/20` (tile and intro, ink
 text): the lightest grape step, distinct from the decoder's `grape/40`,
 because tomato and tangerine stay severity there and sunny stays the
-primary action. The coach, the screener, the lease check, the eviction decoder,
-the history reader, the benefits check, and buyout/roommate/sublet have no capsule tab: six segments
+primary action. Tour + move-in record is `sky/15` (tile and intro, ink
+text): the lightest sky step, distinct from the screener's `sky/30` tile and
+`sky/25` intro, because its flags are the visitor's own marks — severity
+colors appear only on a flag once marked, never as identity. The coach, the screener, the lease check, the eviction decoder,
+the history reader, the benefits check, buyout/roommate/sublet, and tour/move-in have no capsule tab: six segments
 at 360px leave ~56px each and crush the labels, so they are reached from the
 atlas (the decoder and benefits from Crisis & help, the reader from Living
-there, buyout/roommate/sublet from Renewal and moving out), the results cross-link (coach/screener), checker cross-links
+there, buyout/roommate/sublet from Renewal and moving out, tour/move-in
+from Before signing), the results cross-link (coach/screener), checker cross-links
 (protected/renewal/history, benefits→freeze), and `?tool=311` /
 `?tool=protected` / `?tool=lease` / `?tool=eviction` / `?tool=history` /
-`?tool=benefits` / `?tool=buyout`.
+`?tool=benefits` / `?tool=buyout` / `?tool=tour`.
 Severity colors are never tool identity; sunny never means "yellow flag"
 (flag tiles use a tangerine dot + label text, not a sunny fill).
 
@@ -100,7 +104,7 @@ All section headings are the h2 token; checker outcomes are h1 in all checkers. 
 Broker fee check / Freeze my rent / Renewal check / Deposit check /
 311 coach / Am I protected? / Lease + invoice check / Eviction paper decoder /
 Rent-history reader / Benefits check /
-Buyout, roommate + sublet
+Buyout, roommate + sublet / Tour + move-in record
 
 ## Space, radius, surfaces
 
