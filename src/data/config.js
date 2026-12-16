@@ -25,6 +25,8 @@ export const DATASETS = {
   // Lead + heat layer (schemas verified live Dec 15, 2026)
   heatSensors: 'h4mf-f24e', // HPD Heat Sensor Program buildings (bbl/bin, current_status)
   underlyingConditions: 'xpbf-ithr', // HPD Underlying Conditions orders (bbl/bin, current_status)
+  // Chunk 4 story map (schemas verified live Dec 15, 2026)
+  footprints: '5zhs-2jue', // Building Footprints (the_geom, bin, base_bbl, height_roof ft, construction_year, name)
 }
 
 // How far back we look for "recent" activity, in years.

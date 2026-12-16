@@ -28,12 +28,16 @@ function featureToPlace(feature) {
   const pad = props.addendum?.pad || {}
   const parsed = parseBbl(pad.bbl)
   if (!parsed) return null
+  // Coordinates of the searched building only (for the story map). Never the
+  // visitor's location; nothing here prompts for geolocation.
+  const [lng, lat] = feature.geometry?.coordinates || []
   return {
     label: props.label?.replace(/, USA$/, '') || props.name,
     name: props.name,
     borough: props.borough || BOROUGHS[parsed.boroId],
     ...parsed,
     bin: cleanBin(pad.bin),
+    ...(Number.isFinite(lng) && Number.isFinite(lat) ? { lng, lat } : {}),
   }
 }
 

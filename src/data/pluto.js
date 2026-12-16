@@ -12,7 +12,7 @@ const num = (v) => (v === undefined || v === null || v === '' ? null : Number(v)
  */
 export async function fetchBuildingFacts(place, opts) {
   const rows = await querySocrata(DATASETS.pluto, {
-    select: 'unitsres, unitstotal, yearbuilt, bldgclass, numbldgs, version',
+    select: 'unitsres, unitstotal, yearbuilt, bldgclass, numbldgs, version, numfloors, latitude, longitude',
     where: `bbl=${Number(place.bbl)}`,
     limit: 1,
   }, opts)
@@ -26,6 +26,11 @@ export async function fetchBuildingFacts(place, opts) {
     buildingClass: r.bldgclass || null,
     buildings: positive(r.numbldgs),
     version: r.version || null,
+    // Story map: floors of the tallest building on the lot (PLUTO scope),
+    // and lot coordinates as a fallback when GeoSearch gave none.
+    numFloors: positive(r.numfloors) ? Math.round(num(r.numfloors)) : null,
+    lat: num(r.latitude),
+    lng: num(r.longitude),
   }
 }
 
@@ -43,7 +48,7 @@ export async function fetchPlaceByBbl(bbl, bin, opts) {
   const s = String(bbl || '')
   if (!/^\d{10}$/.test(s)) return null
   const rows = await querySocrata(DATASETS.pluto, {
-    select: 'address, zipcode, borough, block, lot',
+    select: 'address, zipcode, borough, block, lot, numfloors, latitude, longitude',
     where: `bbl=${Number(s)}`,
     limit: 1,
   }, opts)
@@ -51,6 +56,8 @@ export async function fetchPlaceByBbl(bbl, bin, opts) {
   if (!r?.address) return null
   const borough = BOROUGH_NAMES[r.borough] || null
   const cleanBin = /^\d{7}$/.test(bin || '') && !/^\d000000$/.test(bin) ? bin : null
+  const lat = num(r.latitude)
+  const lng = num(r.longitude)
   return {
     label: [r.address, borough, r.zipcode ? `NY ${r.zipcode}` : 'NY'].filter(Boolean).join(', '),
     name: r.address,
@@ -60,5 +67,8 @@ export async function fetchPlaceByBbl(bbl, bin, opts) {
     block: String(Number(r.block)),
     lot: String(Number(r.lot)),
     bin: cleanBin,
+    // Story map identity for a tapped neighbor + URL-restored coordinates.
+    numFloors: num(r.numfloors) > 0 ? Math.round(num(r.numfloors)) : null,
+    ...(Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : {}),
   }
 }
