@@ -1069,5 +1069,6 @@
   "history.letter.line2": "请书面发送每次涨幅的依据，包括任何单户公寓改善或重大资本改善涨幅，并附明细成本或 DHCR 命令编号。",
   "history.letter.ask": "如果任何部分登记有误，请更正登记并告知我更正后的合法和优惠租金。",
   "history.letter.signoff": "谢谢，\n[your name]",
-  "history.cross.heading": "相关检查"
+  "history.cross.heading": "相关检查",
+  "landing.demo3d": "查看 3D 模型"
 }

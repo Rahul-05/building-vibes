@@ -1431,5 +1431,6 @@
   "history.letter.line2": "Por favor envíe la base de cada aumento por escrito, incluido cualquier aumento por mejora de apartamento individual o mejora capital mayor, con los costos detallados o el número de orden de DHCR.",
   "history.letter.ask": "Si alguna parte se registró por error, por favor corrija el registro y dígame las rentas legal y preferencial corregidas.",
   "history.letter.signoff": "Gracias,\n[your name]",
-  "history.cross.heading": "Revisiones relacionadas"
+  "history.cross.heading": "Revisiones relacionadas",
+  "landing.demo3d": "Verlo en 3D"
 }

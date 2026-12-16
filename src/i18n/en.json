@@ -1909,5 +1909,6 @@
   "history.letter.line2": "Please send the basis for each increase in writing, including any Individual Apartment Improvement or Major Capital Improvement increase, with the itemized costs or DHCR order number.",
   "history.letter.ask": "If any part was registered in error, please correct the registration and tell me the corrected legal and preferential rents.",
   "history.letter.signoff": "Thank you,\n[your name]",
-  "history.cross.heading": "Related checks"
+  "history.cross.heading": "Related checks",
+  "landing.demo3d": "See it in 3D"
 }

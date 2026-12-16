@@ -1066,5 +1066,6 @@
   "history.letter.line2": "개별 아파트 개선이나 주요 자본 개선 인상을 포함해 각 인상의 근거를 항목별 비용이나 DHCR 명령 번호와 함께 서면으로 보내주세요.",
   "history.letter.ask": "어느 부분이 잘못 등록됐다면 등록을 정정하고 정정된 법적·우대 임대료를 알려주세요.",
   "history.letter.signoff": "감사합니다,\n[your name]",
-  "history.cross.heading": "관련 확인"
+  "history.cross.heading": "관련 확인",
+  "landing.demo3d": "3D로 보기"
 }

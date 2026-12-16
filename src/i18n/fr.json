@@ -1138,5 +1138,6 @@
   "history.letter.line2": "Veuillez envoyer la base de chaque hausse par écrit, y compris toute hausse pour amélioration d'appartement individuel ou amélioration capitale majeure, avec les coûts détaillés ou le numéro d'ordonnance DHCR.",
   "history.letter.ask": "Si une partie a été enregistrée par erreur, veuillez corriger l'enregistrement et me dire les loyers légal et préférentiel corrigés.",
   "history.letter.signoff": "Merci,\n[your name]",
-  "history.cross.heading": "Vérifications liées"
+  "history.cross.heading": "Vérifications liées",
+  "landing.demo3d": "Le voir en 3D"
 }

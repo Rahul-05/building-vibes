@@ -56,7 +56,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
   const heroRef = useRef(null)
   // Mascot arrives "searching", then settles into its computed mood.
   const [shownMood, setShownMood] = useState('searching')
-  const [mapOpen, setMapOpen] = useState(false)
+  const [mapOpen, setMapOpen] = useState(startWith === 'map')
   const celebrate = mood === 'happy' && counts.red === 0 && counts.yellow === 0 && shownMood === 'happy'
 
   const failed = SOURCES.filter((k) => record[k]?.error)

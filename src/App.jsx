@@ -764,6 +764,13 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
             >
               {t('landing.demo')}
             </a>
+            <a
+              href={`?b=${DEMO_BUILDING.bbl}&bin=${DEMO_BUILDING.bin}&tool=map`}
+              onClick={(e) => { e.preventDefault(); onSearch(DEMO_BUILDING, { startWith: 'map' }) }}
+              className="chip press bg-bubblegum font-bold"
+            >
+              {t('landing.demo3d')}
+            </a>
           </div>
           <LanguageStrip onMoreLanguages={onMoreLanguages} onPickLanguage={onPickLanguage} />
         </div>
