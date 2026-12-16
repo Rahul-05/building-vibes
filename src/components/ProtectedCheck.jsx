@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { CalendarClock, FileText, Footprints, Landmark, Phone, Scale, ShieldCheck } from 'lucide-react'
+import { CalendarClock, FileText, Footprints, History, Landmark, Phone, Scale, ShieldCheck } from 'lucide-react'
 import Confetti from './Confetti.jsx'
 import { FLAG_STYLES, FlagDot } from './FlagSummary.jsx'
 import {
@@ -53,8 +53,8 @@ const money = (t, n) => `$${t.num(Math.round(n * 100) / 100)}`
 // rent-stabilized likelihood and Good Cause coverage — with what each
 // protection means and the official way to confirm. Deterministic
 // (src/lib/protected.js); answers stay in state, never stored or in a URL.
-// onRenewal: open the renewal check (App). initial: SSR check.
-export default function ProtectedCheck({ onClose, onRenewal, initial }) {
+// onRenewal/onHistory: open those checks (App). initial: SSR check.
+export default function ProtectedCheck({ onClose, onRenewal, onHistory, initial }) {
   const t = useT()
   const [answers, setAnswers] = useState(initial?.answers || EMPTY)
   const steps = stepsFor(answers)
@@ -85,7 +85,7 @@ export default function ProtectedCheck({ onClose, onRenewal, initial }) {
     <div ref={root} className="mx-auto w-full max-w-3xl scroll-mt-4 space-y-6 px-4 pb-16 sm:px-6">
       <CheckerTopBar title={t('protected.heading')} onClose={onClose} />
       {done ? (
-        <Outcome result={result} answers={answers} onRenewal={onRenewal} onRestart={restart} onEdit={() => go(0)} />
+        <Outcome result={result} answers={answers} onRenewal={onRenewal} onHistory={onHistory} onRestart={restart} onEdit={() => go(0)} />
       ) : (
         <Question step={step} steps={steps} answers={answers} set={set} go={go} />
       )}
@@ -224,7 +224,7 @@ function ReasonList({ reasons, vars }) {
   )
 }
 
-function Outcome({ result, answers, onRenewal, onRestart, onEdit }) {
+function Outcome({ result, answers, onRenewal, onHistory, onRestart, onEdit }) {
   const t = useT()
   const { level, mood, outcome, stabilized, goodCause, threshold, standard } = result
   const [shownMood, setShownMood] = useState('searching')
@@ -330,6 +330,17 @@ function Outcome({ result, answers, onRenewal, onRestart, onEdit }) {
           <a href="?tool=renewal" className="btn-primary press mt-3 inline-flex">
             <CalendarClock aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
             {t('protected.mean.renewalLink')}
+          </a>
+        )}
+        {onHistory ? (
+          <button type="button" onClick={onHistory} className="btn-secondary press ms-2 mt-3">
+            <History aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+            {t('history.entry.title')}
+          </button>
+        ) : (
+          <a href="?tool=history" className="btn-secondary press ms-2 mt-3 inline-flex">
+            <History aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+            {t('history.entry.title')}
           </a>
         )}
       </section>

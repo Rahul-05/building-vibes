@@ -1,7 +1,7 @@
 // Honest counts for the capability atlas. Update in the same commit as any
 // feature ship; roadmap rows are never counted here.
 export const PUBLIC_SOURCES = 17 // 16 NYC Open Data datasets (src/data/config.js) + GeoSearch
-export const TOOLS = 14 // record, listing, compare, ask, questions, broker fee, freeze, renewal, deposit, 3D story map, 311 coach, protected screener, lease + invoice check, eviction paper decoder
+export const TOOLS = 15 // record, listing, compare, ask, questions, broker fee, freeze, renewal, deposit, 3D story map, 311 coach, protected screener, lease + invoice check, eviction paper decoder, rent-history reader
 export const LANGUAGE_COUNT = 41 // dictionaries in src/i18n/
 export const MAX_PINNED = 3 // compare tray cap; lives here so App stays out of the lazy Compare chunk
 

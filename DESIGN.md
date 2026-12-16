@@ -59,11 +59,16 @@ cream on sky-deep pairing), because every light tint is taken and a
 document audit reads civic. Eviction paper decoder is `grape/40` (tile and
 intro, ink text): grape solid stays the Renewal accent, and tomato is never
 its identity, only the crisis card severity tint when a lockout, shutoff or
-marshal paper is in play. The coach, the screener, the lease check, and the
-eviction decoder have no capsule tab: six segments at 360px leave ~56px
-each and crush the labels, so they are reached from the atlas (the decoder
-from its Crisis & help group), the results cross-link (coach/screener), and
-`?tool=311` / `?tool=protected` / `?tool=lease` / `?tool=eviction`.
+marshal paper is in play. Rent-history reader is the ink identity (ink tile
+and intro, cream text/icon): every light tint is taken, severity colors are
+never identity, and a ledger of years reads as ink on paper. The coach, the
+screener, the lease check, the eviction decoder, and the history reader have
+no capsule tab: six segments at 360px leave ~56px each and crush the
+labels, so they are reached from the atlas (the decoder from its Crisis &
+help group, the reader from Living there), the results cross-link
+(coach/screener), checker cross-links (protected/renewal/history), and
+`?tool=311` / `?tool=protected` / `?tool=lease` / `?tool=eviction` /
+`?tool=history`.
 Severity colors are never tool identity; sunny never means "yellow flag"
 (flag tiles use a tangerine dot + label text, not a sunny fill).
 
@@ -86,7 +91,8 @@ body-sm 15/1.5 (card bodies), meta 13/1.45 (floor for dates/sources/labels),
 micro 12 (uppercase eyebrows only, ink/70+). Nothing below 12px anywhere.
 All section headings are the h2 token; checker outcomes are h1 in all checkers. One name per tool everywhere (tab, card, h1, atlas):
 Broker fee check / Freeze my rent / Renewal check / Deposit check /
-311 coach / Am I protected? / Lease + invoice check / Eviction paper decoder
+311 coach / Am I protected? / Lease + invoice check / Eviction paper decoder /
+Rent-history reader
 
 ## Space, radius, surfaces
 

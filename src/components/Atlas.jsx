@@ -1,6 +1,6 @@
 import {
   ArrowRight, Box, Building2, CalendarClock, Check, ClipboardList, GitCompareArrows,
-  FileSearch, FileWarning, Hammer, MessageCircleQuestion, MessagesSquare, PiggyBank, ReceiptText, ShieldCheck, Snowflake, Wrench,
+  FileSearch, FileWarning, Hammer, History, MessageCircleQuestion, MessagesSquare, PiggyBank, ReceiptText, ShieldCheck, Snowflake, Wrench,
 } from 'lucide-react'
 import { LANGUAGE_COUNT, PUBLIC_SOURCES, TOOLS } from './capabilities.js'
 import { useT } from '../i18n/index.jsx'
@@ -14,7 +14,7 @@ import { useT } from '../i18n/index.jsx'
 // broker fee / primary action. Roadmap items are plain text, visibly not
 // tappable, and never counted. Eligibility sentences from the old entry
 // cards are preserved on the checker rows — they are triage, not decoration.
-export default function Atlas({ pending, compareCount = 0, onRecord, onListing, onCompare, onQuestions, onAsk, onMap, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction }) {
+export default function Atlas({ pending, compareCount = 0, onRecord, onListing, onCompare, onQuestions, onAsk, onMap, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction, onHistory }) {
   const t = useT()
   const groups = [
     {
@@ -36,6 +36,7 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
       rows: [
         { id: 'coach', icon: Wrench, tile: 'bg-bubblegum', title: t('coach.entry.title'), body: t('coach.entry.body'), onClick: onCoach },
         { id: 'protected', icon: ShieldCheck, tile: 'bg-sky/30', title: t('protected.entry.title'), body: t('protected.entry.body'), onClick: onProtected },
+        { id: 'history', icon: History, tile: 'bg-ink text-cream', title: t('history.entry.title'), body: t('history.entry.body'), onClick: onHistory },
         { id: 'freeze', icon: Snowflake, tile: 'bg-mint', title: t('freeze.entry.title'), body: t('freeze.entry.body'), onClick: onFreeze },
         { id: 'ask', arm: 'ask', icon: MessagesSquare, tile: 'bg-bubblegum', title: t('atlas.ask.title'), body: t('atlas.ask.body'), onClick: onAsk },
       ],
@@ -56,7 +57,7 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
       ],
     },
   ]
-  const roadmap = ['history', 'benefits', 'buyout']
+  const roadmap = ['benefits', 'buyout']
 
   return (
     <section id="atlas" aria-labelledby="atlas-heading" className="mt-8">

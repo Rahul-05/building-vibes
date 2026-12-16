@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { CalendarClock, FileText, Footprints, Landmark, Scale } from 'lucide-react'
+import { CalendarClock, FileText, Footprints, History, Landmark, Scale } from 'lucide-react'
 import Confetti from './Confetti.jsx'
 import { FLAG_STYLES, FlagDot } from './FlagSummary.jsx'
 import {
@@ -52,7 +52,7 @@ const stepsFor = (status) =>
 // standard (8.38%), dollars first. Rule based (src/lib/renewal.js); answers stay
 // in state, never stored or in a URL.
 // initial: { answers } opens straight on the result (used by the SSR check).
-export default function RenewalCheck({ onClose, initial }) {
+export default function RenewalCheck({ onClose, onHistory, initial }) {
   const t = useT()
   const [answers, setAnswers] = useState(initial?.answers || EMPTY)
   const steps = stepsFor(answers.status)
@@ -83,7 +83,7 @@ export default function RenewalCheck({ onClose, initial }) {
     <div ref={root} className="mx-auto w-full max-w-3xl scroll-mt-4 space-y-6 px-4 pb-16 sm:px-6">
       <CheckerTopBar title={t('renewal.heading')} onClose={onClose} />
       {done ? (
-        <Outcome result={result} answers={answers} onRestart={restart} onEdit={() => go(0)} />
+        <Outcome result={result} answers={answers} onRestart={restart} onEdit={() => go(0)} onHistory={onHistory} />
       ) : (
         <Question step={step} steps={steps} answers={answers} set={set} go={go} />
       )}
@@ -204,7 +204,7 @@ function Question({ step, steps, answers, set, go }) {
   )
 }
 
-function Outcome({ result, answers, onRestart, onEdit }) {
+function Outcome({ result, answers, onRestart, onEdit, onHistory }) {
   const t = useT()
   const { level, mood, current, next, diff, pct, capRent, excess, reasons } = result
   const [shownMood, setShownMood] = useState('searching')
@@ -320,6 +320,17 @@ function Outcome({ result, answers, onRestart, onEdit }) {
       <NextSteps result={result} answers={answers} />
 
       <div className="renewal-in flex flex-wrap items-center gap-2">
+        {onHistory ? (
+          <button type="button" onClick={onHistory} className="btn-primary press">
+            <History aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+            {t('history.entry.title')}
+          </button>
+        ) : (
+          <a href="?tool=history" className="btn-primary press inline-flex">
+            <History aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+            {t('history.entry.title')}
+          </a>
+        )}
         <button type="button" onClick={onEdit} className="btn-secondary press">
           {t('renewal.edit')}
         </button>
