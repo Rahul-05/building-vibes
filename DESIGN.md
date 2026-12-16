@@ -51,9 +51,12 @@ Tokens live in `src/index.css` (`@theme`).
 
 Tool identity (icon tile + entry tint, ink text always): Story bubblegum,
 Broker fee sunny, Freeze mint, Renewal lilac, Deposit `tangerine/30`,
-311 coach bubblegum (tile) / `bubblegum/40` (intro). The coach has no
-capsule tab: six segments at 360px leave ~56px each and crush the labels,
-so it is reached from the atlas, the results cross-link, and `?tool=311`.
+311 coach bubblegum (tile) / `bubblegum/40` (intro); Protected screener
+`sky/30` (tile) / `sky/25` (intro) — sky as an info tint with ink text/icon
+only, never a text-bearing fill. The coach and the screener have no capsule
+tab: six segments at 360px leave ~56px each and crush the labels, so they
+are reached from the atlas, the results cross-link, and `?tool=311` /
+`?tool=protected`.
 Severity colors are never tool identity; sunny never means "yellow flag"
 (flag tiles use a tangerine dot + label text, not a sunny fill).
 
@@ -74,10 +77,9 @@ Bricolage Grotesque for display, DM Sans for body. Tokens in `index.css`:
 display 40/1.05, h1 32/1.1, h2 22/1.2, h3 18/1.3, body 17/1.55,
 body-sm 15/1.5 (card bodies), meta 13/1.45 (floor for dates/sources/labels),
 micro 12 (uppercase eyebrows only, ink/70+). Nothing below 12px anywhere.
-All section headings are the h2 token; checker outcomes are h1 in all four
-checkers. One name per tool everywhere (tab, card, h1, atlas):
+All section headings are the h2 token; checker outcomes are h1 in all checkers. One name per tool everywhere (tab, card, h1, atlas):
 Broker fee check / Freeze my rent / Renewal check / Deposit check /
-311 coach.
+311 coach / Am I protected?
 
 ## Space, radius, surfaces
 

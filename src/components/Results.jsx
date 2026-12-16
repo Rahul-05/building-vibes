@@ -17,7 +17,7 @@ import { TrendAndFixes } from './Context.jsx'
 import { ComplaintsSection, DobSection, EvictionsSection, HealthHeatSection, ViolationsSection } from './RecordSections.jsx'
 import {
   AlertTriangle, ArrowRight, Box, Check, ClipboardList, GitCompareArrows,
-  Info, MessagesSquare, ReceiptText, Wrench,
+  Info, MessagesSquare, ReceiptText, ShieldCheck, Wrench,
 } from 'lucide-react'
 import { moodBlurb, moodLabel, scoreRecord, scoringBasis } from '../lib/scoring.js'
 import { computeInsights } from '../lib/insights.js'
@@ -43,7 +43,7 @@ const openAsk = () => openSectionInput('ask', 'ask-input')
 // compare: { pinned, full, onToggle } from App's compare tray (optional).
 // startWith: 'check' | 'ask' | 'questions' when chosen from the landing atlas.
 // onFeeCheck/onCoach: open the checkers (App).
-export default function Results({ record, compare, startWith, onFeeCheck, onCoach, onOpenBuilding, onSectionJump, initialSection, hasTray = false }) {
+export default function Results({ record, compare, startWith, onFeeCheck, onCoach, onProtected, onOpenBuilding, onSectionJump, initialSection, hasTray = false }) {
   const t = useT()
   // The AI summary is always built in English; what the page shows is in the visitor's language.
   const summary = useMemo(() => buildSummary(record, scoreRecord(record), computeInsights(record)), [record])
@@ -140,6 +140,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
   // rotating — the same building must not offer a different tool tomorrow.
   // Freeze/renewal/deposit live in the capsule and atlas.
   const secondTool = onCoach && { id: 'coach', icon: Wrench, tile: 'bg-bubblegum', title: t('coach.entry.title'), body: t('coach.entry.body'), onClick: onCoach }
+  const thirdTool = onProtected && { id: 'protected', icon: ShieldCheck, tile: 'bg-sky/30', title: t('protected.entry.title'), body: t('protected.entry.body'), onClick: onProtected }
 
   return (
     <div ref={root} className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-16 sm:px-6">
@@ -287,6 +288,18 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
           <span className="min-w-0 flex-1">
             <span className="block font-display text-h3 font-extrabold leading-tight">{secondTool.title}</span>
             <span className="mt-0.5 block text-body-sm text-ink/80">{secondTool.body}</span>
+          </span>
+          <ArrowRight aria-hidden size={22} strokeWidth={2.75} className="shrink-0 rtl:-scale-x-100" />
+        </button>
+      )}
+      {thirdTool && (
+        <button type="button" onClick={thirdTool.onClick} className="surface-flat press flex w-full items-center gap-3 p-4 text-start hover:border-ink/50">
+          <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border-2 border-ink ${thirdTool.tile}`}>
+            <thirdTool.icon aria-hidden size={22} strokeWidth={2.5} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-h3 font-extrabold leading-tight">{thirdTool.title}</span>
+            <span className="mt-0.5 block text-body-sm text-ink/80">{thirdTool.body}</span>
           </span>
           <ArrowRight aria-hidden size={22} strokeWidth={2.75} className="shrink-0 rtl:-scale-x-100" />
         </button>

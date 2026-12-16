@@ -21,6 +21,7 @@ const FreezeCheck = lazy(() => import('./components/FreezeCheck.jsx'))
 const RenewalCheck = lazy(() => import('./components/RenewalCheck.jsx'))
 const DepositCheck = lazy(() => import('./components/DepositCheck.jsx'))
 const CoachCheck = lazy(() => import('./components/CoachCheck.jsx'))
+const ProtectedCheck = lazy(() => import('./components/ProtectedCheck.jsx'))
 const Results = lazy(() => import('./components/Results.jsx'))
 const CompareView = lazy(() => import('./components/Compare.jsx').then((m) => ({ default: m.CompareView })))
 const CompareTray = lazy(() => import('./components/Compare.jsx').then((m) => ({ default: m.CompareTray })))
@@ -62,6 +63,7 @@ export default function App() {
   const [renewing, setRenewing] = useState(false)
   const [depositing, setDepositing] = useState(false)
   const [coaching, setCoaching] = useState(false)
+  const [protecting, setProtecting] = useState(false)
   // Checkers mount on first open and stay mounted (hidden) after that, so
   // switching tabs or pressing Back never loses answers mid-checker.
   const [visited, setVisited] = useState({})
@@ -135,6 +137,7 @@ export default function App() {
     setRenewing(false)
     setDepositing(false)
     setCoaching(false)
+    setProtecting(false)
   }
   // History semantics: opening a tool from content pushes; switching tabs and
   // closing an overlay replace, so Back leaves instead of cycling tabs.
@@ -153,6 +156,8 @@ export default function App() {
   // No capsule tab for the coach (six segments crush labels at 360px): it is
   // reached from the atlas, the results cross-link, and ?tool=311.
   const openCoach = openOverlay('311', setCoaching)
+  // No capsule tab either (see coach): atlas, results cross-link, ?tool=protected.
+  const openProtected = openOverlay('protected', setProtecting)
   const openCompare = openOverlay(null, setComparing)
   // Capsule tab switches replace the current history entry.
   const tabFeeCheck = openOverlay('fare', setCheckingFee, { push: false })
@@ -225,7 +230,7 @@ export default function App() {
   // ---- URL state -----------------------------------------------------------
   // Written: building, tool, compare tray, explicit language, section hash.
   // Never written: checker answers, listing text, Ask questions, floor/unit.
-  const overlaySetters = { fare: setCheckingFee, freeze: setFreezing, renewal: setRenewing, deposit: setDepositing, 311: setCoaching, compare: setComparing }
+  const overlaySetters = { fare: setCheckingFee, freeze: setFreezing, renewal: setRenewing, deposit: setDepositing, 311: setCoaching, protected: setProtecting, compare: setComparing }
 
   async function restoreFromUrl(state) {
     const token = ++restoreTokenRef.current
@@ -326,7 +331,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const overlayOpen = comparing || checkingFee || freezing || renewing || depositing || coaching
+  const overlayOpen = comparing || checkingFee || freezing || renewing || depositing || coaching || protecting
 
   // Keep the URL in step with the view: push on search/tool open from
   // content, replace on tab switch, overlay close, section jump, language
@@ -339,6 +344,7 @@ export default function App() {
       : renewing ? 'renewal'
       : depositing ? 'deposit'
       : coaching ? '311'
+      : protecting ? 'protected'
       : comparing ? 'compare'
       : null
     const place = view.name === 'results' ? view.record.place : null
@@ -354,7 +360,7 @@ export default function App() {
       window.history[pendingPushRef.current ? 'pushState' : 'replaceState'](null, '', url)
     }
     pendingPushRef.current = false
-  }, [view, comparing, checkingFee, freezing, renewing, depositing, coaching, tray, explicitLang, section])
+  }, [view, comparing, checkingFee, freezing, renewing, depositing, coaching, protecting, tray, explicitLang, section])
 
   const pickLanguage = (code) => {
     pendingPushRef.current = false
@@ -419,7 +425,7 @@ export default function App() {
                 role="tab"
                 aria-selected={tab.active}
                 aria-controls={tab.panel}
-                tabIndex={tab.active || (coaching && tab.id === 'story') ? 0 : -1}
+                tabIndex={tab.active || ((coaching || protecting) && tab.id === 'story') ? 0 : -1}
                 title={tab.label}
                 onClick={tab.onSelect}
                 onKeyDown={(e) => onTabKeyDown(e, i)}
@@ -486,6 +492,13 @@ export default function App() {
           </Suspense>
         </main>
       )}
+      {visited.protected && (
+        <main hidden={!protecting} aria-label={t('protected.heading')}>
+          <Suspense fallback={<ToolLoading />}>
+            <ProtectedCheck onClose={closeOverlay(setProtecting)} onRenewal={openRenewal} />
+          </Suspense>
+        </main>
+      )}
       <main hidden={overlayOpen}>
         <div role="tabpanel" id="panel-story" aria-labelledby="tab-story" tabIndex={0}>
         {view.name === 'idle' && (
@@ -496,6 +509,7 @@ export default function App() {
             onRenewal={openRenewal}
             onDeposit={openDeposit}
             onCoach={openCoach}
+            onProtected={openProtected}
             onCompare={openCompare}
             compareCount={tray.length}
             onMoreLanguages={() => { scrollTop(); setLangOpenRequest((n) => n + 1) }}
@@ -520,6 +534,7 @@ export default function App() {
               compare={{ pinned: tray.some((x) => x.bbl === view.record.place.bbl), full: tray.length >= MAX_PINNED, onToggle: togglePinned }}
               onFeeCheck={openFeeCheck}
               onCoach={openCoach}
+              onProtected={openProtected}
               onOpenBuilding={openBuildingFromMap}
               onSectionJump={setSection}
               initialSection={restoreSection}
@@ -628,7 +643,7 @@ function LanguageStrip({ onMoreLanguages, onPickLanguage }) {
   )
 }
 
-function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onCompare, compareCount = 0, onMoreLanguages, onPickLanguage, notice, pendingArm, onConsumePendingArm }) {
+function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onCompare, compareCount = 0, onMoreLanguages, onPickLanguage, notice, pendingArm, onConsumePendingArm }) {
   const t = useT()
   const root = useRef(null)
   const searchRef = useRef(null)
@@ -729,6 +744,7 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
         onRenewal={onRenewal}
         onDeposit={onDeposit}
         onCoach={onCoach}
+        onProtected={onProtected}
       />
       <p className="mt-8 text-body-sm font-bold">{t('landing.disclaimer')}</p>
     </section>
