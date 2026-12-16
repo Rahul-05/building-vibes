@@ -23,6 +23,7 @@ const DepositCheck = lazy(() => import('./components/DepositCheck.jsx'))
 const CoachCheck = lazy(() => import('./components/CoachCheck.jsx'))
 const ProtectedCheck = lazy(() => import('./components/ProtectedCheck.jsx'))
 const LeaseCheck = lazy(() => import('./components/LeaseCheck.jsx'))
+const EvictionCheck = lazy(() => import('./components/EvictionCheck.jsx'))
 const Results = lazy(() => import('./components/Results.jsx'))
 const CompareView = lazy(() => import('./components/Compare.jsx').then((m) => ({ default: m.CompareView })))
 const CompareTray = lazy(() => import('./components/Compare.jsx').then((m) => ({ default: m.CompareTray })))
@@ -66,6 +67,7 @@ export default function App() {
   const [coaching, setCoaching] = useState(false)
   const [protecting, setProtecting] = useState(false)
   const [leasing, setLeasing] = useState(false)
+  const [evicting, setEvicting] = useState(false)
   // Checkers mount on first open and stay mounted (hidden) after that, so
   // switching tabs or pressing Back never loses answers mid-checker.
   const [visited, setVisited] = useState({})
@@ -141,6 +143,7 @@ export default function App() {
     setCoaching(false)
     setProtecting(false)
     setLeasing(false)
+    setEvicting(false)
   }
   // History semantics: opening a tool from content pushes; switching tabs and
   // closing an overlay replace, so Back leaves instead of cycling tabs.
@@ -163,6 +166,8 @@ export default function App() {
   const openProtected = openOverlay('protected', setProtecting)
   // No capsule tab either (see coach): atlas and ?tool=lease.
   const openLease = openOverlay('lease', setLeasing)
+  // No capsule tab either (see coach): atlas Crisis group and ?tool=eviction.
+  const openEviction = openOverlay('eviction', setEvicting)
   const openCompare = openOverlay(null, setComparing)
   // Capsule tab switches replace the current history entry.
   const tabFeeCheck = openOverlay('fare', setCheckingFee, { push: false })
@@ -235,7 +240,7 @@ export default function App() {
   // ---- URL state -----------------------------------------------------------
   // Written: building, tool, compare tray, explicit language, section hash.
   // Never written: checker answers, listing text, Ask questions, floor/unit.
-  const overlaySetters = { fare: setCheckingFee, freeze: setFreezing, renewal: setRenewing, deposit: setDepositing, 311: setCoaching, protected: setProtecting, lease: setLeasing, compare: setComparing }
+  const overlaySetters = { fare: setCheckingFee, freeze: setFreezing, renewal: setRenewing, deposit: setDepositing, 311: setCoaching, protected: setProtecting, lease: setLeasing, eviction: setEvicting, compare: setComparing }
 
   async function restoreFromUrl(state) {
     const token = ++restoreTokenRef.current
@@ -336,7 +341,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const overlayOpen = comparing || checkingFee || freezing || renewing || depositing || coaching || protecting || leasing
+  const overlayOpen = comparing || checkingFee || freezing || renewing || depositing || coaching || protecting || leasing || evicting
 
   // Keep the URL in step with the view: push on search/tool open from
   // content, replace on tab switch, overlay close, section jump, language
@@ -351,6 +356,7 @@ export default function App() {
       : coaching ? '311'
       : protecting ? 'protected'
       : leasing ? 'lease'
+      : evicting ? 'eviction'
       : comparing ? 'compare'
       : null
     const place = view.name === 'results' ? view.record.place : null
@@ -366,7 +372,7 @@ export default function App() {
       window.history[pendingPushRef.current ? 'pushState' : 'replaceState'](null, '', url)
     }
     pendingPushRef.current = false
-  }, [view, comparing, checkingFee, freezing, renewing, depositing, coaching, protecting, leasing, tray, explicitLang, section])
+  }, [view, comparing, checkingFee, freezing, renewing, depositing, coaching, protecting, leasing, evicting, tray, explicitLang, section])
 
   const pickLanguage = (code) => {
     pendingPushRef.current = false
@@ -431,7 +437,7 @@ export default function App() {
                 role="tab"
                 aria-selected={tab.active}
                 aria-controls={tab.panel}
-                tabIndex={tab.active || ((coaching || protecting || leasing) && tab.id === 'story') ? 0 : -1}
+                tabIndex={tab.active || ((coaching || protecting || leasing || evicting) && tab.id === 'story') ? 0 : -1}
                 title={tab.label}
                 onClick={tab.onSelect}
                 onKeyDown={(e) => onTabKeyDown(e, i)}
@@ -512,6 +518,13 @@ export default function App() {
           </Suspense>
         </main>
       )}
+      {visited.eviction && (
+        <main hidden={!evicting} aria-label={t('eviction.heading')}>
+          <Suspense fallback={<ToolLoading />}>
+            <EvictionCheck onClose={closeOverlay(setEvicting)} />
+          </Suspense>
+        </main>
+      )}
       <main hidden={overlayOpen}>
         <div role="tabpanel" id="panel-story" aria-labelledby="tab-story" tabIndex={0}>
         {view.name === 'idle' && (
@@ -524,6 +537,7 @@ export default function App() {
             onCoach={openCoach}
             onProtected={openProtected}
             onLease={openLease}
+            onEviction={openEviction}
             onCompare={openCompare}
             compareCount={tray.length}
             onMoreLanguages={() => { scrollTop(); setLangOpenRequest((n) => n + 1) }}
@@ -657,7 +671,7 @@ function LanguageStrip({ onMoreLanguages, onPickLanguage }) {
   )
 }
 
-function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onCompare, compareCount = 0, onMoreLanguages, onPickLanguage, notice, pendingArm, onConsumePendingArm }) {
+function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction, onCompare, compareCount = 0, onMoreLanguages, onPickLanguage, notice, pendingArm, onConsumePendingArm }) {
   const t = useT()
   const root = useRef(null)
   const searchRef = useRef(null)
@@ -760,6 +774,7 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
         onCoach={onCoach}
         onProtected={onProtected}
         onLease={onLease}
+        onEviction={onEviction}
       />
       <p className="mt-8 text-body-sm font-bold">{t('landing.disclaimer')}</p>
     </section>

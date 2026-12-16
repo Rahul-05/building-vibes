@@ -1,6 +1,6 @@
 import {
   ArrowRight, Box, Building2, CalendarClock, Check, ClipboardList, GitCompareArrows,
-  FileSearch, Hammer, MessageCircleQuestion, MessagesSquare, PiggyBank, ReceiptText, ShieldCheck, Snowflake, Wrench,
+  FileSearch, FileWarning, Hammer, MessageCircleQuestion, MessagesSquare, PiggyBank, ReceiptText, ShieldCheck, Snowflake, Wrench,
 } from 'lucide-react'
 import { LANGUAGE_COUNT, PUBLIC_SOURCES, TOOLS } from './capabilities.js'
 import { useT } from '../i18n/index.jsx'
@@ -14,7 +14,7 @@ import { useT } from '../i18n/index.jsx'
 // broker fee / primary action. Roadmap items are plain text, visibly not
 // tappable, and never counted. Eligibility sentences from the old entry
 // cards are preserved on the checker rows — they are triage, not decoration.
-export default function Atlas({ pending, compareCount = 0, onRecord, onListing, onCompare, onQuestions, onAsk, onMap, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease }) {
+export default function Atlas({ pending, compareCount = 0, onRecord, onListing, onCompare, onQuestions, onAsk, onMap, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction }) {
   const t = useT()
   const groups = [
     {
@@ -41,6 +41,13 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
       ],
     },
     {
+      id: 'crisis',
+      label: t('atlas.group.crisis'),
+      rows: [
+        { id: 'eviction', icon: FileWarning, tile: 'bg-grape/40', title: t('eviction.entry.title'), body: t('eviction.entry.body'), onClick: onEviction },
+      ],
+    },
+    {
       id: 'renewalMoving',
       label: t('atlas.group.renewalMoving'),
       rows: [
@@ -49,7 +56,7 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
       ],
     },
   ]
-  const roadmap = ['eviction', 'history', 'benefits', 'buyout']
+  const roadmap = ['history', 'benefits', 'buyout']
 
   return (
     <section id="atlas" aria-labelledby="atlas-heading" className="mt-8">
