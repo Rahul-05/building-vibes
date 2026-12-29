@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react'
-import {
-  AlertTriangle, ArrowRight, Check, Copy, ExternalLink, HardHat, History, Landmark,
-} from 'lucide-react'
+import { AlertTriangle, ArrowRight, Check, Copy, ExternalLink } from 'lucide-react'
 import Accordion from './Accordion.jsx'
+import { ROW_ICONS } from './toolIcons.js'
 import { plainComplaintType } from '../lib/plainLanguage.js'
 import { daysAgoIso, isValidSince, whatChanged } from '../lib/changed.js'
 import { useT } from '../i18n/index.jsx'
@@ -15,7 +14,7 @@ import { useT } from '../i18n/index.jsx'
 const money = (n, t) => `$${t.num(Math.round(n))}`
 const Note = ({ children }) => <p className="text-meta text-ink/70">{children}</p>
 const Badge = ({ cls, children }) => (
-  <span className={`pill shrink-0 border-2 border-ink px-2.5 py-0.5 text-meta font-bold ${cls}`}>{children}</span>
+  <span className={`pill shrink-0 px-2.5 py-0.5 text-meta font-bold ${cls}`}>{children}</span>
 )
 
 function Shell({ id, icon, title, subtitle, caveat, fullCaveat, data, isEmpty, emptyText, severity, count, defaultOpen, children }) {
@@ -23,12 +22,12 @@ function Shell({ id, icon, title, subtitle, caveat, fullCaveat, data, isEmpty, e
   let body = children
   if (data?.error) {
     body = (
-      <p className="flex items-center gap-2 rounded-2xl bg-ink/5 p-3 text-ink/80">
+      <p className="flex items-center gap-2 rounded-[20px] bg-ink/5 p-3 text-ink/80">
         <AlertTriangle aria-hidden size={18} className="shrink-0" /> {t('section.error')}
       </p>
     )
   } else if (isEmpty) {
-    body = <p className="rounded-2xl bg-canvas p-3 font-semibold">{emptyText}</p>
+    body = <p className="rounded-[20px] bg-canvas p-3 font-semibold">{emptyText}</p>
   } else if (subtitle) {
     body = (
       <>
@@ -61,7 +60,7 @@ export function ConstructionSection({ data, onCoach }) {
   return (
     <Shell
       id="construction"
-      icon={HardHat}
+      icon={ROW_ICONS.construction}
       title={t('construction.title')}
       subtitle={t('construction.subtitle')}
       caveat={t('construction.caveatShort')} fullCaveat={t('construction.caveat')}
@@ -79,7 +78,7 @@ export function ConstructionSection({ data, onCoach }) {
           </p>
           {data.scope === 'lot' && <Note>{t('construction.lotScope')}</Note>}
           {(!data.sources.dobNow || !data.sources.bis) && <Note>{t('construction.oneSource')}</Note>}
-          <ol className="divide-y-2 divide-dashed divide-ink/15">
+          <ol className="divide-y divide-dashed divide-ink/15">
             {items.map((p, i) => (
               <li key={p.id} hidden={!showAll && i >= 6} className="sliced flex items-start justify-between gap-3 py-3">
                 <div className="min-w-0">
@@ -104,34 +103,34 @@ export function ConstructionSection({ data, onCoach }) {
               type="button"
               onClick={() => setShowAll((s) => !s)}
               aria-expanded={showAll}
-              className="inline-flex min-h-11 items-center text-body-sm font-bold underline decoration-2 underline-offset-4"
+              className="inline-flex min-h-11 items-center text-body-sm font-bold underline decoration-1 underline-offset-4"
             >
               {showAll ? t('section.showFewer') : t('section.showMore', { more: items.length - 6 })}
             </button>
           )}
           <div className="surface-flat bg-canvas p-4">
-            <h3 className="font-display text-h3 font-extrabold">{t('construction.tpp.heading')}</h3>
+            <h3 className="text-h3 font-bold">{t('construction.tpp.heading')}</h3>
             <p className="mt-1 font-semibold">{t('construction.tpp.body')}</p>
             <a
               href="https://www.nyc.gov/site/buildings/tenant/tenant-protection-plan.page"
               target="_blank"
               rel="noreferrer"
-              className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-bold underline decoration-2 underline-offset-4"
+              className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-bold underline decoration-1 underline-offset-4"
             >
-              {t('construction.route.tpp')} <ExternalLink aria-hidden size={16} strokeWidth={2.5} className="shrink-0" />
+              {t('construction.route.tpp')} <ExternalLink aria-hidden size={16} strokeWidth={2} className="shrink-0" />
             </a>
             <Note>{t('construction.route.tpp.note')}</Note>
           </div>
           <div className="surface-flat bg-paper p-4">
-            <h3 className="font-display text-h3 font-extrabold">{t('construction.hours.heading')}</h3>
+            <h3 className="text-h3 font-bold">{t('construction.hours.heading')}</h3>
             <p className="mt-1 font-semibold">{t('construction.hours.body')}</p>
             {onCoach && (
               <button
                 type="button"
                 onClick={onCoach}
-                className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-bold underline decoration-2 underline-offset-4"
+                className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-bold underline decoration-1 underline-offset-4"
               >
-                {t('construction.coach')} <ArrowRight aria-hidden size={16} strokeWidth={2.75} className="shrink-0 rtl:-scale-x-100" />
+                {t('construction.coach')} <ArrowRight aria-hidden size={16} strokeWidth={2} className="shrink-0 rtl:-scale-x-100" />
               </button>
             )}
           </div>
@@ -145,7 +144,7 @@ function FlagBlock({ title, asOf, present, children }) {
   const t = useT()
   return (
     <div className={`surface-flat p-4 ${present ? 'border-sev-amber bg-sev-amber-tint' : ''}`}>
-      <h3 className="font-display text-h3 font-extrabold leading-tight">{title}</h3>
+      <h3 className="text-h3 font-bold leading-tight">{title}</h3>
       <p className="mt-0.5 text-meta font-bold text-ink/70">
         {asOf ? t('distress.asOf', { date: t.monthYear(asOf, 'long') }) : t('distress.asOfUnknown')}
       </p>
@@ -161,7 +160,7 @@ export function DistressSection({ data }) {
   return (
     <Shell
       id="distress"
-      icon={Landmark}
+      icon={ROW_ICONS.distress}
       title={t('distress.title')}
       subtitle={t('distress.subtitle')}
       caveat={t('distress.caveatShort')} fullCaveat={t('distress.caveat')}
@@ -173,7 +172,7 @@ export function DistressSection({ data }) {
     >
       {ok && (
         <div className="space-y-3">
-          {data.present === 0 && <p className="rounded-2xl bg-canvas p-3 font-semibold">{t('distress.empty')}</p>}
+          {data.present === 0 && <p className="rounded-[20px] bg-canvas p-3 font-semibold">{t('distress.empty')}</p>}
           {(!data.sources.taxLien || !data.sources.ecb || !data.sources.speculation) && (
             <Note>{t('distress.oneSource')}</Note>
           )}
@@ -210,7 +209,7 @@ export function DistressSection({ data }) {
                   })}
                   {ecb.latest ? ` ${t('distress.ecb.latest', { date: t.date(ecb.latest) })}.` : ''}
                 </p>
-                <ul className="divide-y-2 divide-dashed divide-ink/15">
+                <ul className="divide-y divide-dashed divide-ink/15">
                   {ecb.items.map((e) => (
                     <li key={e.id} className="flex items-start justify-between gap-3 py-2">
                       <div className="min-w-0">
@@ -297,7 +296,7 @@ export function WhatChangedSection({ record, since, onSinceChange }) {
   return (
     <Shell
       id="changed"
-      icon={History}
+      icon={ROW_ICONS.changed}
       title={t('changed.title')}
       subtitle={t('changed.subtitle')}
       caveat={t('changed.caveatShort')} fullCaveat={t('changed.caveat')}
@@ -310,7 +309,7 @@ export function WhatChangedSection({ record, since, onSinceChange }) {
       <div className="space-y-4">
         <div>
           <label className="block">
-            <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('changed.pick')}</span>
+            <span className="label-soft">{t('changed.pick')}</span>
             <input
               type="date"
               value={effective}
@@ -339,14 +338,14 @@ export function WhatChangedSection({ record, since, onSinceChange }) {
             })}
           </div>
         </div>
-        <p className="font-display text-h3 font-extrabold">
+        <p className="text-h3 font-bold">
           {diff.total > 0
             ? t('changed.summary', { count: diff.total, date: t.date(effective) })
             : t('changed.none', { date: t.date(effective) })}
         </p>
         {diff.groups.filter((g) => g.items.length > 0).map((g) => (
           <div key={g.id}>
-            <h3 className="font-display text-h3 font-extrabold">
+            <h3 className="text-h3 font-bold">
               {t(`changed.group.${g.id}`)} · {t.num(g.items.length)}
             </h3>
             <Note>
@@ -356,7 +355,7 @@ export function WhatChangedSection({ record, since, onSinceChange }) {
                   ? t('changed.denominator.complaints311', { loaded: g.loaded })
                   : t('changed.denominator.generic', { loaded: g.loaded })}
             </Note>
-            <ul className="mt-1 divide-y-2 divide-dashed divide-ink/15">
+            <ul className="mt-1 divide-y divide-dashed divide-ink/15">
               {g.items.slice(0, 8).map((item, i) => (
                 <li key={`${item.date}-${i}`} className="py-2">
                   <p className="font-semibold" lang={item.kind === 'complaintType' ? undefined : 'en'}>
@@ -370,7 +369,7 @@ export function WhatChangedSection({ record, since, onSinceChange }) {
         ))}
         <div className="no-print flex flex-wrap items-center gap-2">
           <button type="button" onClick={copyLink} className="chip press">
-            {copied ? <Check aria-hidden size={16} strokeWidth={3} /> : <Copy aria-hidden size={16} strokeWidth={2.5} />}
+            {copied ? <Check aria-hidden size={16} strokeWidth={2} /> : <Copy aria-hidden size={16} strokeWidth={2} />}
             {copied ? t('changed.copied') : t('changed.copy')}
           </button>
           <Note>{t('changed.bookmarkNote')}</Note>

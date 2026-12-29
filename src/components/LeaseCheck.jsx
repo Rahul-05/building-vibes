@@ -1,8 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import {
-  ClipboardList, FileSearch, FileText, Footprints, Landmark, Phone, ReceiptText,
-} from 'lucide-react'
+import { ClipboardList, FileSearch, FileText, Footprints, Landmark, Phone, ReceiptText } from 'lucide-react'
 import { FLAG_STYLES, FlagDot, SEVERITY_BG } from './FlagSummary.jsx'
 import {
   CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, MoneyField,
@@ -192,7 +190,7 @@ function Question({ step, answers, setAnswers, go }) {
                     {t('lease.paste.warn')}
                   </p>
                   <label className="block">
-                    <span className="text-meta font-bold uppercase tracking-widest text-ink/70">
+                    <span className="label-soft">
                       {t('lease.paste.label')}
                     </span>
                     <textarea
@@ -214,7 +212,7 @@ function Question({ step, answers, setAnswers, go }) {
                       <button
                         type="button"
                         onClick={() => setAnswers((a) => ({ ...a, paste: '' }))}
-                        className="ms-auto flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4"
+                        className="ms-auto flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4"
                       >
                         {t('lease.paste.clear')}
                       </button>
@@ -363,8 +361,8 @@ function Outcome({ result, onRestart, onEdit }) {
       </div>
 
       <section aria-labelledby="lease-invoice" className="lease-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="lease-invoice" className="flex items-center gap-2 text-h2 font-extrabold">
-          <ReceiptText aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('lease.invoice.heading')}
+        <h2 id="lease-invoice" className="flex items-center gap-2 text-h2 font-bold">
+          <ReceiptText aria-hidden strokeWidth={2} className="shrink-0" /> {t('lease.invoice.heading')}
         </h2>
         <p className="mt-2 text-ink/80">{t('lease.invoice.intro', { sum: money(t, invoice.sum) })}</p>
         {invoice.flags.length > 0 ? (
@@ -375,8 +373,8 @@ function Outcome({ result, onRestart, onEdit }) {
       </section>
 
       <section aria-labelledby="lease-clauses" className="lease-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="lease-clauses" className="flex items-center gap-2 text-h2 font-extrabold">
-          <FileSearch aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('lease.clause.heading')}
+        <h2 id="lease-clauses" className="flex items-center gap-2 text-h2 font-bold">
+          <FileSearch aria-hidden strokeWidth={2} className="shrink-0" /> {t('lease.clause.heading')}
         </h2>
         <p className="mt-2 text-ink/80">{t('lease.clause.intro')}</p>
         {clauses.chars === 0 ? (
@@ -392,14 +390,14 @@ function Outcome({ result, onRestart, onEdit }) {
               flags={clauses.flags}
               render={(f) => (
                 <>
-                  <p className="font-display font-extrabold">
+                  <p className="font-bold">
                     {t(`lease.clause.${f.id}.title`)}
                     {!f.found && <span className="ms-2 text-body-sm font-bold">{t('lease.clause.notSpotted')}</span>}
                   </p>
                   <p className="mt-1">{t(`lease.clause.${f.id}.body`)}</p>
                   {f.snippet && (
-                    <blockquote className="mt-2 rounded-2xl border-2 border-dashed border-ink/40 bg-paper p-3 text-body-sm wrap-anywhere">
-                      <span className="mb-1 block text-meta font-bold uppercase tracking-widest text-ink/70">
+                    <blockquote className="mt-2 rounded-[20px] border border-dashed border-ink/25 bg-paper p-3 text-body-sm wrap-anywhere">
+                      <span className="mb-1 block label-soft">
                         {t('lease.clause.snippet')}
                       </span>
                       <span dir="auto">{f.snippet}</span>
@@ -416,8 +414,8 @@ function Outcome({ result, onRestart, onEdit }) {
       </section>
 
       <section aria-labelledby="lease-next" className="lease-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="lease-next" className="flex items-center gap-2 text-h2 font-extrabold">
-          <Footprints aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('lease.next.heading')}
+        <h2 id="lease-next" className="flex items-center gap-2 text-h2 font-bold">
+          <Footprints aria-hidden strokeWidth={2} className="shrink-0" /> {t('lease.next.heading')}
         </h2>
         <ol className="mt-5 grid gap-4">
           <NextStep n={1} icon={ClipboardList} title={t('lease.check.heading')}>
@@ -444,7 +442,7 @@ function Outcome({ result, onRestart, onEdit }) {
         <button
           type="button"
           onClick={onRestart}
-          className="flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4"
+          className="flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4"
         >
           {t('lease.restart')}
         </button>

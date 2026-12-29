@@ -126,6 +126,7 @@ function Question({ step, steps, answers, set, go }) {
       {step === 0 && (
         <div className="deposit-in">
           <IntroHero
+            icon={PiggyBank}
             title={t('deposit.heading')}
             intro={t('deposit.intro')}
             privacy={t('deposit.privacy')}
@@ -200,7 +201,7 @@ function Question({ step, steps, answers, set, go }) {
 
               {id === 'vacated' && (
                 <label className="block max-w-xs">
-                  <span className="text-meta font-bold uppercase tracking-widest text-ink/70">
+                  <span className="label-soft">
                     {t('deposit.q.vacated')}
                   </span>
                   <input
@@ -321,8 +322,8 @@ function Outcome({ result, answers, onRestart, onEdit }) {
       </div>
 
       <section aria-labelledby="deposit-numbers" className="deposit-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="deposit-numbers" className="flex items-center gap-2 text-h2 font-extrabold">
-          <PiggyBank aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('deposit.numbers.heading')}
+        <h2 id="deposit-numbers" className="flex items-center gap-2 text-h2 font-bold">
+          <PiggyBank aria-hidden strokeWidth={2} className="shrink-0" /> {t('deposit.numbers.heading')}
         </h2>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <StatTile value={deposit != null ? money(t, deposit) : '—'} label={t('deposit.numbers.deposit')} />
@@ -351,8 +352,8 @@ function Outcome({ result, answers, onRestart, onEdit }) {
       </section>
 
       <section aria-labelledby="deposit-rule" className="deposit-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="deposit-rule" className="flex items-center gap-2 text-h2 font-extrabold">
-          <Scale aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('deposit.rule.heading')}
+        <h2 id="deposit-rule" className="flex items-center gap-2 text-h2 font-bold">
+          <Scale aria-hidden strokeWidth={2} className="shrink-0" /> {t('deposit.rule.heading')}
         </h2>
         <p className="mt-3 font-semibold">{t('deposit.rule.main')}</p>
         <p className="mt-2 text-ink/80">{t('deposit.rule.deductions')}</p>
@@ -382,7 +383,7 @@ function Outcome({ result, answers, onRestart, onEdit }) {
         <button
           type="button"
           onClick={onRestart}
-          className="flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4"
+          className="flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4"
         >
           {t('deposit.restart')}
         </button>
@@ -414,8 +415,8 @@ function NextSteps({ result, answers }) {
 
   return (
     <section aria-labelledby="deposit-next" className="deposit-in surface-card bg-paper p-5 sm:p-6">
-      <h2 id="deposit-next" className="flex items-center gap-2 text-h2 font-extrabold">
-        <Footprints aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('deposit.next.heading')}
+      <h2 id="deposit-next" className="flex items-center gap-2 text-h2 font-bold">
+        <Footprints aria-hidden strokeWidth={2} className="shrink-0" /> {t('deposit.next.heading')}
       </h2>
       <p className="mt-1 text-ink/80">{t('deposit.next.intro')}</p>
 

@@ -15,7 +15,7 @@ export default function BrandMark({ className = 'h-6 w-6' }) {
       <rect width="64" height="64" rx="12" fill="#ffce1f" />
       <path d="M14 46 V13 a5 5 0 0 1 5-5 h26 a5 5 0 0 1 5 5 v33 Z" fill="#17263f" />
       <rect x="36" y="15" width="9" height="11" rx="2.5" fill="#ffce1f" />
-      <path d="M26 46 V37 a6 6 0 0 1 12 0 v9 Z" fill="#f2f4ee" />
+      <path d="M26 46 V37 a6 6 0 0 1 12 0 v9 Z" fill="#faf6ec" />
       <rect x="11" y="46" width="42" height="4" rx="2" fill="#17263f" />
       <rect x="8" y="52" width="48" height="4" rx="2" fill="#17263f" />
     </svg>

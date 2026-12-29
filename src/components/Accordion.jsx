@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { FlagDot } from './FlagSummary.jsx'
-import { ToolScene, rowVariant } from './SceneTile.jsx'
+import IconTile from './IconTile.jsx'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-// Stoop Sheet evidence row (Dec 29, 2026). Collapse contract: hero answer is
+// Stoop Sheet evidence row. Collapse contract: hero answer is
 // the only open block; every row starts collapsed unless explicit intent
 // (deep link / hero button / ?since=) opens it. Header always carries a
-// scene tile (building + prop, no yellow), title, a ≤8-word caveat,
+// 44px icon tile (22px registry icon, no building, no yellow), title, a ≤8-word caveat,
 // severity dot+word, the count as a big number at the row end, and a
 // Show/Hide word (GOV.UK contract) so a collapsed row still says what it
 // holds. The full honest caveat (`fullCaveat`) repeats as the first line
@@ -96,20 +96,18 @@ export default function Accordion({
 
   return (
     <section id={id} aria-labelledby={headingId} className="surface-flat">
-      <h2 id={headingId} className="font-display">
+      <h2 id={headingId}>
         <button
           type="button"
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={() => setOpen((o) => !o)}
-          className="flex min-h-[72px] w-full items-center gap-3 px-4 py-3 text-start"
+          className="flex min-h-[76px] w-full items-center gap-3 px-4 py-4 text-start"
         >
-          <span aria-hidden className="flex w-14 shrink-0 justify-center">
-            <ToolScene icon={Icon} variant={rowVariant(id)} tone="canvas" seed={id} className="w-12" badgeClassName="h-6 w-6" iconSize={13} />
-          </span>
+          <IconTile icon={Icon} size="row" />
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span className="text-h3 font-extrabold leading-tight">{title}</span>
+              <span className="text-body font-bold leading-snug">{title}</span>
               {severity && (
                 <span className="flex items-center gap-1 text-meta font-bold">
                   <FlagDot level={severity} size="h-2.5 w-2.5" />
@@ -117,7 +115,7 @@ export default function Accordion({
                 </span>
               )}
             </span>
-            {caveat && <span className="mt-0.5 block font-sans text-meta font-semibold leading-snug text-ink/70">{caveat}</span>}
+            {caveat && <span className="mt-0.5 block font-sans text-meta font-normal leading-snug text-ink/70">{caveat}</span>}
           </span>
           {/* Count over Show/Hide at the row end: big number where the eye
               lands, and the title/caveat keep their width at 360px. */}
@@ -127,16 +125,16 @@ export default function Accordion({
                 {typeof count === 'number' ? t.num(count) : count}
               </span>
             )}
-            <span aria-hidden className="flex items-center gap-1 text-body-sm font-bold text-link">
+            <span aria-hidden className="flex items-center gap-1 text-body-sm font-semibold text-link">
               {open ? t('results.hide') : t('results.show')}
-              <ChevronDown size={18} strokeWidth={2.75} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+              <ChevronDown size={18} strokeWidth={2} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
             </span>
           </span>
         </button>
       </h2>
       <div id={bodyId} ref={bodyRef} hidden={!open} className="row-body overflow-hidden px-4 pb-4">
         {fullCaveat && fullCaveat !== caveat && (
-          <p className="mb-3 text-body-sm font-semibold leading-snug text-ink/70">{fullCaveat}</p>
+          <p className="mb-3 text-body-sm font-normal leading-snug text-ink/70">{fullCaveat}</p>
         )}
         {children}
       </div>

@@ -1,8 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import {
-  Gavel, Landmark, NotebookPen, Phone, Scale, ShieldAlert, Wrench,
-} from 'lucide-react'
+import { Gavel, Hammer, Landmark, NotebookPen, Phone, Scale, ShieldAlert, Wrench } from 'lucide-react'
 import {
   CheckerTopBar, EvidenceList, IntroHero, OfficialRoutes, OutcomeHero,
   QuestionShell, StatTile, StepNav,
@@ -22,7 +20,7 @@ import { useT } from '../i18n/index.jsx'
 // initial: SSR check.
 const MODES = [
   { id: 'diary', icon: NotebookPen },
-  { id: 'hp', icon: Wrench },
+  { id: 'hp', icon: Hammer },
 ]
 const STEPS = {
   diary: ['setup', 'incidents', 'safety'],
@@ -148,7 +146,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
         <>
           <div className="diary-in">
             <IntroHero
-              icon={mode === 'hp' ? Wrench : NotebookPen}
+              icon={mode === 'hp' ? Hammer : NotebookPen}
               title={t(mode === 'hp' ? 'hp.heading' : 'diary.heading')}
               intro={t(mode === 'hp' ? 'hp.intro' : 'diary.intro')}
               privacy={t('diary.privacy')}
@@ -199,7 +197,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
             {id === 'incidents' &&
               answers.incidents.map((e, i) => (
                 <fieldset key={i} className="surface-flat grid gap-3 bg-paper p-4">
-                  <legend className="px-1 font-display text-h3 font-extrabold">
+                  <legend className="px-1 text-h3 font-bold">
                     {t('rec.entry', { n: i + 1 })}
                   </legend>
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -231,7 +229,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                     <button
                       type="button"
                       onClick={() => set('incidents', answers.incidents.filter((_, j) => j !== i))}
-                      className="justify-self-start font-bold underline decoration-2 underline-offset-4"
+                      className="justify-self-start font-bold underline decoration-1 underline-offset-4"
                     >
                       {t('rec.remove')}
                     </button>
@@ -436,7 +434,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
           <Card className="diary-in" heading={t('diary.conh.heading')} icon={Landmark}>
             <p className="text-ink/80">{t('diary.conh.body')}</p>
             <a href={DIARY_ROUTES.conh} target="_blank" rel="noopener noreferrer" className="btn-secondary press mt-3">
-              <Landmark aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {t('diary.conh.cta')}
+              <Landmark aria-hidden size={18} strokeWidth={2} className="shrink-0" /> {t('diary.conh.cta')}
             </a>
           </Card>
         </>
@@ -476,7 +474,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
       <Picker mode={mode} onMode={onMode} />
       <div className="diary-in flex flex-wrap items-center gap-2">
         <button type="button" onClick={onEdit} className="btn-secondary press">{t('rec.edit')}</button>
-        <button type="button" onClick={onRestart} className="flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4">
+        <button type="button" onClick={onRestart} className="flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4">
           {t('rec.restart')}
         </button>
       </div>

@@ -35,8 +35,7 @@ Hard rules that shape everything:
 
 **One lit window, one clear next step.** A renter at night, one window lit,
 plain answer, one yellow button. Every surface passes the logo-hidden test:
-deep ink type at heavy weight on quiet canvas, one yellow action, window-grid
-motif, numbers big and exact.
+deep ink type on warm paper, one yellow action, numbers big and exact.
 
 Model: **Wise's discipline, transposed — not copied** (research:
 `ui-brand-research.md`, audit: `ui-brand-audit.md` in the goal hidden files).
@@ -59,6 +58,77 @@ of those contracts; it replaces the borrowed tokens (Nunito, Duolingo
 Bee/Macaw/Cardinal/Fox hexes, rainbow tool identity, three-building logo,
 skyline/sun/cloud backdrop) that kept the hybrid reading as borrowed parts.
 
+## Casual Windowlight (Dec 29, 2026 — outranks skills, prompt pack)
+
+Rahul's verdict on the visual pass: "very bad and harsh", button icons had
+lost their meaning, dropdowns text-heavy. Diagnosis (audit
+`ui-casual-audit.md`): five loudness systems stacked at once — ink band,
+Archivo 800 everywhere, 2px borders, ledge shadows, uppercase eyebrows —
+plus a 96px building on every tile with the meaningful icon shrunk to a
+16px badge (13px on rows). **Casual = same brand, lower volume: warm
+paper, soft edges, friendly weight for everything except the answer; the
+icon — not the building — is the tool's face.** This section and the
+tokens below outrank every skill; the casual prompt pack
+(`ui-casual-prompts.md`, goal hidden files) is the working tone guide —
+warm / soft / rounded / plain / human, like a helpful neighbour, never a
+government form, bank, or analyst dashboard. Second-language friendly:
+short sentences, common words, one idea per line, numerals, jargon
+glossed in plain words, no idioms. Pictures before paragraphs; icons
+always travel with words; one main thing per section; one yellow action.
+
+Binding budgets (grep gates in acceptance):
+
+- **Warm tokens:** canvas `#FAF6EC`, paper `#FFFDF7`, canvas-deep
+  `#EFE7D3`; ink/windowlight/severity/link hexes unchanged (AA kept:
+  ink/canvas 14.04:1, ink/70/canvas 5.54:1, ink/paper 14.90:1).
+  `ink-soft #24344E` illustration fills only, never body text.
+- **Zero ink bands.** Landing hero is a light warm field (canvas-deep,
+  radius 28, soft shadow); ink returns to being ink, not a wall.
+- **Archivo 800 budget:** landing/results/checker H1, section H2
+  (`.tier-section`), mood line, big numbers ≥28px, primary button,
+  wordmark. Everything else Inter 700/600/400. Gate:
+  `font-extrabold` in `src` ≤70 (was 216), all display/number/primary.
+- **Border budget:** 2px solid ink only for selected choice + focus.
+  Surfaces 1px ink/8, chips 1px ink/12, icon tiles borderless, severity
+  dot ring-1 ink/25. Gate: `border-2` only selected/focus.
+- **Ledge budget:** `0 3px 0 #D9A800` under the primary yellow button
+  only (map Full screen counts as its region's primary). Everything
+  else flat or `--shadow-soft` (`0 2px 10px rgb(23 38 63/.08)`).
+- **Eyebrow budget:** `.label-soft` (meta, Inter 600, ink/70, sentence
+  case) is the default label. Uppercase only for: borough in results
+  hero, severity word inside flag tiles, Compare table column heads.
+- **Radius up:** card/group 20, hero 28, button/input 18, icon tile 18,
+  chip full, badge 10. No square corners except print. No dot texture.
+- **Severity softened, semantics unchanged:** paper hero/outcome
+  surfaces; tint only behind the stack cluster / level pill; flag rows
+  are paper hairline rows with dot+word. Still dot+word+count, pattern
+  fills, never color-only, never solid yellow for a yellow flag.
+- **Icon meaning (the restoration):** one icon per tool everywhere —
+  registry `src/components/toolIcons.js` (`TOOL_ICONS`/`ROW_ICONS`),
+  atlas = row = intro = outcome = cross-sell. Identity = 48px
+  canvas-deep `IconTile`, 24px Lucide stroke 2 (crisis 52/26, rows
+  44/22, featured 56/28). Building art only on landing hero, results
+  hero, checker intro/outcome, empty/help — never atlas tiles or
+  accordion rows. Icon sizes: 24 identity, 20 buttons/rows, 18
+  tabs/chips, 16 chevron/check/external only; nothing below 16.
+  Registry fixes: record `Building2`, 3D `Rotate3d`, scam
+  `ShieldAlert`, SOI `TicketCheck`, lottery `Ticket`, violations
+  `ListChecks`, check-a-listing `FileSearch`, negotiate `Handshake`,
+  vibe card `Share2`, more-checks `Compass`.
+- **Buttons/chips:** icon + short label always (search "Check" visible
+  even compact; Ask = Send + "Ask" primary; Listen/Stop worded).
+  Results hero primary = Check a listing; See in 3D and Compare quiet.
+  Group chips carry no colour-only dot; sticky counts cluster is
+  labelled "Flags". Zero truncated text at 360px — labels wrap.
+- **Opened rows (next chunks):** diagram + big number + ≤12 words lead,
+  prose behind MoreDetail; lead zone ≤30 words. Letters/receipts exempt
+  from cutting, never collapsed.
+
+What casual must not become: rainbow tool colours, blob/gradient/glass,
+emoji, face, yellow decoration, Nunito comeback, new hues. Warmth is
+temperature + weight + air, not new colours. Facade tints still need
+Rahul sign-off.
+
 ### Collapse contract (building page core rule)
 
 - **Hero answer is the only open block.** Everything else — story, flags,
@@ -70,10 +140,11 @@ skyline/sun/cloud backdrop) that kept the hybrid reading as borrowed parts.
 - Rows live in named groups (Answer · Record · Living here · Act · Share);
   the group list IS the contents. Five wrap chips jump to groups; no
   horizontal chip scroller, no duplicated contents rail.
-- Every collapsed row: scene tile (building + prop, no yellow) + title +
+- Every collapsed row: 44px icon tile (22px registry icon, no building,
+  no yellow) + title +
   ≤8-word caveat + severity dot+word + count as a big number at the row
   end + **Show/Hide word** + chevron. Full caveat repeats as first line
-  inside the body. Never truncate caveats. (Visual chunk 4.)
+  inside the body. Never truncate caveats. (Casual chunk 1.)
 - Show all / Hide all above the first group. Bodies stay in DOM (`hidden`)
   for find-in-page; print expands all. One level only, no nested accordions.
 - Map's proper place: first row of Living here; closed = one row, opening
@@ -136,18 +207,19 @@ same geometry in masthead, favicon, OG image, PWA icons, and print masthead.
 
 Palette hexes are fixed; roles are binding. A color outside its role is a
 bug. Tokens live in `src/index.css` (`@theme`). Contrast verified
-(WCAG luminance): ink on windowlight 10.18:1, ink on canvas 13.68:1, ink on
-paper 15.16:1, ink/70 on canvas 5.41:1, link on paper 6.37:1, link on
-canvas 5.74:1.
+(WCAG luminance, casual audit): ink on windowlight 10.18:1, ink on canvas
+14.04:1, ink on paper 14.90:1, ink/70 on canvas 5.54:1, ink on
+canvas-deep 12.30:1, link on canvas 5.90:1.
 
 | Token | Hex | Role (binding) |
 |---|---|---|
 | windowlight | `#FFCE1F` | Primary action fill + active segment + logo tile/lit window. **Nothing else** — no panels, decoration, identity tiles, 3D building, hover washes, headline stickers, badges, skeletons |
 | windowlight-edge | `#D9A800` | Primary button stoop-step edge only |
 | ink | `#17263F` | Stoop ink: text, display, logo facade, borders/shadows at alpha, selected-state border |
-| canvas | `#F2F4EE` | Page background (quiet sage-stone neutral, not a green signal) |
-| canvas-deep | `#E3E7DC` | Neutral tile/step tone on canvas |
-| paper | `#FFFFFF` | Cards, evidence, search field, print |
+| canvas | `#FAF6EC` | Page background (warm paper) |
+| canvas-deep | `#EFE7D3` | Warm sand tile/track tone on canvas |
+| paper | `#FFFDF7` | Warm white cards, evidence, search field |
+| ink-soft | `#24344E` | Illustration fills only, never body text |
 | link | `#0F639E` | Links, focus ring, exact building on map |
 | sev-red / -ink / -tint | `#E5483F` / `#B4232A` / `#FCE9E8` | Red-flag severity only (label on tint 5.59:1) |
 | sev-amber / -ink / -tint | `#E8890C` / `#8F4D00` / `#FCEDDB` | Yellow-flag severity only (5.66:1); orange hue + dot/tint shape + label word keep it distinct from solid windowlight |
@@ -158,7 +230,7 @@ Rules that make it a brand, not a palette:
 - **One yellow thing per screen region**: the primary action. If two
   windowlight fills compete, one is not primary — demote it to paper +
   ink border. An active segment counts as the region's yellow.
-- **No rainbow tool identity.** Tool tiles are canvas fill + ink icon +
+- **No rainbow tool identity.** Tool tiles are canvas-deep fill + ink icon +
   name (`.icon-tile`); identity is icon + words, never hue — in the atlas,
   checker intros, progress segments, results rows, and cross-sells alike.
   Progress segments are ink on canvas-deep; the current segment is ink.
@@ -167,12 +239,12 @@ Rules that make it a brand, not a palette:
 - Focus: 3px link-blue outline + 2px offset — visible on canvas, paper,
   and windowlight; never yellow focus.
 - Severity dialect, one structure everywhere (results, every checker
-  outcome, VibeCard, skeletons): tint fill + ringed accent dot + label-ink
-  word + count. Never color-only, never a filled red button, never solid
+  outcome, VibeCard, skeletons): paper surface, tint only behind the
+  stack/level pill, ringed dot + label-ink word + count. Never color-only, never a filled red button, never solid
   windowlight for a yellow flag. One shared module (`FlagSummary.jsx`
   `FLAG_STYLES` / `SEVERITY_BG` / `MOOD_BG`); no copy-pasted hero maps.
 - No dark mode: severity tints, print, and sunlight readability are
-  validated light-only. Ink bands are brand surfaces, not dark mode.
+  validated light-only. Zero ink bands (Casual Windowlight).
 - Grep gate: no `#[0-9a-f]{6}` in `src` outside the `index.css` token
   block, except documented map-clay / chart / SVG-geometry constants that
   mirror tokens. Legacy identity token names do not exist.
@@ -192,7 +264,8 @@ Type does the shouting, not decoration. Short headlines and big numbers in
 heavy display; neutral body/UI; numbers set like a receipt.
 
 - **Display: Archivo 800** (Google Fonts, OFL), sentence case, tracking
-  −0.02em Latin only, leading 1.02–1.1. Headlines and big numbers only.
+  −0.01em Latin only, leading 1.08. Budgeted: H1, section H2, mood line,
+  big numbers ≥28px, primary button, wordmark — nothing else.
   Archivo covers Latin/Latin-Ext/Vietnamese; Greek/Cyrillic fall through
   to Inter 800 at the same size/weight spec.
 - **Body/UI: Inter 400/600/700** (Google Fonts, OFL). Tall x-height for
@@ -211,9 +284,9 @@ heavy display; neutral body/UI; numbers set like a receipt.
   Devanagari, Bengali, Tamil, Telugu, Thai, CJK; body leading 1.7 and
   display leading ≥1.25 for Arabic/Indic/Thai; display size steps down
   before it wraps ugly (long German/Russian headlines at 360px).
-- Scale (tokens in `index.css`): display 34/1.05, h1 28/1.12, h2 22/1.2,
-  h3 18/1.3, body 17/1.55, body-sm 15/1.5, meta 13/1.45, micro 12 floor
-  (uppercase eyebrows only, ink/70+). Nothing below 12px anywhere.
+- Scale (tokens in `index.css`): display 34/1.08, h1 28/1.12, h2 22/1.2,
+  h3 18/1.3, body 17/1.55, body-sm 15/1.5, meta 13/1.45, micro 12 floor. Nothing below 12px anywhere. Labels `.label-soft`
+  sentence case; uppercase only borough / flag-tile severity / Compare heads.
   Sentence-case bold buttons, never uppercase (second-language readers).
   All section headings are the h2 token; checker outcomes are h1.
 - One name per tool everywhere (tab, card, h1, atlas):
@@ -232,14 +305,10 @@ heavy display; neutral body/UI; numbers set like a receipt.
 Quiet majority, loud minority, flat always. No blur, no glass, no gradient
 washes, zero image weight for texture.
 
-- Canvas `#F2F4EE` everywhere; paper cards on it; **one ink band per page
-  maximum** (landing hero or footer), paper text, windowlight CTA.
-  Evidence/checker pages: no ink band above the answer.
-- Brand texture = **window grid** (`.window-grid`, footer/canvas only):
-  24px tile, 6px rounded squares, ink at 5% on canvas. The ink band is
-  plain calm ink since visual chunk 3 — the hero building scene carries
-  the windows; window dots behind hero text were noise. Never behind
-  evidence text or severity tints.
+- Canvas `#FAF6EC` everywhere; warm paper cards on it; **zero ink
+  bands** — landing hero is a canvas-deep warm field, ink as type,
+  windowlight CTA. No dot/window-grid texture anywhere; footer is mark
+  + name + one line + stoop-step bars at ink/8.
 - Killed: skyline silhouette, sun disc, clouds. A stoop-step band (two
   stacked bars, ink 6%) may close the footer — geometry from the logo,
   not scenery.
@@ -250,12 +319,11 @@ washes, zero image weight for texture.
   link blue only when the scene is about a route/official channel. No
   people, no faces, no blob characters, no gradients. Severity hues appear
   only as data encoding (stacks, data windows), never as decoration.
-  Icons: Lucide stroke 2.5 in ink on canvas tiles; no emoji in UI.
-- **Light surfaces reset text to ink.** The ink band sets paper text; any
-  paper/canvas card, menu, dropdown, input, or icon button inside it must
-  carry ink text/icons explicitly (`.surface-*` does this in CSS). Paper
-  text inherited onto a paper surface is a bug class, not a style choice
-  (invisible mic + white-on-white suggestions, Dec 29, 2026).
+  Icons: Lucide stroke 2 in ink on canvas-deep tiles (registry in
+  `toolIcons.js`); no emoji in UI.
+- **Light surfaces reset text to ink** (`.surface-*` does this in CSS).
+  Paper text inherited onto a paper surface is a bug class, not a style
+  choice (invisible mic + white-on-white suggestions, Dec 29, 2026).
 - **Vibe the mascot: kept, quarantined.** Ink/canvas redraw in logo
   geometry (ink facade body, one lit window, arch door, step base); mood
   by posture/tilt, never hue. Empty states and help moments only; fade
@@ -306,11 +374,12 @@ floors, mascot quarantine) is unchanged and binding.
 
 ### Tier A strict palette (binding until Rahul says otherwise)
 
-- Facades are **ink, canvas-deep, or paper-with-ink-border only**. The
+- Facades are **ink-soft, canvas-deep, or paper only, fill-only**
+  (no ink outline; cornice/stoop ink/25, dark windows ink/10). The
   facade tints proposed in the illustration spec (brownstone/brick/
   limestone/slate) are **not adopted** — no new facade tint, and no new
   illustration hue of any kind, without Rahul's explicit sign-off.
-- The whole visual system uses ink / canvas / canvas-deep / paper +
+- The whole visual system uses ink / ink-soft / canvas / canvas-deep / paper +
   windowlight + severity hues (severity only where it encodes severity
   data) + link blue only for route/official-channel scenes. No rainbow
   tool identity, ever. Every scene must pass in grayscale: shape, pattern,
@@ -336,8 +405,7 @@ floors, mascot quarantine) is unchanged and binding.
   id, deterministic — never `Math.random` in render, so language switches
   and print show the same building. A decorative scene never competes with
   the region's primary action: lit windows stay small against the 48px
-  yellow button, and atlas tiles carry no yellow at all (one lit window
-  per scene, never per tile).
+  yellow button; atlas tiles carry no building and no yellow at all.
 - **Data windows = count with the unit stated.** One severity hue per
   figure, lit bottom-up, capped at the usable grid, exact count as a big
   number beside it and a visible caption stating count + unit ("8 open
@@ -392,11 +460,11 @@ A chunk that breaks budget needs Rahul's sign-off, not enthusiasm:
   cluster); max 2 pills/badges per card; choices at a time ≤5 visible
   primary choices (atlas excepted: chunked by journey so the eye picks a
   neighbourhood first).
-- **Illustration budget:** landing = hero scene + atlas tiles (navigation,
-  not decoration); building page = one building figure in the hero + at
-  most one viz per opened row; checker = one scene on intro, one viz on
-  outcome, none mid-questions; crisis surfaces = no scene beyond the tile
-  tapped. Mascot stays quarantined.
+- **Illustration budget:** building art only on landing hero, results
+  hero, checker intro/outcome, empty/help — never atlas tiles or
+  accordion rows (icon tiles there). Building page = one building figure
+  in the hero + at most one viz per opened row; checker = one viz on
+  outcome, none mid-questions; crisis = no scene. Mascot quarantined.
 - **Text caps:** atlas body ≤8 words; row caveat ≤8 words (full caveat
   repeats inside the body); checker intro ≤14 words; outcome blurb ≤20
   words; stat label ≤6 words; official-route note ≤10 words. Privacy and
@@ -446,29 +514,29 @@ Plain money language + pattern language, never verdicts:
 
 ## Space, radius, surfaces
 
-4pt spacing scale only: 4/8/12/16/24/32/48. Page padding 16px on mobile;
-24 between groups, 12 within a group. Card padding 20 mobile / 24 sm.
+4pt spacing scale only: 4/8/12/16/24/32/48. Page padding 20px on mobile;
+32 between groups, 12 within a group. Card padding 20 sides / 24 block.
 
-Radius from one base (`--radius: 1rem`): badge 8, inner/button/input 16,
-card 20, hero 24, chip/pill full. Chunky and consistent — no one-offs.
+Radius: badge 10, button/input/icon-tile 18, card/group 20, hero 28,
+chip/pill full. Soft and consistent — no one-offs.
 
-Elevation is the stoop-step edge: a solid vertical bottom edge on
-pressables only, never diagonal, never blur. Vertical-only is RTL-neutral;
-press collapses the edge with `translateY` (no `translate-x` anywhere).
-Evidence surfaces are flat — loudness comes from size, tint, and position.
+Elevation: ledge (`0 3px 0 #D9A800`) under the primary yellow button
+only; cards get `--shadow-soft`; everything else flat. Press = 2px
+translateY (reduced-motion: bg only).
 
-- `.surface-hero` — radius 24, 2px `ink/12` border, flat. Landing hero,
-  results hero, checker outcome/intro only. Max one per screen.
-- `.surface-card` / `.surface-flat` / `.group-card` — radius 16, 1px
-  `ink/12` border, paper bg, flat. Grouped evidence rows are
+- `.surface-hero` — radius 28, 1px `ink/8`, paper, soft shadow.
+  `.hero-warm` — canvas-deep landing hero, radius 28, soft shadow.
+- `.surface-card` / `.surface-flat` / `.group-card` — radius 20, 1px
+  `ink/8`, paper; card/group soft shadow, flat none. Evidence rows
   hairline-divided inside one group card.
-- `.btn-primary` windowlight with `0 4px 0 #D9A800` edge; `.btn-secondary`
-  paper with `0 4px 0 ink/15`; radius 16, press = translateY(3px).
-- `.chip` full radius, 2px `ink/12` border, paper, `0 2px 0 ink/10` edge.
-  A current/selected chip is canvas + 2px ink border + check, never yellow.
-- `.segmented` capsule on `ink/5`; active segment windowlight with edge.
-- `.icon-tile` radius 16, 1px `ink/12` border, canvas fill, ink icon
-  (Lucide strokeWidth 2.5, sizes 18/20/22 by context).
+- `.btn-primary` windowlight, ledge, Archivo 800; `.btn-secondary`
+  paper 1px `ink/12`, Inter 700, flat; radius 18.
+- `.chip` full radius, 1px `ink/12`, paper, Inter 600, no shadow.
+  Selected chip = canvas-deep + 2px ink border + check, never yellow.
+- `.segmented` capsule on canvas-deep/70, radius 24, no border; active
+  segment windowlight pill, Inter 700, no shadow; icon 20 + label.
+- `.icon-tile` 48px, radius 18, canvas-deep, no border, 24px stroke-2
+  icon (crisis 52/26, rows 44/22, featured 56/28).
 
 ## Touch and motion
 
@@ -483,27 +551,25 @@ Motion budget: the motion table in the brand section.
 
 Answer first, evidence second, everything findable.
 
-**Tiers (Dec 29, 2026 final polish — everything-same-weight was the
-critique):** one dominant thing per section; neighbours demoted by size
-AND weight AND color, never size alone. Classes in `index.css`:
-`.tier-section` (Archivo 800 h1) > `.tier-group` (Archivo 800 h2) >
-`.tier-tile` (Archivo 800 body) > `.tier-secondary` (Inter 600 body-sm)
-> `.tier-tertiary` / `-sm` (Inter 400, ink/70) and `.tier-tertiary-band`
-(Inter 400, canvas/85 on ink). Spacing rhythm is the 4/8 scale only:
-4/8 tight, 12/16 inside a group, 24 between blocks, 32 between groups,
-48 between sections. Hero order is fixed: scene dominant (one building,
-neighbours quieter/smaller) → headline → search → trust/demo/language
-as tertiary quiet lines, **no chip rows in the hero**. Atlas: group
-header dominant with the count as a tertiary aside, one featured tile
-(the building record) larger, standard tiles scene+title dominant with
-tertiary body and the scene unboxed, crisis distinct by calm (canvas
-fill, start rule, bigger title, smaller scene) — never by alarm color.
+**Tiers (Casual Windowlight):** one dominant thing per section;
+neighbours demoted by size AND weight AND color, never size alone.
+Classes in `index.css`: `.tier-section` (Archivo 800 h1) > `.tier-group`
+(Inter 700 body) / `.tier-tile` (Inter 700 body) > `.tier-secondary`
+(Inter 600 body-sm) > `.tier-tertiary` / `-sm` (Inter 400, ink/70);
+`.label-soft` for labels. Spacing 4/8 scale: 12/16 inside a group, 24
+blocks, 32 groups, 48 sections. Hero: headline → search → trust/demo/
+language tertiary, building scene quiet beside it, **no chip rows**.
+Atlas: group header Inter 700 with count aside, one featured tile
+(building record, 56px icon tile) larger, standard tiles 48px icon
+tile + title + tertiary body, crisis distinct by calm (canvas fill,
+soft start rule, 52px tile) — never by alarm color.
 
-- **Landing:** calm ink-band hero — building street scene visible on
+- **Landing:** warm light hero (canvas-deep, zero ink bands) — building
+  street scene visible on
   phones (never a desktop-only logo), headline, search above the fold at
   360×640 as the one windowlight action, trust/demo/language as tertiary quiet
   one-liners (links, not chips) — then the capability atlas as
-  scene tiles (2-col at 360px, crisis 1-col calm rows, bodies ≤8 words,
+  icon tiles (2-col at 360px, crisis 1-col calm rows, bodies ≤8 words,
   no yellow in tiles) grouped by journey (Check a home / Money + papers /
   Living there / Crisis & help / Renewal and moving out), counts as three
   glanceable numbers with the honest caveat under. Roadmap rows are muted, separate,
@@ -511,16 +577,17 @@ fill, start rule, bigger title, smaller scene) — never by alarm color.
   honest ("building story in all languages; checkers in English first").
 - **Results:** hero answer sheet open on top (this building drawn from
   its PLUTO facts, mood said once, severity stack, top flag, disclaimer,
-  ≤2 fact stats, one primary action), failed-sources warning directly under
+  ≤2 fact stats, primary = Check a listing), failed-sources warning under
   it, five group chips, then grouped collapsed rows per the collapse
-  contract above. Sticky bar (phone budget): severity counts cluster
+  contract above. Sticky bar (phone budget): "Flags" counts cluster
   (tap = disclaimer) + Compare + Ask only; Groups/address return at sm+
   where they fit. The row wraps and labels wrap — never truncated, never
   `shrink-0` labelled buttons in a fixed bar (the ~490px row that pushed
   Ask off every phone, fixed Dec 29, 2026).
 - **Checkers:** one question at a time, progress shown, letters/scripts
   never collapsed by default, official routes as full-width 48px rows.
-  Intro is neutral paper/canvas; outcome carries the severity tint.
+  Intro is neutral paper with registry icon tile; outcome is paper with
+  tint only behind the level pill.
 
 ## Print
 

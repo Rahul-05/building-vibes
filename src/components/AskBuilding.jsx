@@ -88,8 +88,8 @@ export default function AskBuilding({ summary, mood }) {
 
   return (
     <section ref={root} id="ask" aria-labelledby="ask-heading" className="surface-flat p-4 sm:p-5">
-      <h2 id="ask-heading" className="flex items-center gap-2 text-h2 font-extrabold">
-        <MessageCircle aria-hidden strokeWidth={2.75} /> {t('ask.heading')}
+      <h2 id="ask-heading" className="flex items-center gap-2 text-h2 font-bold">
+        <MessageCircle aria-hidden strokeWidth={2} /> {t('ask.heading')}
       </h2>
 
       <div className="mt-3 flex items-end gap-3 sm:gap-4">
@@ -98,7 +98,7 @@ export default function AskBuilding({ summary, mood }) {
         </div>
         <div className="min-w-0 flex-1 space-y-3 pb-2" aria-live="polite">
           {exchange && (
-            <p dir="auto" className="asked-bubble ms-auto w-fit max-w-[90%] rounded-2xl rounded-ee-md border-2 border-ink/15 bg-canvas px-4 py-2 font-semibold wrap-anywhere">
+            <p dir="auto" className="asked-bubble ms-auto w-fit max-w-[90%] rounded-[20px] rounded-ee-md border border-ink/15 bg-canvas px-4 py-2 font-semibold wrap-anywhere">
               {exchange.q}
             </p>
           )}
@@ -108,7 +108,7 @@ export default function AskBuilding({ summary, mood }) {
             {asking && !answer ? (
               <span className="flex items-center gap-1.5 py-1" aria-label={t('ask.thinking')}>
                 {['bg-ink', 'bg-canvas-deep', 'bg-ink/40'].map((c) => (
-                  <span key={c} aria-hidden className={`typing-dot h-3 w-3 rounded-full border-2 border-ink ${c}`} />
+                  <span key={c} aria-hidden className={`typing-dot h-3 w-3 rounded-full ring-1 ring-ink/25 ${c}`} />
                 ))}
               </span>
             ) : (
@@ -162,7 +162,7 @@ export default function AskBuilding({ summary, mood }) {
       </div>
 
       <form
-        className="focus-shell mt-4 flex items-center gap-2 rounded-2xl"
+        className="focus-shell mt-4 flex items-center gap-2 rounded-[20px]"
         onSubmit={(e) => {
           e.preventDefault()
           ask(question)
@@ -179,7 +179,7 @@ export default function AskBuilding({ summary, mood }) {
           disabled={asking}
           placeholder={t('ask.placeholder')}
           autoComplete="off"
-          className="min-w-0 flex-1 rounded-2xl border-2 border-ink/15 bg-paper px-4 py-3 font-semibold text-ink placeholder:text-ink/70 focus:outline-none disabled:opacity-60"
+          className="min-w-0 flex-1 rounded-[18px] border border-ink/12 bg-paper px-4 py-3 font-semibold text-ink placeholder:text-ink/70 focus:outline-none disabled:opacity-60"
         />
         <MicButton
           disabled={asking}
@@ -188,9 +188,9 @@ export default function AskBuilding({ summary, mood }) {
         <button
           type="submit"
           disabled={asking || coolingDown || !question.trim()}
-          className="btn-secondary press shrink-0 disabled:opacity-50 disabled:active:translate-x-0 disabled:active:translate-y-0"
+          className="btn-primary press shrink-0 disabled:opacity-50"
         >
-          <Send aria-hidden size={18} strokeWidth={2.5} className="rtl:-scale-x-100" /> {t('ask.submit')}
+          <Send aria-hidden size={18} strokeWidth={2} className="rtl:-scale-x-100" /> {t('ask.submit')}
         </button>
       </form>
       <VoiceNote className="mt-2" />
@@ -201,13 +201,13 @@ export default function AskBuilding({ summary, mood }) {
       )}
 
       <div className="mt-3 flex flex-wrap gap-2">
-        {SUGGESTIONS.map((key) => (
+        {SUGGESTIONS.slice(0, 3).map((key) => (
           <button
             key={key}
             type="button"
             disabled={asking || coolingDown}
             onClick={() => ask(t(key))}
-            className="min-h-11 rounded-full border-2 border-ink bg-paper px-3 py-1 text-body-sm font-semibold hover:bg-canvas disabled:opacity-50 disabled:hover:bg-paper"
+            className="chip press disabled:opacity-50"
           >
             {t(key)}
           </button>

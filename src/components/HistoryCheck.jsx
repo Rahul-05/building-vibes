@@ -1,9 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import {
-  CalendarClock, ClipboardList, FileText, Footprints, History, Landmark,
-  Phone, Plus, Scale, ShieldCheck, Trash2,
-} from 'lucide-react'
+import { CalendarClock, ClipboardList, FileText, Footprints, History, Landmark, Phone, Plus, Scale, ShieldCheck, Trash2 } from 'lucide-react'
 import {
   CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, NextStep,
   OfficialRoutes, OutcomeHero, QuestionShell, ReceiptCard, StepNav,
@@ -181,7 +178,7 @@ function RowsEditor({ rows, onChange }) {
         </summary>
         <p className="mt-2 text-body-sm text-ink/80">{t('history.paste.help')}</p>
         <label className="mt-3 block">
-          <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('history.paste.label')}</span>
+          <span className="label-soft">{t('history.paste.label')}</span>
           <textarea
             value={paste}
             onChange={(e) => setPaste(e.target.value.slice(0, MAX_PASTE_CHARS))}
@@ -205,21 +202,21 @@ function RowsEditor({ rows, onChange }) {
         {rows.map((row, i) => (
           <li key={i} className="surface-flat bg-canvas p-4">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-display font-extrabold">{t('history.row.title', { n: t.num(i + 1) })}</h3>
+              <h3 className="font-bold">{t('history.row.title', { n: t.num(i + 1) })}</h3>
               {rows.length > 1 && (
                 <button
                   type="button"
                   onClick={() => onChange(rows.filter((_, j) => j !== i))}
                   aria-label={t('history.row.remove', { n: t.num(i + 1) })}
-                  className="flex min-h-11 items-center gap-1 px-2 text-body-sm font-bold underline decoration-2 underline-offset-4"
+                  className="flex min-h-11 items-center gap-1 px-2 text-body-sm font-bold underline decoration-1 underline-offset-4"
                 >
-                  <Trash2 aria-hidden size={16} strokeWidth={2.5} /> {t('history.row.removeShort')}
+                  <Trash2 aria-hidden size={18} strokeWidth={2} /> {t('history.row.removeShort')}
                 </button>
               )}
             </div>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               <label className="block">
-                <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('history.row.year')}</span>
+                <span className="label-soft">{t('history.row.year')}</span>
                 <input
                   inputMode="numeric"
                   value={row.year}
@@ -230,7 +227,7 @@ function RowsEditor({ rows, onChange }) {
                 />
               </label>
               <label className="block">
-                <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('history.row.legal')}</span>
+                <span className="label-soft">{t('history.row.legal')}</span>
                 <span className="surface-flat focus-shell mt-1 flex min-h-12 items-center bg-paper px-3" dir="ltr">
                   <span aria-hidden className="font-bold text-ink/70">$</span>
                   <input
@@ -244,7 +241,7 @@ function RowsEditor({ rows, onChange }) {
                 </span>
               </label>
               <label className="block">
-                <span className="text-meta font-bold uppercase tracking-widest text-ink/70">
+                <span className="label-soft">
                   {t('history.row.pref')} ({t('checker.fill.optional')})
                 </span>
                 <span className="surface-flat focus-shell mt-1 flex min-h-12 items-center bg-paper px-3" dir="ltr">
@@ -261,7 +258,7 @@ function RowsEditor({ rows, onChange }) {
               </label>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('history.row.term')}</span>
+              <span className="label-soft">{t('history.row.term')}</span>
               {[1, 2, null].map((term) => (
                 <button
                   key={String(term)}
@@ -296,7 +293,7 @@ function RowsEditor({ rows, onChange }) {
           }}
           className="btn-secondary press justify-self-start"
         >
-          <Plus aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {t('history.row.add')}
+          <Plus aria-hidden size={18} strokeWidth={2} className="shrink-0" /> {t('history.row.add')}
         </button>
       )}
       <p className="text-body-sm font-bold text-ink/80">{t('history.rows.note')}</p>
@@ -316,8 +313,8 @@ function TableCard({ result }) {
   const t = useT()
   return (
     <section aria-labelledby="history-table" className="surface-card bg-paper p-5 sm:p-6">
-      <h2 id="history-table" className="flex items-center gap-2 text-h2 font-extrabold">
-        <History aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('history.table.heading')}
+      <h2 id="history-table" className="flex items-center gap-2 text-h2 font-bold">
+        <History aria-hidden strokeWidth={2} className="shrink-0" /> {t('history.table.heading')}
       </h2>
       <p className="mt-2 text-ink/80">{t('history.table.intro')}</p>
       {/* Step chart first: your rent vs the guideline path (compounded
@@ -354,18 +351,18 @@ function TableCard({ result }) {
         {result.rows.map((row) => (
           <li key={row.year} className="surface-flat bg-canvas p-4">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="font-display text-h3 font-extrabold" dir="ltr">{row.year}</span>
+              <span className="text-h3 font-bold" dir="ltr">{row.year}</span>
               <span className="font-bold">
                 {t('history.table.legal', { amount: money(t, row.legal) })}
                 {row.pref != null && <> · {t('history.table.pref', { amount: money(t, row.pref) })}</>}
               </span>
               {row.vacancy && (
-                <span className="rounded-lg border-2 border-ink bg-paper px-2 py-0.5 text-meta font-bold">
+                <span className="rounded-[10px] bg-canvas-deep px-2 py-0.5 text-meta font-bold">
                   {t('history.row.vacancy')}
                 </span>
               )}
               {row.legalPct != null && (
-                <span className="ms-auto font-display font-extrabold" dir="ltr">{pctText(t, row.legalPct)}</span>
+                <span className="ms-auto font-bold" dir="ltr">{pctText(t, row.legalPct)}</span>
               )}
             </div>
             {row.legalPct != null && (
@@ -401,8 +398,8 @@ function GetHistoryCard() {
   const t = useT()
   return (
     <section aria-labelledby="history-get" className="surface-card bg-paper p-5 sm:p-6">
-      <h2 id="history-get" className="flex items-center gap-2 text-h2 font-extrabold">
-        <Landmark aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('protected.next.history')}
+      <h2 id="history-get" className="flex items-center gap-2 text-h2 font-bold">
+        <Landmark aria-hidden strokeWidth={2} className="shrink-0" /> {t('protected.next.history')}
       </h2>
       <p className="mt-2 text-ink/80">{t('history.get.intro')}</p>
       <div className="mt-4">
@@ -427,8 +424,8 @@ function PacketCard({ result }) {
   ].join('\n')
   return (
     <section aria-labelledby="history-packet" className="surface-card bg-paper p-5 sm:p-6">
-      <h2 id="history-packet" className="flex items-center gap-2 text-h2 font-extrabold">
-        <ClipboardList aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('history.packet.heading')}
+      <h2 id="history-packet" className="flex items-center gap-2 text-h2 font-bold">
+        <ClipboardList aria-hidden strokeWidth={2} className="shrink-0" /> {t('history.packet.heading')}
       </h2>
       <p className="mt-2 text-ink/80">{t('history.packet.intro')}</p>
       <p className="mt-2 font-semibold">{t('history.packet.lookback')}</p>
@@ -460,14 +457,14 @@ function CrossLinks({ onProtected, onRenewal }) {
     const Icon = icon
     const inner = (
       <>
-        <Icon aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />
+        <Icon aria-hidden size={20} strokeWidth={2} className="shrink-0" />
         <span className="min-w-0 flex-1">
-          <span className="block font-display font-extrabold">{t(titleKey)}</span>
+          <span className="block font-bold">{t(titleKey)}</span>
           <span className="mt-0.5 block text-body-sm font-semibold text-ink/80">{t(bodyKey)}</span>
         </span>
       </>
     )
-    const cls = 'surface-flat press flex min-h-12 w-full items-center gap-3 bg-paper px-4 py-3 text-start hover:border-ink/50'
+    const cls = 'surface-flat press flex min-h-12 w-full items-center gap-3 bg-paper px-4 py-3 text-start hover:border-ink/30'
     return onClick ? (
       <button type="button" onClick={onClick} className={cls}>{inner}</button>
     ) : (
@@ -476,7 +473,7 @@ function CrossLinks({ onProtected, onRenewal }) {
   }
   return (
     <section aria-labelledby="history-cross" className="surface-card bg-paper p-5 sm:p-6">
-      <h2 id="history-cross" className="text-h2 font-extrabold">{t('history.cross.heading')}</h2>
+      <h2 id="history-cross" className="text-h2 font-bold">{t('history.cross.heading')}</h2>
       <div className="mt-4 grid gap-3">
         {link(onProtected, '?tool=protected', ShieldCheck, 'protected.entry.title', 'protected.entry.body')}
         {link(onRenewal, '?tool=renewal', CalendarClock, 'renewal.entry.title', 'renewal.entry.body')}
@@ -559,12 +556,12 @@ function Outcome({ result, onRestart, onEdit, onProtected, onRenewal }) {
 
       {audit && (
         <section aria-labelledby="history-why" className="history-in surface-card bg-paper p-5 sm:p-6">
-          <h2 id="history-why" className="text-h2 font-extrabold">{t('history.why.heading')}</h2>
+          <h2 id="history-why" className="text-h2 font-bold">{t('history.why.heading')}</h2>
           <p className="mt-2 text-ink/80">{t('history.why.intro')}</p>
           <ul className="mt-4 grid gap-3">
             {['iai', 'mci', 'dates', 'preferential', 'correction'].map((id) => (
               <li key={id} className="surface-flat bg-canvas p-4">
-                <h3 className="font-display font-extrabold">{t(`history.why.${id}.title`)}</h3>
+                <h3 className="font-bold">{t(`history.why.${id}.title`)}</h3>
                 <p className="mt-1">{t(`history.why.${id}.body`)}</p>
               </li>
             ))}
@@ -591,7 +588,7 @@ function Outcome({ result, onRestart, onEdit, onProtected, onRenewal }) {
         <button
           type="button"
           onClick={onRestart}
-          className="flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4"
+          className="flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4"
         >
           {t('history.restart')}
         </button>

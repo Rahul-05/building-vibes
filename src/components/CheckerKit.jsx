@@ -1,21 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Copy,
-  Download,
-  ExternalLink,
-  ListChecks,
-  Lock,
-  Route,
-  Printer,
-  ReceiptText,
-  Scale,
-  Share2,
-  X,
-} from 'lucide-react'
+import { AlertCircle, ArrowLeft, ArrowRight, Check, Copy, Download, ExternalLink, ListChecks, Lock, Route, Printer, ReceiptText, Scale, Share2, X } from 'lucide-react'
 import { FlagDot } from './FlagSummary.jsx'
 import { APP_NAME } from '../lib/brand.js'
 import { useT } from '../i18n/index.jsx'
@@ -30,13 +14,13 @@ export function CheckerTopBar({ title, onClose }) {
   const t = useT()
   return (
     <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
-      <p className="text-meta font-bold uppercase tracking-widestst text-ink/70">{title}</p>
+      <p className="label-soft">{title}</p>
       <button
         type="button"
         onClick={onClose}
         className="btn-secondary press min-h-11 px-3 py-1.5 text-body-sm"
       >
-        <X aria-hidden size={18} strokeWidth={2.75} className="shrink-0" /> {t('checker.close')}
+        <X aria-hidden size={18} strokeWidth={2} className="shrink-0" /> {t('checker.close')}
       </button>
     </div>
   )
@@ -58,7 +42,7 @@ export function IntroHero({ icon: Icon, title, intro, privacy, visual, steps = t
       <div className="flex items-start gap-4">
         {Icon && (
           <span className="icon-tile h-12 w-12">
-            <Icon aria-hidden size={24} strokeWidth={2.5} />
+            <Icon aria-hidden size={24} strokeWidth={2} />
           </span>
         )}
         <div className="min-w-0">
@@ -71,9 +55,9 @@ export function IntroHero({ icon: Icon, title, intro, privacy, visual, steps = t
         <ol className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2" aria-label={t('checker.steps.label')}>
           {strip.map((s, i) => (
             <li key={s.label} className="flex items-center gap-2">
-              {i > 0 && <ArrowRight aria-hidden size={16} strokeWidth={2.5} className="shrink-0 text-ink/70 rtl:-scale-x-100" />}
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-canvas px-2.5 py-1 text-body-sm font-semibold text-ink/80">
-                <s.icon aria-hidden size={16} strokeWidth={2.5} className="shrink-0" />
+              {i > 0 && <ArrowRight aria-hidden size={16} strokeWidth={2} className="shrink-0 text-ink/70 rtl:-scale-x-100" />}
+              <span className="inline-flex items-center gap-1.5 text-body-sm font-semibold text-ink/80">
+                <s.icon aria-hidden size={18} strokeWidth={2} className="shrink-0 text-ink/60" />
                 {s.label}
               </span>
             </li>
@@ -81,8 +65,8 @@ export function IntroHero({ icon: Icon, title, intro, privacy, visual, steps = t
         </ol>
       )}
       {privacy && (
-        <p className="mt-4 inline-flex max-w-full items-center gap-2 rounded-full border-2 border-ink bg-canvas px-3 py-1.5 text-body-sm font-semibold text-ink/80">
-          <Lock aria-hidden size={16} strokeWidth={2.5} className="shrink-0" />
+        <p className="mt-4 inline-flex max-w-full items-center gap-2 rounded-full bg-canvas-deep px-3 py-1.5 text-body-sm font-semibold text-ink/80">
+          <Lock aria-hidden size={16} strokeWidth={2} className="shrink-0" />
           <span className="min-w-0">{privacy}</span>
         </p>
       )}
@@ -95,7 +79,7 @@ export function StepProgress({ step, total }) {
   const label = t('checker.step', { n: step + 1, total })
   return (
     <div>
-      <p className="text-meta font-bold uppercase tracking-widestst text-ink/70">{label}</p>
+      <p className="label-soft">{label}</p>
       <div
         role="progressbar"
         aria-label={label}
@@ -127,9 +111,9 @@ export function ValidationError({ id, error, nonce = 0 }) {
       id={id}
       tabIndex={-1}
       role="alert"
-      className="mt-4 flex items-start gap-2 rounded-2xl border-2 border-sev-red bg-sev-red-tint p-3 font-bold text-ink"
+      className="mt-4 flex items-start gap-2 rounded-[20px] bg-sev-red-tint p-3 font-bold text-ink"
     >
-      <AlertCircle aria-hidden size={20} strokeWidth={2.5} className="mt-0.5 shrink-0" />
+      <AlertCircle aria-hidden size={20} strokeWidth={2} className="mt-0.5 shrink-0" />
       <span className="min-w-0">{error}</span>
     </p>
   )
@@ -158,7 +142,7 @@ export function QuestionShell({ step, total, title, help, error, errorNonce, onS
       }}
     >
       <StepProgress step={step} total={total} />
-      <h2 ref={headingRef} tabIndex={-1} className="mt-4 text-h2 font-extrabold">
+      <h2 ref={headingRef} tabIndex={-1} className="mt-4 text-h2 font-bold">
         {title}
       </h2>
       {help && <p className="mt-2 text-ink/80">{help}</p>}
@@ -189,7 +173,7 @@ export function ChoiceList({ name, choices, value, onChange, labelFor, errorId, 
             className="h-5 w-5 shrink-0 accent-ink"
           />
           <span className="min-w-0 flex-1">{labelFor(c)}</span>
-          {value === c && <Check aria-hidden size={20} strokeWidth={3} className="shrink-0" />}
+          {value === c && <Check aria-hidden size={20} strokeWidth={2} className="shrink-0" />}
         </label>
       ))}
     </div>
@@ -199,7 +183,7 @@ export function ChoiceList({ name, choices, value, onChange, labelFor, errorId, 
 export function MoneyField({ label, value, onChange, errorId, error, placeholder = '0' }) {
   return (
     <label className="block">
-      <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{label}</span>
+      <span className="label-soft">{label}</span>
       <span
         className={`surface-flat focus-shell mt-1 flex min-h-12 items-center bg-canvas px-3 ${
           error ? 'border-sev-red' : ''
@@ -232,7 +216,7 @@ export function StepNav({ onBack, nextLabel, onSkip, skipLabel }) {
     <div className="mt-6 flex flex-wrap items-center gap-2">
       {onBack && (
         <button type="button" onClick={onBack} className="btn-secondary press">
-          <ArrowLeft aria-hidden size={18} strokeWidth={2.5} className="shrink-0 rtl:-scale-x-100" />
+          <ArrowLeft aria-hidden size={18} strokeWidth={2} className="shrink-0 rtl:-scale-x-100" />
           {t('checker.back')}
         </button>
       )}
@@ -240,14 +224,14 @@ export function StepNav({ onBack, nextLabel, onSkip, skipLabel }) {
         <button
           type="button"
           onClick={onSkip}
-          className="flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4"
+          className="flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4"
         >
           {skipLabel}
         </button>
       )}
       <button type="submit" className="btn-primary press ms-auto">
         {nextLabel || t('checker.next')}
-        <ArrowRight aria-hidden size={18} strokeWidth={2.5} className="shrink-0 rtl:-scale-x-100" />
+        <ArrowRight aria-hidden size={18} strokeWidth={2} className="shrink-0 rtl:-scale-x-100" />
       </button>
     </div>
   )
@@ -255,8 +239,8 @@ export function StepNav({ onBack, nextLabel, onSkip, skipLabel }) {
 
 export function DisclaimerChip({ text }) {
   return (
-    <p className="inline-flex max-w-full items-center gap-2 rounded-2xl border-2 border-ink bg-paper px-3 py-2 text-start text-body-sm font-bold text-ink">
-      <Scale aria-hidden size={16} strokeWidth={2.5} className="shrink-0" />
+    <p className="inline-flex max-w-full items-center gap-2 rounded-[20px] bg-canvas-deep px-3 py-2 text-start text-body-sm font-semibold text-ink/80">
+      <Scale aria-hidden size={16} strokeWidth={2} className="shrink-0" />
       <span className="min-w-0">{text}</span>
     </p>
   )
@@ -271,12 +255,12 @@ export function OutcomeHero({ bg, level, eyebrow, title, blurb, bigValue, bigLab
     headingRef.current?.focus()
   }, [])
   return (
-    <section className={`surface-hero relative p-5 sm:p-6 ${bg}`}>
+    <section className="surface-hero relative bg-paper p-6">
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-2 text-meta font-bold uppercase tracking-widestst text-ink/70">
+          <p className={`inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1 text-meta font-semibold text-ink/80 ${bg || 'bg-canvas-deep'}`}>
             {level && <FlagDot level={level} />}
-            {eyebrow}
+            <span className="min-w-0">{eyebrow}</span>
           </p>
           <h1 ref={headingRef} tabIndex={-1} className="mt-1 text-h1 font-extrabold" data-level={level}>
             {title}
@@ -289,7 +273,7 @@ export function OutcomeHero({ bg, level, eyebrow, title, blurb, bigValue, bigLab
               {bigLabel && <span className="mt-1 block text-body-sm font-bold text-ink/80">{bigLabel}</span>}
             </p>
           )}
-          {visual && <div className="mt-5 rounded-2xl bg-paper p-4 sm:p-5">{visual}</div>}
+          {visual && <div className="mt-5 rounded-[20px] bg-canvas p-4 sm:p-5">{visual}</div>}
           {blurb && <p className="mt-3 text-ink/80">{blurb}</p>}
           {disclaimer && (
             <div className="mt-4">
@@ -307,7 +291,7 @@ export function OutcomeHero({ bg, level, eyebrow, title, blurb, bigValue, bigLab
 export function OfficialRoutes({ heading, routes, primaryFirst = true }) {
   return (
     <section aria-label={heading} className="surface-card bg-paper p-5 sm:p-6">
-      <h2 className="text-h2 font-extrabold">{heading}</h2>
+      <h2 className="text-h2 font-bold">{heading}</h2>
       <ul className="mt-4 grid gap-3">
         {routes.map((r, i) => (
           <li key={r.id || r.href}>
@@ -315,16 +299,16 @@ export function OfficialRoutes({ heading, routes, primaryFirst = true }) {
               href={r.href}
               {...(r.external === false ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
               className={`press flex min-h-12 w-full items-center gap-3 px-4 py-3 text-start ${
-                primaryFirst && i === 0 ? 'btn-primary justify-start' : 'surface-flat bg-paper hover:border-ink/50'
+                primaryFirst && i === 0 ? 'btn-primary justify-start' : 'surface-flat bg-paper hover:border-ink/30'
               }`}
             >
-              {r.icon && <r.icon aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />}
+              {r.icon && <r.icon aria-hidden size={20} strokeWidth={2} className="shrink-0" />}
               <span className="min-w-0 flex-1">
-                <span className="block font-display font-extrabold">{r.label}</span>
+                <span className="block font-bold">{r.label}</span>
                 {r.note && <span className="mt-0.5 block text-body-sm font-semibold text-ink/80">{r.note}</span>}
               </span>
               {r.external !== false && (
-                <ExternalLink aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+                <ExternalLink aria-hidden size={18} strokeWidth={2} className="shrink-0" />
               )}
             </a>
           </li>
@@ -336,11 +320,11 @@ export function OfficialRoutes({ heading, routes, primaryFirst = true }) {
 
 export function StatTile({ value, label, wide = false }) {
   return (
-    <div className={`surface-flat bg-paper px-3 py-4 text-center ${wide ? 'col-span-2' : ''}`}>
+    <div className={`rounded-[20px] bg-canvas-deep/50 px-3 py-4 text-center ${wide ? 'col-span-2' : ''}`}>
       <span className="block font-display text-h1 font-extrabold" dir="auto">
         {value}
       </span>
-      <span className="mt-1 block text-meta font-bold leading-tight text-ink/70">{label}</span>
+      <span className="mt-1 block text-meta font-semibold leading-tight text-ink/70">{label}</span>
     </div>
   )
 }
@@ -349,11 +333,11 @@ export function NextStep({ n, icon: Icon, title, children }) {
   const t = useT()
   return (
     <li className="surface-flat bg-canvas p-4">
-      <h3 className="flex items-center gap-2 text-h3 font-extrabold">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-canvas font-display text-body-sm font-extrabold text-ink">
+      <h3 className="flex items-center gap-2 text-h3 font-bold">
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-canvas-deep text-body-sm font-bold text-ink">
           {t.num(n)}
         </span>
-        {Icon && <Icon aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />}
+        {Icon && <Icon aria-hidden size={20} strokeWidth={2} className="shrink-0" />}
         <span className="min-w-0">{title}</span>
       </h3>
       <div className="mt-3">{children}</div>
@@ -366,7 +350,7 @@ export function EvidenceList({ items }) {
     <ul className="grid gap-2">
       {items.map((item, i) => (
         <li key={i} className="flex items-start gap-2">
-          <span aria-hidden className="mt-1 h-4 w-4 shrink-0 rounded-md border-2 border-ink bg-paper" />
+          <Check aria-hidden size={16} strokeWidth={2} className="mt-1 shrink-0 text-ink/50" />
           <span className="min-w-0">{item}</span>
         </li>
       ))}
@@ -439,22 +423,22 @@ export function TextActions({ text, title, filename, copyLabel, printLabel, prin
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => copy()} className="btn-primary press">
           {feedback === t('checker.copied') ? (
-            <Check aria-hidden size={18} strokeWidth={3} className="shrink-0" />
+            <Check aria-hidden size={18} strokeWidth={2} className="shrink-0" />
           ) : (
-            <Copy aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+            <Copy aria-hidden size={18} strokeWidth={2} className="shrink-0" />
           )}
           {copyLabel || t('checker.copy')}
         </button>
         <button type="button" onClick={() => printTarget(printRef?.current)} className="btn-secondary press">
-          <Printer aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {printLabel || t('checker.print')}
+          <Printer aria-hidden size={18} strokeWidth={2} className="shrink-0" /> {printLabel || t('checker.print')}
         </button>
         {showDownload && (
           <button type="button" onClick={() => downloadText(filename || 'letter.txt', text)} className="btn-secondary press">
-            <Download aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {t('checker.download')}
+            <Download aria-hidden size={18} strokeWidth={2} className="shrink-0" /> {t('checker.download')}
           </button>
         )}
         <button type="button" onClick={share} className="btn-secondary press">
-          <Share2 aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {t('checker.share')}
+          <Share2 aria-hidden size={18} strokeWidth={2} className="shrink-0" /> {t('checker.share')}
         </button>
       </div>
       <p aria-live="polite" className="mt-2 text-body-sm font-bold text-ink/80 empty:hidden">
@@ -518,7 +502,7 @@ export function LetterCard({ title, note, text, filename, testId, fields = ['nam
       {note && <p className="text-body-sm font-bold text-ink/80">{note}</p>}
       {fields.length > 0 && (
         <fieldset className="no-print surface-flat mt-3 bg-paper p-3">
-          <legend className="px-1 text-meta font-bold uppercase tracking-widest text-ink/70">
+          <legend className="px-1 label-soft">
             {t('checker.fill.title')}
           </legend>
           <p className="text-body-sm text-ink/80">{t('checker.fill.intro')}</p>
@@ -527,7 +511,7 @@ export function LetterCard({ title, note, text, filename, testId, fields = ['nam
               const field = FILL_FIELDS[key]
               return (
                 <label key={key} className="block">
-                  <span className="text-meta font-bold uppercase tracking-widest text-ink/70">
+                  <span className="label-soft">
                     {t(field.labelKey)} <span className="font-semibold normal-case">({t('checker.fill.optional')})</span>
                   </span>
                   <input
@@ -547,7 +531,7 @@ export function LetterCard({ title, note, text, filename, testId, fields = ['nam
       )}
       <pre
         data-testid={testId}
-        className="mt-3 whitespace-pre-wrap rounded-2xl border-2 border-dashed border-ink/40 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere"
+        className="mt-3 whitespace-pre-wrap rounded-[20px] border border-dashed border-ink/25 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere"
       >
         {shown}
       </pre>
@@ -582,11 +566,11 @@ export function ReceiptCard({ tool, lines, filename = 'nyc-rent-hub-result.txt' 
       aria-label={t('checker.receipt.title')}
       className="print-target surface-flat bg-paper p-5 sm:p-6"
     >
-      <h2 className="flex items-center gap-2 text-h2 font-extrabold">
-        <ReceiptText aria-hidden size={22} strokeWidth={2.5} className="shrink-0" />
+      <h2 className="flex items-center gap-2 text-h2 font-bold">
+        <ReceiptText aria-hidden size={22} strokeWidth={2} className="shrink-0" />
         {t('checker.receipt.title')}
       </h2>
-      <p className="mt-1 text-meta font-bold uppercase tracking-widest text-ink/70">
+      <p className="mt-1 label-soft">
         {APP_NAME} · {tool} · {today}
       </p>
       <dl className="mt-3 divide-y divide-ink/10">
@@ -598,7 +582,7 @@ export function ReceiptCard({ tool, lines, filename = 'nyc-rent-hub-result.txt' 
           ) : (
             <div key={i} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2">
               <dt className="text-body-sm font-bold text-ink/70">{l.label}</dt>
-              <dd className="min-w-0 font-display font-extrabold wrap-anywhere">{l.value}</dd>
+              <dd className="min-w-0 font-bold wrap-anywhere">{l.value}</dd>
             </div>
           ),
         )}

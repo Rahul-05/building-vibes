@@ -47,11 +47,11 @@ export default function BuildingStory({ summary, fallback }) {
     <section ref={root} id="story" aria-labelledby="story-heading" aria-busy={story.status === 'loading'} className="surface-flat relative p-4 sm:p-5">
 
       <header className="relative flex items-start gap-3">
-        <span className="icon-tile h-10 w-10">
-          <BookOpen aria-hidden size={22} strokeWidth={2.5} />
+        <span className="icon-tile h-11 w-11 rounded-[20px]">
+          <BookOpen aria-hidden size={22} strokeWidth={2} />
         </span>
         <div className="min-w-0">
-          <h2 id="story-heading" className="text-h2 font-extrabold">{t('story.heading')}</h2>
+          <h2 id="story-heading" className="text-h2 font-bold">{t('story.heading')}</h2>
           <p className="text-meta text-ink/70">{story.status === 'fallback' ? t('story.subFallback') : t('story.subAi')}</p>
         </div>
       </header>
@@ -61,9 +61,9 @@ export default function BuildingStory({ summary, fallback }) {
           <div>
             <div className="flex items-center gap-2">
               {['bg-ink', 'bg-canvas-deep', 'bg-ink/40'].map((c) => (
-                <span key={c} aria-hidden className={`story-dot h-3.5 w-3.5 rounded-full border-2 border-ink ${c}`} />
+                <span key={c} aria-hidden className={`story-dot h-3.5 w-3.5 rounded-full ring-1 ring-ink/25 ${c}`} />
               ))}
-              <span className="ms-2 font-display font-extrabold">{t('story.loading')}</span>
+              <span className="ms-2 font-bold">{t('story.loading')}</span>
             </div>
             <div aria-hidden className="mt-4 space-y-2.5">
               {['w-full', 'w-11/12', 'w-3/4'].map((w) => (
@@ -121,7 +121,7 @@ export function StoryBody({ text }) {
             type="button"
             onClick={() => setExpanded((v) => !v)}
             aria-expanded={expanded}
-            className="no-print inline-flex min-h-11 items-center gap-1 text-body-sm font-bold underline decoration-2 underline-offset-4"
+            className="no-print inline-flex min-h-11 items-center gap-1 text-body-sm font-bold underline decoration-1 underline-offset-4"
           >
             {expanded ? t('story.readLess') : t('story.readMore')}
             <ChevronDown aria-hidden size={16} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />

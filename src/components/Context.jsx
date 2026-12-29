@@ -8,9 +8,9 @@ import { useT } from '../i18n/index.jsx'
 export function HowItCompares({ benchmark }) {
   const t = useT()
   return (
-    <div className="mt-4 rounded-2xl border border-dashed border-ink/25 bg-ink/5 p-4">
-      <h3 className="flex items-center gap-2 font-display text-h3 font-extrabold">
-        <BarChart3 aria-hidden size={18} strokeWidth={2.5} /> {t('bench.heading')}
+    <div className="mt-4 rounded-[20px] border border-dashed border-ink/25 bg-ink/5 p-4">
+      <h3 className="flex items-center gap-2 text-h3 font-bold">
+        <BarChart3 aria-hidden size={18} strokeWidth={2} /> {t('bench.heading')}
       </h3>
       {benchmark.unavailable ? (
         <p className="mt-1 text-body-sm text-ink/70">{benchmark.unavailable}</p>
@@ -92,10 +92,10 @@ export function TrendAndFixes({ trend, fixRate }) {
   if (trend.unavailable && fixRate.unavailable) {
     return (
       <section id="trend" className="surface-flat p-4 sm:p-5">
-        <h2 className="flex items-center gap-2 text-h2 font-extrabold">
-          <TrendingUp aria-hidden strokeWidth={2.75} /> {t('trend.heading')}
+        <h2 className="flex items-center gap-2 text-h2 font-bold">
+          <TrendingUp aria-hidden strokeWidth={2} /> {t('trend.heading')}
         </h2>
-        <p className="mt-3 rounded-2xl bg-ink/5 p-3 text-ink/80">{t('trend.unavailable')}</p>
+        <p className="mt-3 rounded-[20px] bg-ink/5 p-3 text-ink/80">{t('trend.unavailable')}</p>
       </section>
     )
   }
@@ -103,15 +103,15 @@ export function TrendAndFixes({ trend, fixRate }) {
 
   return (
     <section id="trend" aria-labelledby="trend-heading" className="surface-flat p-4 sm:p-5">
-      <h2 id="trend-heading" className="flex items-center gap-2 text-h2 font-extrabold">
-        <TrendingUp aria-hidden strokeWidth={2.75} /> {t('trend.heading')}
+      <h2 id="trend-heading" className="flex items-center gap-2 text-h2 font-bold">
+        <TrendingUp aria-hidden strokeWidth={2} /> {t('trend.heading')}
       </h2>
 
       {!trend.unavailable && (
         <div className="mt-4">
-          <p className="flex items-center gap-2 font-display text-h3 font-extrabold">
-            <span className="grid h-9 w-9 rounded-2xl border border-ink/12 shrink-0 place-items-center bg-paper">
-              <Icon aria-hidden size={20} strokeWidth={2.75} />
+          <p className="flex items-center gap-2 text-h3 font-bold">
+            <span className="grid h-9 w-9 rounded-[20px] border border-ink/12 shrink-0 place-items-center bg-paper">
+              <Icon aria-hidden size={20} strokeWidth={2} />
             </span>
             <span className="min-w-0">{trend.headline}</span>
           </p>
@@ -127,8 +127,8 @@ export function TrendAndFixes({ trend, fixRate }) {
       )}
 
       {!fixRate.unavailable && (
-        <div className="mt-6 border-t-2 border-dashed border-ink/15 pt-5">
-          <h3 className="font-display text-h3 font-extrabold">{t('fix.heading')}</h3>
+        <div className="mt-6 border-t border-dashed border-ink/15 pt-5">
+          <h3 className="text-h3 font-bold">{t('fix.heading')}</h3>
           {fixRate.issued > 0 ? (
             <>
               <div className="mt-3 flex flex-wrap items-start gap-x-8 gap-y-4">

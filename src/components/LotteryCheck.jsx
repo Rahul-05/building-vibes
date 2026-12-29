@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { ClipboardList, Footprints, Landmark, TicketCheck } from 'lucide-react'
+import { ClipboardList, Footprints, Landmark, Ticket, TicketCheck } from 'lucide-react'
 import {
   CheckerTopBar, ChoiceList, EvidenceList, IntroHero, MoneyField, NextStep,
   OfficialRoutes, OutcomeHero, QuestionShell, ReceiptCard, StepNav,
@@ -89,7 +89,7 @@ function Question({ step, answers, setAnswers, go }) {
       {step === 0 && (
         <div className="lottery-in">
           <IntroHero
-            icon={TicketCheck}
+            icon={Ticket}
             title={t('lottery.heading')}
             intro={t('lottery.intro', { year: String(AMI_YEAR) })}
             privacy={t('lottery.privacy')}
@@ -169,8 +169,8 @@ function Outcome({ result, onRestart, onEdit }) {
         />
       </div>
       <section aria-labelledby="lottery-ceilings" className="lottery-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="lottery-ceilings" className="flex items-center gap-2 text-h2 font-extrabold">
-          <TicketCheck aria-hidden strokeWidth={2.75} className="shrink-0" />
+        <h2 id="lottery-ceilings" className="flex items-center gap-2 text-h2 font-bold">
+          <TicketCheck aria-hidden strokeWidth={2} className="shrink-0" />
           {t('lottery.ceilings.heading', { n: result.household })}
         </h2>
         <p className="mt-2 font-bold">{t(`lottery.bandName.${result.bandName}`)}</p>
@@ -188,7 +188,7 @@ function Outcome({ result, onRestart, onEdit }) {
           ))}
         </ul>
         <p className="mt-3 text-body-sm text-ink/80">{t('lottery.ceilings.note', { year: String(AMI_YEAR) })}</p>
-        <h3 className="mt-5 font-display text-h3 font-extrabold">{t('lottery.units.heading', { n: result.household })}</h3>
+        <h3 className="mt-5 text-h3 font-bold">{t('lottery.units.heading', { n: result.household })}</h3>
         <div className="mt-2 flex flex-wrap gap-2">
           {result.unitSizes.map((u) => (
             <span key={u} className="chip bg-canvas">{t(`lottery.unit.${u}`)}</span>
@@ -197,8 +197,8 @@ function Outcome({ result, onRestart, onEdit }) {
         <p className="mt-2 text-body-sm text-ink/80">{t('lottery.units.note')}</p>
       </section>
       <section aria-labelledby="lottery-docs" className="lottery-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="lottery-docs" className="flex items-center gap-2 text-h2 font-extrabold">
-          <ClipboardList aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('lottery.docs.heading')}
+        <h2 id="lottery-docs" className="flex items-center gap-2 text-h2 font-bold">
+          <ClipboardList aria-hidden strokeWidth={2} className="shrink-0" /> {t('lottery.docs.heading')}
         </h2>
         <p className="mt-1 text-ink/80">{t('lottery.docs.intro')}</p>
         <div className="mt-4">
@@ -206,8 +206,8 @@ function Outcome({ result, onRestart, onEdit }) {
         </div>
       </section>
       <section aria-labelledby="lottery-next" className="lottery-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="lottery-next" className="flex items-center gap-2 text-h2 font-extrabold">
-          <Footprints aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('lottery.next.heading')}
+        <h2 id="lottery-next" className="flex items-center gap-2 text-h2 font-bold">
+          <Footprints aria-hidden strokeWidth={2} className="shrink-0" /> {t('lottery.next.heading')}
         </h2>
         <ol className="mt-5 grid gap-4">
           {[1, 2, 3].map((n) => (
@@ -234,7 +234,7 @@ function Outcome({ result, onRestart, onEdit }) {
         <button
           type="button"
           onClick={onRestart}
-          className="flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4"
+          className="flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4"
         >
           {t('lottery.restart')}
         </button>

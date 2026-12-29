@@ -21,15 +21,15 @@ export default function Questions({ questions, placeName }) {
       aria-labelledby="questions-heading"
       className="print-target surface-flat p-4 sm:p-5"
     >
-      <h2 id="questions-heading" className="flex items-center gap-2 text-h2 font-extrabold">
-        <MessageCircleQuestion aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('q.heading')}
+      <h2 id="questions-heading" className="flex items-center gap-2 text-h2 font-bold">
+        <MessageCircleQuestion aria-hidden strokeWidth={2} className="shrink-0" /> {t('q.heading')}
       </h2>
-      {placeName && <p className="mt-1 font-display font-extrabold wrap-anywhere">{placeName}</p>}
+      {placeName && <p className="mt-1 font-bold wrap-anywhere">{placeName}</p>}
       <p className="mt-1 text-body-sm text-ink/70">{t('q.intro')}</p>
       <ol className="mt-2 divide-y divide-ink/10">
         {questions.map((q, i) => (
           <li key={q.id} className="flex items-start gap-3 py-3">
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-ink bg-canvas font-display text-meta font-extrabold text-ink">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-canvas-deep text-meta font-bold text-ink">
               {t.num(i + 1)}
             </span>
             <p className="min-w-0 flex-1 font-semibold">{q.text}</p>

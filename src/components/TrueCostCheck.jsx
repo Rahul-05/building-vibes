@@ -32,7 +32,7 @@ export default function TrueCostCheck({ onClose, building, initial }) {
       />
 
       <section className="surface-card bg-paper p-5 sm:p-6" aria-label={t('cost.fields.heading')}>
-        <h2 className="text-h2 font-extrabold">{t('cost.fields.heading')}</h2>
+        <h2 className="text-h2 font-bold">{t('cost.fields.heading')}</h2>
         <p className="mt-1 text-body-sm text-ink/80">{t('cost.fields.help')}</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <MoneyField label={t('cost.field.rent')} value={values.rent} onChange={set('rent')} placeholder="3200" />
@@ -46,7 +46,7 @@ export default function TrueCostCheck({ onClose, building, initial }) {
           ))}
           <MoneyField label={t('cost.field.feesOnce')} value={values.feesOnce} onChange={set('feesOnce')} />
           <label className="block">
-            <span className="text-meta font-bold uppercase tracking-widest text-ink/70">
+            <span className="label-soft">
               {t('cost.field.leaseMonths')}
             </span>
             <input
@@ -65,7 +65,7 @@ export default function TrueCostCheck({ onClose, building, initial }) {
 
       {result ? (
         <section className="surface-card bg-canvas p-5 sm:p-6" aria-live="polite">
-          <p className="text-micro font-bold uppercase tracking-widestst text-ink/70">
+          <p className="label-soft">
             {t('cost.result.eyebrow')}
           </p>
           <h2 className="mt-1 font-display text-display font-extrabold leading-tight">
@@ -97,7 +97,7 @@ export default function TrueCostCheck({ onClose, building, initial }) {
             ]}
           />
           <p className="mt-1 text-meta font-bold text-ink/70">{t('cost.stackLabel')}</p>
-          <ul className="mt-4 divide-y-2 divide-dashed divide-ink/15">
+          <ul className="mt-4 divide-y divide-dashed divide-ink/15">
             <li className="flex items-baseline justify-between gap-3 py-2 font-bold">
               <span>{t('cost.field.rent')}</span>
               <span>{money(t, result.rent)}</span>
@@ -134,11 +134,11 @@ export default function TrueCostCheck({ onClose, building, initial }) {
           onClick={() => setShowAssumptions((s) => !s)}
           className="flex min-h-12 w-full items-center justify-between gap-3 text-start"
         >
-          <span className="font-display text-h2 font-extrabold">{t('cost.assumptions.heading')}</span>
+          <span className="text-h2 font-bold">{t('cost.assumptions.heading')}</span>
           <ChevronDown
             aria-hidden
             size={22}
-            strokeWidth={2.75}
+            strokeWidth={2}
             className={`shrink-0 transition-transform duration-200 ${showAssumptions ? 'rotate-180' : ''}`}
           />
         </button>
@@ -161,8 +161,8 @@ export default function TrueCostCheck({ onClose, building, initial }) {
 
       {building && (
         <section className="surface-card bg-paper p-5 sm:p-6" aria-label={t('cost.energy.heading')}>
-          <h2 className="flex items-center gap-2 text-h2 font-extrabold">
-            <Zap aria-hidden size={22} strokeWidth={2.5} className="shrink-0" />
+          <h2 className="flex items-center gap-2 text-h2 font-bold">
+            <Zap aria-hidden size={22} strokeWidth={2} className="shrink-0" />
             <span className="min-w-0">{t('cost.energy.heading')}</span>
           </h2>
           {energy && energy.eui != null ? (

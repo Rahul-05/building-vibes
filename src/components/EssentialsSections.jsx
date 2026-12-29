@@ -1,9 +1,7 @@
 import { useState } from 'react'
-import {
-  Baby, BookOpen, Carrot, Droplets, Footprints, Languages, Rat,
-  ShoppingBasket, Stethoscope, TreePine, Trees, UtensilsCrossed, WashingMachine,
-} from 'lucide-react'
+import { Baby, BookOpen, Carrot, Droplets, Footprints, Rat, ShoppingBasket, Stethoscope, TreePine, Trees, UtensilsCrossed, WashingMachine } from 'lucide-react'
 import Accordion from './Accordion.jsx'
+import { ROW_ICONS } from './toolIcons.js'
 import { BarCompare } from './VisualKit.jsx'
 import { useT } from '../i18n/index.jsx'
 
@@ -18,7 +16,7 @@ import { useT } from '../i18n/index.jsx'
 const Note = ({ children }) => <p className="text-meta text-ink/70">{children}</p>
 
 function Gap({ children }) {
-  return <p className="rounded-2xl bg-ink/5 p-3 text-body-sm font-semibold">{children}</p>
+  return <p className="rounded-[20px] bg-ink/5 p-3 text-body-sm font-semibold">{children}</p>
 }
 
 // Straight-line metres -> "320 m · about 4 min walk, straight line".
@@ -29,13 +27,13 @@ function Row({ icon: Icon, label, count, distM, children }) {
   const t = useT()
   return (
     <li className="flex items-start gap-3 py-3">
-      <span className="icon-tile h-10 w-10">
-        <Icon aria-hidden size={20} strokeWidth={2.5} />
+      <span className="icon-tile h-11 w-11 rounded-[20px]">
+        <Icon aria-hidden size={22} strokeWidth={2} />
       </span>
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="font-bold">{label}</span>
-          {count != null && <span className="font-display text-h3 font-extrabold">{t.num(count)}</span>}
+          {count != null && <span className="text-h3 font-bold">{t.num(count)}</span>}
         </p>
         {distM != null && (
           <div aria-hidden className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-canvas-deep" title={t('ess.walkBar')}>
@@ -107,7 +105,7 @@ export function EssentialsSection({ essentials }) {
   return (
     <Accordion
       id="essentials"
-      icon={Footprints}
+      icon={ROW_ICONS.essentials}
       title={t('ess.title')}
       caveat={t('ess.caveatShort')} fullCaveat={t('ess.caveat')}
       defaultOpen={false}
@@ -117,7 +115,7 @@ export function EssentialsSection({ essentials }) {
           <Gap>{t('ess.gap')}</Gap>
         ) : (
           <>
-            <ul className="divide-y-2 divide-dashed divide-ink/15">
+            <ul className="divide-y divide-dashed divide-ink/15">
               <PoiRow
                 icon={ShoppingBasket}
                 label={t('ess.grocery.label')}
@@ -302,7 +300,7 @@ export function LanguageSection({ essentials }) {
   return (
     <Accordion
       id="language"
-      icon={Languages}
+      icon={ROW_ICONS.language}
       title={t('lang.title')}
       caveat={t('lang.caveatShort')} fullCaveat={t('lang.caveat')}
       defaultOpen={false}
@@ -310,7 +308,7 @@ export function LanguageSection({ essentials }) {
       <div className="space-y-4">
         {lang ? (
           <div>
-            <p className="font-display text-h3 font-extrabold" lang="en">
+            <p className="text-h3 font-bold" lang="en">
               {t('lang.district', { district: lang.district || '', period: lang.period || '' })}
             </p>
             <BarCompare
@@ -332,7 +330,7 @@ export function LanguageSection({ essentials }) {
         )}
 
         <div>
-          <h3 className="font-display text-h3 font-extrabold">{t('lang.needs.heading')}</h3>
+          <h3 className="text-h3 font-bold">{t('lang.needs.heading')}</h3>
           <p className="mt-0.5 text-body-sm text-ink/80">{t('lang.needs.intro')}</p>
           <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t('lang.needs.heading')}>
             {NEEDS.map((id) => (

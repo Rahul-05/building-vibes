@@ -1,8 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import {
-  Bus, ClipboardList, Flame, HandHeart, HouseHeart, IdCard, KeyRound, Landmark, LifeBuoy, Phone, Snowflake,
-} from 'lucide-react'
+import { Bus, ClipboardList, Flame, HandHeart, HouseHeart, IdCard, KeyRound, Landmark, LifeBuoy, Phone, Snowflake } from 'lucide-react'
 import {
   CheckerTopBar,
   ChoiceList,
@@ -169,8 +167,8 @@ function Question({ step, answers, set, go }) {
 function PatternChip({ pattern }) {
   const t = useT()
   return (
-    <span className={`inline-flex items-center gap-2 rounded-full border-2 border-ink px-3 py-1 text-body-sm font-extrabold ${PATTERN_CHIP[pattern]}`}>
-      <span aria-hidden className={`h-3 w-3 shrink-0 rounded-full border-2 border-ink ${PATTERN_DOT[pattern]}`} />
+    <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-body-sm font-bold ${PATTERN_CHIP[pattern]}`}>
+      <span aria-hidden className={`h-3 w-3 shrink-0 rounded-full ring-1 ring-ink/25 ${PATTERN_DOT[pattern]}`} />
       {t(`benefits.pattern.${pattern}`)}
     </span>
   )
@@ -216,11 +214,11 @@ function Outcome({ result, onFreeze, onRestart, onEdit }) {
       </div>
 
       {/* Top program first, open, with the one yellow route. */}
-      <p className="benefits-in text-meta font-bold uppercase tracking-widest text-ink/70">{t('benefits.topFirst')}</p>
+      <p className="benefits-in label-soft">{t('benefits.topFirst')}</p>
       <ProgramCard result={top} vars={vars} onFreeze={onFreeze} primary />
 
       <section aria-labelledby="benefits-ranked" className="benefits-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="benefits-ranked" className="text-h2 font-extrabold">{t('benefits.ranked.heading')}</h2>
+        <h2 id="benefits-ranked" className="text-h2 font-bold">{t('benefits.ranked.heading')}</h2>
         <p className="mt-1 text-ink/80">{t('benefits.ranked.note')}</p>
         <ol className="mt-4 grid gap-2">
           {results.map((r, i) => (
@@ -237,10 +235,10 @@ function Outcome({ result, onFreeze, onRestart, onEdit }) {
                 }}
                 className="surface-flat press flex min-h-12 w-full items-center gap-3 bg-canvas px-3 py-2 text-start"
               >
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-canvas font-display text-body-sm font-extrabold">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-canvas-deep text-body-sm font-bold">
                   {t.num(i + 1)}
                 </span>
-                <span className="min-w-0 flex-1 font-display font-extrabold">{t(`benefits.prog.${r.id}.name`)}</span>
+                <span className="min-w-0 flex-1 font-bold">{t(`benefits.prog.${r.id}.name`)}</span>
                 <PatternChip pattern={r.pattern} />
               </button>
             </li>
@@ -306,7 +304,7 @@ function Outcome({ result, onFreeze, onRestart, onEdit }) {
         <button
           type="button"
           onClick={onRestart}
-          className="flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4"
+          className="flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4"
         >
           {t('benefits.restart')}
         </button>
@@ -332,10 +330,10 @@ function ProgramCard({ result, vars, onFreeze, primary = false, open = false, on
         ))}
       </ul>
 
-      <h3 className="mt-5 text-h3 font-extrabold">{t('benefits.pays.heading')}</h3>
+      <h3 className="mt-5 text-h3 font-bold">{t('benefits.pays.heading')}</h3>
       <p className="mt-1 text-ink/80">{t(`benefits.prog.${id}.pays`, vars)}</p>
 
-      <h3 className="mt-5 text-h3 font-extrabold">{t('benefits.docs.heading')}</h3>
+      <h3 className="mt-5 text-h3 font-bold">{t('benefits.docs.heading')}</h3>
       <div className="mt-2">
         <EvidenceList
           items={Array.from({ length: program.docs }, (_, i) => t(`benefits.prog.${id}.doc${i + 1}`, vars))}
@@ -350,12 +348,12 @@ function ProgramCard({ result, vars, onFreeze, primary = false, open = false, on
         {id === 'freeze' ? (
           onFreeze ? (
             <button type="button" onClick={onFreeze} className={`${primary ? 'btn-primary' : 'btn-secondary'} press`}>
-              <Snowflake aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+              <Snowflake aria-hidden size={18} strokeWidth={2} className="shrink-0" />
               {t('benefits.route.freeze')}
             </button>
           ) : (
             <a href="?tool=freeze" className={`${primary ? 'btn-primary' : 'btn-secondary'} press inline-flex`}>
-              <Snowflake aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+              <Snowflake aria-hidden size={18} strokeWidth={2} className="shrink-0" />
               {t('benefits.route.freeze')}
             </a>
           )
@@ -366,9 +364,9 @@ function ProgramCard({ result, vars, onFreeze, primary = false, open = false, on
             rel="noopener noreferrer"
             className={`${primary ? 'btn-primary' : 'btn-secondary'} press w-full justify-start`}
           >
-            <Landmark aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+            <Landmark aria-hidden size={18} strokeWidth={2} className="shrink-0" />
             <span className="min-w-0 text-start">
-              <span className="block font-display font-extrabold">{t(`benefits.route.${id}`)}</span>
+              <span className="block font-bold">{t(`benefits.route.${id}`)}</span>
               <span className="block text-body-sm font-semibold text-ink/80">{t(`benefits.route.${id}.note`)}</span>
             </span>
           </a>
@@ -383,10 +381,10 @@ function ProgramCard({ result, vars, onFreeze, primary = false, open = false, on
       className="benefits-in surface-card scroll-mt-4 bg-paper p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-canvas">
-          <Icon aria-hidden size={22} strokeWidth={2.5} />
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[20px] bg-canvas-deep">
+          <Icon aria-hidden size={22} strokeWidth={2} />
         </span>
-        <h2 id={`benefits-${id}-heading`} className="min-w-0 flex-1 text-h2 font-extrabold">
+        <h2 id={`benefits-${id}-heading`} className="min-w-0 flex-1 text-h2 font-bold">
           {t(`benefits.prog.${id}.name`)}
         </h2>
         <PatternChip pattern={pattern} />

@@ -1,8 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import {
-  ArrowRight, HandCoins, KeyRound, Landmark, Phone, Scale, ShieldAlert, Users,
-} from 'lucide-react'
+import { ArrowRight, HandCoins, KeyRound, Landmark, Phone, Scale, ShieldAlert, Users } from 'lucide-react'
 import {
   CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, MoneyField,
   OfficialRoutes, OutcomeHero, QuestionShell, ReceiptCard, StatTile, StepNav,
@@ -92,7 +90,7 @@ function ModePicker({ mode, onMode }) {
   const t = useT()
   return (
     <section aria-label={t('buyout.pickMode')} className="buyout-in surface-card bg-paper p-5 sm:p-6">
-      <h2 className="text-h2 font-extrabold">{t('buyout.pickMode')}</h2>
+      <h2 className="text-h2 font-bold">{t('buyout.pickMode')}</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label={t('buyout.pickMode')}>
         {MODES.map(({ id, icon: Icon }) => (
           <button
@@ -101,10 +99,10 @@ function ModePicker({ mode, onMode }) {
             role="radio"
             aria-checked={mode === id}
             onClick={() => onMode(id)}
-            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'selected-choice' : 'bg-canvas hover:border-ink/50'}`}
+            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'selected-choice' : 'bg-paper hover:border-ink/30'}`}
           >
-            <Icon aria-hidden size={24} strokeWidth={2.5} />
-            <span className="mt-2 block font-display text-h3 font-extrabold leading-tight">{t(`buyout.mode.${id}`)}</span>
+            <span className="icon-tile"><Icon aria-hidden size={24} strokeWidth={2} /></span>
+            <span className="mt-2 block text-h3 font-bold leading-tight">{t(`buyout.mode.${id}`)}</span>
             <span className="mt-1 block text-body-sm text-ink/80">{t(`buyout.mode.${id}.body`)}</span>
           </button>
         ))}
@@ -116,7 +114,7 @@ function ModePicker({ mode, onMode }) {
 function DateField({ label, value, onChange, errorId, error }) {
   return (
     <label className="block">
-      <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{label}</span>
+      <span className="label-soft">{label}</span>
       <input
         type="date"
         value={value}
@@ -133,7 +131,7 @@ function CountField({ label, value, onChange }) {
   const t = useT()
   return (
     <fieldset>
-      <legend className="text-meta font-bold uppercase tracking-widest text-ink/70">{label}</legend>
+      <legend className="label-soft">{label}</legend>
       <div className="mt-1 flex flex-wrap gap-2">
         {['1', '2', '3', '4'].map((n) => (
           <button
@@ -222,7 +220,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
               {id === 'stay' && (
                 <>
                   <label className="block">
-                    <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('buyout.field.years')}</span>
+                    <span className="label-soft">{t('buyout.field.years')}</span>
                     <input
                       inputMode="decimal"
                       value={answers.years}
@@ -234,7 +232,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                       className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-canvas px-3 text-body font-semibold placeholder:text-ink/70"
                     />
                   </label>
-                  <p className="font-display font-extrabold">{t('buyout.q.regulated')}</p>
+                  <p className="font-bold">{t('buyout.q.regulated')}</p>
                   <p className="-mt-2 text-body-sm text-ink/80">{t('buyout.q.regulated.help')}</p>
                   <ChoiceList name="regulated" choices={REGULATED} value={answers.regulated} onChange={(c) => { setError(null); set('regulated', c) }} labelFor={(c) => t(`buyout.a.regulated.${c}`)} errorId={errorId} error={error} />
                 </>
@@ -267,7 +265,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                     <MoneyField label={t('buyout.field.rent')} value={answers.rent} onChange={(v) => set('rent', v)} errorId={errorId} error={error} />
                     <MoneyField label={t('buyout.field.charged')} value={answers.charged} onChange={(v) => set('charged', v)} />
                   </div>
-                  <p className="font-display font-extrabold">{t('buyout.q.regulated')}</p>
+                  <p className="font-bold">{t('buyout.q.regulated')}</p>
                   <ChoiceList name="regulated" choices={REGULATED} value={answers.regulated} onChange={(c) => { setError(null); set('regulated', c) }} labelFor={(c) => t(`buyout.a.regulated.${c}`)} errorId={errorId} error={error} />
                 </>
               )}
@@ -279,7 +277,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                   </div>
                   <DateField label={t('buyout.field.extraDate')} value={answers.extraDate} onChange={(v) => set('extraDate', v)} />
                   <label className="block">
-                    <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('buyout.field.months')}</span>
+                    <span className="label-soft">{t('buyout.field.months')}</span>
                     <input
                       inputMode="numeric"
                       value={answers.months}
@@ -300,7 +298,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                     <MoneyField label={t('buyout.field.subCharged')} value={answers.subCharged} onChange={(v) => set('subCharged', v)} />
                   </div>
                   <label className="block">
-                    <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('buyout.field.priorMonths')}</span>
+                    <span className="label-soft">{t('buyout.field.priorMonths')}</span>
                     <input
                       inputMode="numeric"
                       value={answers.priorMonths}
@@ -310,9 +308,9 @@ function Question({ mode, step, answers, set, go, onMode }) {
                       className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-canvas px-3 text-body font-semibold placeholder:text-ink/70"
                     />
                   </label>
-                  <p className="font-display font-extrabold">{t('buyout.q.furnished')}</p>
+                  <p className="font-bold">{t('buyout.q.furnished')}</p>
                   <ChoiceList name="furnished" choices={['yes', 'no']} value={answers.furnished} onChange={(c) => set('furnished', c)} labelFor={(c) => t(`buyout.a.furnished.${c}`)} />
-                  <p className="font-display font-extrabold">{t('buyout.q.regulated')}</p>
+                  <p className="font-bold">{t('buyout.q.regulated')}</p>
                   <ChoiceList name="regulated" choices={REGULATED} value={answers.regulated} onChange={(c) => { setError(null); set('regulated', c) }} labelFor={(c) => t(`buyout.a.regulated.${c}`)} errorId={errorId} error={error} />
                 </>
               )}
@@ -357,8 +355,8 @@ function Routes({ mode }) {
 function Card({ heading, children, icon: Icon }) {
   return (
     <section className="buyout-in surface-card bg-paper p-5 sm:p-6" aria-label={heading}>
-      <h2 className="flex items-center gap-2 text-h2 font-extrabold">
-        {Icon && <Icon aria-hidden size={22} strokeWidth={2.5} className="shrink-0" />}
+      <h2 className="flex items-center gap-2 text-h2 font-bold">
+        {Icon && <Icon aria-hidden size={22} strokeWidth={2} className="shrink-0" />}
         <span className="min-w-0">{heading}</span>
       </h2>
       <div className="mt-3">{children}</div>
@@ -565,7 +563,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
         <button type="button" onClick={onEdit} className="btn-secondary press">
           {t('buyout.edit')}
         </button>
-        <button type="button" onClick={onRestart} className="flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4">
+        <button type="button" onClick={onRestart} className="flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4">
           {t('buyout.restart')}
         </button>
         <span className="ms-auto hidden items-center gap-1 text-body-sm font-bold text-ink/70 sm:flex">

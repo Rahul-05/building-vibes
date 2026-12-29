@@ -121,6 +121,7 @@ function Question({ step, steps, answers, set, go }) {
       {step === 0 && (
         <div className="renewal-in">
           <IntroHero
+            icon={CalendarClock}
             title={t('renewal.heading')}
             intro={t('renewal.intro')}
             privacy={t('renewal.privacy')}
@@ -183,7 +184,7 @@ function Question({ step, steps, answers, set, go }) {
                     ))}
                   </div>
                   <fieldset>
-                    <legend className="text-meta font-bold uppercase tracking-widest text-ink/70">
+                    <legend className="label-soft">
                       {t('renewal.amounts.bedrooms')}
                     </legend>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -249,7 +250,7 @@ function Outcome({ result, answers, onRestart, onEdit, onHistory }) {
           visual={
             pct != null ? (
               <>
-                <p className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('renewal.gauge.yours')}</p>
+                <p className="label-soft">{t('renewal.gauge.yours')}</p>
                 <ScaleMarker
                   value={pct}
                   min={0}
@@ -298,8 +299,8 @@ function Outcome({ result, answers, onRestart, onEdit, onHistory }) {
       </div>
 
       <section aria-labelledby="renewal-numbers" className="renewal-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="renewal-numbers" className="flex items-center gap-2 text-h2 font-extrabold">
-          <CalendarClock aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('renewal.numbers.heading')}
+        <h2 id="renewal-numbers" className="flex items-center gap-2 text-h2 font-bold">
+          <CalendarClock aria-hidden strokeWidth={2} className="shrink-0" /> {t('renewal.numbers.heading')}
         </h2>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <StatTile
@@ -323,8 +324,8 @@ function Outcome({ result, answers, onRestart, onEdit, onHistory }) {
       </section>
 
       <section aria-labelledby="renewal-rule" className="renewal-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="renewal-rule" className="flex items-center gap-2 text-h2 font-extrabold">
-          <Scale aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('renewal.rule.heading')}
+        <h2 id="renewal-rule" className="flex items-center gap-2 text-h2 font-bold">
+          <Scale aria-hidden strokeWidth={2} className="shrink-0" /> {t('renewal.rule.heading')}
         </h2>
         <p className="mt-3 font-semibold">{t('renewal.rule.stabilized')}</p>
         <p className="mt-2 text-ink/80">{t('renewal.rule.market')}</p>
@@ -346,12 +347,12 @@ function Outcome({ result, answers, onRestart, onEdit, onHistory }) {
       <div className="renewal-in flex flex-wrap items-center gap-2">
         {onHistory ? (
           <button type="button" onClick={onHistory} className="btn-primary press">
-            <History aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+            <History aria-hidden size={18} strokeWidth={2} className="shrink-0" />
             {t('history.entry.title')}
           </button>
         ) : (
           <a href="?tool=history" className="btn-primary press inline-flex">
-            <History aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+            <History aria-hidden size={18} strokeWidth={2} className="shrink-0" />
             {t('history.entry.title')}
           </a>
         )}
@@ -361,7 +362,7 @@ function Outcome({ result, answers, onRestart, onEdit, onHistory }) {
         <button
           type="button"
           onClick={onRestart}
-          className="flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4"
+          className="flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4"
         >
           {t('renewal.restart')}
         </button>
@@ -403,8 +404,8 @@ function NextSteps({ result, answers }) {
 
   return (
     <section aria-labelledby="renewal-next" className="renewal-in surface-card bg-paper p-5 sm:p-6">
-      <h2 id="renewal-next" className="flex items-center gap-2 text-h2 font-extrabold">
-        <Footprints aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('renewal.next.heading')}
+      <h2 id="renewal-next" className="flex items-center gap-2 text-h2 font-bold">
+        <Footprints aria-hidden strokeWidth={2} className="shrink-0" /> {t('renewal.next.heading')}
       </h2>
       <p className="mt-1 text-ink/80">{t('renewal.next.intro')}</p>
 

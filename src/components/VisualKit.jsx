@@ -94,12 +94,12 @@ export function Pictogram({ filled, total = 10, tone = 'ink', highlightIndex }) 
       {cells.map((i) => (
         <span
           key={i}
-          className={`h-5 w-5 rounded-md border-2 ${
+          className={`h-5 w-5 rounded-md ${
             i === highlightIndex
-              ? 'border-ink bg-windowlight'
+              ? 'bg-windowlight ring-1 ring-ink/25'
               : i < filled
-                ? `border-ink ${TONES[tone] || TONES.ink}`
-                : 'border-ink/25 bg-canvas-deep'
+                ? TONES[tone] || TONES.ink
+                : 'bg-canvas-deep ring-1 ring-ink/15'
           }`}
         />
       ))}
@@ -151,11 +151,11 @@ export function StackBar({ segments, legend = true, ariaLabel, className = '' })
             <li key={s.label} className="flex min-w-0 items-center gap-1.5 text-body-sm font-semibold text-ink/80">
               <span
                 aria-hidden
-                className={`h-3.5 w-3.5 shrink-0 rounded-full border-2 border-ink/70 ${TONES[s.tone] || TONES.ink}`}
+                className={`h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-ink/25 ${TONES[s.tone] || TONES.ink}`}
                 style={patternStyle(s.pattern)}
               />
               <span className="min-w-0 leading-tight wrap-anywhere">
-                {s.label} · <span className="num font-display font-extrabold text-ink">{s.display ?? s.value}</span>
+                {s.label} · <span className="num font-bold text-ink">{s.display ?? s.value}</span>
               </span>
             </li>
           ))}
@@ -210,11 +210,11 @@ export function Timeline({ events, className = '' }) {
           )}
           <span
             aria-hidden
-            className={`absolute start-0 top-1.5 h-3 w-3 rounded-full border-2 border-ink ${
-              e.today ? 'bg-windowlight' : TONES[e.tone] || 'bg-ink'
+            className={`absolute start-[1px] top-2 h-2.5 w-2.5 rounded-full ${
+              e.today ? 'bg-windowlight ring-1 ring-ink/25' : TONES[e.tone] || 'bg-ink'
             }`}
           />
-          <p className="font-display text-h3 font-extrabold leading-tight" dir="auto">{e.date}</p>
+          <p className="text-h3 font-bold leading-tight" dir="auto">{e.date}</p>
           <p className="mt-0.5 min-w-0 font-semibold leading-snug text-ink/80 wrap-anywhere">{e.label}</p>
           {e.detail && <p className="mt-0.5 min-w-0 text-meta leading-snug text-ink/70 wrap-anywhere">{e.detail}</p>}
         </li>
@@ -236,10 +236,10 @@ export function MoreDetail({ showLabel, hideLabel, children, defaultOpen = false
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex min-h-11 items-center gap-1 text-body-sm font-bold text-ink/80 underline decoration-2 underline-offset-4"
+        className="inline-flex min-h-11 items-center gap-1 text-body-sm font-bold text-ink/80 underline decoration-1 underline-offset-4"
       >
         {open ? hideLabel : showLabel}
-        <ChevronDown aria-hidden size={16} strokeWidth={2.75} className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown aria-hidden size={16} strokeWidth={2} className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       <div hidden={!open} className="accordion-body mt-3 text-body-sm text-ink/80">{children}</div>
     </div>
@@ -266,7 +266,7 @@ export function ScaleMarker({ value, min = 0, max, ticks = [], valueLabel, tone 
         ))}
         <span
           aria-hidden
-          className={`absolute top-6 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[4px] border-2 border-ink ${TONES[tone] || TONES.ink}`}
+          className={`absolute top-6 h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-paper ${TONES[tone] || TONES.ink}`}
           style={{ left: pos(value) }}
         />
         {valueLabel && (
@@ -350,21 +350,21 @@ export function FlowDiagram({ nodes, className = '' }) {
         <li key={n.label} className="flex min-w-0 items-center gap-2">
           {i > 0 && (
             <span className="flex shrink-0 flex-col items-center text-ink/70">
-              <ArrowRight aria-hidden size={20} strokeWidth={2.5} className="rtl:-scale-x-100" />
+              <ArrowRight aria-hidden size={20} strokeWidth={2} className="rtl:-scale-x-100" />
               {n.arrowLabel && <span className="max-w-20 text-center text-meta font-bold leading-tight">{n.arrowLabel}</span>}
             </span>
           )}
           <span
-            className={`flex min-w-0 flex-col items-center gap-1 rounded-2xl px-3 py-2.5 text-center ${
-              n.active ? 'border-2 border-ink bg-canvas' : 'border border-ink/15 bg-paper'
+            className={`flex min-w-0 flex-col items-center gap-1 rounded-[20px] px-3 py-2.5 text-center ${
+              n.active ? 'border-2 border-ink bg-canvas' : 'bg-canvas-deep/50'
             }`}
           >
-            {n.icon && <n.icon aria-hidden size={22} strokeWidth={2.5} className="shrink-0" />}
-            <span className="font-display font-extrabold leading-tight wrap-anywhere">{n.label}</span>
+            {n.icon && <n.icon aria-hidden size={22} strokeWidth={2} className="shrink-0" />}
+            <span className="font-bold leading-tight wrap-anywhere">{n.label}</span>
             {n.detail && <span className="text-body-sm font-semibold leading-tight text-ink/80 wrap-anywhere">{n.detail}</span>}
             {n.active && n.activeLabel && (
-              <span className="inline-flex items-center gap-1 text-body-sm font-extrabold">
-                <Check aria-hidden size={16} strokeWidth={3} /> {n.activeLabel}
+              <span className="inline-flex items-center gap-1 text-body-sm font-bold">
+                <Check aria-hidden size={16} strokeWidth={2} /> {n.activeLabel}
               </span>
             )}
           </span>
@@ -383,16 +383,16 @@ export function TwoPath({ paths, className = '' }) {
       {paths.map((p) => (
         <li
           key={p.title}
-          className={`rounded-2xl p-4 ${p.active ? 'border-2 border-ink bg-canvas' : 'border border-dashed border-ink/30 bg-paper'}`}
+          className={`rounded-[20px] p-4 ${p.active ? 'border-2 border-ink bg-canvas' : 'border border-ink/10 bg-paper'}`}
         >
-          <p className="flex items-center gap-2 font-display text-h3 font-extrabold leading-tight">
-            {p.icon && <p.icon aria-hidden size={22} strokeWidth={2.5} className="shrink-0" />}
+          <p className="flex items-center gap-2 text-h3 font-bold leading-tight">
+            {p.icon && <p.icon aria-hidden size={22} strokeWidth={2} className="shrink-0" />}
             <span className="min-w-0 wrap-anywhere">{p.title}</span>
           </p>
           <p className="mt-1.5 font-semibold leading-snug wrap-anywhere">{p.pattern}</p>
           {p.statusLabel && (
-            <p className="mt-2 inline-flex items-center gap-1 text-body-sm font-extrabold">
-              {p.active && <Check aria-hidden size={16} strokeWidth={3} className="shrink-0" />}
+            <p className="mt-2 inline-flex items-center gap-1 text-body-sm font-bold">
+              {p.active && <Check aria-hidden size={16} strokeWidth={2} className="shrink-0" />}
               {p.statusLabel}
             </p>
           )}
@@ -414,7 +414,7 @@ export function RentLines({ flatLabel, risingLabel, gapLabel, className = '' }) 
         <polyline points="8,84 110,70 210,48 312,22" fill="none" stroke="#17263f" strokeOpacity="0.45" strokeWidth="4" strokeDasharray="2 7" strokeLinecap="round" />
         <line x1="296" x2="296" y1="28" y2="78" stroke="#17263f" strokeWidth="2" />
         <circle cx="312" cy="84" r="6" fill="#ffce1f" stroke="#17263f" strokeWidth="2.5" />
-        <circle cx="312" cy="22" r="5" fill="#ffffff" stroke="#17263f" strokeWidth="2.5" />
+        <circle cx="312" cy="22" r="5" fill="#fffdf7" stroke="#17263f" strokeWidth="2.5" />
       </svg>
       <figcaption className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-body-sm font-semibold">
         <span className="inline-flex items-center gap-1.5">

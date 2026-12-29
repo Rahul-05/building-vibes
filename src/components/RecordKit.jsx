@@ -9,7 +9,7 @@ import { TextActions } from './CheckerKit.jsx'
 export function TextField({ label, value, onChange, type = 'text', placeholder, inputMode, maxLength = 140 }) {
   return (
     <label className="block">
-      <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{label}</span>
+      <span className="label-soft">{label}</span>
       <input
         type={type}
         dir="auto"
@@ -27,7 +27,7 @@ export function TextField({ label, value, onChange, type = 'text', placeholder, 
 export function TextArea({ label, value, onChange, placeholder, rows = 3 }) {
   return (
     <label className="block">
-      <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{label}</span>
+      <span className="label-soft">{label}</span>
       <textarea
         dir="auto"
         value={value}
@@ -51,7 +51,7 @@ export function ChipGroup({ label, options, value, onChange, labelFor, multi = f
   return (
     <div>
       {label && (
-        <p className="text-meta font-bold uppercase tracking-widest text-ink/70">{label}</p>
+        <p className="label-soft">{label}</p>
       )}
       <div className="mt-1 flex flex-wrap gap-2" role="group" aria-label={label}>
         {options.map((id) => (
@@ -73,7 +73,7 @@ export function ChipGroup({ label, options, value, onChange, labelFor, multi = f
 export function ModePicker({ label, modes, mode, onMode, labelFor, bodyFor, className = '' }) {
   return (
     <section aria-label={label} className={`surface-card bg-paper p-5 sm:p-6 ${className}`}>
-      <h2 className="text-h2 font-extrabold">{label}</h2>
+      <h2 className="text-h2 font-bold">{label}</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={label}>
         {modes.map(({ id, icon: Icon }) => (
           <button
@@ -82,10 +82,10 @@ export function ModePicker({ label, modes, mode, onMode, labelFor, bodyFor, clas
             role="radio"
             aria-checked={mode === id}
             onClick={() => onMode(id)}
-            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'selected-choice' : 'bg-canvas hover:border-ink/50'}`}
+            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'selected-choice' : 'bg-paper hover:border-ink/30'}`}
           >
-            <Icon aria-hidden size={24} strokeWidth={2.5} />
-            <span className="mt-2 block font-display text-h3 font-extrabold leading-tight">{labelFor(id)}</span>
+            <span className="icon-tile"><Icon aria-hidden size={24} strokeWidth={2} /></span>
+            <span className="mt-2 block text-h3 font-bold leading-tight">{labelFor(id)}</span>
             <span className="mt-1 block text-body-sm text-ink/80">{bodyFor(id)}</span>
           </button>
         ))}
@@ -97,8 +97,8 @@ export function ModePicker({ label, modes, mode, onMode, labelFor, bodyFor, clas
 export function Card({ heading, children, icon: Icon, className = '' }) {
   return (
     <section className={`surface-card bg-paper p-5 sm:p-6 ${className}`} aria-label={heading}>
-      <h2 className="flex items-center gap-2 text-h2 font-extrabold">
-        {Icon && <Icon aria-hidden size={22} strokeWidth={2.5} className="shrink-0" />}
+      <h2 className="flex items-center gap-2 text-h2 font-bold">
+        {Icon && <Icon aria-hidden size={22} strokeWidth={2} className="shrink-0" />}
         <span className="min-w-0">{heading}</span>
       </h2>
       <div className="mt-3">{children}</div>
@@ -116,7 +116,7 @@ export function SheetCard({ heading, note, text, title, filename, testId, classN
         {note && <p className="text-body-sm font-bold text-ink/80">{note}</p>}
         <pre
           data-testid={testId}
-          className="mt-3 whitespace-pre-wrap rounded-2xl border-2 border-dashed border-ink/40 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere"
+          className="mt-3 whitespace-pre-wrap rounded-[20px] border border-dashed border-ink/25 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere"
         >
           {text}
         </pre>

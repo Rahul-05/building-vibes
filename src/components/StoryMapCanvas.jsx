@@ -25,10 +25,7 @@ import {
 } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import {
-  ArrowRight, Calendar, ChevronDown, ChevronUp, Layers, List, LocateFixed,
-  Map as MapIcon, Maximize, Minimize, Navigation, Ruler, X,
-} from 'lucide-react'
+import { ArrowRight, Calendar, ChevronDown, ChevronUp, Layers, List, LocateFixed, Map as MapIcon, Maximize, Minimize, Navigation, Ruler, X } from 'lucide-react'
 import { buildingsToGeoJson, distanceM, fetchFootprints, floorBand } from '../data/footprints.js'
 import { fetchPlaceByBbl } from '../data/pluto.js'
 import { prefersReducedMotion } from '../lib/motion.js'
@@ -53,8 +50,8 @@ const PITCH_3D = 45 // more roofs + streets + labels, fewer shaded walls
 // region is the Full screen pill (the one clear next tap). Park/water
 // tints are muted cartography in the canvas family, not severity hues.
 const CLAY = {
-  ground: '#f2f4ee', // canvas token
-  groundDeep: '#e9ede2',
+  ground: '#faf6ec', // canvas token (warm paper)
+  groundDeep: '#efe7d3',
   park: '#dde8d2',
   wood: '#d3e0c8',
   water: '#c3d9e6',
@@ -81,8 +78,8 @@ const CLAY = {
 
 const SKY = {
   'sky-color': '#dcebf2',
-  'horizon-color': '#f2f4ee',
-  'fog-color': '#eef1e8',
+  'horizon-color': '#faf6ec',
+  'fog-color': '#f7f1e2',
   'sky-horizon-blend': 0.6,
   'horizon-fog-blend': 0.5,
   'fog-ground-blend': 0.3,
@@ -366,8 +363,8 @@ async function fetchBasemapStyleText() {
   }
 }
 
-const pillClass = 'press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 px-4 py-1.5 text-center font-display text-body-sm font-extrabold leading-tight text-ink'
-const paperPill = `${pillClass} border-ink bg-paper shadow-ledge-soft`
+const pillClass = 'press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border px-4 py-1.5 text-center text-body-sm font-semibold leading-tight text-ink'
+const paperPill = `${pillClass} border-ink/10 bg-paper/95 shadow-soft`
 
 export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuilding, onClose }) {
   const t = useT()
@@ -969,7 +966,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
   // ---- render -------------------------------------------------------------
   const closePill = (
     <button type="button" onClick={() => onClose?.()} className={`${paperPill} absolute start-3 top-3 z-20`}>
-      <X aria-hidden size={20} strokeWidth={2.5} /> {t('map.closeMap')}
+      <X aria-hidden size={20} strokeWidth={2} /> {t('map.closeMap')}
     </button>
   )
 
@@ -979,9 +976,9 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
         {closePill}
         <div className="story-map-box relative flex items-end justify-center gap-2 overflow-hidden p-6" aria-hidden>
           {[38, 62, 100, 54, 78, 44].map((h, i) => (
-            <div key={i} className={`w-10 animate-pulse rounded-t-[6px] border-2 border-ink/25 ${i === 2 ? 'bg-link/70' : 'bg-ink/10'}`} style={{ height: `${h}%` }} />
+            <div key={i} className={`w-10 animate-pulse rounded-t-[6px] border border-ink/25 ${i === 2 ? 'bg-link/70' : 'bg-ink/10'}`} style={{ height: `${h}%` }} />
           ))}
-          <p className="absolute inset-x-0 top-16 mx-auto w-fit rounded-full border-2 border-ink/15 bg-paper px-4 py-2 text-body-sm font-bold text-ink shadow-ledge-soft" role="status">
+          <p className="absolute inset-x-0 top-16 mx-auto w-fit rounded-full border border-ink/15 bg-paper px-4 py-2 text-body-sm font-bold text-ink shadow-soft" role="status">
             {t('map.loadingStreets')}
           </p>
         </div>
@@ -1040,10 +1037,10 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
         {view === 'list' && (
           <div className="story-map-box overflow-y-auto">
             <div className="mx-auto w-full max-w-3xl px-4 pb-6 pt-36 sm:pt-20">
-              <h3 className="text-h3 font-extrabold">{t('map.listHeading')}</h3>
+              <h3 className="text-h3 font-bold">{t('map.listHeading')}</h3>
               <p className="mt-1 text-body-sm text-ink/70">{t('map.listNote')}</p>
               {webglFail && (
-                <p className="surface-flat mt-3 border-sev-amber p-4 font-semibold" role="alert">{t('map.webglFail')}</p>
+                <p className="surface-flat mt-3 bg-sev-amber-tint p-4 font-semibold" role="alert">{t('map.webglFail')}</p>
               )}
               {selected && (
                 <div className="surface-card mt-3 p-4">
@@ -1052,12 +1049,12 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
                     type="button"
                     onClick={() => setListExpanded((v) => !v)}
                     aria-expanded={listExpanded}
-                    className="mt-2 inline-flex min-h-12 items-center gap-1 px-2 font-display font-extrabold text-link"
+                    className="mt-2 inline-flex min-h-12 items-center gap-1 px-2 font-bold text-link"
                   >
                     {listExpanded ? t('map.less') : t('map.more')}
                     {listExpanded
-                      ? <ChevronUp aria-hidden size={18} strokeWidth={2.5} />
-                      : <ChevronDown aria-hidden size={18} strokeWidth={2.5} />}
+                      ? <ChevronUp aria-hidden size={18} strokeWidth={2} />
+                      : <ChevronDown aria-hidden size={18} strokeWidth={2} />}
                   </button>
                 </div>
               )}
@@ -1076,7 +1073,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
                       className={`surface-flat press flex min-h-12 w-full items-center gap-3 p-3 text-start ${b.fid === selectedFid ? 'selected-choice' : ''}`}
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="block font-display font-extrabold wrap-anywhere">
+                        <span className="block font-bold wrap-anywhere">
                           {b.isExact ? place.name : b.name || (b.bin ? `BIN ${b.bin}` : t('map.noIdentity'))}
                         </span>
                         <span className="block text-meta text-ink/70">
@@ -1084,7 +1081,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
                           {' · '}{t('map.height', { height: ft(b.heightM) })}
                         </span>
                       </span>
-                      <ArrowRight aria-hidden size={18} strokeWidth={2.5} className="shrink-0 rtl:-scale-x-100" />
+                      <ArrowRight aria-hidden size={18} strokeWidth={2} className="shrink-0 rtl:-scale-x-100" />
                     </button>
                   </li>
                 ))}
@@ -1099,7 +1096,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
         <div
           role="group"
           aria-label={t('map.heading')}
-          className="absolute start-3 top-[4.25rem] z-20 flex rounded-full border-2 border-ink bg-paper p-1 shadow-ledge-soft sm:start-1/2 sm:top-3 sm:-translate-x-1/2"
+          className="absolute start-3 top-[4.25rem] z-20 flex rounded-full border border-ink/10 bg-paper/95 p-1 shadow-soft sm:start-1/2 sm:top-3 sm:-translate-x-1/2"
         >
           {viewButtons.map(({ id, label, icon: Icon }) => (
             <button
@@ -1108,9 +1105,9 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
               aria-pressed={view === id}
               disabled={webglFail && id !== 'list'}
               onClick={() => setView(id)}
-              className={`flex min-h-12 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 font-display text-body-sm font-extrabold disabled:opacity-50 sm:px-4 ${view === id ? 'bg-ink text-paper' : 'text-ink'}`}
+              className={`flex min-h-12 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-body-sm font-bold disabled:opacity-50 sm:px-4 ${view === id ? 'bg-canvas-deep font-bold text-ink' : 'text-ink'}`}
             >
-              {Icon && <Icon aria-hidden size={16} strokeWidth={2.5} />}
+              {Icon && <Icon aria-hidden size={16} strokeWidth={2} />}
               {label}
             </button>
           ))}
@@ -1122,11 +1119,11 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
             aria-pressed={isFullscreen}
             className={`${pillClass} absolute end-3 top-3 z-20 ${fullscreenYellow
               ? 'border-windowlight-edge/40 bg-windowlight shadow-ledge'
-              : 'border-ink bg-paper shadow-ledge-soft'}`}
+              : 'border-ink/10 bg-paper/95 shadow-soft'}`}
           >
             {isFullscreen
-              ? <Minimize aria-hidden size={20} strokeWidth={2.5} />
-              : <Maximize aria-hidden size={20} strokeWidth={2.5} />}
+              ? <Minimize aria-hidden size={20} strokeWidth={2} />
+              : <Maximize aria-hidden size={20} strokeWidth={2} />}
             {isFullscreen ? t('map.exitFullscreen') : t('map.fullscreen')}
           </button>
         )}
@@ -1137,11 +1134,11 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
             <div className="absolute start-3 top-[8.25rem] z-20 flex max-w-[min(92vw,26rem)] flex-col items-start gap-2 sm:top-[4.5rem]">
               {!streetsWanted && (
                 <button type="button" onClick={loadStreets} className={paperPill}>
-                  <MapIcon aria-hidden size={18} strokeWidth={2.5} /> {t('map.loadStreets')}
+                  <MapIcon aria-hidden size={18} strokeWidth={2} /> {t('map.loadStreets')}
                 </button>
               )}
               {basemapNote && (
-                <p className="flex items-start gap-2 rounded-2xl border-2 border-ink/15 bg-paper p-3 text-body-sm font-semibold shadow-ledge-soft" role="note">
+                <p className="flex items-start gap-2 rounded-[20px] border border-ink/15 bg-paper p-3 text-body-sm font-semibold shadow-soft" role="note">
                   <span className="min-w-0">{t('map.streetsFail')}</span>
                   <button
                     type="button"
@@ -1149,12 +1146,12 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
                     aria-label={t('map.dismiss')}
                     className="grid h-12 w-12 shrink-0 place-items-center rounded-full"
                   >
-                    <X aria-hidden size={18} strokeWidth={2.5} />
+                    <X aria-hidden size={18} strokeWidth={2} />
                   </button>
                 </p>
               )}
               {!data.exact && !noShapeDismissed && (
-                <p className="flex items-start gap-2 rounded-2xl border-2 border-ink/15 bg-paper p-3 text-body-sm font-semibold shadow-ledge-soft" role="note">
+                <p className="flex items-start gap-2 rounded-[20px] border border-ink/15 bg-paper p-3 text-body-sm font-semibold shadow-soft" role="note">
                   <span className="min-w-0">{t('map.noShape')}</span>
                   <button
                     type="button"
@@ -1162,12 +1159,12 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
                     aria-label={t('map.dismiss')}
                     className="grid h-12 w-12 shrink-0 place-items-center rounded-full"
                   >
-                    <X aria-hidden size={18} strokeWidth={2.5} />
+                    <X aria-hidden size={18} strokeWidth={2} />
                   </button>
                 </p>
               )}
               {loadingHere && (
-                <span className="rounded-full border-2 border-ink/15 bg-paper px-3 py-1.5 text-meta font-bold shadow-ledge-soft" role="status">
+                <span className="rounded-full border border-ink/15 bg-paper px-3 py-1.5 text-meta font-bold shadow-soft" role="status">
                   {t('map.loadingHere')}
                 </span>
               )}
@@ -1175,14 +1172,14 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
 
             {!tilesReady && (
               <p
-                className="absolute inset-x-0 top-36 z-[15] mx-auto w-fit max-w-[86vw] rounded-full border-2 border-ink/15 bg-paper px-4 py-2 text-center text-body-sm font-bold shadow-ledge-soft sm:top-20"
+                className="absolute inset-x-0 top-36 z-[15] mx-auto w-fit max-w-[86vw] rounded-full border border-ink/15 bg-paper px-4 py-2 text-center text-body-sm font-bold shadow-soft sm:top-20"
                 role="status"
               >
                 {t('map.loadingStreets')}
               </p>
             )}
             {tilesReady && !hintSeen && !isFullscreen && (
-              <p className="absolute inset-x-0 top-36 z-[15] mx-auto w-fit max-w-[86vw] rounded-full border-2 border-ink/15 bg-paper/95 px-4 py-2 text-center text-body-sm font-bold shadow-ledge-soft sm:top-20">
+              <p className="absolute inset-x-0 top-36 z-[15] mx-auto w-fit max-w-[86vw] rounded-full border border-ink/15 bg-paper/95 px-4 py-2 text-center text-body-sm font-bold shadow-soft sm:top-20">
                 {typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
                   ? t('map.hintShort')
                   : t('map.hintDesktop')}
@@ -1193,7 +1190,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
             <div className="map-above-sheet map-cluster absolute end-3 z-20 flex flex-col items-end gap-2">
               {movedAway && (
                 <button type="button" onClick={goHome} className={paperPill}>
-                  <LocateFixed aria-hidden size={18} strokeWidth={2.5} /> {t('map.myBuilding')}
+                  <LocateFixed aria-hidden size={18} strokeWidth={2} /> {t('map.myBuilding')}
                 </button>
               )}
               {rotated && (
@@ -1205,15 +1202,15 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
                   })}
                   className={paperPill}
                 >
-                  <Navigation aria-hidden size={18} strokeWidth={2.5} /> {t('map.north')}
+                  <Navigation aria-hidden size={18} strokeWidth={2} /> {t('map.north')}
                 </button>
               )}
-              <div className="overflow-hidden rounded-2xl border-2 border-ink bg-paper shadow-ledge-soft">
+              <div className="overflow-hidden rounded-[20px] border border-ink/10 bg-paper/95 shadow-soft">
                 <button
                   type="button"
                   aria-label={t('map.zoomIn')}
                   onClick={() => mapRef.current?.zoomIn({ duration: prefersReducedMotion() ? 0 : 300 })}
-                  className="grid h-12 w-12 place-items-center font-display text-h2 font-extrabold leading-none"
+                  className="grid h-12 w-12 place-items-center text-h2 font-bold leading-none"
                 >
                   +
                 </button>
@@ -1221,7 +1218,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
                   type="button"
                   aria-label={t('map.zoomOut')}
                   onClick={() => mapRef.current?.zoomOut({ duration: prefersReducedMotion() ? 0 : 300 })}
-                  className="grid h-12 w-12 place-items-center border-t-2 border-ink/15 font-display text-h2 font-extrabold leading-none"
+                  className="grid h-12 w-12 place-items-center border-t border-ink/15 text-h2 font-bold leading-none"
                 >
                   −
                 </button>
@@ -1231,7 +1228,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
             {/* Attribution: always visible, expands on tap. */}
             <div className="map-above-sheet absolute start-3 z-20">
               {attributionOpen && (
-                <div className="mb-2 max-h-[40dvh] w-[min(86vw,24rem)] overflow-y-auto rounded-2xl border-2 border-ink/15 bg-paper p-3 text-meta leading-relaxed shadow-ledge-soft">
+                <div className="mb-2 max-h-[40dvh] w-[min(86vw,24rem)] overflow-y-auto rounded-[20px] border border-ink/15 bg-paper p-3 text-meta leading-relaxed shadow-soft">
                   <p>{t('map.attribution')}</p>
                   <p className="mt-1">{t('map.privacy')}</p>
                   {streetsWanted && !basemapNote && <p className="mt-1">{t('map.contextNote')}</p>}
@@ -1242,7 +1239,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
                 type="button"
                 onClick={() => setAttributionOpen((v) => !v)}
                 aria-expanded={attributionOpen}
-                className="press inline-flex min-h-12 max-w-[72vw] items-center rounded-full border-2 border-ink/15 bg-paper/95 px-3 py-1 text-start text-micro font-semibold leading-tight text-ink shadow-ledge-soft"
+                className="press inline-flex min-h-12 max-w-[72vw] items-center rounded-full border border-ink/15 bg-paper/95 px-3 py-1 text-start text-micro font-semibold leading-tight text-ink shadow-soft"
               >
                 © OpenFreeMap © OpenMapTiles © OpenStreetMap · NYC Open Data
               </button>
@@ -1252,7 +1249,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
             {selected && (
               <div
                 ref={sheetRef}
-                className={`absolute inset-x-0 bottom-0 z-30 overflow-y-auto rounded-t-3xl border-t-2 border-ink/15 bg-paper pb-[env(safe-area-inset-bottom)] text-ink transition-[height] duration-300 motion-reduce:transition-none sm:inset-x-auto sm:bottom-4 sm:start-4 sm:w-96 sm:rounded-3xl sm:border-2 ${
+                className={`absolute inset-x-0 bottom-0 z-30 overflow-y-auto rounded-t-3xl border-t border-ink/15 bg-paper pb-[env(safe-area-inset-bottom)] text-ink transition-[height] duration-300 motion-reduce:transition-none sm:inset-x-auto sm:bottom-4 sm:start-4 sm:w-96 sm:rounded-3xl sm:border ${
                   snap === 'half' ? 'h-[45dvh]' : snap === 'full' ? 'h-[72dvh]' : 'max-h-[56dvh]'
                 }`}
               >
@@ -1274,8 +1271,8 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
                   >
                     <span aria-hidden className="h-1.5 w-12 rounded-full bg-ink/30" />
                     {snap === 'peek'
-                      ? <ChevronUp aria-hidden size={18} strokeWidth={2.5} />
-                      : <ChevronDown aria-hidden size={18} strokeWidth={2.5} />}
+                      ? <ChevronUp aria-hidden size={18} strokeWidth={2} />
+                      : <ChevronDown aria-hidden size={18} strokeWidth={2} />}
                   </button>
                   <button
                     type="button"
@@ -1284,7 +1281,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
                       if (sheetClickGuard()) return
                       setSnap((s) => (s === 'peek' ? 'half' : 'peek'))
                     }}
-                    className="inline-flex min-h-12 items-center px-3 font-display font-extrabold text-link"
+                    className="inline-flex min-h-12 items-center px-3 font-bold text-link"
                   >
                     {snap === 'peek' ? t('map.more') : t('map.less')}
                   </button>
@@ -1340,11 +1337,11 @@ function SheetBody({
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="min-w-0 font-display text-h3 font-extrabold leading-tight wrap-anywhere">
+        <h3 className="min-w-0 text-h3 font-bold leading-tight wrap-anywhere">
           {selectedName}
         </h3>
         {selected.isExact && (
-          <span className="rounded-full border-2 border-ink bg-link px-2.5 py-0.5 text-meta font-bold text-paper">
+          <span className="rounded-full bg-link px-2.5 py-0.5 text-meta font-bold text-paper">
             {t('map.yours')}
           </span>
         )}
@@ -1357,7 +1354,7 @@ function SheetBody({
               {value}
             </span>
             <span className="mt-1 flex items-center gap-1 text-meta font-bold text-ink/70">
-              <Icon aria-hidden size={15} strokeWidth={2.5} className="shrink-0" />
+              <Icon aria-hidden size={16} strokeWidth={2} className="shrink-0" />
               <span className="min-w-0">{label}</span>
             </span>
           </div>
@@ -1370,11 +1367,11 @@ function SheetBody({
           onClick={() => onOpenBuilding(selectedPlace?.bbl === selected.bbl ? selectedPlace : { bbl: selected.bbl, bin: selected.bin })}
           className="btn-primary press mt-3 w-full"
         >
-          {t('map.openThis')} <ArrowRight aria-hidden size={18} strokeWidth={2.5} className="rtl:-scale-x-100" />
+          {t('map.openThis')} <ArrowRight aria-hidden size={18} strokeWidth={2} className="rtl:-scale-x-100" />
         </button>
       ) : selected.isExact ? (
         <button type="button" onClick={onSeeMyFloor} className="btn-secondary press mt-3 w-full sm:w-auto">
-          <Layers aria-hidden size={18} strokeWidth={2.5} /> {t('map.seeMyFloor')}
+          <Layers aria-hidden size={18} strokeWidth={2} /> {t('map.seeMyFloor')}
         </button>
       ) : null}
 
@@ -1410,7 +1407,7 @@ function SheetBody({
                 id={`map-floor-${selected.fid}`}
                 value={floor ?? ''}
                 onChange={(e) => setFloor(e.target.value ? Number(e.target.value) : null)}
-                className="mt-1 min-h-12 w-full rounded-2xl border-2 border-ink bg-paper px-3 font-display font-extrabold text-ink"
+                className="mt-1 min-h-12 w-full rounded-[18px] border border-ink/15 bg-paper px-3 font-bold text-ink"
               >
                 <option value="">{t('map.floorNone')}</option>
                 {Array.from({ length: selectedFloors }, (_, i) => i + 1).map((f) => (

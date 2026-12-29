@@ -71,14 +71,14 @@ export default function LanguagePicker({ openRequest = 0, onPick } = {}) {
         type="button"
         onClick={() => choose(e.code)}
         aria-current={e.code === language ? 'true' : undefined}
-        className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-start hover:bg-canvas ${popular ? 'min-h-12 text-h3' : 'min-h-11'} ${e.code === language ? 'bg-canvas font-bold' : ''}`}
+        className={`flex w-full items-center gap-3 rounded-[20px] px-3 py-2 text-start hover:bg-canvas ${popular ? 'min-h-12 text-h3' : 'min-h-11'} ${e.code === language ? 'bg-canvas font-bold' : ''}`}
       >
         <span className="min-w-0 flex-1">
           <span lang={e.code} dir="auto" className="block font-bold leading-tight">{e.native}</span>
           {e.hint && <span className="block text-meta leading-tight text-ink/70">{e.hint}</span>}
         </span>
-        {e.code === language && <Check aria-hidden size={18} strokeWidth={3} className="shrink-0" />}
-        {loading === e.code && <span aria-hidden className="h-3 w-3 shrink-0 animate-pulse rounded-full border-2 border-ink bg-canvas" />}
+        {e.code === language && <Check aria-hidden size={18} strokeWidth={2} className="shrink-0" />}
+        {loading === e.code && <span aria-hidden className="h-3 w-3 shrink-0 animate-pulse rounded-full bg-canvas-deep" />}
       </button>
     </li>
   )
@@ -92,11 +92,11 @@ export default function LanguagePicker({ openRequest = 0, onPick } = {}) {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={`${t('lang.button')}: ${current.native}`}
-        className="surface-flat press flex min-h-11 max-w-full min-w-0 items-center gap-2 bg-paper px-3 py-2 text-body-sm font-semibold"
+        className="press flex min-h-11 max-w-full min-w-0 items-center gap-2 rounded-full border border-ink/10 bg-paper px-3 py-2 text-body-sm font-semibold"
       >
-        <Languages aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+        <Languages aria-hidden size={18} strokeWidth={2} className="shrink-0" />
         <span lang={current.code} className="min-w-0 text-start leading-tight wrap-anywhere">{current.native}</span>
-        {loading && <span aria-hidden className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full border-2 border-ink bg-canvas" />}
+        {loading && <span aria-hidden className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-canvas-deep" />}
       </button>
 
       {open && (
@@ -107,7 +107,7 @@ export default function LanguagePicker({ openRequest = 0, onPick } = {}) {
           className="surface-card absolute inset-x-3 top-[4.5rem] z-[80] flex flex-col bg-paper p-3 sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-80"
         >
           <label className="surface-flat flex items-center gap-2 bg-canvas px-3">
-            <Search aria-hidden size={16} strokeWidth={2.5} className="shrink-0" />
+            <Search aria-hidden size={16} strokeWidth={2} className="shrink-0" />
             <span className="sr-only">{t('lang.search')}</span>
             <input
               ref={input}
@@ -123,19 +123,19 @@ export default function LanguagePicker({ openRequest = 0, onPick } = {}) {
           <div className="mt-2 max-h-[min(60dvh,26rem)] overflow-y-auto overscroll-contain">
             {popular.length > 0 && (
               <>
-                <p className="px-3 pb-1 pt-2 text-micro font-bold uppercase tracking-widest text-ink/70">{t('lang.popular')}</p>
+                <p className="px-3 pb-1 pt-2 label-soft">{t('lang.popular')}</p>
                 <ul>{popular.map((e) => <Row key={e.code} e={e} popular />)}</ul>
               </>
             )}
             {others.length > 0 && (
               <>
-                <p className="mt-1 border-t-2 border-dashed border-ink/15 px-3 pb-1 pt-3 text-micro font-bold uppercase tracking-widest text-ink/70">{t('lang.all')}</p>
+                <p className="mt-1 border-t border-ink/10 px-3 pb-1 pt-3 label-soft">{t('lang.all')}</p>
                 <ul>{others.map((e) => <Row key={e.code} e={e} />)}</ul>
               </>
             )}
             {!matches.length && <p className="px-3 py-4 text-body-sm font-semibold text-ink/70">{t('lang.none', { query: query.trim() })}</p>}
           </div>
-          <p className="mt-2 border-t-2 border-dashed border-ink/15 px-1 pt-2 text-meta text-ink/70">{t('lang.more')}</p>
+          <p className="mt-2 border-t border-ink/10 px-1 pt-2 text-meta text-ink/70">{t('lang.more')}</p>
         </div>
       )}
     </div>

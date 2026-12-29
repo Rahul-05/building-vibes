@@ -108,10 +108,10 @@ export function CompareTray({ tray, adding, onAdd, onRemove, onClear, onView }) 
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <ul className="flex min-w-0 flex-1 flex-wrap gap-2">
             {tray.map(({ bbl, record }) => (
-              <li key={bbl} className="flex min-h-11 min-w-0 max-w-full items-center gap-1 rounded-2xl border-2 border-ink bg-paper ps-3 pe-0.5 text-body-sm font-bold">
+              <li key={bbl} className="flex min-h-11 min-w-0 max-w-full items-center gap-1 rounded-full border border-ink/12 bg-paper ps-3 pe-0.5 text-body-sm font-bold">
                 <span className="wrap-anywhere">{record.place.name}</span>
                 <button type="button" onClick={() => onRemove(bbl)} aria-label={t('compare.remove', { name: record.place.name })} className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-ink/10">
-                  <X aria-hidden size={14} strokeWidth={3} />
+                  <X aria-hidden size={18} strokeWidth={2} />
                 </button>
               </li>
             ))}
@@ -121,7 +121,7 @@ export function CompareTray({ tray, adding, onAdd, onRemove, onClear, onView }) 
               actions taller instead of spilling off a 360px tray. Zero
               truncated text. */}
           <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-            <button type="button" onClick={onClear} className="min-h-11 min-w-0 px-2 text-body-sm font-bold underline decoration-2 underline-offset-4">
+            <button type="button" onClick={onClear} className="min-h-11 min-w-0 px-2 text-body-sm font-bold underline decoration-1 underline-offset-4">
               <span className="leading-tight wrap-anywhere">{t('compare.clear')}</span>
             </button>
             <button
@@ -129,7 +129,7 @@ export function CompareTray({ tray, adding, onAdd, onRemove, onClear, onView }) 
               onClick={onView}
               className="btn-primary press min-h-11 min-w-0 flex-1 justify-center sm:flex-none"
             >
-              <GitCompareArrows aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+              <GitCompareArrows aria-hidden size={18} strokeWidth={2} className="shrink-0" />
               <span className="min-w-0 text-center leading-tight wrap-anywhere">{t('compare.view')}</span>
             </button>
           </div>
@@ -192,7 +192,7 @@ const ROWS = [
       return (
         <span>
           <span className="flex items-start gap-1 font-bold">
-            <Icon aria-hidden size={16} strokeWidth={2.75} className="mt-0.5 shrink-0" /> <span className="min-w-0">{tr.headline}</span>
+            <Icon aria-hidden size={16} strokeWidth={2} className="mt-0.5 shrink-0" /> <span className="min-w-0">{tr.headline}</span>
           </span>
           <span className="block text-meta text-ink/70">{t('compare.trendCell', { count: t.count('report', tr.lastTotal), prior: tr.priorTotal })}</span>
         </span>
@@ -310,12 +310,12 @@ function Head({ entry, onRemove }) {
         className="hidden w-14 shrink-0 sm:block"
       />
       <div className="min-w-0 flex-1 text-start">
-        <p className="font-display text-h3 font-extrabold leading-tight wrap-anywhere">{record.place.name}</p>
+        <p className="text-h3 font-bold leading-tight wrap-anywhere">{record.place.name}</p>
         <p className="text-meta font-bold uppercase tracking-widest text-ink/70">{record.place.borough}</p>
         <p className="text-body-sm font-semibold">{moodLabel(scored.mood, t)}</p>
       </div>
-      <button type="button" onClick={() => onRemove(record.place.bbl)} aria-label={t('compare.remove', { name: record.place.name })} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-ink bg-paper hover:bg-ink/10">
-        <X aria-hidden size={16} strokeWidth={3} />
+      <button type="button" onClick={() => onRemove(record.place.bbl)} aria-label={t('compare.remove', { name: record.place.name })} className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-canvas-deep">
+        <X aria-hidden size={18} strokeWidth={2} />
       </button>
     </div>
   )
@@ -335,13 +335,13 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 pb-16 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-5 pb-16 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="flex items-center gap-2 text-h1 font-extrabold">
-          <GitCompareArrows aria-hidden size={30} strokeWidth={2.75} className="shrink-0" /> {t('compare.heading')}
+          <GitCompareArrows aria-hidden size={30} strokeWidth={2} className="shrink-0" /> {t('compare.heading')}
         </h1>
         <button type="button" onClick={onBack} className="btn-secondary press min-h-11 px-3 py-1.5 text-body-sm">
-          <ArrowLeft aria-hidden size={16} className="shrink-0 rtl:-scale-x-100" /> {t('compare.back')}
+          <ArrowLeft aria-hidden size={18} strokeWidth={2} className="shrink-0 rtl:-scale-x-100" /> {t('compare.back')}
         </button>
       </div>
       <p className="text-ink/80">{t('compare.intro')}</p>
@@ -352,8 +352,8 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
 
       {entries.length === 0 ? (
         <section className="surface-card bg-paper p-5 text-center sm:p-6">
-          <GitCompareArrows aria-hidden size={36} strokeWidth={2.25} className="mx-auto" />
-          <h2 className="mt-3 text-h2 font-extrabold">{t('compare.emptyTitle')}</h2>
+          <GitCompareArrows aria-hidden size={36} strokeWidth={2} className="mx-auto" />
+          <h2 className="mt-3 text-h2 font-bold">{t('compare.emptyTitle')}</h2>
           <p className="mx-auto mt-2 max-w-md text-ink/80">{t('compare.empty')}</p>
           <button type="button" onClick={focusAdd} className="btn-primary press mt-4">
             {t('compare.emptyAction')}
@@ -362,7 +362,7 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
       ) : (
         <>
           {entries.length >= 3 && (
-            <p className="text-meta font-bold uppercase tracking-widest text-ink/70 sm:hidden">{t('compare.scrollHint')}</p>
+            <p className="label-soft sm:hidden">{t('compare.scrollHint')}</p>
           )}
           {/* Row-wise A|B (and C) at every width: one table, sticky row labels
               and building header, horizontal scroll only when a third building
@@ -400,7 +400,7 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
                   <tr key={row.key} hidden={!row.primary && !moreFacts} className={`${row.primary ? '' : 'sliced'} border-t border-dashed border-ink/15`}>
                     <th
                       scope="row"
-                      className="sticky start-0 z-10 border-e border-ink/15 bg-canvas p-3 text-start align-top text-meta font-bold uppercase tracking-widest text-ink/80 sm:p-4 sm:text-body-sm sm:normal-case sm:tracking-normal"
+                      className="sticky start-0 z-10 border-e border-ink/15 bg-canvas p-3 text-start align-top text-meta font-semibold text-ink/80 sm:p-4 sm:text-body-sm sm:normal-case sm:tracking-normal"
                     >
                       {t(`compare.row.${row.key}`)}
                     </th>
@@ -418,10 +418,10 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
             type="button"
             aria-expanded={moreFacts}
             onClick={() => setMoreFacts((v) => !v)}
-            className="inline-flex min-h-11 items-center gap-1 text-body-sm font-bold underline decoration-2 underline-offset-4"
+            className="inline-flex min-h-11 items-center gap-1 text-body-sm font-bold underline decoration-1 underline-offset-4"
           >
             {moreFacts ? t('compare.fewerFacts') : t('compare.moreFacts')}
-            <ChevronDown aria-hidden size={16} strokeWidth={2.75} className={`shrink-0 transition-transform ${moreFacts ? 'rotate-180' : ''}`} />
+            <ChevronDown aria-hidden size={16} strokeWidth={2} className={`shrink-0 transition-transform ${moreFacts ? 'rotate-180' : ''}`} />
           </button>
           {entries.length === 1 && (
             <section className="surface-flat flex flex-wrap items-center gap-3 bg-paper p-4">

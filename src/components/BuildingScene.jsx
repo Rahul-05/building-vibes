@@ -30,9 +30,10 @@
 //   never mirrors.
 
 const INK = '#17263f'
-const CANVAS = '#f2f4ee'
-const CANVAS_DEEP = '#e3e7dc'
-const PAPER = '#ffffff'
+const INK_SOFT = '#24344e' // illustration fills only, never body text
+const CANVAS = '#faf6ec'
+const CANVAS_DEEP = '#efe7d3'
+const PAPER = '#fffdf7'
 const WINDOWLIGHT = '#ffce1f'
 const SEV = { red: '#e5483f', yellow: '#e8890c' }
 
@@ -101,10 +102,13 @@ function seededOrder(seed, n) {
   return order
 }
 
+// Casual softening: fill-only facades (no ink outline), cornice/stoop
+// bars at ink/25, dark windows ink/10. Building art lives only in hero /
+// results hero / checker intro-or-outcome / empty states — never tiles.
 const TONES = {
-  ink: { facade: INK, stroke: 'none', dark: CANVAS, darkOpacity: 0.25, door: CANVAS, trim: INK, detail: CANVAS, detailOpacity: 0.45 },
-  canvas: { facade: CANVAS_DEEP, stroke: INK, dark: INK, darkOpacity: 0.14, door: PAPER, trim: INK, detail: INK, detailOpacity: 0.55 },
-  paper: { facade: PAPER, stroke: INK, dark: INK, darkOpacity: 0.12, door: CANVAS, trim: INK, detail: INK, detailOpacity: 0.55 },
+  ink: { facade: INK_SOFT, dark: CANVAS, darkOpacity: 0.25, door: CANVAS, trim: INK_SOFT, trimOpacity: 1, detail: CANVAS, detailOpacity: 0.4 },
+  canvas: { facade: CANVAS_DEEP, dark: INK, darkOpacity: 0.1, door: PAPER, trim: INK, trimOpacity: 0.25, detail: INK, detailOpacity: 0.35 },
+  paper: { facade: PAPER, dark: INK, darkOpacity: 0.1, door: CANVAS, trim: INK, trimOpacity: 0.25, detail: INK, detailOpacity: 0.35 },
 }
 
 // Props: variant ('auto' uses floors/units/buildingClass), tone
@@ -163,20 +167,18 @@ export default function BuildingScene({
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
     >
       {v.waterTower && (
-        <g fill={INK}>
+        <g fill={INK_SOFT}>
           <path d="M146 16 L160 4 L174 16 Z" />
           <rect x="148" y="16" width="24" height="14" rx="3" />
           <rect x="152" y="30" width="4" height="8" />
           <rect x="164" y="30" width="4" height="8" />
         </g>
       )}
-      {v.pitched && <path d={`M48 ${v.y} L120 ${v.y - 28} L192 ${v.y} Z`} fill={INK} />}
-      {v.cornice && <rect x={v.x - 8} y={v.y - 8} width={v.w + 16} height="10" rx="5" fill={c.trim} />}
+      {v.pitched && <path d={`M48 ${v.y} L120 ${v.y - 28} L192 ${v.y} Z`} fill={c.trim} opacity={c.trimOpacity} />}
+      {v.cornice && <rect x={v.x - 8} y={v.y - 8} width={v.w + 16} height="10" rx="5" fill={c.trim} opacity={c.trimOpacity} />}
       <path
         d={`M${v.x} ${bottom} V${v.y + 12} a12 12 0 0 1 12-12 h${v.w - 24} a12 12 0 0 1 12 12 V${bottom} Z`}
         fill={c.facade}
-        stroke={c.stroke === 'none' ? undefined : c.stroke}
-        strokeWidth={c.stroke === 'none' ? undefined : 3}
       />
       {windows.map((w, i) => (
         <rect
@@ -188,8 +190,6 @@ export default function BuildingScene({
           rx="5"
           fill={litSet.has(i) ? litFill : c.dark}
           opacity={litSet.has(i) ? 1 : c.darkOpacity}
-          stroke={litSet.has(i) && tone !== 'ink' ? INK : undefined}
-          strokeWidth={litSet.has(i) && tone !== 'ink' ? 2 : undefined}
         />
       ))}
       {v.fireEscape && (
@@ -199,16 +199,14 @@ export default function BuildingScene({
           <line x1={v.x + 14} y1={v.top + 2 * v.winH + 18} x2={v.x + 44} y2={v.top + v.winH + 8} />
         </g>
       )}
-      {v.canopy && <rect x={doorX - 8} y={doorY - 10} width={v.doorW + 16} height="8" rx="4" fill={c.trim} />}
+      {v.canopy && <rect x={doorX - 8} y={doorY - 10} width={v.doorW + 16} height="8" rx="4" fill={c.trim} opacity={c.trimOpacity} />}
       <path
         d={`M${doorX} ${bottom} V${doorY + archR} a${archR} ${archR} 0 0 1 ${v.doorW} 0 V${bottom} Z`}
         fill={c.door}
-        stroke={tone === 'ink' ? undefined : INK}
-        strokeWidth={tone === 'ink' ? undefined : 2.5}
       />
-      {v.stoop >= 1 && <rect x={120 - (v.w / 2 + 12)} y={bottom + 2} width={v.w + 24} height="9" rx="4.5" fill={c.trim} />}
-      {v.stoop >= 2 && <rect x={120 - (v.w / 2 + 22)} y={bottom + 14} width={v.w + 44} height="9" rx="4.5" fill={c.trim} />}
-      {v.stoop === 0 && <rect x="88" y={bottom + 4} width="64" height="8" rx="4" fill={CANVAS_DEEP} stroke={INK} strokeWidth="2" />}
+      {v.stoop >= 1 && <rect x={120 - (v.w / 2 + 12)} y={bottom + 2} width={v.w + 24} height="9" rx="4.5" fill={c.trim} opacity={c.trimOpacity} />}
+      {v.stoop >= 2 && <rect x={120 - (v.w / 2 + 22)} y={bottom + 14} width={v.w + 44} height="9" rx="4.5" fill={c.trim} opacity={c.trimOpacity} />}
+      {v.stoop === 0 && <rect x="88" y={bottom + 4} width="64" height="8" rx="4" fill={CANVAS_DEEP} />}
     </svg>
   )
 

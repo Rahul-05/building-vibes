@@ -1,8 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import {
-  Camera, ClipboardCheck, FileText, KeyRound, Landmark, LogOut, Phone, PiggyBank, Scale,
-} from 'lucide-react'
+import { Camera, ClipboardCheck, FileText, KeyRound, Landmark, LogOut, Phone, PiggyBank, Scale } from 'lucide-react'
 import {
   CheckerTopBar, EvidenceList, IntroHero, OfficialRoutes, OutcomeHero,
   QuestionShell, StatTile, StepNav, TextActions,
@@ -101,7 +99,7 @@ function ModePicker({ mode, onMode }) {
   const t = useT()
   return (
     <section aria-label={t('tour.pickMode')} className="tour-in surface-card bg-paper p-5 sm:p-6">
-      <h2 className="text-h2 font-extrabold">{t('tour.pickMode')}</h2>
+      <h2 className="text-h2 font-bold">{t('tour.pickMode')}</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label={t('tour.pickMode')}>
         {MODES.map(({ id, icon: Icon }) => (
           <button
@@ -110,10 +108,10 @@ function ModePicker({ mode, onMode }) {
             role="radio"
             aria-checked={mode === id}
             onClick={() => onMode(id)}
-            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'selected-choice' : 'bg-canvas hover:border-ink/50'}`}
+            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'selected-choice' : 'bg-paper hover:border-ink/30'}`}
           >
-            <Icon aria-hidden size={24} strokeWidth={2.5} />
-            <span className="mt-2 block font-display text-h3 font-extrabold leading-tight">{t(`tour.mode.${id}`)}</span>
+            <span className="icon-tile"><Icon aria-hidden size={24} strokeWidth={2} /></span>
+            <span className="mt-2 block text-h3 font-bold leading-tight">{t(`tour.mode.${id}`)}</span>
             <span className="mt-1 block text-body-sm text-ink/80">{t(`tour.mode.${id}.body`)}</span>
           </button>
         ))}
@@ -125,7 +123,7 @@ function ModePicker({ mode, onMode }) {
 function TextField({ label, value, onChange, type = 'text', placeholder, inputMode }) {
   return (
     <label className="block">
-      <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{label}</span>
+      <span className="label-soft">{label}</span>
       <input
         type={type}
         dir="auto"
@@ -151,7 +149,7 @@ function CheckRow({ roomId, item, mark, onMark }) {
       <p className="font-semibold">
         {t(`tour.item.${item.id}`)}
         {flagged && (
-          <span className="ms-2 inline-flex items-center gap-1 align-middle text-meta font-bold uppercase tracking-widest text-ink/70">
+          <span className="ms-2 inline-flex items-center gap-1 align-middle label-soft">
             <FlagDot level={item.level} /> {t(`level.${item.level}`)}
           </span>
         )}
@@ -282,7 +280,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
               const r = answers.rooms[roomId]
               return (
                 <div key={roomId} className={`surface-flat p-3 ${r.present ? 'bg-paper' : 'bg-canvas'}`}>
-                  <label className="flex min-h-11 cursor-pointer items-center gap-3 font-display text-h3 font-extrabold">
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 text-h3 font-bold">
                     <input
                       type="checkbox"
                       checked={r.present}
@@ -308,7 +306,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                         ))}
                       </div>
                       <label className="mt-3 block">
-                        <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('tour.field.note')}</span>
+                        <span className="label-soft">{t('tour.field.note')}</span>
                         <input
                           dir="auto"
                           value={r.note}
@@ -342,7 +340,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                   className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 font-bold ${active ? 'selected-choice' : 'bg-paper'}`}
                 >
                   <input type="checkbox" checked={active} onChange={() => togglePhoto(p)} className="h-5 w-5 shrink-0 accent-ink" />
-                  <Camera aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />
+                  <Camera aria-hidden size={20} strokeWidth={2} className="shrink-0" />
                   <span className="min-w-0">{t(`tour.photo.${p}`)}</span>
                 </label>
               )
@@ -351,7 +349,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
               <ol className="grid gap-3">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <li key={n} className="surface-flat flex items-start gap-3 bg-canvas p-4">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-canvas font-display text-body-sm font-extrabold">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-canvas-deep text-body-sm font-bold">
                       {t.num(n)}
                     </span>
                     <span className="min-w-0">{t(`tour.pair.r${n}`)}</span>
@@ -400,8 +398,8 @@ function Routes({ mode }) {
 function Card({ heading, children, icon: Icon }) {
   return (
     <section className="tour-in surface-card bg-paper p-5 sm:p-6" aria-label={heading}>
-      <h2 className="flex items-center gap-2 text-h2 font-extrabold">
-        {Icon && <Icon aria-hidden size={22} strokeWidth={2.5} className="shrink-0" />}
+      <h2 className="flex items-center gap-2 text-h2 font-bold">
+        {Icon && <Icon aria-hidden size={22} strokeWidth={2} className="shrink-0" />}
         <span className="min-w-0">{heading}</span>
       </h2>
       <div className="mt-3">{children}</div>
@@ -572,7 +570,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
           <Card heading={t('tour.sheet.heading')} icon={FileText}>
             <div ref={sheetRef} className="print-target">
               <p className="text-body-sm font-bold text-ink/80">{t('tour.sheet.note')}</p>
-              <pre data-testid="tour-sheet" className="mt-3 whitespace-pre-wrap rounded-2xl border-2 border-dashed border-ink/40 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere">
+              <pre data-testid="tour-sheet" className="mt-3 whitespace-pre-wrap rounded-[20px] border border-dashed border-ink/25 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere">
                 {sheetText}
               </pre>
               <TextActions text={sheetText} title={t('tour.sheet.title')} filename="tour-sheet.txt" printRef={sheetRef} />
@@ -586,7 +584,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
           <Card heading={t('tour.record.heading')} icon={FileText}>
             <div ref={recordRef} className="print-target">
               <p className="text-body-sm font-bold text-ink/80">{t('tour.record.note')}</p>
-              <pre data-testid="movein-record" className="mt-3 whitespace-pre-wrap rounded-2xl border-2 border-dashed border-ink/40 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere">
+              <pre data-testid="movein-record" className="mt-3 whitespace-pre-wrap rounded-[20px] border border-dashed border-ink/25 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere">
                 {recordText}
               </pre>
               <TextActions text={recordText} title={t('tour.record.title')} filename="move-in-condition-record.txt" printRef={recordRef} />
@@ -598,7 +596,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
           <Card heading={t('tour.email.heading')} icon={FileText}>
             <div ref={emailRef} className="print-target">
               <p className="text-body-sm font-bold text-ink/80">{t('tour.email.note')}</p>
-              <pre data-testid="movein-email" className="mt-3 whitespace-pre-wrap rounded-2xl border-2 border-dashed border-ink/40 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere">
+              <pre data-testid="movein-email" className="mt-3 whitespace-pre-wrap rounded-[20px] border border-dashed border-ink/25 bg-paper p-4 font-sans text-body-sm leading-relaxed wrap-anywhere">
                 {emailText}
               </pre>
               <TextActions text={emailText} title={t('tour.email.heading')} filename="move-in-email.txt" printRef={emailRef} />
@@ -607,7 +605,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
           <Card heading={t('tour.pair.heading')} icon={LogOut}>
             <p className="text-ink/80">{t('tour.pair.body')}</p>
             <button type="button" onClick={() => onMode('moveout')} className="btn-secondary press mt-3">
-              <LogOut aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {t('tour.mode.moveout')}
+              <LogOut aria-hidden size={18} strokeWidth={2} className="shrink-0" /> {t('tour.mode.moveout')}
             </button>
           </Card>
         </>
@@ -620,7 +618,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
               <ol className="grid gap-3">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <li key={n} className="surface-flat flex items-start gap-3 bg-canvas p-4">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-canvas font-display text-body-sm font-extrabold">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-canvas-deep text-body-sm font-bold">
                       {t.num(n)}
                     </span>
                     <span className="min-w-0">{t(`tour.pair.r${n}`)}</span>
@@ -634,7 +632,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
             <p className="text-ink/80">{t('tour.deposit.body')}</p>
             {onDeposit && (
               <button type="button" onClick={onDeposit} className="btn-primary press mt-3">
-                <PiggyBank aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {t('tour.deposit.cta')}
+                <PiggyBank aria-hidden size={18} strokeWidth={2} className="shrink-0" /> {t('tour.deposit.cta')}
               </button>
             )}
           </Card>
@@ -646,7 +644,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
         <button type="button" onClick={onEdit} className="btn-secondary press">
           {t('tour.edit')}
         </button>
-        <button type="button" onClick={onRestart} className="flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4">
+        <button type="button" onClick={onRestart} className="flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4">
           {t('tour.restart')}
         </button>
       </div>

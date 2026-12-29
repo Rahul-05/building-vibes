@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
-/* Windowlight brand (Dec 29, 2026) — see DESIGN.md. Wise discipline
-   transposed: two owned colors (windowlight + stoop ink), quiet canvas,
-   heavy Archivo display + Inter body, severity hues only for severity,
+/* Casual Windowlight (Dec 29, 2026) — see DESIGN.md. Same brand, lower
+   volume: warm paper, soft edges, friendly weight except the answer;
+   the icon — not the building — is the tool's face. Two owned colors
+   (windowlight + stoop ink), severity hues only for severity,
    windowlight only for primary action / active segment / logo.
-   Contrast (WCAG luminance): ink on windowlight 10.18:1, ink on canvas
-   13.68:1, ink on paper 15.16:1, ink/70 on canvas 5.41:1, link on paper
-   6.37:1 / on canvas 5.74:1, severity label on tint red 5.59:1,
-   amber 5.66:1, green 5.56:1. */
+   Contrast (WCAG luminance, casual audit): ink on canvas 14.04:1,
+   ink/70 on canvas 5.54:1, ink on paper 14.90:1, ink on canvas-deep
+   12.30:1, ink/70 on canvas-deep 5.16:1, link on canvas 5.90:1,
+   severity label on tint red 5.59:1, amber 5.66:1, green 5.56:1. */
 @theme {
   --font-display: "Archivo", "Inter", "Noto Sans", "Noto Sans Arabic",
     "Noto Sans Hebrew", "Noto Sans Devanagari", "Noto Sans Bengali",
@@ -21,9 +22,10 @@
   --color-windowlight: #ffce1f; /* primary action / active / logo ONLY */
   --color-windowlight-edge: #d9a800; /* primary stoop-step edge */
   --color-ink: #17263f; /* stoop ink: text, display, logo facade */
-  --color-canvas: #f2f4ee; /* page background, quiet sage-stone neutral */
-  --color-canvas-deep: #e3e7dc; /* neutral tile/step tone on canvas */
-  --color-paper: #ffffff; /* cards, evidence, search, print */
+  --color-canvas: #faf6ec; /* page background, warm paper */
+  --color-canvas-deep: #efe7d3; /* warm sand tile/track tone on canvas */
+  --color-paper: #fffdf7; /* warm white cards, evidence, search */
+  --color-ink-soft: #24344e; /* illustration fills only, never body text */
   --color-link: #0f639e; /* links, focus ring, exact building on map */
   --color-sev-red: #e5483f; /* red-flag accent ONLY */
   --color-sev-red-ink: #b4232a; /* red-flag label text */
@@ -55,10 +57,10 @@
   --text-micro: 0.75rem;
   --text-micro--line-height: 1.4;
 
-  /* Stoop-step edge: solid vertical bottom edge on pressables only,
-     RTL-neutral, collapses on press. Never blur, never diagonal. */
-  --shadow-ledge: 0 4px 0 0 var(--color-windowlight-edge);
-  --shadow-ledge-soft: 0 4px 0 0 rgb(23 38 63 / 0.15);
+  /* Ledge only under the one yellow primary action; everything else
+     flat or gently lifted with the soft shadow. */
+  --shadow-ledge: 0 3px 0 0 var(--color-windowlight-edge);
+  --shadow-soft: 0 2px 10px rgb(23 38 63 / 0.08);
 }
 
 @layer base {
@@ -71,9 +73,16 @@
     overflow-wrap: break-word;
     overflow-x: clip;
   }
-  h1, h2, h3 {
+  /* Archivo 800 budget: H1 / display / big numbers / primary only.
+     H2/H3 default to friendly Inter 700; .tier-section opts back in. */
+  h1 {
     @apply font-display font-extrabold;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
+    line-height: 1.08;
+  }
+  h2, h3 {
+    @apply font-sans font-bold;
+    letter-spacing: normal;
   }
   /* Script rules: no negative tracking in caseless/mark-bearing scripts;
      taller leading for Arabic/Indic/Thai. Noto loads per language. */
@@ -107,47 +116,44 @@
 }
 
 @layer components {
-  /* Hierarchy tiers (final polish, Dec 29 2026): one dominant thing per
-     section, everything else visibly demoted by size AND weight AND
-     color — never size alone. Dominant = Archivo 800 at display/h1/h2;
-     secondary = Inter 600 body; tertiary = Inter 400 meta/body-sm at
-     ink/70 (canvas/85 on the ink band). If two neighbours share a tier,
-     one of them is wrong. Spacing rhythm is the 4/8 scale only:
-     4/8 tight, 12/16 inside a group, 24 between blocks, 32 between
-     groups, 48 between sections. */
+  /* Casual hierarchy: one dominant thing per section. Archivo 800 only
+     for landing/results/checker H1, .tier-section, big numbers >=28px,
+     primary button. Everything else Inter 700/600/400. Spacing 4/8
+     scale: 12/16 inside a group, 24 blocks, 32 groups, 48 sections. */
   .tier-section { @apply font-display text-h1 font-extrabold leading-tight; }
-  .tier-group { @apply font-display text-h2 font-extrabold leading-tight; }
-  .tier-tile { @apply font-display text-body font-extrabold leading-snug; }
+  .tier-group { @apply font-sans text-body font-bold leading-snug; }
+  .tier-tile { @apply font-sans text-body font-bold leading-snug; }
   .tier-secondary { @apply text-body-sm font-semibold leading-snug; }
   .tier-tertiary { @apply text-body-sm font-normal leading-snug text-ink/70; }
   .tier-tertiary-sm { @apply text-meta font-normal leading-snug text-ink/70; }
-  .tier-tertiary-band { @apply text-body-sm font-normal leading-snug text-canvas/85; }
-  /* Money and counts set like a receipt. */
+  /* Sentence-case soft label replacing uppercase eyebrows. Uppercase
+     survives only for borough, severity word in flag tiles, Compare
+     table heads (audit allowlist). */
+  .label-soft { @apply text-meta font-semibold leading-snug text-ink/70; }
   .num {
     font-variant-numeric: tabular-nums;
   }
-  /* Light surfaces always reset text to ink: the ink band sets text-paper,
-     and a paper card/menu/input inside it must never inherit paper text or
-     icons (invisible mic + white-on-white suggestions, Dec 29 screenshot). */
+  /* Light surfaces always reset text to ink. */
   .surface-hero {
-    @apply rounded-3xl border-2 border-ink/12 text-ink;
+    @apply rounded-[28px] border border-ink/8 bg-paper text-ink shadow-soft;
   }
   .surface-card {
-    @apply rounded-2xl border border-ink/12 bg-paper text-ink;
+    @apply rounded-[20px] border border-ink/8 bg-paper text-ink shadow-soft;
   }
   .surface-flat {
-    @apply rounded-2xl border border-ink/12 bg-paper text-ink;
+    @apply rounded-[20px] border border-ink/8 bg-paper text-ink;
   }
   .group-card {
-    @apply overflow-hidden rounded-2xl border border-ink/12 bg-paper text-ink;
+    @apply overflow-hidden rounded-[20px] border border-ink/8 bg-paper text-ink shadow-soft;
   }
   .group-card > section + section {
-    border-top: 1px solid rgb(23 38 63 / 0.1);
+    border-top: 1px solid rgb(23 38 63 / 0.08);
   }
   .group-card > section {
     border: 0;
     border-radius: 0;
     background: transparent;
+    box-shadow: none;
   }
   .row-body > section {
     border: 0 !important;
@@ -159,56 +165,41 @@
   .row-body > section > header {
     display: none;
   }
-  /* One windowlight thing per screen region: the primary action. */
+  /* One windowlight thing per screen region: the primary action.
+     The ledge lives here and nowhere else. */
   .btn-primary {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-windowlight-edge/40 bg-windowlight px-4 py-2 text-start font-display font-extrabold text-ink shadow-ledge;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-[18px] border border-windowlight-edge/40 bg-windowlight px-4 py-2 text-start font-display font-extrabold text-ink shadow-ledge;
   }
   .btn-secondary {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-ink/15 bg-paper px-4 py-2 text-start font-display font-extrabold text-ink shadow-ledge-soft;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-[18px] border border-ink/12 bg-paper px-4 py-2 text-start font-sans text-body-sm font-bold text-ink;
   }
   .chip {
-    @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-ink/12 bg-paper px-3 py-1.5 text-body-sm font-bold text-ink;
-    box-shadow: 0 2px 0 0 rgb(23 38 63 / 0.1);
+    @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border border-ink/12 bg-paper px-4 py-2 text-body-sm font-semibold text-ink;
   }
-  /* Neutral tool identity: canvas tile + ink icon, never hue. */
+  /* Tool identity: 48px warm-sand tile, 24px stroke-2 ink icon, no
+     border, never hue, never a building (casual audit 2.1). */
   .icon-tile {
-    @apply grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-ink/12 bg-canvas text-ink;
+    @apply grid h-12 w-12 shrink-0 place-items-center rounded-[18px] bg-canvas-deep text-ink;
   }
-  /* Selected choice is not primary: canvas + 2px ink border + check. */
+  /* Selected choice is not primary: canvas + 2px ink border + check.
+     The one place a hard border earns its keep (plus focus). */
   .selected-choice {
     @apply border-2 border-ink bg-canvas;
   }
-  /* Toggle chips carry the check themselves; rows/choices render a
-     Check icon beside the label instead. */
   button.chip.selected-choice::before {
-    content: "✓";
-    font-weight: 800;
+    content: "\2713";
+    font-weight: 700;
   }
-  /* The one ink band per page (landing hero OR footer): plain calm ink,
-     paper text, windowlight CTA. The window-dot texture was retired in
-     visual chunk 3 — the hero building scene carries the windows now,
-     and dots behind text were noise for stressed readers. Never above
-     evidence. */
-  .ink-band {
-    @apply bg-ink text-paper;
-  }
-  .window-grid {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='9' y='9' width='6' height='6' rx='2' fill='%2317263f' fill-opacity='0.05'/%3E%3C/svg%3E");
-  }
-  .print-masthead {
-    display: none;
-  }
-  .badge-row {
-    @apply flex flex-wrap items-center gap-x-2 gap-y-1;
-  }
-  .badge-row > :not(.pill) {
-    @apply min-w-0;
+  /* Warm light hero: canvas-deep field, ink only as type. Zero ink
+     bands in the product. */
+  .hero-warm {
+    @apply rounded-[28px] bg-canvas-deep text-ink shadow-soft;
   }
   .segmented {
-    @apply flex rounded-[20px] border-2 border-ink/10 bg-ink/5 p-1;
+    @apply flex rounded-3xl bg-canvas-deep/70 p-1;
   }
   .segment {
-    @apply flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] px-0.5 py-1.5 text-center text-meta font-bold leading-[1.15] text-ink/70 transition-colors sm:min-h-12 sm:flex-row sm:gap-1.5 sm:rounded-2xl sm:px-2 sm:text-body-sm;
+    @apply flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[20px] px-0.5 py-1.5 text-center text-meta font-semibold leading-[1.15] text-ink/70 transition-colors sm:flex-row sm:gap-1.5 sm:px-2 sm:text-body-sm;
     overflow-wrap: anywhere;
     hyphens: auto;
   }
@@ -220,11 +211,10 @@
     outline-offset: 2px;
   }
   .segment:hover {
-    @apply bg-ink/5 text-ink;
+    @apply bg-paper/60 text-ink;
   }
   .segment-active {
-    @apply bg-windowlight text-ink;
-    box-shadow: 0 3px 0 0 var(--color-windowlight-edge);
+    @apply bg-windowlight font-bold text-ink;
   }
   .segment-active:hover {
     @apply bg-windowlight;
@@ -233,7 +223,10 @@
     @apply inline-flex shrink-0 items-center whitespace-nowrap rounded-full;
   }
   .press {
-    @apply transition-transform duration-75 active:translate-y-[3px] active:shadow-none;
+    @apply transition-transform duration-75 active:translate-y-[2px];
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .press { transform: none !important; }
   }
   .accordion-body {
     animation: accordion-in 160ms ease-out;
@@ -309,13 +302,13 @@
     font-size: 15px;
     font-weight: 700;
     color: var(--color-ink);
-    background: rgba(242, 244, 238, 0.9);
+    background: rgba(250, 246, 236, 0.92);
   }
   .story-map .maplibregl-ctrl-scale {
     font-size: 12px;
     color: var(--color-ink);
     border-color: var(--color-ink);
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 253, 247, 0.92);
     margin: 0 12px 12px 0;
   }
   @keyframes accordion-in {
@@ -348,7 +341,7 @@
   body {
     background: #fff;
   }
-  .ink-band, .window-grid {
+  .hero-warm {
     background-image: none !important;
     background-color: #fff !important;
     color: var(--color-ink) !important;

@@ -25,11 +25,11 @@ function MapSkeleton({ label }) {
         {[38, 62, 100, 54, 78, 44].map((h, i) => (
           <div
             key={i}
-            className={`w-10 animate-pulse rounded-t-[6px] border-2 border-ink/25 ${i === 2 ? 'bg-link/70' : 'bg-ink/10'}`}
+            className={`w-10 animate-pulse rounded-t-[6px] border border-ink/25 ${i === 2 ? 'bg-link/70' : 'bg-ink/10'}`}
             style={{ height: `${h}%` }}
           />
         ))}
-        <p className="absolute inset-x-0 top-16 mx-auto w-fit rounded-full border-2 border-ink/15 bg-paper px-4 py-2 text-body-sm font-bold text-ink shadow-ledge-soft">
+        <p className="absolute inset-x-0 top-16 mx-auto w-fit rounded-full border border-ink/15 bg-paper px-4 py-2 text-body-sm font-bold text-ink shadow-soft">
           {label}
         </p>
       </div>
@@ -127,7 +127,7 @@ export default function StoryMap({ place, building, open, onOpenChange, onOpenBu
           {place.name}{place.borough ? ` · ${place.borough}` : ''}
         </p>
         <button type="button" onClick={() => setOpen(true)} className="btn-primary press mt-3 w-full sm:w-auto">
-          <Box aria-hidden size={20} strokeWidth={2.5} /> {t('map.open')}
+          <Box aria-hidden size={20} strokeWidth={2} /> {t('map.open')}
         </button>
         <p className="mt-2 text-meta text-ink/70">{t('map.privacy')}</p>
       </section>

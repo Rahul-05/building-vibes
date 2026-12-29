@@ -1,8 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
-import {
-  ArrowLeft, ArrowUp, Building2, CalendarClock, EyeOff, FileText, Languages, Lock,
-  PiggyBank, ReceiptText, Snowflake,
-} from 'lucide-react'
+import { ArrowLeft, ArrowUp, Building2, CalendarClock, EyeOff, FileText, Languages, Lock, PiggyBank, ReceiptText, Snowflake } from 'lucide-react'
 import BrandMark from './components/BrandMark.jsx'
 import BuildingScene from './components/BuildingScene.jsx'
 import AddressSearch from './components/AddressSearch.jsx'
@@ -472,14 +469,14 @@ export default function App() {
       {/* Masthead: the lockup IS the brand — mark + wordmark at h2 weight,
           no bordered pill around it (box-in-box read crude and weak).
           Everything else in the header is secondary/tertiary. */}
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6 sm:py-4">
-        <button type="button" onClick={reset} className="press flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl pe-2 font-display text-h2 font-extrabold leading-none tracking-[-0.02em] text-ink">
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-5 py-3 sm:gap-3 sm:px-6 sm:py-4">
+        <button type="button" onClick={reset} className="press flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[20px] pe-2 font-display text-h2 font-extrabold leading-none tracking-[-0.01em] text-ink">
           <BrandMark className="h-9 w-9" />
           {APP_NAME}
         </button>
         <div className="flex min-w-0 items-center gap-1 sm:gap-3">
           {(view.name !== 'idle' || overlayOpen) && (
-            <button type="button" onClick={reset} className="flex min-h-11 items-center justify-center gap-1 whitespace-nowrap px-1 text-body-sm font-semibold underline decoration-2 underline-offset-4">
+            <button type="button" onClick={reset} className="flex min-h-11 items-center justify-center gap-1 whitespace-nowrap px-1 text-body-sm font-semibold underline decoration-1 underline-offset-4">
               <ArrowLeft aria-hidden size={16} className="shrink-0 rtl:-scale-x-100" /> {t('app.newSearch')}
             </button>
           )}
@@ -508,7 +505,7 @@ export default function App() {
                 onKeyDown={(e) => onTabKeyDown(e, i)}
                 className={`segment ${tab.active ? 'segment-active' : ''}`}
               >
-                <Icon aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+                <Icon aria-hidden size={20} strokeWidth={2} className="shrink-0" />
                 <span className="min-w-0">{tab.label}</span>
               </button>
             )
@@ -700,7 +697,7 @@ export default function App() {
         {view.name === 'results' && (
           <>
             {/* Positioned + z-50 so the suggestions list stacks over the results below. */}
-            <div className="relative z-50 mx-auto mb-3 w-full max-w-3xl px-4 sm:px-6">
+            <div className="relative z-50 mx-auto mb-3 w-full max-w-3xl px-5 sm:px-6">
               <AddressSearch onSearch={search} compact />
             </div>
             <Suspense fallback={<ToolLoading />}>
@@ -749,13 +746,13 @@ export default function App() {
         </div>
       </main>
 
-      <footer className="window-grid flex flex-col items-center gap-2 px-4 pb-8 pt-6 text-center text-meta text-ink/70">
+      <footer className="flex flex-col items-center gap-2 px-5 pb-8 pt-6 text-center text-meta text-ink/70">
         <BrandMark className="h-8 w-8" />
         <p className="font-display text-body-sm font-extrabold text-ink">{APP_NAME}</p>
         <p>{t('app.footer')}</p>
         <div aria-hidden className="mt-1 flex flex-col items-center gap-1">
-          <div className="h-1 w-24 rounded-full bg-ink/10" />
-          <div className="h-1 w-32 rounded-full bg-ink/10" />
+          <div className="h-1 w-24 rounded-full bg-ink/8" />
+          <div className="h-1 w-32 rounded-full bg-ink/8" />
         </div>
       </footer>
       {!overlayOpen && tray.length > 0 && (
@@ -785,10 +782,10 @@ function TrustStrip() {
     { icon: FileText, label: t('trust.publicRecords') },
   ]
   return (
-    <ul className="tier-tertiary-band mt-4 flex flex-wrap gap-x-4 gap-y-1">
+    <ul className="tier-tertiary mt-4 flex flex-wrap gap-x-4 gap-y-1">
       {items.map(({ icon: Icon, label }) => (
         <li key={label} className="flex items-center gap-1">
-          <Icon aria-hidden size={14} strokeWidth={2.5} className="shrink-0" /> {label}
+          <Icon aria-hidden size={16} strokeWidth={2} className="shrink-0 text-ink/60" /> {label}
         </li>
       ))}
     </ul>
@@ -804,15 +801,15 @@ function LanguageStrip({ onMoreLanguages }) {
   const current = LANGUAGE_BY_CODE[language]
   // No chips: one tertiary line — current language named, picker linked.
   return (
-    <div className="tier-tertiary-band mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-      <Languages aria-hidden size={14} strokeWidth={2.5} className="shrink-0" />
+    <div className="tier-tertiary mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+      <Languages aria-hidden size={16} strokeWidth={2} className="shrink-0" />
       {current && (
-        <span lang={language} aria-current="true" className="font-semibold text-paper">
+        <span lang={language} aria-current="true" className="font-semibold text-ink">
           {current.native}
         </span>
       )}
       <span aria-hidden>·</span>
-      <button type="button" onClick={onMoreLanguages} className="min-h-11 font-semibold text-paper underline decoration-2 underline-offset-4">
+      <button type="button" onClick={onMoreLanguages} className="min-h-11 font-semibold text-ink underline decoration-1 underline-offset-4">
         {t('lang.moreLanguages')} · <span className="num">{t.num(LANGUAGE_COUNT)}</span>
       </button>
     </div>
@@ -828,13 +825,13 @@ function HeroScene() {
   return (
     <div aria-hidden className="order-first flex items-end justify-center gap-2 md:order-last md:gap-3">
       <div className="w-[21%] max-w-28 opacity-60">
-        <BuildingScene variant="walkup" tone="canvas" seed="hero-walkup" lit={0} className="w-full" />
+        <BuildingScene variant="walkup" tone="paper" seed="hero-walkup" lit={0} className="w-full" />
       </div>
       <div className="w-[44%] max-w-56">
-        <BuildingScene variant="brownstone" tone="paper" seed="hero-brownstone" lit={2} className="w-full" />
+        <BuildingScene variant="brownstone" tone="ink" seed="hero-brownstone" lit={2} className="w-full" />
       </div>
       <div className="w-[17%] max-w-24 opacity-60">
-        <BuildingScene variant="tower" tone="canvas" seed="hero-tower" lit={0} className="w-full" />
+        <BuildingScene variant="tower" tone="paper" seed="hero-tower" lit={0} className="w-full" />
       </div>
     </div>
   )
@@ -858,21 +855,19 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
   const headline = headlineText(t('landing.headline'))
 
   return (
-    <section ref={root} className="mx-auto w-full max-w-5xl px-4 pb-12 pt-1 sm:px-6 md:pt-8">
+    <section ref={root} className="mx-auto w-full max-w-5xl px-5 pb-12 pt-1 sm:px-6 md:pt-8">
       {notice && (
         <p className="surface-flat mb-4 flex items-start gap-3 border-sev-amber p-4 font-semibold" role="alert">
           {notice}
         </p>
       )}
-      {/* The one ink band on the page, calm plain ink. Hierarchy, in
-          order: building scene dominant, headline second, search third
-          (the one windowlight action), then trust/demo/language as
-          tertiary quiet lines — no chip rows. Spacing rhythm 24 between
-          blocks, 8/16 inside. */}
-      <div className="ink-band flex flex-col gap-6 rounded-3xl p-5 sm:p-8 md:grid md:grid-cols-[1.35fr_1fr] md:items-center md:gap-8">
+      {/* Warm light hero (casual audit H1): canvas-deep field, ink only
+          as type, zero ink bands. Headline loud on a quiet field, search
+          the one windowlight action, trust/demo/language tertiary. */}
+      <div className="hero-warm flex flex-col gap-6 p-6 sm:p-8 md:grid md:grid-cols-[1.35fr_1fr] md:items-center md:gap-8">
         <div className="min-w-0">
-          <h1 className="text-display font-extrabold leading-[1.02] sm:text-[2.75rem]">{headline}</h1>
-          <p className="mt-2 max-w-lg text-body-sm font-normal text-canvas/85">
+          <h1 className="text-display font-extrabold leading-[1.08] sm:text-[2.75rem]">{headline}</h1>
+          <p className="mt-2 max-w-lg text-body font-normal text-ink/80">
             {t('landing.intro')}
           </p>
           <div ref={searchRef} className="relative z-50 mt-6">
@@ -880,32 +875,32 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
           </div>
           <TrustStrip />
           {pending && (
-            <p className="mt-4 flex max-w-lg flex-wrap items-center gap-x-3 gap-y-1 text-body-sm font-bold text-paper" aria-live="polite">
+            <p className="mt-4 flex max-w-lg flex-wrap items-center gap-x-3 gap-y-1 text-body-sm font-bold text-ink" aria-live="polite">
               <span className="flex min-w-0 items-center gap-2">
-                <ArrowUp aria-hidden size={16} strokeWidth={2.75} className="shrink-0" />
+                <ArrowUp aria-hidden size={16} strokeWidth={2} className="shrink-0" />
                 {pending === 'check' ? t('landing.listingNote') : pending === 'compare' ? t('landing.compareNote') : t('landing.pickAddress')}
               </span>
-              <button type="button" onClick={() => setPending(null)} className="min-h-11 underline decoration-2 underline-offset-4">
+              <button type="button" onClick={() => setPending(null)} className="min-h-11 underline decoration-1 underline-offset-4">
                 {t('landing.cancelArm')}
               </button>
             </p>
           )}
           {/* Demo as quiet secondary links, not a chip row. */}
-          <div className="tier-tertiary-band mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="tier-tertiary mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="flex items-center gap-1">
-              <Building2 aria-hidden size={14} strokeWidth={2.5} className="shrink-0" /> {t('landing.tryBuilding')}
+              <Building2 aria-hidden size={16} strokeWidth={2} className="shrink-0" /> {t('landing.tryBuilding')}
             </span>
             <a
               href={`?b=${DEMO_BUILDING.bbl}&bin=${DEMO_BUILDING.bin}`}
               onClick={(e) => { e.preventDefault(); onSearch(DEMO_BUILDING) }}
-              className="inline-flex min-h-11 items-center font-semibold text-paper underline decoration-2 underline-offset-4"
+              className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-1 underline-offset-4"
             >
               {t('landing.demo')}
             </a>
             <a
               href={`?b=${DEMO_BUILDING.bbl}&bin=${DEMO_BUILDING.bin}&tool=map`}
               onClick={(e) => { e.preventDefault(); onSearch(DEMO_BUILDING, { startWith: 'map' }) }}
-              className="inline-flex min-h-11 items-center font-semibold text-paper underline decoration-2 underline-offset-4"
+              className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-1 underline-offset-4"
             >
               {t('landing.demo3d')}
             </a>

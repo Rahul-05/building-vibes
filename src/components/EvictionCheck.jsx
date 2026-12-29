@@ -1,9 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import {
-  AlertTriangle, CalendarClock, ClipboardList, FileWarning, Footprints,
-  Landmark, Phone, Scale,
-} from 'lucide-react'
+import { AlertTriangle, CalendarClock, ClipboardList, FileWarning, Footprints, Landmark, Phone, Scale } from 'lucide-react'
 import {
   CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, NextStep,
   OfficialRoutes, OutcomeHero, QuestionShell, ReceiptCard, StepNav,
@@ -101,7 +98,7 @@ export default function EvictionCheck({ onClose, initial }) {
 function DateField({ label, value, onChange }) {
   return (
     <label className="block">
-      <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{label}</span>
+      <span className="label-soft">{label}</span>
       <input
         type="date"
         value={value}
@@ -206,7 +203,7 @@ function Question({ step, answers, setAnswers, go }) {
                     {t('eviction.paste.warn')}
                   </p>
                   <label className="block">
-                    <span className="text-meta font-bold uppercase tracking-widest text-ink/70">
+                    <span className="label-soft">
                       {t('eviction.paste.label')}
                     </span>
                     <textarea
@@ -226,7 +223,7 @@ function Question({ step, answers, setAnswers, go }) {
                       <button
                         type="button"
                         onClick={() => set('paste', '')}
-                        className="ms-auto flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4"
+                        className="ms-auto flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4"
                       >
                         {t('eviction.paste.clear')}
                       </button>
@@ -249,7 +246,7 @@ function Question({ step, answers, setAnswers, go }) {
                     />
                   </div>
                   <fieldset>
-                    <legend className="text-meta font-bold uppercase tracking-widest text-ink/70">
+                    <legend className="label-soft">
                       {t('eviction.dates.tenure')}
                     </legend>
                     <div className="mt-2">
@@ -267,7 +264,7 @@ function Question({ step, answers, setAnswers, go }) {
               {id === 'zip' && (
                 <div className="grid gap-4">
                   <label className="block">
-                    <span className="text-meta font-bold uppercase tracking-widest text-ink/70">
+                    <span className="label-soft">
                       {t('eviction.zip.label')} ({t('checker.fill.optional')})
                     </span>
                     <input
@@ -283,7 +280,7 @@ function Question({ step, answers, setAnswers, go }) {
                     />
                   </label>
                   <fieldset>
-                    <legend className="text-meta font-bold uppercase tracking-widest text-ink/70">
+                    <legend className="label-soft">
                       {t('eviction.zip.household')} ({t('checker.fill.optional')})
                     </legend>
                     <div className="mt-2">
@@ -316,16 +313,16 @@ export function CrisisCard({ crisis }) {
       aria-labelledby="eviction-crisis"
       className="surface-card border-sev-red bg-sev-red-tint p-5 sm:p-6"
     >
-      <h2 id="eviction-crisis" className="flex items-center gap-2 text-h2 font-extrabold">
-        <AlertTriangle aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('eviction.crisis.heading')}
+      <h2 id="eviction-crisis" className="flex items-center gap-2 text-h2 font-bold">
+        <AlertTriangle aria-hidden strokeWidth={2} className="shrink-0" /> {t('eviction.crisis.heading')}
       </h2>
       <p className="mt-2 font-semibold">{t(`eviction.crisis.${key}`)}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <a href="tel:911" className="btn-primary press">
-          <Phone aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {t('eviction.crisis.call911')}
+          <Phone aria-hidden size={18} strokeWidth={2} className="shrink-0" /> {t('eviction.crisis.call911')}
         </a>
         <a href="tel:311" className="btn-secondary press">
-          <Phone aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {t('eviction.crisis.call311')}
+          <Phone aria-hidden size={18} strokeWidth={2} className="shrink-0" /> {t('eviction.crisis.call311')}
         </a>
       </div>
     </section>
@@ -336,10 +333,10 @@ function PaperCard({ type }) {
   const t = useT()
   return (
     <section aria-labelledby="eviction-paper" className="surface-card bg-paper p-5 sm:p-6">
-      <h2 id="eviction-paper" className="flex items-center gap-2 text-h2 font-extrabold">
-        <FileWarning aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('eviction.pattern.heading')}
+      <h2 id="eviction-paper" className="flex items-center gap-2 text-h2 font-bold">
+        <FileWarning aria-hidden strokeWidth={2} className="shrink-0" /> {t('eviction.pattern.heading')}
       </h2>
-      <h3 className="mt-3 font-display text-h3 font-extrabold">{t(`eviction.paper.${type}.title`)}</h3>
+      <h3 className="mt-3 text-h3 font-bold">{t(`eviction.paper.${type}.title`)}</h3>
       <p className="mt-2">{t(`eviction.paper.${type}.is`)}</p>
       <p className="mt-2">{t(`eviction.paper.${type}.not`)}</p>
       <p className="mt-2 font-bold">{t(`eviction.paper.${type}.next`)}</p>
@@ -360,8 +357,8 @@ function DeadlineCard({ deadlines }) {
   }
   return (
     <section aria-labelledby="eviction-deadline" className="surface-card bg-paper p-5 sm:p-6">
-      <h2 id="eviction-deadline" className="flex items-center gap-2 text-h2 font-extrabold">
-        <CalendarClock aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('eviction.deadline.heading')}
+      <h2 id="eviction-deadline" className="flex items-center gap-2 text-h2 font-bold">
+        <CalendarClock aria-hidden strokeWidth={2} className="shrink-0" /> {t('eviction.deadline.heading')}
       </h2>
       <p className="mt-2 text-ink/80">{t('eviction.deadline.intro')}</p>
       {deadlines.rows.length === 0 ? (
@@ -370,7 +367,7 @@ function DeadlineCard({ deadlines }) {
         <ul className="mt-4 grid gap-3">
           {deadlines.rows.map((row, i) => (
             <li key={`${row.id}-${i}`} className="surface-flat bg-canvas p-4">
-              <p className="font-display text-h3 font-extrabold" dir="auto">
+              <p className="text-h3 font-bold" dir="auto">
                 {t.date(row.date)}
                 <span className="ms-2 text-body-sm font-bold text-ink/70">{fromToday(row.date)}</span>
               </p>
@@ -455,12 +452,12 @@ function Outcome({ result, answers, onRestart, onEdit }) {
 
       {also.length > 0 && (
         <section aria-labelledby="eviction-also" className="eviction-in surface-card bg-paper p-5 sm:p-6">
-          <h2 id="eviction-also" className="text-h2 font-extrabold">{t('eviction.also.heading')}</h2>
+          <h2 id="eviction-also" className="text-h2 font-bold">{t('eviction.also.heading')}</h2>
           <p className="mt-2 text-ink/80">{t('eviction.also.note')}</p>
           <ul className="mt-4 grid gap-3">
             {also.map((m) => (
               <li key={m.id} className="surface-flat bg-canvas p-4">
-                <h3 className="font-display font-extrabold">{t(`eviction.paper.${m.id}.title`)}</h3>
+                <h3 className="font-bold">{t(`eviction.paper.${m.id}.title`)}</h3>
                 <p className="mt-1">{t(`eviction.paper.${m.id}.is`)}</p>
                 <p className="mt-1 font-bold">{t(`eviction.paper.${m.id}.next`)}</p>
               </li>
@@ -474,8 +471,8 @@ function Outcome({ result, answers, onRestart, onEdit }) {
       </div>
 
       <section aria-labelledby="eviction-rtc" className="eviction-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="eviction-rtc" className="flex items-center gap-2 text-h2 font-extrabold">
-          <Scale aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('eviction.rtc.heading')}
+        <h2 id="eviction-rtc" className="flex items-center gap-2 text-h2 font-bold">
+          <Scale aria-hidden strokeWidth={2} className="shrink-0" /> {t('eviction.rtc.heading')}
         </h2>
         <p className="mt-2">{t('eviction.rtc.intro')}</p>
         <p className="mt-2 font-semibold">
@@ -506,12 +503,12 @@ function Outcome({ result, answers, onRestart, onEdit }) {
       </section>
 
       <section aria-labelledby="eviction-arrears" className="eviction-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="eviction-arrears" className="text-h2 font-extrabold">{t('eviction.arrears.heading')}</h2>
+        <h2 id="eviction-arrears" className="text-h2 font-bold">{t('eviction.arrears.heading')}</h2>
         <p className="mt-2 text-ink/80">{t('eviction.arrears.intro')}</p>
         <ul className="mt-4 grid gap-3">
           {['oneShot', 'homebase', 'cityfheps'].map((id) => (
             <li key={id} className="surface-flat bg-canvas p-4">
-              <h3 className="font-display font-extrabold">{t(`eviction.door.${id}.title`)}</h3>
+              <h3 className="font-bold">{t(`eviction.door.${id}.title`)}</h3>
               <p className="mt-1">{t(`eviction.door.${id}.body`)}</p>
             </li>
           ))}
@@ -530,8 +527,8 @@ function Outcome({ result, answers, onRestart, onEdit }) {
       </div>
 
       <section aria-labelledby="eviction-next" className="eviction-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="eviction-next" className="flex items-center gap-2 text-h2 font-extrabold">
-          <Footprints aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('eviction.next.heading')}
+        <h2 id="eviction-next" className="flex items-center gap-2 text-h2 font-bold">
+          <Footprints aria-hidden strokeWidth={2} className="shrink-0" /> {t('eviction.next.heading')}
         </h2>
         <div className="mt-4">
           <EvidenceList items={[1, 2, 3, 4].map((n) => t(`eviction.next.${n}`))} />
@@ -545,7 +542,7 @@ function Outcome({ result, answers, onRestart, onEdit }) {
         <button
           type="button"
           onClick={onRestart}
-          className="flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4"
+          className="flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4"
         >
           {t('eviction.restart')}
         </button>

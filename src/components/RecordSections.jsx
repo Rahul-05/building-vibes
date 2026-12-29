@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { AlertTriangle, Building2, Flame, Gavel, Phone, Wrench } from 'lucide-react'
+import { AlertTriangle, Flame, Wrench } from 'lucide-react'
 import { groupViolations, isHousingComplaint, plainComplaintType } from '../lib/plainLanguage.js'
 import Accordion from './Accordion.jsx'
+import { ROW_ICONS } from './toolIcons.js'
 import { ColumnBars, GlanceStat, MoreDetail, StackBar, Timeline } from './VisualKit.jsx'
 import { useT } from '../i18n/index.jsx'
 
@@ -16,12 +17,12 @@ function Section({ id, icon, title, subtitle, caveat, fullCaveat, data, isEmpty,
   let body = children
   if (data?.error) {
     body = (
-      <p className="flex items-center gap-2 rounded-2xl bg-ink/5 p-3 text-ink/80">
+      <p className="flex items-center gap-2 rounded-[20px] bg-ink/5 p-3 text-ink/80">
         <AlertTriangle aria-hidden size={18} className="shrink-0" /> {t('section.error')}
       </p>
     )
   } else if (isEmpty) {
-    body = <p className="rounded-2xl bg-canvas p-3 font-semibold">{emptyText}</p>
+    body = <p className="rounded-[20px] bg-canvas p-3 font-semibold">{emptyText}</p>
   } else if (subtitle) {
     body = (
       <>
@@ -57,7 +58,7 @@ function ShowMore({ total, shown, showAll, onToggle }) {
       type="button"
       onClick={onToggle}
       aria-expanded={showAll}
-      className="mt-1 inline-flex min-h-11 items-center text-body-sm font-bold underline decoration-2 underline-offset-4"
+      className="mt-1 inline-flex min-h-11 items-center text-body-sm font-bold underline decoration-1 underline-offset-4"
     >
       {showAll ? t('section.showFewer') : t('section.showMore', { more: total - shown })}
     </button>
@@ -83,7 +84,7 @@ export function ViolationsSection({ data }) {
       severity={data && !data.error ? (data.openByClass.C > 0 ? 'red' : data.openTotal > 0 ? 'yellow' : 'green') : null}
       count={data && !data.error ? data.openTotal : null}
       defaultOpen={false}
-      icon={Wrench}
+      icon={ROW_ICONS.violations}
       title={t('viol.title')}
       subtitle={t('viol.subtitle')}
       caveat={t('viol.caveatShort')} fullCaveat={t('viol.caveat')}
@@ -105,17 +106,17 @@ export function ViolationsSection({ data }) {
           <p className="mt-2 text-body-sm text-ink/70">{t('viol.issued', { count: t.count('violation', data.recentTotal) })}</p>
 
           <MoreDetail className="mt-3" showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
-          <h3 className="font-display text-h3 font-extrabold">{t('viol.telling')}</h3>
-          <ul className="mt-2 divide-y-2 divide-dashed divide-ink/15">
+          <h3 className="text-h3 font-bold">{t('viol.telling')}</h3>
+          <ul className="mt-2 divide-y divide-dashed divide-ink/15">
             {items.map((v, i) => (
               <li key={`${v.class}|${v.text}`} hidden={i >= shown} className="sliced flex gap-3 py-3">
-                <span className={`mt-0.5 h-fit shrink-0 rounded-lg border-2 border-ink px-1.5 text-meta font-extrabold ${CLASS_INFO[v.class]?.cls || 'bg-paper'}`}>
+                <span className={`mt-0.5 h-fit shrink-0 rounded-[10px] px-1.5 ring-1 ring-ink/15 text-meta font-bold ${CLASS_INFO[v.class]?.cls || 'bg-paper'}`}>
                   {v.class}
                 </span>
                 <div className="min-w-0">
                   <p className="badge-row font-semibold">
                     <span lang="en">{v.text}</span>
-                    {v.count > 1 && <span className="pill bg-ink px-2 py-0.5 text-meta font-bold text-canvas">×{t.num(v.count)}</span>}
+                    {v.count > 1 && <span className="pill bg-canvas-deep px-2 py-0.5 text-meta font-bold text-ink">×{t.num(v.count)}</span>}
                   </p>
                   <p className="text-body-sm text-ink/70">
                     {v.count > 1 ? t('viol.latest', { date: t.date(v.date) }) : t.date(v.date)}
@@ -147,7 +148,7 @@ export function ComplaintsSection({ data }) {
       id="complaints"
       severity={data && !data.error ? (data.total > 0 ? 'yellow' : 'green') : null}
       count={data && !data.error ? data.total : null}
-      icon={Phone}
+      icon={ROW_ICONS.complaints}
       title={t('complaints.title')}
       subtitle={t('complaints.subtitle')}
       caveat={t('complaints.caveatShort')} fullCaveat={t('complaints.caveat')}
@@ -164,7 +165,7 @@ export function ComplaintsSection({ data }) {
                 <li key={c.type} hidden={!showAll && i >= 7} className="sliced">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="min-w-0 font-semibold">{plainComplaintType(c.type, t)}</span>
-                    <span className="shrink-0 font-display text-h3 font-extrabold">{t.num(c.count)}</span>
+                    <span className="shrink-0 text-h3 font-bold">{t.num(c.count)}</span>
                   </div>
                   {/* Ink fill on canvas-deep track (was canvas on ink/5 —
                       nearly invisible). Decorative: the count is text above. */}
@@ -176,7 +177,7 @@ export function ComplaintsSection({ data }) {
               ))}
             </ul>
           ) : (
-            <p className="rounded-2xl bg-canvas p-3 font-semibold">{t('complaints.noInside')}</p>
+            <p className="rounded-[20px] bg-canvas p-3 font-semibold">{t('complaints.noInside')}</p>
           )}
           <ShowMore total={housing.length} shown={7} showAll={showAll} onToggle={() => setShowAll((s) => !s)} />
           {otherTotal > 0 && (
@@ -197,7 +198,7 @@ export function DobSection({ data }) {
       id="dob"
       severity={data && !data.error ? (data.active > 0 ? 'yellow' : 'green') : null}
       count={data && !data.error ? data.total : null}
-      icon={Building2}
+      icon={ROW_ICONS.dob}
       title={t('dob.title')}
       subtitle={t('dob.subtitle')}
       caveat={t('dob.caveatShort')} fullCaveat={t('dob.caveat')}
@@ -238,7 +239,7 @@ export function EvictionsSection({ data }) {
       id="evictions"
       severity={data && !data.error ? (data.total > 0 ? 'yellow' : 'green') : null}
       count={data && !data.error ? data.total : null}
-      icon={Gavel}
+      icon={ROW_ICONS.evictions}
       title={t('evictions.title')}
       subtitle={t('evictions.subtitle')}
       caveat={t('evictions.caveatShort')} fullCaveat={t('evictions.caveat')}
@@ -289,7 +290,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
       severity={severity}
       count={(lead?.openTotal || 0) + (heat?.total || 0)}
       defaultOpen={false}
-      icon={Flame}
+      icon={ROW_ICONS.health}
       title={t('health.title')}
       subtitle={t('health.subtitle')}
       caveat={t('health.caveatShort')} fullCaveat={t('health.caveat')}
@@ -299,7 +300,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
       <div className="space-y-6">
         {lead && (
           <div>
-            <h3 className="font-display text-h3 font-extrabold">{t('health.lead.heading')}</h3>
+            <h3 className="text-h3 font-bold">{t('health.lead.heading')}</h3>
             {lead.openTotal > 0 ? (
               <>
                 <GlanceStat className="mt-3" value={t.num(lead.openTotal)} label={t('health.lead.openLabel')} />
@@ -320,7 +321,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
                 </MoreDetail>
               </>
             ) : (
-              <p className="mt-2 rounded-2xl bg-canvas p-4 font-semibold">
+              <p className="mt-2 rounded-[20px] bg-canvas p-4 font-semibold">
                 {t('health.lead.none')}
                 {lead.closed ? ` ${t('health.lead.closed', { n: lead.closed })}` : ''}
               </p>
@@ -331,7 +332,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
 
         {heat && (
           <div>
-            <h3 className="font-display text-h3 font-extrabold">{t('health.heat.heading')}</h3>
+            <h3 className="text-h3 font-bold">{t('health.heat.heading')}</h3>
             {heat.total > 0 ? (
               <>
                 <GlanceStat className="mt-3" value={t.num(heat.total)} label={t('health.heat.totalLabel')} />
@@ -340,7 +341,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
                     <li key={s.startYear}>
                       <div className="flex items-baseline justify-between gap-3">
                         <span className="min-w-0 font-semibold">{t('health.heat.season', { start: String(s.startYear), end: String(s.startYear + 1) })}</span>
-                        <span className="shrink-0 font-display text-h3 font-extrabold">{t.num(s.count)}</span>
+                        <span className="shrink-0 text-h3 font-bold">{t.num(s.count)}</span>
                       </div>
                       <div aria-hidden className="mt-1 h-3 overflow-hidden rounded-full bg-canvas-deep">
                         <div className="bar h-full rounded-full bg-ink" style={{ width: `${Math.max(s.count ? 6 : 0, (s.count / maxSeason) * 100)}%` }} />
@@ -360,7 +361,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
                 {heat.lastDate && <p className="mt-2 text-body-sm text-ink/70">{t('health.heat.latest', { date: t.date(heat.lastDate) })}</p>}
               </>
             ) : (
-              <p className="mt-2 rounded-2xl bg-canvas p-4 font-semibold">{t('health.heat.none')}</p>
+              <p className="mt-2 rounded-[20px] bg-canvas p-4 font-semibold">{t('health.heat.none')}</p>
             )}
             <p className="mt-2 text-meta text-ink/70">{t('health.heat.caveat')}</p>
           </div>
@@ -368,11 +369,11 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
 
         {escalated && (escalated.heatSensor || escalated.underlying) && (
           <div>
-            <h3 className="font-display text-h3 font-extrabold">{t('health.city.heading')}</h3>
+            <h3 className="text-h3 font-bold">{t('health.city.heading')}</h3>
             <ul className="mt-3 space-y-3">
               {escalated.heatSensor && (
-                <li className="flex items-start gap-3 rounded-2xl bg-sev-amber-tint p-3">
-                  <Flame aria-hidden size={18} strokeWidth={2.5} className="mt-0.5 shrink-0" />
+                <li className="flex items-start gap-3 rounded-[20px] bg-sev-amber-tint p-3">
+                  <Flame aria-hidden size={18} strokeWidth={2} className="mt-0.5 shrink-0" />
                   <p className="min-w-0 flex-1">
                     {t(escalated.heatSensor.active ? 'health.city.sensorActive' : 'health.city.sensorPast', {
                       date: escalated.heatSensor.since ? t.date(escalated.heatSensor.since) : '',
@@ -382,8 +383,8 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
                 </li>
               )}
               {escalated.underlying && (
-                <li className="flex items-start gap-3 rounded-2xl bg-sev-amber-tint p-3">
-                  <Wrench aria-hidden size={18} strokeWidth={2.5} className="mt-0.5 shrink-0" />
+                <li className="flex items-start gap-3 rounded-[20px] bg-sev-amber-tint p-3">
+                  <Wrench aria-hidden size={18} strokeWidth={2} className="mt-0.5 shrink-0" />
                   <p className="min-w-0 flex-1">
                     {t(escalated.underlying.active ? 'health.city.underlyingActive' : 'health.city.underlyingPast', {
                       date: escalated.underlying.latestOrder ? t.date(escalated.underlying.latestOrder) : '',

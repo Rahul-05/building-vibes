@@ -1,15 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import {
-  Check,
-  ChevronDown,
-  ClipboardList,
-  ExternalLink,
-  FileText,
-  Phone,
-  RefreshCw,
-  Snowflake,
-} from 'lucide-react'
+import { Check, ChevronDown, ClipboardList, ExternalLink, FileText, Phone, RefreshCw, Snowflake } from 'lucide-react'
 import { FlagDot } from './FlagSummary.jsx'
 import {
   CheckerTopBar,
@@ -160,14 +151,14 @@ export default function FreezeCheck({ onClose, initial }) {
           onClick={() => setReferenceOpen((o) => !o)}
           className="surface-card press flex min-h-12 w-full items-center gap-3 bg-paper p-4 text-start sm:p-5"
         >
-          <ClipboardList aria-hidden size={22} strokeWidth={2.5} className="shrink-0" />
-          <span className="min-w-0 flex-1 font-display text-h3 font-extrabold">
+          <ClipboardList aria-hidden size={22} strokeWidth={2} className="shrink-0" />
+          <span className="min-w-0 flex-1 text-h3 font-bold">
             {referenceOpen ? t('checker.reference.hide') : t('checker.reference.show')}
           </span>
           <ChevronDown
             aria-hidden
             size={22}
-            strokeWidth={2.75}
+            strokeWidth={2}
             className={`shrink-0 transition-transform ${referenceOpen ? 'rotate-180' : ''}`}
           />
         </button>
@@ -305,11 +296,11 @@ function Outcome({ result, gap, onRestart, onEdit, onCalculator }) {
       </div>
 
       <section className="freeze-in surface-card bg-paper p-5 sm:p-6">
-        <h2 className="text-h2 font-extrabold">{t('freeze.decides.heading')}</h2>
+        <h2 className="text-h2 font-bold">{t('freeze.decides.heading')}</h2>
         <ul className="mt-4 grid gap-3">
           {result.reasons.map((r) => (
             <li key={r} className="flex items-start gap-3">
-              <Check aria-hidden size={20} strokeWidth={3} className="mt-0.5 shrink-0 text-sev-green-ink" />
+              <Check aria-hidden size={20} strokeWidth={2} className="mt-0.5 shrink-0 text-sev-green-ink" />
               <span>{t(`freeze.reason.${r}`)}</span>
             </li>
           ))}
@@ -345,7 +336,7 @@ function Outcome({ result, gap, onRestart, onEdit, onCalculator }) {
           <button
             type="button"
             onClick={onRestart}
-            className="flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4"
+            className="flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4"
           >
             {t('freeze.restart')}
           </button>
@@ -359,8 +350,8 @@ function StatsStrip() {
   const t = useT()
   return (
     <section className="surface-card bg-paper p-5 sm:p-6">
-      <h2 className="flex items-center gap-2 text-h2 font-extrabold">
-        <Snowflake aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('freeze.stats.heading')}
+      <h2 className="flex items-center gap-2 text-h2 font-bold">
+        <Snowflake aria-hidden strokeWidth={2} className="shrink-0" /> {t('freeze.stats.heading')}
       </h2>
       {/* Denominator-10 pictogram: 67,132 / 158,214 = 42.4% ≈ 4 of 10.
           Exact numbers stay as text right beside it. */}
@@ -382,9 +373,9 @@ function StatsStrip() {
         href={FREEZE_ROUTES[1].href}
         target="_blank"
         rel="noreferrer"
-        className="mt-1 inline-flex min-h-11 items-center gap-1 text-body-sm font-bold underline decoration-2 underline-offset-4"
+        className="mt-1 inline-flex min-h-11 items-center gap-1 text-body-sm font-bold underline decoration-1 underline-offset-4"
       >
-        {t('freeze.official')} <ExternalLink aria-hidden size={15} strokeWidth={2.5} />
+        {t('freeze.official')} <ExternalLink aria-hidden size={16} strokeWidth={2} />
       </a>
     </section>
   )
@@ -394,7 +385,7 @@ function Calculator({ calc, setCalc, gap }) {
   const t = useT()
   return (
     <section className="surface-card bg-paper p-5 sm:p-6">
-      <h2 className="text-h2 font-extrabold">{t('freeze.calc.heading')}</h2>
+      <h2 className="text-h2 font-bold">{t('freeze.calc.heading')}</h2>
       <p className="mt-2 text-ink/80">{t('freeze.calc.intro')}</p>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <MoneyField
@@ -433,8 +424,8 @@ function Checklist() {
   const t = useT()
   return (
     <section className="surface-card bg-paper p-5 sm:p-6">
-      <h2 className="flex items-center gap-2 text-h2 font-extrabold">
-        <ClipboardList aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('freeze.check.heading')}
+      <h2 className="flex items-center gap-2 text-h2 font-bold">
+        <ClipboardList aria-hidden strokeWidth={2} className="shrink-0" /> {t('freeze.check.heading')}
       </h2>
       <p className="mt-2 text-ink/80">{t('freeze.check.intro')}</p>
       <ul className="mt-4 grid gap-3">
@@ -442,7 +433,7 @@ function Checklist() {
           <li key={n} className="flex items-start gap-3">
             <span
               aria-hidden
-              className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-ink bg-canvas text-meta font-extrabold text-ink"
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-canvas-deep text-meta font-bold text-ink"
             >
               {t.num(n)}
             </span>
@@ -458,8 +449,8 @@ function Renewal() {
   const t = useT()
   return (
     <section className="surface-card bg-paper p-5 sm:p-6">
-      <h2 className="flex items-center gap-2 text-h2 font-extrabold">
-        <RefreshCw aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('freeze.renew.heading')}
+      <h2 className="flex items-center gap-2 text-h2 font-bold">
+        <RefreshCw aria-hidden strokeWidth={2} className="shrink-0" /> {t('freeze.renew.heading')}
       </h2>
       <ul className="mt-4 grid gap-3 text-ink/80">
         <li>{t('freeze.renew.1')}</li>

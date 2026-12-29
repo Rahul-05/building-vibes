@@ -1,8 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import {
-  AlertTriangle, ClipboardList, FileText, Footprints, Landmark, Phone, PhoneCall, Wrench,
-} from 'lucide-react'
+import { AlertTriangle, ClipboardList, FileText, Footprints, Landmark, Phone, PhoneCall, Wrench } from 'lucide-react'
 import {
   CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, NextStep,
   OfficialRoutes, OutcomeHero, QuestionShell, ReceiptCard, StepNav,
@@ -154,7 +152,7 @@ function Question({ step, steps, answers, set, go, building }) {
             privacy={t('coach.privacy')}
           />
           <p className="surface-flat mt-3 flex items-start gap-3 border-sev-amber p-4 font-bold" role="alert">
-            <AlertTriangle aria-hidden size={22} strokeWidth={2.5} className="mt-0.5 shrink-0" />
+            <AlertTriangle aria-hidden size={22} strokeWidth={2} className="mt-0.5 shrink-0" />
             <span className="min-w-0">{t('coach.emergencyFirst')}</span>
           </p>
         </div>
@@ -184,7 +182,7 @@ function Question({ step, steps, answers, set, go, building }) {
                   </p>
                 )}
                 <label className="block">
-                  <span className="text-meta font-bold uppercase tracking-widest text-ink/70">
+                  <span className="label-soft">
                     {t('coach.building.label')} <span className="font-semibold normal-case">({t('checker.fill.optional')})</span>
                   </span>
                   <input
@@ -302,36 +300,36 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
 
       {!emergency && (
         <section aria-labelledby="coach-route-kind" className="coach-in surface-card bg-canvas p-5 sm:p-6">
-          <h2 id="coach-route-kind" className="text-h2 font-extrabold">{t('coach.routeKind.heading')}</h2>
+          <h2 id="coach-route-kind" className="text-h2 font-bold">{t('coach.routeKind.heading')}</h2>
           <p className="mt-2 font-semibold">{t(`coach.routeKind.${result.routeKind === 'emergency' ? 'rental' : result.routeKind}`)}</p>
         </section>
       )}
 
       <section aria-labelledby="coach-pattern" className="coach-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="coach-pattern" className="flex items-center gap-2 text-h2 font-extrabold">
-          <Wrench aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('coach.pattern.heading')}
+        <h2 id="coach-pattern" className="flex items-center gap-2 text-h2 font-bold">
+          <Wrench aria-hidden strokeWidth={2} className="shrink-0" /> {t('coach.pattern.heading')}
         </h2>
         <p className="mt-3 font-semibold">{t(`coach.pattern.${problem}`)}</p>
         <dl className="mt-5 grid gap-3">
           <div className="surface-flat bg-canvas p-4">
-            <dt className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('coach.category.label')}</dt>
-            <dd className="mt-1 font-display text-h3 font-extrabold" dir="ltr" lang="en">{result.category}</dd>
+            <dt className="label-soft">{t('coach.category.label')}</dt>
+            <dd className="mt-1 text-h3 font-bold" dir="ltr" lang="en">{result.category}</dd>
             <dd className="mt-1 text-body-sm text-ink/80">{t('coach.category.note')}</dd>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="surface-flat bg-paper p-4">
-              <dt className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('coach.agency.label')}</dt>
+              <dt className="label-soft">{t('coach.agency.label')}</dt>
               <dd className="mt-1 font-bold">{t(`coach.agency.${result.agency}`)}</dd>
             </div>
             <div className="surface-flat bg-paper p-4">
-              <dt className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('coach.clock.label')}</dt>
+              <dt className="label-soft">{t('coach.clock.label')}</dt>
               <dd className="mt-1 font-bold">{t(`coach.clock.${result.clock}`)}</dd>
             </div>
           </div>
         </dl>
         {heat && (
           <div className="surface-flat mt-3 bg-paper p-4">
-            <h3 className="text-h3 font-extrabold">{t('coach.heatContext.heading')}</h3>
+            <h3 className="text-h3 font-bold">{t('coach.heatContext.heading')}</h3>
             <p className="mt-2 font-semibold">
               {t('coach.heatContext.line', {
                 total: heat.total,
@@ -348,8 +346,8 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
       </section>
 
       <section aria-labelledby="coach-script" className="coach-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="coach-script" className="flex items-center gap-2 text-h2 font-extrabold">
-          <PhoneCall aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('coach.script.heading')}
+        <h2 id="coach-script" className="flex items-center gap-2 text-h2 font-bold">
+          <PhoneCall aria-hidden strokeWidth={2} className="shrink-0" /> {t('coach.script.heading')}
         </h2>
         <LetterCard
           title={t('coach.script.heading')}
@@ -362,8 +360,8 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
       </section>
 
       <section aria-labelledby="coach-letter" className="coach-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="coach-letter" className="flex items-center gap-2 text-h2 font-extrabold">
-          <FileText aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('coach.letter.heading')}
+        <h2 id="coach-letter" className="flex items-center gap-2 text-h2 font-bold">
+          <FileText aria-hidden strokeWidth={2} className="shrink-0" /> {t('coach.letter.heading')}
         </h2>
         <LetterCard
           title={t('coach.letter.heading')}
@@ -376,8 +374,8 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
       </section>
 
       <section aria-labelledby="coach-evidence" className="coach-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="coach-evidence" className="flex items-center gap-2 text-h2 font-extrabold">
-          <ClipboardList aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('coach.evidence.heading')}
+        <h2 id="coach-evidence" className="flex items-center gap-2 text-h2 font-bold">
+          <ClipboardList aria-hidden strokeWidth={2} className="shrink-0" /> {t('coach.evidence.heading')}
         </h2>
         <p className="mt-1 text-ink/80">{t('coach.evidence.intro')}</p>
         <div className="mt-4">
@@ -394,8 +392,8 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
       </section>
 
       <section aria-labelledby="coach-follow" className="coach-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="coach-follow" className="flex items-center gap-2 text-h2 font-extrabold">
-          <Footprints aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('coach.follow.heading')}
+        <h2 id="coach-follow" className="flex items-center gap-2 text-h2 font-bold">
+          <Footprints aria-hidden strokeWidth={2} className="shrink-0" /> {t('coach.follow.heading')}
         </h2>
         <p className="mt-1 text-ink/80">{t('coach.follow.intro')}</p>
         <ol className="mt-5 grid gap-4">
@@ -431,7 +429,7 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
         <button
           type="button"
           onClick={onRestart}
-          className="flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4"
+          className="flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4"
         >
           {t('coach.restart')}
         </button>

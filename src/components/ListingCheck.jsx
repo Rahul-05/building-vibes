@@ -59,8 +59,8 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
 
   return (
     <section ref={root} id="check-listing" aria-labelledby="check-heading" className="surface-flat p-4 sm:p-5">
-      <h2 id="check-heading" className="flex items-center gap-2 text-h2 font-extrabold">
-        <ClipboardList aria-hidden strokeWidth={2.75} /> {t('check.heading')}
+      <h2 id="check-heading" className="flex items-center gap-2 text-h2 font-bold">
+        <ClipboardList aria-hidden strokeWidth={2} /> {t('check.heading')}
       </h2>
       <p className="mt-1 text-body-sm text-ink/70">{t('check.intro')}</p>
 
@@ -85,7 +85,7 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
           rows={6}
           placeholder={t('check.placeholder')}
           autoComplete="off"
-          className="block min-h-36 w-full resize-y rounded-2xl border-2 border-ink/15 bg-paper px-4 py-3 font-semibold placeholder:text-ink/70 disabled:opacity-60"
+          className="block min-h-36 w-full resize-y rounded-[20px] border border-ink/15 bg-paper px-4 py-3 font-semibold placeholder:text-ink/70 disabled:opacity-60"
         />
         <p className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-body-sm">
           <span className="font-semibold text-ink/80">{t('check.privacy')}</span>
@@ -94,9 +94,9 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
         <AiDisclosure className="mt-2" />
         {onFeeCheck && mentionsFee(text) && (
           <p className="surface-flat mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 bg-sev-amber-tint p-3 text-body-sm font-semibold">
-            <ReceiptText aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+            <ReceiptText aria-hidden size={18} strokeWidth={2} className="shrink-0" />
             <span className="min-w-0 flex-1">{t('fare.listingHint')}</span>
-            <button type="button" onClick={onFeeCheck} className="min-h-11 font-bold underline decoration-2 underline-offset-4">
+            <button type="button" onClick={onFeeCheck} className="min-h-11 font-bold underline decoration-1 underline-offset-4">
               {t('fare.listingHintButton')}
             </button>
           </p>
@@ -107,11 +107,11 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
             disabled={checking || !text.trim()}
             className="btn-primary press disabled:opacity-50 disabled:active:translate-x-0 disabled:active:translate-y-0"
           >
-            <Search aria-hidden size={18} strokeWidth={2.5} /> {t('check.submit')}
+            <Search aria-hidden size={18} strokeWidth={2} /> {t('check.submit')}
           </button>
           {(text || result.status !== 'idle') && (
-            <button type="button" onClick={clear} className="flex min-h-12 items-center gap-1 px-2 font-bold underline decoration-2 underline-offset-4">
-              <X aria-hidden size={16} strokeWidth={2.5} /> {t('check.clear')}
+            <button type="button" onClick={clear} className="flex min-h-12 items-center gap-1 px-2 font-bold underline decoration-1 underline-offset-4">
+              <X aria-hidden size={16} strokeWidth={2} /> {t('check.clear')}
             </button>
           )}
         </div>
@@ -121,16 +121,16 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
         {result.status === 'checking' && (
           <div className="flex items-center gap-2">
             {['bg-ink', 'bg-canvas-deep', 'bg-ink/40'].map((c) => (
-              <span key={c} aria-hidden className={`check-dot h-3.5 w-3.5 rounded-full border-2 border-ink ${c}`} />
+              <span key={c} aria-hidden className={`check-dot h-3.5 w-3.5 rounded-full ring-1 ring-ink/25 ${c}`} />
             ))}
-            <span className="ms-2 font-display font-extrabold">{t('check.checking')}</span>
+            <span className="ms-2 font-bold">{t('check.checking')}</span>
           </div>
         )}
 
         {result.status === 'notListing' && (
           <div className="check-in surface-flat flex items-center gap-3 p-4">
             <div className="min-w-0">
-              <p className="font-display text-h3 font-extrabold leading-tight">{t('check.notListingTitle')}</p>
+              <p className="text-h3 font-bold leading-tight">{t('check.notListingTitle')}</p>
               <p className="mt-1 text-body-sm text-ink/80">{t('check.notListingBody')}</p>
             </div>
           </div>
@@ -163,11 +163,11 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
                   return (
                   <li key={i} className="check-in surface-flat grid overflow-hidden sm:grid-cols-2">
                     <div className="border-b-2 border-dashed border-ink/20 p-4 sm:border-b-0 sm:border-e-2">
-                      <p className="text-micro font-bold uppercase tracking-widest text-ink/70">{t('check.listingSays')}</p>
-                      <p className="mt-1 font-display text-h3 font-extrabold leading-snug wrap-anywhere">{p.claim}</p>
+                      <p className="label-soft">{t('check.listingSays')}</p>
+                      <p className="mt-1 text-h3 font-bold leading-snug wrap-anywhere">{p.claim}</p>
                     </div>
                     <div className={`p-4 ${none ? 'bg-ink/5' : 'bg-canvas'}`}>
-                      <p className="text-micro font-bold uppercase tracking-widest text-ink/70">{t('check.recordShows')}</p>
+                      <p className="label-soft">{t('check.recordShows')}</p>
                       <p className={`mt-1 wrap-anywhere ${none ? 'text-ink/70' : 'font-semibold'}`}>{none ? t('check.noMention') : p.record}</p>
                     </div>
                   </li>

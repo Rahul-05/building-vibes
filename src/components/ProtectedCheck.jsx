@@ -184,7 +184,7 @@ function Question({ step, steps, answers, set, go }) {
                     error={error}
                   />
                   <fieldset>
-                    <legend className="text-meta font-bold uppercase tracking-widest text-ink/70">
+                    <legend className="label-soft">
                       {t('renewal.amounts.bedrooms')}
                     </legend>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -314,30 +314,30 @@ function Outcome({ result, answers, onRenewal, onHistory, onRestart, onEdit }) {
       </div>
 
       <section aria-labelledby="protected-stab" className="protected-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="protected-stab" className="flex items-center gap-2 text-h2 font-extrabold">
-          <ShieldCheck aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('protected.stab.heading')}
+        <h2 id="protected-stab" className="flex items-center gap-2 text-h2 font-bold">
+          <ShieldCheck aria-hidden strokeWidth={2} className="shrink-0" /> {t('protected.stab.heading')}
         </h2>
-        <p className="mt-2 font-display text-h3 font-extrabold">{t(`protected.stab.pattern.${stabilized.pattern}`)}</p>
+        <p className="mt-2 text-h3 font-bold">{t(`protected.stab.pattern.${stabilized.pattern}`)}</p>
         <ReasonList reasons={stabilized.reasons} vars={vars} />
         <p className="mt-4 text-ink/80">{t('protected.stab.confirm')}</p>
       </section>
 
       <section aria-labelledby="protected-gc" className="protected-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="protected-gc" className="flex items-center gap-2 text-h2 font-extrabold">
-          <Scale aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('protected.gc.heading')}
+        <h2 id="protected-gc" className="flex items-center gap-2 text-h2 font-bold">
+          <Scale aria-hidden strokeWidth={2} className="shrink-0" /> {t('protected.gc.heading')}
         </h2>
-        <p className="mt-2 font-display text-h3 font-extrabold">{t(`protected.gc.pattern.${goodCause.pattern}`)}</p>
+        <p className="mt-2 text-h3 font-bold">{t(`protected.gc.pattern.${goodCause.pattern}`)}</p>
         <ReasonList reasons={goodCause.reasons} vars={vars} />
-        <h3 className="mt-5 text-h3 font-extrabold">{t('protected.exempt.heading')}</h3>
+        <h3 className="mt-5 text-h3 font-bold">{t('protected.exempt.heading')}</h3>
         <ul className="mt-3 grid gap-2">
           {EXEMPTIONS.map((id) => {
             const matched = goodCause.exemptions.includes(id)
             return (
               <li
                 key={id}
-                className={`surface-flat flex items-start gap-3 p-3 ${matched ? 'border-2 border-ink/15 bg-sev-amber-tint' : 'bg-canvas'}`}
+                className={`surface-flat flex items-start gap-3 p-3 ${matched ? 'border border-ink/15 bg-sev-amber-tint' : 'bg-canvas'}`}
               >
-                <span aria-hidden className={`mt-1 h-4 w-4 shrink-0 rounded-md border-2 border-ink ${matched ? 'bg-ink' : 'bg-paper'}`} />
+                <span aria-hidden className={`mt-1 h-4 w-4 shrink-0 rounded-md ring-1 ring-ink/30 ${matched ? 'bg-ink' : 'bg-paper'}`} />
                 <p className="min-w-0 flex-1">
                   {t(`protected.exempt.${id}`, vars)}
                   {matched && <span className="block text-body-sm font-bold">{t('protected.exempt.yourAnswer')}</span>}
@@ -349,33 +349,33 @@ function Outcome({ result, answers, onRenewal, onHistory, onRestart, onEdit }) {
       </section>
 
       <section aria-labelledby="protected-mean" className="protected-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="protected-mean" className="flex items-center gap-2 text-h2 font-extrabold">
-          <CalendarClock aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('protected.mean.heading')}
+        <h2 id="protected-mean" className="flex items-center gap-2 text-h2 font-bold">
+          <CalendarClock aria-hidden strokeWidth={2} className="shrink-0" /> {t('protected.mean.heading')}
         </h2>
-        <h3 className="mt-4 text-h3 font-extrabold">{t('protected.mean.stabTitle')}</h3>
+        <h3 className="mt-4 text-h3 font-bold">{t('protected.mean.stabTitle')}</h3>
         <p className="mt-1 text-ink/80">{t('protected.mean.stab')}</p>
-        <h3 className="mt-4 text-h3 font-extrabold">{t('protected.mean.gcTitle')}</h3>
+        <h3 className="mt-4 text-h3 font-bold">{t('protected.mean.gcTitle')}</h3>
         <p className="mt-1 text-ink/80">{t('protected.mean.gc', vars)}</p>
         <p className="mt-4 font-semibold">{t('protected.mean.renewalBody')}</p>
         {onRenewal ? (
           <button type="button" onClick={onRenewal} className="btn-primary press mt-3">
-            <CalendarClock aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+            <CalendarClock aria-hidden size={18} strokeWidth={2} className="shrink-0" />
             {t('protected.mean.renewalLink')}
           </button>
         ) : (
           <a href="?tool=renewal" className="btn-primary press mt-3 inline-flex">
-            <CalendarClock aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+            <CalendarClock aria-hidden size={18} strokeWidth={2} className="shrink-0" />
             {t('protected.mean.renewalLink')}
           </a>
         )}
         {onHistory ? (
           <button type="button" onClick={onHistory} className="btn-secondary press ms-2 mt-3">
-            <History aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+            <History aria-hidden size={18} strokeWidth={2} className="shrink-0" />
             {t('history.entry.title')}
           </button>
         ) : (
           <a href="?tool=history" className="btn-secondary press ms-2 mt-3 inline-flex">
-            <History aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+            <History aria-hidden size={18} strokeWidth={2} className="shrink-0" />
             {t('history.entry.title')}
           </a>
         )}
@@ -390,7 +390,7 @@ function Outcome({ result, answers, onRenewal, onHistory, onRestart, onEdit }) {
         <button
           type="button"
           onClick={onRestart}
-          className="flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4"
+          className="flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4"
         >
           {t('protected.restart')}
         </button>
@@ -418,8 +418,8 @@ function NextSteps({ answers }) {
   const evidence = ['lease', 'notice', 'history', 'messages', 'notes']
   return (
     <section aria-labelledby="protected-next" className="protected-in surface-card bg-paper p-5 sm:p-6">
-      <h2 id="protected-next" className="flex items-center gap-2 text-h2 font-extrabold">
-        <Footprints aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('protected.next.heading')}
+      <h2 id="protected-next" className="flex items-center gap-2 text-h2 font-bold">
+        <Footprints aria-hidden strokeWidth={2} className="shrink-0" /> {t('protected.next.heading')}
       </h2>
       <p className="mt-1 text-ink/80">{t('protected.next.intro')}</p>
 

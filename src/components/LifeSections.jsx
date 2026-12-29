@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
-import { AlertTriangle, CloudSun, MoonStar, Sun } from 'lucide-react'
+import { AlertTriangle, Sun } from 'lucide-react'
 import Accordion from './Accordion.jsx'
+import { ROW_ICONS } from './toolIcons.js'
 import { BarCompare, DayArc, GlanceStat, MoreDetail, ScaleMarker, StackBar } from './VisualKit.jsx'
 import { FACINGS, PRESETS, prepareObstructions, sunWindowsForDay, windowHeightForFloor, windowPointM } from '../lib/sun.js'
 import { fetchFootprints } from '../data/footprints.js'
@@ -16,7 +17,7 @@ import { useT } from '../i18n/index.jsx'
 const Note = ({ children }) => <p className="text-meta text-ink/70">{children}</p>
 
 function Gap({ children }) {
-  return <p className="rounded-2xl bg-ink/5 p-3 text-body-sm font-semibold">{children}</p>
+  return <p className="rounded-[20px] bg-ink/5 p-3 text-body-sm font-semibold">{children}</p>
 }
 
 // Minutes after midnight -> localized clock time, rounded to about a
@@ -108,7 +109,7 @@ export function SunlightSection({ place, building }) {
   return (
     <Accordion
       id="sunlight"
-      icon={Sun}
+      icon={ROW_ICONS.sunlight}
       title={t('sun.title')}
       caveat={t('sun.caveatShort')} fullCaveat={t('sun.caveat')}
       defaultOpen={false}
@@ -119,7 +120,7 @@ export function SunlightSection({ place, building }) {
         ) : (
           <>
             <div>
-              <p className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('sun.floor.label')}</p>
+              <p className="label-soft">{t('sun.floor.label')}</p>
               <div className="mt-1 flex flex-wrap items-center gap-2" role="group" aria-label={t('sun.floor.label')}>
                 {floorChips.map((f) => (
                   <button
@@ -151,7 +152,7 @@ export function SunlightSection({ place, building }) {
               {floors && <Note>{t('sun.floor.building', { floors })}</Note>}
             </div>
             <div>
-              <p className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('sun.facing.label')}</p>
+              <p className="label-soft">{t('sun.facing.label')}</p>
               <div className="mt-1 flex flex-wrap gap-2" role="group" aria-label={t('sun.facing.label')}>
                 {FACINGS.map((f) => (
                   <button
@@ -176,7 +177,7 @@ export function SunlightSection({ place, building }) {
                   disabled={state.status === 'loading'}
                   className="btn-primary press w-full disabled:opacity-60 sm:w-auto"
                 >
-                  <Sun aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />
+                  <Sun aria-hidden size={20} strokeWidth={2} className="shrink-0" />
                   {state.status === 'loading' ? t('sun.loading') : t('sun.check')}
                 </button>
                 <p className="mt-2 text-meta text-ink/70">{t('sun.privacy')}</p>
@@ -190,15 +191,15 @@ export function SunlightSection({ place, building }) {
 
             {result && (
               <div className="space-y-3" aria-live="polite">
-                <p className="font-display text-h3 font-extrabold">
+                <p className="text-h3 font-bold">
                   {t('sun.result.heading', { floor, facing: t(`sun.face.${facing}`) })}
                 </p>
-                <ul className="divide-y-2 divide-dashed divide-ink/15">
+                <ul className="divide-y divide-dashed divide-ink/15">
                   {result.rows.map((row) => (
                     <li key={row.id} className="py-3">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <span className="font-bold">{t(`sun.preset.${row.id}`)}</span>
-                        <span className="font-display text-h3 font-extrabold">{hoursRange(t, row.totalMinutes)}</span>
+                        <span className="text-h3 font-bold">{hoursRange(t, row.totalMinutes)}</span>
                       </div>
                       <DayArc className="mt-2" sunrise={row.sunrise} sunset={row.sunset} windows={row.windows} />
                       <p className="mt-0.5 text-body-sm text-ink/80">
@@ -219,7 +220,7 @@ export function SunlightSection({ place, building }) {
                 {!result.exactFound && <Note>{t('sun.noExact')}</Note>}
                 {result.dropped > 0 && <Note>{t('sun.dropped', { dropped: result.dropped })}</Note>}
                 <div className="surface-flat bg-canvas p-4">
-                  <h3 className="font-display text-h3 font-extrabold">{t('sun.misses.heading')}</h3>
+                  <h3 className="text-h3 font-bold">{t('sun.misses.heading')}</h3>
                   <p className="mt-1 text-body-sm">{t('sun.misses.body')}</p>
                 </div>
                 <Note>{t('sun.sources')}</Note>
@@ -250,7 +251,7 @@ export function SleepSection({ life }) {
   return (
     <Accordion
       id="sleep"
-      icon={MoonStar}
+      icon={ROW_ICONS.sleep}
       title={t('sleep.title')}
       caveat={t('sleep.caveatShort')} fullCaveat={t('sleep.caveat')}
       count={noise ? noise.total : null}
@@ -264,7 +265,7 @@ export function SleepSection({ life }) {
         ) : (
           <>
             <div>
-              <p className="font-display text-h3 font-extrabold">{t(`sleep.band.${band}`)}</p>
+              <p className="text-h3 font-bold">{t(`sleep.band.${band}`)}</p>
               <GlanceStat
                 className="mt-2"
                 value={t.num(noise.total)}
@@ -303,7 +304,7 @@ export function SleepSection({ life }) {
             </ul>
             {noise.byType.length > 0 && (
               <div>
-                <h3 className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('sleep.topTypes')}</h3>
+                <h3 className="label-soft">{t('sleep.topTypes')}</h3>
                 <BarCompare
                   className="mt-2"
                   rows={noise.byType.slice(0, 5).map((row) => ({
@@ -331,7 +332,7 @@ const bandWord = (t, value) =>
 function ClimateCard({ heading, children }) {
   return (
     <div className="surface-flat bg-paper p-4">
-      <h3 className="text-meta font-bold uppercase tracking-widest text-ink/70">{heading}</h3>
+      <h3 className="label-soft">{heading}</h3>
       <div className="mt-1 space-y-1.5 text-body-sm">{children}</div>
     </div>
   )
@@ -354,7 +355,7 @@ export function ClimateSection({ life }) {
   return (
     <Accordion
       id="climate"
-      icon={CloudSun}
+      icon={ROW_ICONS.climate}
       title={t('climate.title')}
       caveat={t('climate.caveatShort')} fullCaveat={t('climate.caveat')}
       defaultOpen={false}
@@ -367,7 +368,7 @@ export function ClimateSection({ life }) {
             <ClimateCard heading={t('climate.heat.heading')}>
               {heat ? (
                 <>
-                  <p className="font-display text-h3 font-extrabold">
+                  <p className="text-h3 font-bold">
                     {t('climate.ofFive', { value: heat.hvi })} · {bandWord(t, heat.hvi)}
                   </p>
                   <ScaleMarker
@@ -392,7 +393,7 @@ export function ClimateSection({ life }) {
                 <>
                   {flood.composite != null && (
                     <>
-                      <p className="font-display text-h3 font-extrabold">
+                      <p className="text-h3 font-bold">
                         {t('climate.ofFive', { value: flood.composite })} · {bandWord(t, flood.composite)}
                       </p>
                       <ScaleMarker

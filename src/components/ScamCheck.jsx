@@ -61,7 +61,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
 
       <section className="surface-card bg-paper p-5 sm:p-6" aria-label={t('scam.paste.label')}>
         <label className="block">
-          <span className="text-h2 font-extrabold">{t('scam.paste.label')}</span>
+          <span className="text-h2 font-bold">{t('scam.paste.label')}</span>
           <span className="mt-1 block text-body-sm text-ink/80">{t('scam.paste.help')}</span>
           <textarea
             value={answers.paste}
@@ -78,7 +78,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
       </section>
 
       <section className="surface-card bg-paper p-5 sm:p-6" aria-label={t('scam.fields.heading')}>
-        <h2 className="text-h2 font-extrabold">{t('scam.fields.heading')}</h2>
+        <h2 className="text-h2 font-bold">{t('scam.fields.heading')}</h2>
         <p className="mt-1 text-body-sm text-ink/80">{t('scam.fields.help')}</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <MoneyField label={t('scam.field.rent')} value={answers.rent} onChange={set('rent')} placeholder="1800" />
@@ -88,7 +88,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
           <MoneyField label={t('lease.field.application')} value={answers.application} onChange={set('application')} />
         </div>
         <fieldset className="mt-5">
-          <legend className="font-display text-h3 font-extrabold">{t('scam.hired.question')}</legend>
+          <legend className="text-h3 font-bold">{t('scam.hired.question')}</legend>
           <div className="mt-2">
             <ChoiceList
               name="scam-hired"
@@ -159,7 +159,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
 
           {result.text.flags.length > 0 && (
             <section className="surface-card bg-paper p-5 sm:p-6" aria-label={t('scam.flags.heading')}>
-              <h2 className="text-h2 font-extrabold">{t('scam.flags.heading')}</h2>
+              <h2 className="text-h2 font-bold">{t('scam.flags.heading')}</h2>
               <ul className="mt-3 space-y-3">
                 {result.text.flags.map((f) => (
                   <li key={f.id} className={`surface-flat p-4 ${f.level === 'red' ? 'border-sev-red bg-sev-red-tint' : 'border-sev-amber bg-sev-amber-tint'}`}>
@@ -168,7 +168,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
                       <span className="min-w-0">{t(`scam.flag.${f.id}.title`)}</span>
                     </p>
                     <p className="mt-1 text-body-sm">{t(`scam.flag.${f.id}.body`)}</p>
-                    <p className="mt-2 rounded-2xl bg-paper p-3 text-body-sm font-semibold" dir="auto" lang="en">
+                    <p className="mt-2 rounded-[20px] bg-paper p-3 text-body-sm font-semibold" dir="auto" lang="en">
                       “{f.snippet}”
                     </p>
                     <p className="mt-2 text-body-sm font-bold">{t(`scam.flag.${f.id}.ask`)}</p>
@@ -180,7 +180,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
 
           {result.price && (
             <section className="surface-card bg-paper p-5 sm:p-6" aria-label={t('scam.price.heading')}>
-              <h2 className="flex items-center gap-2 text-h2 font-extrabold">
+              <h2 className="flex items-center gap-2 text-h2 font-bold">
                 <FlagDot level={result.price.level} />
                 <span className="min-w-0">{t('scam.price.heading')}</span>
               </h2>
@@ -200,7 +200,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
 
           {result.invoice.flags.length > 0 && (
             <section className="surface-card bg-paper p-5 sm:p-6" aria-label={t('scam.fees.heading')}>
-              <h2 className="text-h2 font-extrabold">{t('scam.fees.heading')}</h2>
+              <h2 className="text-h2 font-bold">{t('scam.fees.heading')}</h2>
               <ul className="mt-3 space-y-3">
                 {result.invoice.flags.map((f) => (
                   <li key={f.id} className="flex items-start gap-2.5">
@@ -213,7 +213,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
                 <button
                   type="button"
                   onClick={onLease}
-                  className="mt-4 inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4"
+                  className="mt-4 inline-flex min-h-11 items-center font-bold underline decoration-1 underline-offset-4"
                 >
                   {t('scam.fees.leaseLink')}
                 </button>
@@ -222,7 +222,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
           )}
 
           <section className="surface-card bg-paper p-5 sm:p-6" aria-label={t('scam.verify.heading')}>
-            <h2 className="text-h2 font-extrabold">{t('scam.verify.heading')}</h2>
+            <h2 className="text-h2 font-bold">{t('scam.verify.heading')}</h2>
             <ol className="mt-3 space-y-3">
               <NextStep n={1} icon={Landmark} title={t('scam.verify.owner.title')}>
                 <p>{t('scam.verify.owner.body')}</p>

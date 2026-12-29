@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
-import { AlertTriangle, CalendarClock, HandCoins, Landmark, Zap } from 'lucide-react'
+import { AlertTriangle, Landmark, Zap } from 'lucide-react'
 import Accordion from './Accordion.jsx'
+import { ROW_ICONS } from './toolIcons.js'
 import { FlagDot } from './FlagSummary.jsx'
 import { LetterCard, MoneyField } from './CheckerKit.jsx'
 import { futureSignals } from '../lib/future.js'
@@ -66,7 +67,7 @@ export function FutureSection({ record }) {
   return (
     <Shell
       id="future"
-      icon={CalendarClock}
+      icon={ROW_ICONS.future}
       title={t('future.title')}
       caveat={t('future.caveatShort')} fullCaveat={t('future.caveat')}
       severity={ok ? (signals.length ? 'yellow' : 'green') : null}
@@ -74,7 +75,7 @@ export function FutureSection({ record }) {
       defaultOpen={false}
     >
       {!ok ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-ink/5 p-3 text-ink/80">
+        <p className="flex items-center gap-2 rounded-[20px] bg-ink/5 p-3 text-ink/80">
           <AlertTriangle aria-hidden size={18} className="shrink-0" /> {t('section.error')}
         </p>
       ) : (
@@ -82,7 +83,7 @@ export function FutureSection({ record }) {
           <p className="text-body-sm text-ink/80">{t('future.intro')}</p>
 
           <div>
-            <h3 className="font-display text-h3 font-extrabold">{t('future.signals.heading')}</h3>
+            <h3 className="text-h3 font-bold">{t('future.signals.heading')}</h3>
             {signals.length ? (
               <ul className="mt-2 space-y-2">
                 {signals.map((s, i) => (
@@ -93,7 +94,7 @@ export function FutureSection({ record }) {
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 rounded-2xl bg-canvas p-3 font-semibold">{t('future.signals.none')}</p>
+              <p className="mt-2 rounded-[20px] bg-canvas p-3 font-semibold">{t('future.signals.none')}</p>
             )}
             {checked.length > 0 && (
               <Note>
@@ -105,8 +106,8 @@ export function FutureSection({ record }) {
           </div>
 
           <div className="surface-flat bg-paper p-4">
-            <h3 className="flex items-center gap-2 font-display text-h3 font-extrabold">
-              <Landmark aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />
+            <h3 className="flex items-center gap-2 text-h3 font-bold">
+              <Landmark aria-hidden size={20} strokeWidth={2} className="shrink-0" />
               {t('future.acris.heading')}
             </h3>
             {acris?.covered === false ? (
@@ -154,7 +155,7 @@ export function FutureSection({ record }) {
           </div>
 
           <div className="surface-flat bg-paper p-4">
-            <h3 className="font-display text-h3 font-extrabold">{t('future.benefit.heading')}</h3>
+            <h3 className="text-h3 font-bold">{t('future.benefit.heading')}</h3>
             {data.exemption421a || data.abatements?.length ? (
               <ul className="mt-1 space-y-1.5">
                 {data.exemption421a && (
@@ -184,8 +185,8 @@ export function FutureSection({ record }) {
           </div>
 
           <div className="surface-flat bg-paper p-4">
-            <h3 className="flex items-center gap-2 font-display text-h3 font-extrabold">
-              <Zap aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />
+            <h3 className="flex items-center gap-2 text-h3 font-bold">
+              <Zap aria-hidden size={20} strokeWidth={2} className="shrink-0" />
               {t('future.ll97.heading')}
             </h3>
             {!estimate ? (
@@ -293,7 +294,7 @@ export function NegotiateSection({ record }) {
   return (
     <Shell
       id="negotiate"
-      icon={HandCoins}
+      icon={ROW_ICONS.negotiate}
       title={t('negotiate.title')}
       caveat={t('negotiate.caveatShort')} fullCaveat={t('negotiate.caveat')}
       severity={null}
@@ -335,7 +336,7 @@ export function NegotiateSection({ record }) {
         )}
 
         <div>
-          <h3 className="font-display text-h3 font-extrabold">{t('negotiate.asks.heading')}</h3>
+          <h3 className="text-h3 font-bold">{t('negotiate.asks.heading')}</h3>
           {asks.length ? (
             <ul className="mt-2 space-y-2">
               {asks.map((a) => (
@@ -351,7 +352,7 @@ export function NegotiateSection({ record }) {
         </div>
 
         <div>
-          <h3 className="font-display text-h3 font-extrabold">{t('negotiate.letter.heading')}</h3>
+          <h3 className="text-h3 font-bold">{t('negotiate.letter.heading')}</h3>
           <LetterCard
             title={t('negotiate.letter.heading')}
             note={t('negotiate.letter.note')}

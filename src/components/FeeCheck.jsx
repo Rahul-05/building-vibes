@@ -145,7 +145,7 @@ function Question({ step, answers, set, go }) {
     <>
       {step === 0 && (
         <div className="fee-in">
-          <IntroHero title={t('fare.heading')} intro={t('fare.intro')} privacy={t('fare.privacy')} visual={<WhoPays />} />
+          <IntroHero icon={ReceiptText} title={t('fare.heading')} intro={t('fare.intro')} privacy={t('fare.privacy')} visual={<WhoPays />} />
         </div>
       )}
       <div className="fee-in">
@@ -184,7 +184,7 @@ function Question({ step, answers, set, go }) {
                   {charges.map((c, i) => (
                     <div key={i} className="surface-flat grid grid-cols-[1fr_auto] gap-3 bg-canvas p-3 sm:grid-cols-[1fr_9rem_auto]">
                       <label className="col-span-2 block sm:col-span-1">
-                        <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('fare.charges.label')}</span>
+                        <span className="label-soft">{t('fare.charges.label')}</span>
                         <input
                           dir="auto"
                           value={c.label}
@@ -207,9 +207,9 @@ function Question({ step, answers, set, go }) {
                         type="button"
                         onClick={() => set('charges', charges.length > 1 ? charges.filter((_, j) => j !== i) : [{ label: '', amount: '' }])}
                         aria-label={t('fare.charges.remove')}
-                        className="mt-6 grid h-11 w-11 shrink-0 place-items-center self-start rounded-2xl hover:bg-ink/10"
+                        className="mt-6 grid h-11 w-11 shrink-0 place-items-center self-start rounded-[20px] hover:bg-ink/10"
                       >
-                        <Trash2 aria-hidden size={18} strokeWidth={2.5} />
+                        <Trash2 aria-hidden size={18} strokeWidth={2} />
                       </button>
                     </div>
                   ))}
@@ -217,9 +217,9 @@ function Question({ step, answers, set, go }) {
                     <button
                       type="button"
                       onClick={() => set('charges', [...charges, { label: '', amount: '' }])}
-                      className="flex min-h-12 items-center gap-1 font-bold underline decoration-2 underline-offset-4"
+                      className="flex min-h-12 items-center gap-1 font-bold underline decoration-1 underline-offset-4"
                     >
-                      <Plus aria-hidden size={16} strokeWidth={2.75} /> {t('fare.charges.add')}
+                      <Plus aria-hidden size={18} strokeWidth={2} /> {t('fare.charges.add')}
                     </button>
                   )}
                 </div>
@@ -292,8 +292,8 @@ function Outcome({ result, onRestart, onEdit }) {
       </div>
 
       <section aria-labelledby="fare-rule" className="fee-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="fare-rule" className="flex items-center gap-2 text-h2 font-extrabold">
-          <Scale aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('fare.rule.heading')}
+        <h2 id="fare-rule" className="flex items-center gap-2 text-h2 font-bold">
+          <Scale aria-hidden strokeWidth={2} className="shrink-0" /> {t('fare.rule.heading')}
         </h2>
         <p className="mt-3 font-semibold">{t(`fare.rule.${applies}`)}</p>
         <p className="mt-2 text-ink/80">{t(`fare.rule.hired.${hired}`)}</p>
@@ -312,16 +312,16 @@ function Outcome({ result, onRestart, onEdit }) {
       </section>
 
       <section aria-labelledby="fare-charges" className="fee-in surface-card bg-paper p-5 sm:p-6">
-        <h2 id="fare-charges" className="flex items-center gap-2 text-h2 font-extrabold">
-          <ReceiptText aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('fare.charges.heading')}
+        <h2 id="fare-charges" className="flex items-center gap-2 text-h2 font-bold">
+          <ReceiptText aria-hidden strokeWidth={2} className="shrink-0" /> {t('fare.charges.heading')}
         </h2>
         {charges.length > 0 ? (
           <ul className="mt-4 grid gap-3">
             {charges.map((c, i) => (
               <li key={i} className="surface-flat grid overflow-hidden bg-paper sm:grid-cols-2">
                 <div className="border-b border-dashed border-ink/25 p-4 sm:border-b-0 sm:border-e">
-                  <p className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('fare.charges.youTyped')}</p>
-                  <p className="badge-row mt-1 font-display text-h3 font-extrabold">
+                  <p className="label-soft">{t('fare.charges.youTyped')}</p>
+                  <p className="badge-row mt-1 text-h3 font-bold">
                     <span className="wrap-anywhere" dir="auto">{c.label || t('fare.charges.unnamed')}</span>
                     {c.amount != null && (
                       <span className="pill bg-ink/10 px-2 py-0.5 text-body-sm" dir="ltr">{money(t, c.amount)}</span>
@@ -330,7 +330,7 @@ function Outcome({ result, onRestart, onEdit }) {
                   <p className="mt-1 text-body-sm text-ink/70">{t(`fare.kind.${c.kind}`)}</p>
                 </div>
                 <div className={`p-4 ${FLAG_STYLES[STATUS_LEVEL[c.status]].soft}`}>
-                  <p className="flex items-center gap-2 text-meta font-bold uppercase tracking-widest text-ink/70">
+                  <p className="flex items-center gap-2 label-soft">
                     <FlagDot level={STATUS_LEVEL[c.status]} /> {t(`fare.status.${c.status}`)}
                   </p>
                   <p className="mt-1 font-semibold">{t(`fare.charge.${c.note}`, { cap: 20 })}</p>
@@ -352,7 +352,7 @@ function Outcome({ result, onRestart, onEdit }) {
         <button
           type="button"
           onClick={onRestart}
-          className="flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4"
+          className="flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4"
         >
           {t('fare.restart')}
         </button>
@@ -422,8 +422,8 @@ function NextSteps({ result }) {
 
   return (
     <section aria-labelledby="fare-next" className="fee-in surface-card bg-paper p-5 sm:p-6">
-      <h2 id="fare-next" className="flex items-center gap-2 text-h2 font-extrabold">
-        <Footprints aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('fare.next.heading')}
+      <h2 id="fare-next" className="flex items-center gap-2 text-h2 font-bold">
+        <Footprints aria-hidden strokeWidth={2} className="shrink-0" /> {t('fare.next.heading')}
       </h2>
       <p className="mt-1 text-ink/80">{t('fare.next.intro')}</p>
 

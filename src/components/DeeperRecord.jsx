@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { AlertTriangle, Bug, Check, Copy, KeyRound, Layers, Scale, Siren } from 'lucide-react'
+import { AlertTriangle, Bug, Check, Copy, KeyRound, Scale, Siren } from 'lucide-react'
 import Accordion from './Accordion.jsx'
+import { ROW_ICONS } from './toolIcons.js'
 import { aepRound, bedbugFilingIsRecent } from '../lib/scoring.js'
 import { useT } from '../i18n/index.jsx'
 
@@ -13,9 +14,9 @@ const money = (n, t) => `$${t.num(Math.round(n))}`
 function Block({ icon: Icon, title, danger = false, children }) {
   return (
     <div className={`surface-flat p-4 ${danger ? 'border-sev-red bg-sev-red-tint' : ''}`}>
-      <h3 className="flex items-center gap-2 font-display text-h3 font-extrabold leading-tight">
-        <span className="icon-tile h-8 w-8">
-          <Icon aria-hidden size={17} strokeWidth={2.5} />
+      <h3 className="flex items-center gap-2 text-h3 font-bold leading-tight">
+        <span className="icon-tile h-11 w-11 rounded-[20px]">
+          <Icon aria-hidden size={22} strokeWidth={2} />
         </span>
         <span className="min-w-0">{title}</span>
       </h3>
@@ -27,7 +28,7 @@ function Block({ icon: Icon, title, danger = false, children }) {
 function Unavailable({ what }) {
   const t = useT()
   return (
-    <p className="flex items-center gap-2 rounded-2xl bg-ink/5 p-3 text-body-sm text-ink/70">
+    <p className="flex items-center gap-2 rounded-[20px] bg-ink/5 p-3 text-body-sm text-ink/70">
       <AlertTriangle aria-hidden size={16} className="shrink-0" /> {t('deeper.unavailable', { what: t(`deeper.what.${what}`) })}
     </p>
   )
@@ -36,9 +37,9 @@ function SameLot() {
   const t = useT()
   return <Note>{t('deeper.sameLot')}</Note>
 }
-const Quiet = ({ children }) => <p className="rounded-2xl bg-ink/5 p-3 text-body-sm font-semibold text-ink/80">{children}</p>
+const Quiet = ({ children }) => <p className="rounded-[20px] bg-ink/5 p-3 text-body-sm font-semibold text-ink/80">{children}</p>
 const Note = ({ children }) => <p className="text-meta text-ink/70">{children}</p>
-const Badge = ({ cls, children }) => <span className={`pill border-2 border-ink px-2.5 py-0.5 text-meta font-bold ${cls}`}>{children}</span>
+const Badge = ({ cls, children }) => <span className={`pill px-2.5 py-0.5 text-meta font-bold ${cls}`}>{children}</span>
 
 function StatusBlock({ aep, vacate }) {
   const t = useT()
@@ -53,7 +54,7 @@ function StatusBlock({ aep, vacate }) {
       {aep?.error && <Unavailable what="aep" />}
       {aep && !aep.error && !hasAep && <Quiet>{t('deeper.status.notOnAep')}</Quiet>}
       {listing && (
-        <div className={`rounded-2xl p-3 ${listing.active ? 'bg-sev-red-tint' : 'bg-ink/5'}`}>
+        <div className={`rounded-[20px] p-3 ${listing.active ? 'bg-sev-red-tint' : 'bg-ink/5'}`}>
           <p className="font-bold">
             {listing.active ? t('deeper.status.aepNow') : t('deeper.status.aepWas')}
           </p>
@@ -75,7 +76,7 @@ function StatusBlock({ aep, vacate }) {
       {hasVacate && (
         <div>
           <p className="text-body-sm font-bold">{t.count('hpdVacateOrder', vacate.orders.length)}</p>
-          <ul className="mt-1 divide-y-2 divide-dashed divide-ink/15">
+          <ul className="mt-1 divide-y divide-dashed divide-ink/15">
             {vacate.orders.map((o, i) => (
               <li key={o.id} hidden={i >= 4} className="sliced flex items-start justify-between gap-3 py-2">
                 <div className="min-w-0">
@@ -116,7 +117,7 @@ function CourtBlock({ data }) {
               {data.byType.map((c, i) => (
                 <li key={c.type} hidden={i >= 4} className="sliced flex justify-between gap-3">
                   <span lang="en" className="min-w-0">{c.type}</span>
-                  <span className="shrink-0 font-display font-extrabold">{t.num(c.count)}</span>
+                  <span className="shrink-0 font-bold">{t.num(c.count)}</span>
                 </li>
               ))}
             </ul>
@@ -127,7 +128,7 @@ function CourtBlock({ data }) {
             </p>
           )}
           {data.recentHarassmentFindings > 0 && (
-            <p className="rounded-2xl bg-sev-red-tint p-2 text-body-sm font-bold">{t('deeper.court.harassment', { count: t.count('case', data.recentHarassmentFindings) })}</p>
+            <p className="rounded-[20px] bg-sev-red-tint p-2 text-body-sm font-bold">{t('deeper.court.harassment', { count: t.count('case', data.recentHarassmentFindings) })}</p>
           )}
           {data.scope === 'lot' && <SameLot />}
           <Note>{t('deeper.court.note', { count: t.count('case', data.total) })}</Note>
@@ -148,7 +149,7 @@ function BedbugBlock({ data }) {
         <Quiet>{t('deeper.bedbugs.none')}</Quiet>
       ) : (
         <>
-          <p className={`rounded-2xl p-3 font-bold ${f.infested ? 'bg-sev-amber-tint' : 'bg-ink/5'}`}>
+          <p className={`rounded-[20px] p-3 font-bold ${f.infested ? 'bg-sev-amber-tint' : 'bg-ink/5'}`}>
             {t('deeper.bedbugs.infested', { infested: f.infested, count: t.count('apartment', f.units) })}
           </p>
           <p className="text-body-sm text-ink/70">
@@ -168,7 +169,7 @@ function DeedLine({ label, deed }) {
   const t = useT()
   return (
     <div>
-      <p className="text-micro font-bold uppercase tracking-widest text-ink/70">{label}</p>
+      <p className="label-soft">{label}</p>
       <p className="badge-row font-semibold">
         <span className="whitespace-nowrap">{t.date(deed.date)}</span>
         <span aria-hidden className="text-ink/70">·</span>
@@ -198,7 +199,7 @@ function CopyOwner({ owner }) {
   }
   return (
     <button type="button" onClick={copy} className="chip press no-print">
-      {copied ? <Check aria-hidden size={16} strokeWidth={3} /> : <Copy aria-hidden size={16} strokeWidth={2.5} />}
+      {copied ? <Check aria-hidden size={16} strokeWidth={2} /> : <Copy aria-hidden size={16} strokeWidth={2} />}
       {copied ? t('deeper.owner.copied') : t('deeper.owner.copy')}
     </button>
   )
@@ -214,19 +215,19 @@ function OwnershipBlock({ owner, sale }) {
         <dl className="space-y-2">
           {owner.owners.length > 0 && (
             <div>
-              <dt className="text-micro font-bold uppercase tracking-widest text-ink/70">{t('deeper.owner.owner')}</dt>
+              <dt className="label-soft">{t('deeper.owner.owner')}</dt>
               <dd className="font-semibold wrap-anywhere">{owner.owners.join(', ')}</dd>
             </div>
           )}
           {owner.managingAgent && (
             <div>
-              <dt className="text-micro font-bold uppercase tracking-widest text-ink/70">{t('deeper.owner.agent')}</dt>
+              <dt className="label-soft">{t('deeper.owner.agent')}</dt>
               <dd className="font-semibold wrap-anywhere">{owner.managingAgent}</dd>
             </div>
           )}
           {owner.headOfficer && (
             <div>
-              <dt className="text-micro font-bold uppercase tracking-widest text-ink/70">{t('deeper.owner.headOfficer')}</dt>
+              <dt className="label-soft">{t('deeper.owner.headOfficer')}</dt>
               <dd className="font-semibold wrap-anywhere">{owner.headOfficer}</dd>
             </div>
           )}
@@ -237,7 +238,7 @@ function OwnershipBlock({ owner, sale }) {
 
       {sale?.error && <Unavailable what="acris" />}
       {sale && !sale.error && (
-        <div className="space-y-2 border-t-2 border-dashed border-ink/15 pt-3">
+        <div className="space-y-2 border-t border-dashed border-ink/15 pt-3">
           <DeedLine label={t('deeper.owner.lastDeed')} deed={sale.lastDeed} />
           {sale.lastPricedSale && <DeedLine label={t('deeper.owner.lastPriced')} deed={sale.lastPricedSale} />}
           <Note>{t('deeper.owner.acris')}</Note>
@@ -261,7 +262,7 @@ export default function DeeperRecord({ record }) {
   return (
     <Accordion
       id="deeper"
-      icon={Layers}
+      icon={ROW_ICONS.deeper}
       title={t('deeper.heading')}
       caveat={t('deeper.caveatShort')} fullCaveat={t('deeper.caveat')}
       severity={danger ? 'red' : notable > 0 ? 'yellow' : 'green'}

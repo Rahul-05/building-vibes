@@ -1,8 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import {
-  Home, KeyRound, Landmark, Phone, Scale, TicketCheck,
-} from 'lucide-react'
+import { Home, KeyRound, Landmark, Phone, Scale, TicketCheck, Users } from 'lucide-react'
 import {
   CheckerTopBar, EvidenceList, IntroHero, OfficialRoutes, OutcomeHero,
   QuestionShell, StatTile, StepNav,
@@ -20,7 +18,7 @@ import { useT } from '../i18n/index.jsx'
 // complaint draft). Guided, answer first, sheets never collapsed. Answers stay
 // in state only — never stored, never in a URL. initial: SSR check.
 const MODES = [
-  { id: 'succession', icon: KeyRound },
+  { id: 'succession', icon: Users },
   { id: 'soi', icon: TicketCheck },
 ]
 const STEPS = {
@@ -142,7 +140,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
         <>
           <div className="rights-in">
             <IntroHero
-              icon={mode === 'soi' ? TicketCheck : KeyRound}
+              icon={mode === 'soi' ? TicketCheck : Users}
               title={t(`${ns}.heading`)}
               intro={t(`${ns}.intro`)}
               privacy={t('succ.privacy')}
@@ -248,7 +246,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
             {id === 'denials' &&
               answers.denials.map((e, i) => (
                 <fieldset key={i} className="surface-flat grid gap-3 bg-paper p-4">
-                  <legend className="px-1 font-display text-h3 font-extrabold">
+                  <legend className="px-1 text-h3 font-bold">
                     {t('rec.entry', { n: i + 1 })}
                   </legend>
                   <TextField label={t('rec.date')} type="date" value={e.date} onChange={(v) => setDenial(i, { date: v })} />
@@ -259,7 +257,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                     <button
                       type="button"
                       onClick={() => set('denials', answers.denials.filter((_, j) => j !== i))}
-                      className="justify-self-start font-bold underline decoration-2 underline-offset-4"
+                      className="justify-self-start font-bold underline decoration-1 underline-offset-4"
                     >
                       {t('rec.remove')}
                     </button>
@@ -469,7 +467,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
       <Picker mode={mode} onMode={onMode} />
       <div className="rights-in flex flex-wrap items-center gap-2">
         <button type="button" onClick={onEdit} className="btn-secondary press">{t('rec.edit')}</button>
-        <button type="button" onClick={onRestart} className="flex min-h-12 items-center px-2 font-bold underline decoration-2 underline-offset-4">
+        <button type="button" onClick={onRestart} className="flex min-h-12 items-center px-2 font-bold underline decoration-1 underline-offset-4">
           {t('rec.restart')}
         </button>
       </div>
