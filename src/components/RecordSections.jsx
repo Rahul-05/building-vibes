@@ -10,7 +10,7 @@ import { useT } from '../i18n/index.jsx'
 // Shared shell: an evidence accordion whose header carries count, severity,
 // and the caveat, with unavailable/empty states inside. Quiet or empty
 // sections collapse to the header, which then carries the empty line itself.
-function Section({ id, icon, title, subtitle, caveat, data, isEmpty, emptyText, severity, count, defaultOpen, children }) {
+function Section({ id, icon, title, subtitle, caveat, fullCaveat, data, isEmpty, emptyText, severity, count, defaultOpen, children }) {
   const t = useT()
   let body = children
   if (data?.error) {
@@ -36,6 +36,7 @@ function Section({ id, icon, title, subtitle, caveat, data, isEmpty, emptyText, 
       icon={icon}
       title={title}
       caveat={data?.error ? t('section.error') : isEmpty ? emptyText : caveat}
+      fullCaveat={data?.error || isEmpty ? undefined : fullCaveat}
       severity={data?.error ? null : severity}
       count={data?.error ? null : count}
       defaultOpen={defaultOpen && !data?.error && !isEmpty}
@@ -84,7 +85,7 @@ export function ViolationsSection({ data }) {
       icon={Wrench}
       title={t('viol.title')}
       subtitle={t('viol.subtitle')}
-      caveat={t('viol.caveat')}
+      caveat={t('viol.caveatShort')} fullCaveat={t('viol.caveat')}
       data={data}
       isEmpty={data && !data.error && data.openTotal === 0}
       emptyText={`${t('viol.empty')}${data?.recentTotal ? ` ${t('viol.emptyClosed', { count: t.count('violation', data.recentTotal) })}` : ''}`}
@@ -145,7 +146,7 @@ export function ComplaintsSection({ data }) {
       icon={Phone}
       title={t('complaints.title')}
       subtitle={t('complaints.subtitle')}
-      caveat={t('complaints.caveat')}
+      caveat={t('complaints.caveatShort')} fullCaveat={t('complaints.caveat')}
       data={data}
       isEmpty={data && !data.error && data.total === 0}
       emptyText={t('complaints.empty')}
@@ -194,7 +195,7 @@ export function DobSection({ data }) {
       icon={Building2}
       title={t('dob.title')}
       subtitle={t('dob.subtitle')}
-      caveat={t('dob.caveat')}
+      caveat={t('dob.caveatShort')} fullCaveat={t('dob.caveat')}
       data={data}
       isEmpty={!data || (!data.error && data.total === 0)}
       emptyText={data ? t('dob.empty') : t('dob.noBin')}
@@ -233,7 +234,7 @@ export function EvictionsSection({ data }) {
       icon={Gavel}
       title={t('evictions.title')}
       subtitle={t('evictions.subtitle')}
-      caveat={t('evictions.caveat')}
+      caveat={t('evictions.caveatShort')} fullCaveat={t('evictions.caveat')}
       data={data}
       isEmpty={data && !data.error && data.total === 0}
       emptyText={t('evictions.empty')}
@@ -279,7 +280,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
       icon={Flame}
       title={t('health.title')}
       subtitle={t('health.subtitle')}
-      caveat={t('health.caveat')}
+      caveat={t('health.caveatShort')} fullCaveat={t('health.caveat')}
       data={null}
       isEmpty={false}
     >

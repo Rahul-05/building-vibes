@@ -169,13 +169,13 @@
     content: "✓";
     font-weight: 800;
   }
-  /* The one ink band per page (landing hero OR footer), window-grid
-     texture, paper text, windowlight CTA. Never above evidence. */
+  /* The one ink band per page (landing hero OR footer): plain calm ink,
+     paper text, windowlight CTA. The window-dot texture was retired in
+     visual chunk 3 — the hero building scene carries the windows now,
+     and dots behind text were noise for stressed readers. Never above
+     evidence. */
   .ink-band {
     @apply bg-ink text-paper;
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='72'%3E%3Crect x='57' y='9' width='6' height='6' rx='2' fill='%23ffce1f'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='9' y='9' width='6' height='6' rx='2' fill='%23ffffff' fill-opacity='0.08'/%3E%3C/svg%3E");
   }
   .window-grid {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='9' y='9' width='6' height='6' rx='2' fill='%2317263f' fill-opacity='0.05'/%3E%3C/svg%3E");

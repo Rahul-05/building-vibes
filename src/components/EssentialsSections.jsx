@@ -103,7 +103,7 @@ export function EssentialsSection({ essentials }) {
       id="essentials"
       icon={Footprints}
       title={t('ess.title')}
-      caveat={t('ess.caveat')}
+      caveat={t('ess.caveatShort')} fullCaveat={t('ess.caveat')}
       defaultOpen={false}
     >
       <div className="space-y-3">
@@ -299,7 +299,7 @@ export function LanguageSection({ essentials }) {
       id="language"
       icon={Languages}
       title={t('lang.title')}
-      caveat={t('lang.caveat')}
+      caveat={t('lang.caveatShort')} fullCaveat={t('lang.caveat')}
       defaultOpen={false}
     >
       <div className="space-y-4">

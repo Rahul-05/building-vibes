@@ -18,13 +18,14 @@ import { useT } from '../i18n/index.jsx'
 const money = (t, n) => `$${t.num(Math.round(n))}`
 const Note = ({ children }) => <p className="text-meta text-ink/70">{children}</p>
 
-function Shell({ id, icon, title, caveat, severity, count, defaultOpen, children }) {
+function Shell({ id, icon, title, caveat, fullCaveat, severity, count, defaultOpen, children }) {
   return (
     <Accordion
       id={id}
       icon={icon}
       title={title}
       caveat={caveat}
+      fullCaveat={fullCaveat}
       severity={severity}
       count={count}
       defaultOpen={defaultOpen}
@@ -67,7 +68,7 @@ export function FutureSection({ record }) {
       id="future"
       icon={CalendarClock}
       title={t('future.title')}
-      caveat={t('future.caveat')}
+      caveat={t('future.caveatShort')} fullCaveat={t('future.caveat')}
       severity={ok ? (signals.length ? 'yellow' : 'green') : null}
       count={ok ? signals.length : null}
       defaultOpen={false}
@@ -294,7 +295,7 @@ export function NegotiateSection({ record }) {
       id="negotiate"
       icon={HandCoins}
       title={t('negotiate.title')}
-      caveat={t('negotiate.caveat')}
+      caveat={t('negotiate.caveatShort')} fullCaveat={t('negotiate.caveat')}
       severity={null}
       count={asks.length || null}
       defaultOpen={false}

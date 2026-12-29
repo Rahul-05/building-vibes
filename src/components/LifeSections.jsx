@@ -109,7 +109,7 @@ export function SunlightSection({ place, building }) {
       id="sunlight"
       icon={Sun}
       title={t('sun.title')}
-      caveat={t('sun.caveat')}
+      caveat={t('sun.caveatShort')} fullCaveat={t('sun.caveat')}
       defaultOpen={false}
     >
       <div className="space-y-4">
@@ -251,7 +251,7 @@ export function SleepSection({ life }) {
       id="sleep"
       icon={MoonStar}
       title={t('sleep.title')}
-      caveat={t('sleep.caveat')}
+      caveat={t('sleep.caveatShort')} fullCaveat={t('sleep.caveat')}
       count={noise ? noise.total : null}
       defaultOpen={false}
     >
@@ -356,7 +356,7 @@ export function ClimateSection({ life }) {
       id="climate"
       icon={CloudSun}
       title={t('climate.title')}
-      caveat={t('climate.caveat')}
+      caveat={t('climate.caveatShort')} fullCaveat={t('climate.caveat')}
       defaultOpen={false}
     >
       <div className="space-y-3">

@@ -1,15 +1,16 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import {
-  ArrowLeft, Building2, CalendarClock, EyeOff, FileText, Languages, Lock,
-  PiggyBank, ReceiptText, Snowflake, Sparkles,
+  ArrowLeft, ArrowUp, Building2, CalendarClock, EyeOff, FileText, Languages, Lock,
+  PiggyBank, ReceiptText, Snowflake,
 } from 'lucide-react'
 import BrandMark from './components/BrandMark.jsx'
+import BuildingScene from './components/BuildingScene.jsx'
 import AddressSearch from './components/AddressSearch.jsx'
 import LoadingView from './components/LoadingView.jsx'
 import StateMessage from './components/StateMessage.jsx'
 import LanguagePicker from './components/LanguagePicker.jsx'
 import Atlas from './components/Atlas.jsx'
-import { DEMO_BUILDING, MAX_PINNED } from './components/capabilities.js'
+import { DEMO_BUILDING, LANGUAGE_COUNT, MAX_PINNED } from './components/capabilities.js'
 import { APP_NAME } from './lib/brand.js'
 // Code-split (chunk 0): checkers, results, compare, and the data layer load
 // on first use, not on the landing page. Each visited checker stays mounted
@@ -39,7 +40,7 @@ const isNotFound = (err) => err?.name === 'AddressNotFoundError'
 
 import { buildUrl, currentUrl, parseUrlState } from './components/urlState.js'
 import { prefersReducedMotion } from './lib/motion.js'
-import { AVAILABLE, LANGUAGE_BY_CODE, NYC_POPULAR, useI18n, useT } from './i18n/index.jsx'
+import { AVAILABLE, LANGUAGE_BY_CODE, useI18n, useT } from './i18n/index.jsx'
 
 function ToolLoading() {
   const t = useT()
@@ -49,9 +50,6 @@ function ToolLoading() {
     </div>
   )
 }
-
-// Two examples plus the demo building chip (1520 Sedgwick) — chip soup buried the atlas.
-const EXAMPLES = ['1 Union Sq S, Manhattan', '2 Gold St, Manhattan']
 
 // Smooth scroll becomes auto under reduced motion, everywhere.
 const scrollTop = () => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
@@ -772,6 +770,8 @@ function headlineText(text) {
   return text.replace(/[\[\]]/g, '')
 }
 
+// Trust as one quiet line of three icon facts under the search — units
+// wrap whole, never mid-item. Full sentences live in the disclaimer.
 function TrustStrip() {
   const t = useT()
   const items = [
@@ -790,38 +790,49 @@ function TrustStrip() {
   )
 }
 
-// Top languages by native name, plus a way into the full picker. A correction
-// affordance for shared/library devices, and visible proof of the claim.
-function LanguageStrip({ onMoreLanguages, onPickLanguage }) {
+// Language proof as one quiet line: the current language by native name
+// plus the way into the full picker (shared/library-device correction).
+// The header picker does the choosing; five chips here were chip soup.
+function LanguageStrip({ onMoreLanguages }) {
   const t = useT()
-  const { language, setLanguage } = useI18n()
+  const { language } = useI18n()
+  const current = LANGUAGE_BY_CODE[language]
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2 text-paper">
       <Languages aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
-      {NYC_POPULAR.slice(0, 5).map((code) => {
-        const lang = LANGUAGE_BY_CODE[code]
-        const current = language === code
-        return (
-          <button
-            key={code}
-            type="button"
-            lang={code}
-            aria-current={current ? 'true' : undefined}
-            onClick={() => { setLanguage(code); onPickLanguage?.(code) }}
-            className={`chip press ${current ? 'selected-choice' : ''}`}
-          >
-            {lang.native}
-          </button>
-        )
-      })}
+      {current && (
+        <span lang={language} aria-current="true" className="chip selected-choice">
+          {current.native}
+        </span>
+      )}
       <button type="button" onClick={onMoreLanguages} className="chip press underline decoration-2 underline-offset-4">
-        {t('lang.moreLanguages')}
+        {t('lang.moreLanguages')} · <span className="num">{t.num(LANGUAGE_COUNT)}</span>
       </button>
     </div>
   )
 }
 
-function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction, onHistory, onBenefits, onBuyout, onTour, onDiary, onHp, onSuccession, onSoi, onLottery, onTrueCost, onScam, onCompare, compareCount = 0, onMoreLanguages, onPickLanguage, notice, pendingArm, onConsumePendingArm }) {
+// The hero street: three buildings on one stoop line, two lit windows
+// total (decorative budget), calm ink band behind. Visible on phones —
+// visual-first means the picture is not a desktop-only extra. Replaces
+// the md-only giant BrandMark (a logo blown up read as a placeholder).
+function HeroScene() {
+  return (
+    <div aria-hidden className="order-first flex items-end justify-center gap-2 md:order-last md:gap-3">
+      <div className="w-[27%] max-w-36">
+        <BuildingScene variant="walkup" tone="canvas" seed="hero-walkup" lit={1} className="w-full" />
+      </div>
+      <div className="w-[38%] max-w-52">
+        <BuildingScene variant="brownstone" tone="paper" seed="hero-brownstone" lit={1} className="w-full" />
+      </div>
+      <div className="w-[23%] max-w-32">
+        <BuildingScene variant="tower" tone="canvas" seed="hero-tower" lit={0} className="w-full" />
+      </div>
+    </div>
+  )
+}
+
+function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction, onHistory, onBenefits, onBuyout, onTour, onDiary, onHp, onSuccession, onSoi, onLottery, onTrueCost, onScam, onCompare, compareCount = 0, onMoreLanguages, notice, pendingArm, onConsumePendingArm }) {
   const t = useT()
   const root = useRef(null)
   const searchRef = useRef(null)
@@ -845,9 +856,11 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
           {notice}
         </p>
       )}
-      {/* The one ink band on the page: window-grid texture, paper type,
-          search above the fold at 360x640, one windowlight action. */}
-      <div className="ink-band grid items-center gap-6 rounded-3xl p-5 sm:p-8 md:grid-cols-[1.4fr_1fr]">
+      {/* The one ink band on the page, calm plain ink: building scene
+          first on phones, headline, one search (the one windowlight
+          action), then quiet one-liners. Search stays above the fold at
+          360x640 — the scene height is funded by the cut chips/text. */}
+      <div className="ink-band flex flex-col gap-4 rounded-3xl p-5 sm:p-8 md:grid md:grid-cols-[1.35fr_1fr] md:items-center md:gap-6">
         <div className="min-w-0">
           <h1 className="text-display font-extrabold">{headline}</h1>
           <p className="mt-2 max-w-lg text-body-sm text-canvas sm:text-body">
@@ -858,17 +871,20 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
           </div>
           <TrustStrip />
           {pending && (
-            <p className="mt-3 max-w-lg text-body-sm font-bold text-paper" aria-live="polite">
-              {pending === 'check' ? t('landing.listingNote') : pending === 'compare' ? t('landing.compareNote') : t('landing.pickAddress')}
+            <p className="mt-3 flex max-w-lg flex-wrap items-center gap-x-3 gap-y-1 text-body-sm font-bold text-paper" aria-live="polite">
+              <span className="flex min-w-0 items-center gap-1.5">
+                <ArrowUp aria-hidden size={16} strokeWidth={2.75} className="shrink-0" />
+                {pending === 'check' ? t('landing.listingNote') : pending === 'compare' ? t('landing.compareNote') : t('landing.pickAddress')}
+              </span>
+              <button type="button" onClick={() => setPending(null)} className="min-h-11 underline decoration-2 underline-offset-4">
+                {t('landing.cancelArm')}
+              </button>
             </p>
           )}
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="flex items-center gap-1 text-body-sm font-bold text-paper"><Sparkles aria-hidden size={16} /> {t('landing.try')}</span>
-            {EXAMPLES.map((ex) => (
-              <button key={ex} type="button" dir="ltr" onClick={() => go(ex)} className="chip press whitespace-nowrap font-semibold hover:bg-canvas">
-                {ex}
-              </button>
-            ))}
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="flex items-center gap-1.5 text-body-sm font-bold text-paper">
+              <Building2 aria-hidden size={16} strokeWidth={2.5} /> {t('landing.tryBuilding')}
+            </span>
             <a
               href={`?b=${DEMO_BUILDING.bbl}&bin=${DEMO_BUILDING.bin}`}
               onClick={(e) => { e.preventDefault(); onSearch(DEMO_BUILDING) }}
@@ -884,11 +900,9 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
               {t('landing.demo3d')}
             </a>
           </div>
-          <LanguageStrip onMoreLanguages={onMoreLanguages} onPickLanguage={onPickLanguage} />
+          <LanguageStrip onMoreLanguages={onMoreLanguages} />
         </div>
-        <div aria-hidden className="hidden justify-center md:flex">
-          <BrandMark className="h-56 w-56" />
-        </div>
+        <HeroScene />
       </div>
 
       <Atlas
@@ -923,7 +937,6 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
         onScam={onScam}
         onNegotiate={arm('negotiate')}
       />
-      <p className="mt-8 text-body-sm font-bold">{t('landing.disclaimer')}</p>
     </section>
   )
 }

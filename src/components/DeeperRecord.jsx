@@ -263,7 +263,7 @@ export default function DeeperRecord({ record }) {
       id="deeper"
       icon={Layers}
       title={t('deeper.heading')}
-      caveat={t('deeper.caveat')}
+      caveat={t('deeper.caveatShort')} fullCaveat={t('deeper.caveat')}
       severity={danger ? 'red' : notable > 0 ? 'yellow' : 'green'}
       count={notable}
       defaultOpen={false}

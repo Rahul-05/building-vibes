@@ -70,9 +70,10 @@ skyline/sun/cloud backdrop) that kept the hybrid reading as borrowed parts.
 - Rows live in named groups (Answer · Record · Living here · Act · Share);
   the group list IS the contents. Five wrap chips jump to groups; no
   horizontal chip scroller, no duplicated contents rail.
-- Every collapsed row: icon tile + title + one-line caveat + severity
-  dot+word+count (or count) + **Show/Hide word** + chevron. Full caveat
-  repeats as first line inside the body. Never truncate caveats.
+- Every collapsed row: scene tile (building + prop, no yellow) + title +
+  ≤8-word caveat + severity dot+word + count as a big number at the row
+  end + **Show/Hide word** + chevron. Full caveat repeats as first line
+  inside the body. Never truncate caveats. (Visual chunk 4.)
 - Show all / Hide all above the first group. Bodies stay in DOM (`hidden`)
   for find-in-page; print expands all. One level only, no nested accordions.
 - Map's proper place: first row of Living here; closed = one row, opening
@@ -229,10 +230,11 @@ washes, zero image weight for texture.
 - Canvas `#F2F4EE` everywhere; paper cards on it; **one ink band per page
   maximum** (landing hero or footer), paper text, windowlight CTA.
   Evidence/checker pages: no ink band above the answer.
-- Brand texture = **window grid** (`.ink-band` / `.window-grid`): 24px
-  tile, 6px rounded squares, paper at 8% on ink (ink at 5% on canvas),
-  one lit windowlight square per ~12 tiles inside the ink band only.
-  Never behind evidence text or severity tints.
+- Brand texture = **window grid** (`.window-grid`, footer/canvas only):
+  24px tile, 6px rounded squares, ink at 5% on canvas. The ink band is
+  plain calm ink since visual chunk 3 — the hero building scene carries
+  the windows; window dots behind hero text were noise. Never behind
+  evidence text or severity tints.
 - Killed: skyline silhouette, sun disc, clouds. A stoop-step band (two
   stacked bars, ink 6%) may close the footer — geometry from the logo,
   not scenery.
@@ -463,15 +465,19 @@ Motion budget: the motion table in the brand section.
 
 Answer first, evidence second, everything findable.
 
-- **Landing:** ink-band hero (headline, search above the fold at 360×640,
-  trust strip directly under search at body size, example + real demo
-  building, language strip), then the capability atlas grouped by journey
-  (Before signing / Living there / Renewal / Moving out / Crisis & help)
-  with neutral canvas tiles. Roadmap rows are muted, separate,
+- **Landing:** calm ink-band hero — building street scene visible on
+  phones (never a desktop-only logo), headline, search above the fold at
+  360×640 as the one windowlight action, trust + language as quiet
+  one-liners, real demo building chips — then the capability atlas as
+  scene tiles (2-col at 360px, crisis 1-col calm rows, bodies ≤8 words,
+  no yellow in tiles) grouped by journey (Check a home / Money + papers /
+  Living there / Crisis & help / Renewal and moving out), counts as three
+  glanceable numbers with the honest caveat under. Roadmap rows are muted, separate,
   non-tappable, and never counted in headline numbers. Coverage claims are
   honest ("building story in all languages; checkers in English first").
-- **Results:** hero answer sheet open on top (severity tint, flag counts,
-  top flag, disclaimer, actions), failed-sources warning directly under
+- **Results:** hero answer sheet open on top (this building drawn from
+  its PLUTO facts, mood said once, severity stack, top flag, disclaimer,
+  ≤2 fact stats, one primary action), failed-sources warning directly under
   it, five group chips, then grouped collapsed rows per the collapse
   contract above. Sticky bar (phone budget): severity counts cluster
   (tap = disclaimer) + Compare + Ask only; Groups/address return at sm+

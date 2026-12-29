@@ -1,7 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import Disclaimer from './Disclaimer.jsx'
-import FlagSummary, { FlagDot, FlagTiles, MOOD_BG } from './FlagSummary.jsx'
+import FlagSummary, { FlagDot, MOOD_BG, SeverityStack } from './FlagSummary.jsx'
+import BuildingScene from './BuildingScene.jsx'
+import { GlanceStat } from './VisualKit.jsx'
+import { ToolScene } from './SceneTile.jsx'
 import Questions from './Questions.jsx'
 import VibeCard from './VibeCard.jsx'
 import BuildingStory from './BuildingStory.jsx'
@@ -9,7 +12,6 @@ import AskBuilding from './AskBuilding.jsx'
 import ListingCheck from './ListingCheck.jsx'
 import DeeperRecord from './DeeperRecord.jsx'
 import Accordion, { jumpToSection, setAllSections } from './Accordion.jsx'
-import ShareLink from './ShareLink.jsx'
 import StoryMap from './StoryMap.jsx'
 import { TrendAndFixes } from './Context.jsx'
 import { ComplaintsSection, DobSection, EvictionsSection, HealthHeatSection, ViolationsSection } from './RecordSections.jsx'
@@ -20,9 +22,9 @@ import { FutureSection, NegotiateSection } from './FutureSections.jsx'
 import {
   AlertTriangle, ArrowRight, BookOpenText, Box, Check, ClipboardList, Flag,
   GitCompareArrows, Calculator, Heart, Info, ListTree, MessagesSquare,
-  ReceiptText, ShieldAlert, ShieldCheck, TrendingUp, Wrench,
+  KeyRound, ReceiptText, ShieldCheck, TrendingUp, Wrench,
 } from 'lucide-react'
-import { moodBlurb, moodLabel, scoreRecord, scoringBasis } from '../lib/scoring.js'
+import { moodLabel, scoreRecord, scoringBasis } from '../lib/scoring.js'
 import { computeInsights } from '../lib/insights.js'
 import { questionsFor } from '../lib/questions.js'
 import { buildSummary, templateStory } from '../lib/summary.js'
@@ -66,6 +68,17 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
   const failed = SOURCES.filter((k) => record[k]?.error)
   const { place } = record
   const topFlag = flags.find((f) => f.level === 'red') || flags.find((f) => f.level === 'yellow') || flags[0]
+  // This building, drawn from its PLUTO facts (variant/floors/units/class);
+  // unknown facts still render the generic brownstone, never a broken box.
+  const building = record.building && !record.building.error ? record.building : null
+  // Glanceable budget: the severity stack is one number cluster, so at
+  // most two fact stats beside it (≤3 above the fold). Floors are carried
+  // by the scene + its label, so units/built win; floors fill a gap.
+  const factStats = [
+    building?.unitsRes && { value: t.num(building.unitsRes), label: t('facts.units') },
+    building?.yearBuilt && { value: String(building.yearBuilt), label: t('facts.builtYear') },
+    building?.numFloors && { value: t.num(building.numFloors), label: t('facts.floors') },
+  ].filter(Boolean).slice(0, 2)
 
   useLayoutEffect(() => {
     const reduce = prefersReducedMotion()
@@ -99,66 +112,85 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
   // (living there — the record above is exactly what it acts on). Fixed, not
   // rotating — the same building must not offer a different tool tomorrow.
   // Freeze/renewal/deposit live in the capsule and atlas.
-  const secondTool = onCoach && { id: 'coach', icon: Wrench, title: t('coach.entry.title'), body: t('coach.entry.body'), onClick: onCoach }
-  const thirdTool = onProtected && { id: 'protected', icon: ShieldCheck, title: t('protected.entry.title'), body: t('protected.entry.body'), onClick: onProtected }
+  const secondTool = onCoach && { id: 'coach', icon: Wrench, variant: 'walkup', title: t('coach.entry.title'), body: t('coach.entry.body'), onClick: onCoach }
+  const thirdTool = onProtected && { id: 'protected', icon: ShieldCheck, variant: 'brownstone', title: t('protected.entry.title'), body: t('protected.entry.body'), onClick: onProtected }
 
   return (
     <div ref={root} className="mx-auto w-full max-w-3xl space-y-5 px-4 pb-16 sm:px-6">
 
-      {/* Answer-first hero: address, mood, flag counts, top flag, actions. */}
+      {/* Answer-first hero (visual chunk 4): this building drawn from its
+          data, the mood said once, one severity stack, the top flag, at
+          most two fact stats, one primary next tap. The old hero said the
+          mood four ways (label + blurb + tiles + top flag) over a facts
+          sentence and four actions; blurb/tiles/share-note are cut —
+          Share lives in the Share group with its note. */}
       <section ref={heroRef} className={`hero surface-hero relative p-5 sm:p-6 ${MOOD_BG[mood]}`}>
-        <div className="relative flex items-start gap-3">
+        <div className="relative flex items-start gap-4">
           <div className="min-w-0 flex-1">
             <p className="text-micro font-bold uppercase tracking-widestst text-ink/70">{place.borough}</p>
             <h1 className="mt-1 break-words text-h1 font-extrabold sm:text-display">{place.name}</h1>
-            {insights.factsLine && <p className="mt-1 font-bold text-ink/80">{insights.factsLine}</p>}
           </div>
+          <BuildingScene
+            variant="auto"
+            floors={building?.numFloors}
+            units={building?.unitsRes}
+            buildingClass={building?.buildingClass}
+            tone="paper"
+            seed={place.bin || place.bbl}
+            lit={1}
+            label={building?.numFloors ? t('results.sceneLabelFloors', { floors: t.num(building.numFloors) }) : t('results.sceneLabel')}
+            className="w-24 sm:w-32"
+          />
         </div>
-        <div className="relative mt-2">
+        <div className="relative mt-3">
           <p className="font-display text-h2 font-extrabold">{moodLabel(mood, t)}</p>
-          <p className="mt-1 text-body-sm text-ink/80">{moodBlurb(mood, t)}</p>
-        </div>
-        <div className="relative mt-4">
-          <FlagTiles counts={counts} compact />
+          <SeverityStack counts={counts} className="mt-2" />
           {topFlag && (
             <p className="mt-3 flex items-start gap-2 font-semibold">
               <FlagDot level={topFlag.level} size="mt-1 h-4 w-4" />
               <span className="min-w-0"><span className="font-bold">{t(`level.${topFlag.level}`)} · </span>{topFlag.title}</span>
             </p>
           )}
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <Disclaimer />
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
+          {factStats.length > 0 && (
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              {factStats.map((s) => (
+                <GlanceStat key={s.label} value={s.value} label={s.label} />
+              ))}
+            </div>
+          )}
+          <div className="mt-4 flex flex-wrap gap-2">
             {compare && (
               <button
                 type="button"
                 onClick={() => compare.onToggle(record)}
                 disabled={!compare.pinned && compare.full}
                 aria-pressed={compare.pinned}
-                className={`${compare.pinned ? 'btn-secondary selected-choice' : 'btn-primary'} press disabled:cursor-not-allowed disabled:opacity-60`}
+                className={`${compare.pinned ? 'btn-secondary selected-choice' : 'btn-primary'} press min-w-0 flex-1 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none`}
               >
                 {compare.pinned ? <Check aria-hidden size={18} strokeWidth={3} className="shrink-0" /> : <GitCompareArrows aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />}
-                {compare.pinned ? t('results.pinned') : compare.full ? t('results.trayFull', { max: 3 }) : t('results.compareThis')}
+                <span className="min-w-0 leading-tight wrap-anywhere">{compare.pinned ? t('results.pinned') : compare.full ? t('results.trayFull', { max: 3 }) : t('results.compareThis')}</span>
               </button>
             )}
-            <button type="button" onClick={openListingCheck} className="btn-secondary press">
-              <ClipboardList aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {t('results.checkListing')}
+            <button type="button" onClick={openListingCheck} className="btn-secondary press min-w-0">
+              <ClipboardList aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+              <span className="min-w-0 leading-tight wrap-anywhere">{t('results.checkListing')}</span>
             </button>
             <button
               type="button"
               onClick={() => { setMapOpen(true); jumpToSection('map'); onSectionJump?.('map') }}
-              className="btn-secondary press"
+              className="btn-secondary press min-w-0"
             >
-              <Box aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {t('results.mapButton')}
+              <Box aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+              <span className="min-w-0 leading-tight wrap-anywhere">{t('results.mapButton')}</span>
             </button>
-            <ShareLink place={place} variant="ghost" />
           </div>
-          <p className="mt-2 text-meta text-ink/70">{t('share.note')}</p>
           <p className="mt-4 flex flex-wrap gap-x-2 text-meta text-ink/70">
-            <span className="whitespace-nowrap">BBL {place.bbl}</span>
-            {place.bin && <span className="whitespace-nowrap">· BIN {place.bin}</span>}
-            <span className="whitespace-nowrap">· {t('results.checked', { date: t.date(record.fetchedAt) })}</span>
+            <span>{t('results.cityIds')}: BBL {place.bbl}</span>
+            {place.bin && <span>· BIN {place.bin}</span>}
+            <span>· {t('results.checked', { date: t.date(record.fetchedAt) })}</span>
           </p>
         </div>
       </section>
@@ -193,7 +225,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
         </div>
       </nav>
 
-      <Group id="group-answer" title={t('results.group.answer')}>
+      <Group id="group-answer" title={t('results.group.answer')} severity={counts.red ? 'red' : counts.yellow ? 'yellow' : 'green'}>
         <Accordion id="story" icon={BookOpenText} title={t('story.heading')} caveat={t('story.caveat')}>
           <BuildingStory summary={summary} fallback={fallbackStory} />
         </Accordion>
@@ -255,14 +287,14 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
         <Accordion id="next-tools" icon={ArrowRight} title={t('results.group.share')} caveat={t('next.caveat')}>
           <div className="divide-y divide-ink/10">
             {[
-              onFeeCheck && { icon: ReceiptText, title: t('fare.results.title'), body: t('fare.results.body'), onClick: onFeeCheck },
-              onTrueCost && { icon: Calculator, title: t('cost.results.title'), body: t('cost.results.body'), onClick: onTrueCost },
-              onScam && { icon: ShieldAlert, title: t('scam.results.title'), body: t('scam.results.body'), onClick: onScam },
+              onFeeCheck && { id: 'fare', icon: ReceiptText, variant: 'walkup', title: t('fare.results.title'), body: t('fare.results.body'), onClick: onFeeCheck },
+              onTrueCost && { id: 'truecost', icon: Calculator, variant: 'tower', title: t('cost.results.title'), body: t('cost.results.body'), onClick: onTrueCost },
+              onScam && { id: 'scam', icon: KeyRound, variant: 'brownstone', title: t('scam.results.title'), body: t('scam.results.body'), onClick: onScam },
               secondTool, thirdTool,
             ].filter(Boolean).map((tool) => (
-              <button key={tool.title} type="button" onClick={tool.onClick} className="flex min-h-16 w-full items-center gap-3 py-3 text-start">
-                <span aria-hidden className="icon-tile">
-                  <tool.icon size={22} strokeWidth={2.5} />
+              <button key={tool.title} type="button" onClick={tool.onClick} className="flex min-h-[72px] w-full items-center gap-3 py-3 text-start">
+                <span aria-hidden className="flex w-14 shrink-0 justify-center">
+                  <ToolScene icon={tool.icon} variant={tool.variant || 'brownstone'} tone="canvas" seed={tool.id} className="w-12" badgeClassName="h-6 w-6" iconSize={13} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-h3 font-extrabold leading-tight">{tool.title}</span>
@@ -285,11 +317,24 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
   )
 }
 
-// One named group of collapsed rows: eyebrow heading + grouped card.
-function Group({ id, title, children }) {
+// One named group of collapsed rows: eyebrow heading + row count +
+// grouped card. Worst severity word only where it helps scanning (the
+// Answer group); Living/Act/Share stay calm with no severity.
+function Group({ id, title, severity, children }) {
+  const t = useT()
+  const rows = Array.isArray(children) ? children.filter(Boolean).length : 1
   return (
     <section id={id} aria-label={title}>
-      <h2 className="mb-2 ps-1 text-meta font-extrabold uppercase tracking-widestst text-ink/70">{title}</h2>
+      <h2 className="mb-2 flex flex-wrap items-baseline gap-x-2 ps-1 text-meta font-extrabold uppercase tracking-widestst text-ink/70">
+        {title}
+        <span className="num font-display text-h3 normal-case tracking-normal text-ink">{t.num(rows)}</span>
+        {severity && (
+          <span className="flex items-center gap-1 normal-case tracking-normal">
+            <FlagDot level={severity} size="h-2.5 w-2.5" />
+            {t(`level.${severity}`)}
+          </span>
+        )}
+      </h2>
       <div className="group-card">{children}</div>
     </section>
   )

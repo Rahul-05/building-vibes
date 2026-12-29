@@ -18,7 +18,7 @@ const Badge = ({ cls, children }) => (
   <span className={`pill shrink-0 border-2 border-ink px-2.5 py-0.5 text-meta font-bold ${cls}`}>{children}</span>
 )
 
-function Shell({ id, icon, title, subtitle, caveat, data, isEmpty, emptyText, severity, count, defaultOpen, children }) {
+function Shell({ id, icon, title, subtitle, caveat, fullCaveat, data, isEmpty, emptyText, severity, count, defaultOpen, children }) {
   const t = useT()
   let body = children
   if (data?.error) {
@@ -43,6 +43,7 @@ function Shell({ id, icon, title, subtitle, caveat, data, isEmpty, emptyText, se
       icon={icon}
       title={title}
       caveat={data?.error ? t('section.error') : isEmpty ? emptyText : caveat}
+      fullCaveat={data?.error || isEmpty ? undefined : fullCaveat}
       severity={data?.error ? null : severity}
       count={data?.error ? null : count}
       defaultOpen={defaultOpen && !data?.error && !isEmpty}
@@ -63,7 +64,7 @@ export function ConstructionSection({ data, onCoach }) {
       icon={HardHat}
       title={t('construction.title')}
       subtitle={t('construction.subtitle')}
-      caveat={t('construction.caveat')}
+      caveat={t('construction.caveatShort')} fullCaveat={t('construction.caveat')}
       data={data}
       isEmpty={ok && data.total === 0}
       emptyText={t('construction.empty')}
@@ -163,7 +164,7 @@ export function DistressSection({ data }) {
       icon={Landmark}
       title={t('distress.title')}
       subtitle={t('distress.subtitle')}
-      caveat={t('distress.caveat')}
+      caveat={t('distress.caveatShort')} fullCaveat={t('distress.caveat')}
       data={data}
       isEmpty={false}
       severity={ok ? (data.present > 0 ? 'yellow' : 'green') : null}
@@ -299,7 +300,7 @@ export function WhatChangedSection({ record, since, onSinceChange }) {
       icon={History}
       title={t('changed.title')}
       subtitle={t('changed.subtitle')}
-      caveat={t('changed.caveat')}
+      caveat={t('changed.caveatShort')} fullCaveat={t('changed.caveat')}
       data={null}
       isEmpty={false}
       severity={diff.total > 0 ? 'yellow' : 'green'}
