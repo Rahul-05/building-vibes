@@ -3,11 +3,11 @@
 // (StoryMapCanvas) so none of this reaches the main bundle.
 //
 // Measured live Dec 15, 2026 (400 m box, fields below): 13–465 buildings,
-// 7–46 KB gzip, worst sampled Nostrand Ave Brooklyn (465 rows). No basemap
-// tiles are fetched anywhere in the map — plain clay ground — so the only
-// network cost of opening the map is this one Socrata request plus the
-// lazy MapLibre chunk. Coordinates come from the searched building only;
-// there is no geolocation anywhere in this feature.
+// 7–46 KB gzip, worst sampled Nostrand Ave Brooklyn (465 rows). Since
+// Streets 3D (Dec 29, 2026) this box is the identity layer over an
+// OpenFreeMap basemap and refetches as the visitor pans (see
+// StoryMapCanvas); coordinates come from the searched building / map
+// view only — there is no geolocation anywhere in this feature.
 import { DATASETS } from './config.js'
 import { querySocrata } from './http.js'
 

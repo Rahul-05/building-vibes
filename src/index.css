@@ -233,6 +233,26 @@
   .story-map .maplibregl-ctrl-attrib {
     font-size: 12px;
     background: rgba(255, 255, 255, 0.92);
+    max-width: min(78vw, 340px);
+  }
+  /* Keyboard focus must be visible on the canvas and map controls
+     (accessibility-audit: focus appearance, link-blue ring). */
+  .story-map .maplibregl-canvas:focus-visible,
+  .story-map .maplibregl-ctrl-group button:focus-visible,
+  .story-map .maplibregl-ctrl-attrib a:focus-visible {
+    outline: 3px solid var(--color-link);
+    outline-offset: 2px;
+  }
+  /* Fullscreen wraps map + bottom sheet; the map fills the screen. */
+  .story-map-wrap:fullscreen,
+  .story-map-wrap.maplibregl-pseudo-fullscreen {
+    background: var(--color-canvas);
+    height: 100%;
+  }
+  .story-map-wrap:fullscreen .story-map,
+  .story-map-wrap.maplibregl-pseudo-fullscreen .story-map {
+    height: 100%;
+    border-radius: 0;
   }
   .story-map .maplibregl-cooperative-gesture-screen {
     font-size: 15px;

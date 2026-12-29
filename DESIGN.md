@@ -248,10 +248,21 @@ washes, zero image weight for texture.
   by posture/tilt, never hue. Empty states and help moments only; fade
   200ms in, otherwise static. If a screen needs trust, the answer sheet
   does it, not the mascot.
-- **3D map clay:** ground canvas family, neighbors warm stone, exact
-  building link blue, selected ink, floor band ink, outline ink/30.
-  Windowlight leaves the map — it is not an action there. Skeleton colors
-  match loaded colors; loading skeletons are neutral, never severity tints.
+- **3D map clay (Streets 3D, Dec 29, 2026):** OpenFreeMap positron
+  basemap fetch-and-mutated to the Hub palette — canvas ground, white
+  roads with warm stone casing, muted park/water cartography, ink labels
+  with paper halo, neighbors warm stone (OSM context extrusions citywide,
+  never tappable, never labeled with facts), exact building link blue,
+  selected ink, floor band ink, outline ink/30. Authoritative NYC
+  footprints (BIN/BBL) are the tappable identity layer in a 400 m box
+  that refetches on pan; no double-draw inside the box. Windowlight
+  leaves the map — it is not an action there. Clay model (no basemap) is
+  the fallback when OpenFreeMap is down and the Data-Saver start.
+  Attribution (OpenFreeMap © OpenMapTiles / OpenStreetMap + NYC Open
+  Data) stays visible on the map; privacy copy states the viewed area
+  goes to OpenFreeMap + NYC Open Data and nothing is stored by us.
+  Skeleton colors match loaded colors; loading skeletons are neutral,
+  never severity tints.
 
 ## Tone
 
