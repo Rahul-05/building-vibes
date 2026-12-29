@@ -1,19 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { FlagDot } from './FlagSummary.jsx'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-// Evidence accordion. Legal rules: the header always carries the count, the
-// severity dot + label, and the section's one-line caveat, so a collapsed
-// section still says what it holds and how to read it. Content stays in the
-// DOM (hidden attribute) — find-in-page works and print expands everything.
-// Defaults are severity-driven and identical on mobile and desktop; callers
-// pass defaultOpen accordingly (red open, quiet collapsed).
+// Stoop Sheet evidence row (Dec 29, 2026). Collapse contract: hero answer is
+// the only open block; every row starts collapsed unless explicit intent
+// (deep link / hero button / ?since=) opens it. Header always carries title,
+// one-line caveat, severity dot+word+count, and a Show/Hide word (GOV.UK
+// contract) so a collapsed row still says what it holds. Body stays in the
+// DOM (hidden) — find-in-page works, print expands everything.
+// Motion: GSAP height tween (320 open / 240 close), loaded dynamically on
+// first toggle so it never delays the answer; reduced-motion = instant.
 
 const EXPAND_EVENT = 'hub:expand-section'
+const ALL_EVENT = 'hub:expand-all'
 
-// Contents rail / deep links: expand the section, then scroll to it.
+// Contents chips / deep links: expand the row, then scroll to it.
 export function jumpToSection(id) {
   window.dispatchEvent(new CustomEvent(EXPAND_EVENT, { detail: id }))
   requestAnimationFrame(() => {
@@ -24,61 +27,105 @@ export function jumpToSection(id) {
   })
 }
 
+export function setAllSections(open) {
+  window.dispatchEvent(new CustomEvent(ALL_EVENT, { detail: open }))
+}
+
 export default function Accordion({
-  id, icon: Icon, title, caveat, count, severity, accent = 'bg-paper',
+  id, icon: Icon, title, caveat, count, severity, accent = 'bg-cream',
   defaultOpen = false, children,
 }) {
   const t = useT()
   const [open, setOpen] = useState(defaultOpen)
+  const bodyRef = useRef(null)
+  const animating = useRef(false)
   const bodyId = `${id}-body`
   const headingId = `${id}-heading`
 
   useEffect(() => {
-    const onExpand = (e) => {
-      if (e.detail === id) setOpen(true)
-    }
+    const onExpand = (e) => { if (e.detail === id) setOpen(true) }
+    const onAll = (e) => setOpen(!!e.detail)
     window.addEventListener(EXPAND_EVENT, onExpand)
-    return () => window.removeEventListener(EXPAND_EVENT, onExpand)
+    window.addEventListener(ALL_EVENT, onAll)
+    return () => {
+      window.removeEventListener(EXPAND_EVENT, onExpand)
+      window.removeEventListener(ALL_EVENT, onAll)
+    }
   }, [id])
+
+  // GSAP height animation on user toggle / expand events. The body is
+  // unhidden first, measured, then tweened; on close it hides at the end.
+  const firstRender = useRef(true)
+  useEffect(() => {
+    const el = bodyRef.current
+    if (!el) return
+    if (firstRender.current) {
+      firstRender.current = false
+      el.hidden = !open
+      return
+    }
+    if (prefersReducedMotion() || animating.current) {
+      el.hidden = !open
+      el.style.height = ''
+      return
+    }
+    let cancelled = false
+    animating.current = true
+    import('gsap').then(({ default: gsap }) => {
+      if (cancelled) return
+      if (open) {
+        el.hidden = false
+        const target = el.scrollHeight
+        gsap.fromTo(el, { height: 0, opacity: 0.4 }, {
+          height: target, opacity: 1, duration: 0.32, ease: 'power3.out',
+          onComplete: () => { el.style.height = ''; el.style.opacity = ''; animating.current = false },
+        })
+      } else {
+        gsap.to(el, {
+          height: 0, opacity: 0.4, duration: 0.24, ease: 'power2.inOut',
+          onComplete: () => { el.hidden = true; el.style.height = ''; el.style.opacity = ''; animating.current = false },
+        })
+      }
+    }).catch(() => { el.hidden = !open; animating.current = false })
+    return () => { cancelled = true }
+  }, [open])
 
   return (
     <section id={id} aria-labelledby={headingId} className="surface-flat">
-      <h2 id={headingId} className="text-h2 font-extrabold">
+      <h2 id={headingId} className="font-display">
         <button
           type="button"
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={() => setOpen((o) => !o)}
-          className="flex min-h-12 w-full items-center gap-3 p-3 text-start sm:p-4"
+          className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-start"
         >
-          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-2xl border-[1.5px] border-ink/40 ${accent}`}>
-            <Icon aria-hidden size={20} strokeWidth={2.5} />
+          <span aria-hidden className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-ink/12 ${accent}`}>
+            <Icon size={20} strokeWidth={2.5} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block leading-tight">{title}</span>
-            {caveat && <span className="mt-0.5 block font-sans text-meta font-medium text-ink/70">{caveat}</span>}
-          </span>
-          {severity && (
-            <span className="flex shrink-0 flex-col items-end gap-0.5 text-meta font-bold leading-tight">
-              <span className="flex items-center gap-1.5">
-                <FlagDot level={severity} size="h-3 w-3" />
-                {t(`level.${severity}`)}
-                {count != null && <span>· {typeof count === 'number' ? t.num(count) : count}</span>}
-              </span>
+            <span className="flex flex-wrap items-baseline gap-x-2">
+              <span className="text-h3 font-extrabold leading-tight">{title}</span>
+              {severity && (
+                <span className="flex items-center gap-1 text-meta font-bold">
+                  <FlagDot level={severity} size="h-2.5 w-2.5" />
+                  {t(`level.${severity}`)}
+                  {count != null && <span className="text-ink/70">· {typeof count === 'number' ? t.num(count) : count}</span>}
+                </span>
+              )}
+              {!severity && count != null && (
+                <span className="text-meta font-bold text-ink/70">{typeof count === 'number' ? t.num(count) : count}</span>
+              )}
             </span>
-          )}
-          {!severity && count != null && (
-            <span className="shrink-0 text-meta font-bold">{typeof count === 'number' ? t.num(count) : count}</span>
-          )}
-          <ChevronDown
-            aria-hidden
-            size={20}
-            strokeWidth={2.75}
-            className={`shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-          />
+            {caveat && <span className="mt-0.5 block font-sans text-meta font-medium leading-snug text-ink/70">{caveat}</span>}
+          </span>
+          <span aria-hidden className="flex shrink-0 items-center gap-1 text-body-sm font-bold text-sky-deep">
+            {open ? t('results.hide') : t('results.show')}
+            <ChevronDown size={18} strokeWidth={2.75} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+          </span>
         </button>
       </h2>
-      <div id={bodyId} hidden={!open} className="accordion-body px-3 pb-4 sm:px-4">
+      <div id={bodyId} ref={bodyRef} hidden={!open} className="row-body overflow-hidden px-4 pb-4">
         {children}
       </div>
     </section>

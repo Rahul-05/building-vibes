@@ -70,7 +70,7 @@ export function ConstructionSection({ data, onCoach }) {
       emptyText={t('construction.empty')}
       severity={ok ? (data.active > 0 ? 'yellow' : 'green') : null}
       count={ok ? data.total : null}
-      defaultOpen={ok && data.active > 0}
+      defaultOpen={false}
     >
       {ok && (
         <div className="space-y-4">
@@ -169,7 +169,7 @@ export function DistressSection({ data }) {
       isEmpty={false}
       severity={ok ? (data.present > 0 ? 'yellow' : 'green') : null}
       count={ok ? data.present : null}
-      defaultOpen={ok && data.present > 0}
+      defaultOpen={false}
     >
       {ok && (
         <div className="space-y-3">

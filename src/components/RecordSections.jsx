@@ -81,7 +81,7 @@ export function ViolationsSection({ data }) {
       id="violations"
       severity={data && !data.error ? (data.openByClass.C > 0 ? 'red' : data.openTotal > 0 ? 'yellow' : 'green') : null}
       count={data && !data.error ? data.openTotal : null}
-      defaultOpen={!!data && !data.error && data.openTotal > 0}
+      defaultOpen={false}
       icon={Wrench}
       title={t('viol.title')}
       subtitle={t('viol.subtitle')}
@@ -274,7 +274,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
       id="health"
       severity={severity}
       count={(lead?.openTotal || 0) + (heat?.total || 0)}
-      defaultOpen={severity !== 'green'}
+      defaultOpen={false}
       icon={Flame}
       title={t('health.title')}
       subtitle={t('health.subtitle')}

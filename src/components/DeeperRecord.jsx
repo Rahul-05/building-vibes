@@ -267,7 +267,7 @@ export default function DeeperRecord({ record }) {
       accent="bg-paper"
       severity={danger ? 'red' : notable > 0 ? 'yellow' : 'green'}
       count={notable}
-      defaultOpen={!!danger}
+      defaultOpen={false}
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <StatusBlock aep={record.aep} vacate={record.vacateOrders} />

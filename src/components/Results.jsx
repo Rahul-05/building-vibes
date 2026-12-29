@@ -10,7 +10,7 @@ import BuildingStory from './BuildingStory.jsx'
 import AskBuilding from './AskBuilding.jsx'
 import ListingCheck from './ListingCheck.jsx'
 import DeeperRecord from './DeeperRecord.jsx'
-import { jumpToSection } from './Accordion.jsx'
+import Accordion, { jumpToSection, setAllSections } from './Accordion.jsx'
 import ShareLink from './ShareLink.jsx'
 import StoryMap from './StoryMap.jsx'
 import { TrendAndFixes } from './Context.jsx'
@@ -20,8 +20,9 @@ import { ClimateSection, SleepSection, SunlightSection } from './LifeSections.js
 import { EssentialsSection, LanguageSection } from './EssentialsSections.jsx'
 import { FutureSection, NegotiateSection } from './FutureSections.jsx'
 import {
-  AlertTriangle, ArrowRight, Box, Check, ClipboardList, GitCompareArrows,
-  Calculator, Info, MessagesSquare, ReceiptText, ShieldAlert, ShieldCheck, Wrench,
+  AlertTriangle, ArrowRight, BookOpenText, Box, Check, ClipboardList, Flag,
+  GitCompareArrows, Calculator, Heart, Info, ListTree, MessagesSquare,
+  ReceiptText, ShieldAlert, ShieldCheck, TrendingUp, Wrench,
 } from 'lucide-react'
 import { moodBlurb, moodLabel, scoreRecord, scoringBasis } from '../lib/scoring.js'
 import { computeInsights } from '../lib/insights.js'
@@ -61,6 +62,11 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
   // Mascot arrives "searching", then settles into its computed mood.
   const [shownMood, setShownMood] = useState('searching')
   const [mapOpen, setMapOpen] = useState(startWith === 'map')
+  useEffect(() => {
+    const onExpand = (e) => { if (e.detail === 'map') setMapOpen(true) }
+    window.addEventListener('hub:expand-section', onExpand)
+    return () => window.removeEventListener('hub:expand-section', onExpand)
+  }, [])
   const celebrate = mood === 'happy' && counts.red === 0 && counts.yellow === 0 && shownMood === 'happy'
 
   const failed = SOURCES.filter((k) => record[k]?.error)
@@ -99,65 +105,6 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Contents index: every section, name + count + severity dot. This is the
-  // completeness index — nothing on the page is hidden from it.
-  const sev = (cond) => (cond ? 'yellow' : 'green')
-  const contents = [
-    { id: 'story', label: t('story.heading') },
-    { id: 'flags', label: t('flags.heading'), count: flags.length, severity: counts.red ? 'red' : counts.yellow ? 'yellow' : 'green' },
-    { id: 'map', label: t('map.heading') },
-    { id: 'sunlight', label: t('sun.title') },
-    { id: 'questions', label: t('q.heading'), count: questions.length },
-    { id: 'check-listing', label: t('check.heading') },
-    { id: 'ask', label: t('ask.heading') },
-    ...(record.violations && !record.violations.error
-      ? [{ id: 'violations', label: t('viol.title'), count: record.violations.openTotal, severity: record.violations.openByClass.C > 0 ? 'red' : sev(record.violations.openTotal > 0) }]
-      : [{ id: 'violations', label: t('viol.title') }]),
-    ...(record.complaints311 && !record.complaints311.error
-      ? [{ id: 'complaints', label: t('complaints.title'), count: record.complaints311.total, severity: sev(record.complaints311.total > 0) }]
-      : [{ id: 'complaints', label: t('complaints.title') }]),
-    (() => {
-      const lead = record.violations && !record.violations.error ? record.violations.lead : null
-      const heat = record.complaints311 && !record.complaints311.error ? record.complaints311.heat : null
-      const esc = record.healthHeat && !record.healthHeat.error ? record.healthHeat : null
-      if (!lead && !heat && !esc) return { id: 'health', label: t('health.title') }
-      const severity = (lead && (lead.open['617'] > 0 || lead.open['616'] > 0)) || esc?.heatSensor?.active || esc?.underlying?.active
-        ? 'red'
-        : (lead && lead.openTotal > 0) || (heat && heat.total > 0) || esc?.heatSensor || esc?.underlying ? 'yellow' : 'green'
-      return { id: 'health', label: t('health.title'), count: (lead?.openTotal || 0) + (heat?.total || 0), severity }
-    })(),
-    ...(record.life && !record.life.error && record.life.noise
-      ? [{ id: 'sleep', label: t('sleep.title'), count: record.life.noise.total }]
-      : [{ id: 'sleep', label: t('sleep.title') }]),
-    { id: 'climate', label: t('climate.title') },
-    { id: 'essentials', label: t('ess.title') },
-    { id: 'language', label: t('lang.title') },
-    ...(record.dob && !record.dob.error
-      ? [{ id: 'dob', label: t('dob.title'), count: record.dob.total, severity: sev(record.dob.active > 0) }]
-      : [{ id: 'dob', label: t('dob.title') }]),
-    ...(record.construction && !record.construction.error
-      ? [{ id: 'construction', label: t('construction.title'), count: record.construction.total, severity: sev(record.construction.active > 0) }]
-      : [{ id: 'construction', label: t('construction.title') }]),
-    ...(record.evictions && !record.evictions.error
-      ? [{ id: 'evictions', label: t('evictions.title'), count: record.evictions.total, severity: sev(record.evictions.total > 0) }]
-      : [{ id: 'evictions', label: t('evictions.title') }]),
-    (() => {
-      const danger = record.aep?.listings?.some((l) => l.active) || record.vacateOrders?.orders?.some((o) => !o.lifted) || record.litigations?.recentHarassmentFindings > 0
-      const notable = (record.aep?.listings?.length || 0) + (record.vacateOrders?.orders?.length || 0) + (record.litigations?.recentTotal || 0) + (record.bedbugs?.latest?.infested > 0 ? 1 : 0)
-      return { id: 'deeper', label: t('deeper.heading'), count: notable, severity: danger ? 'red' : notable > 0 ? 'yellow' : 'green' }
-    })(),
-    ...(record.distress && !record.distress.error
-      ? [{ id: 'distress', label: t('distress.title'), count: record.distress.present, severity: sev(record.distress.present > 0) }]
-      : [{ id: 'distress', label: t('distress.title') }]),
-    { id: 'future', label: t('future.title') },
-    { id: 'negotiate', label: t('negotiate.title') },
-    { id: 'changed', label: t('changed.title') },
-    insights.trend.unavailable
-      ? { id: 'trend', label: t('trend.heading') }
-      : { id: 'trend', label: t('trend.heading'), count: insights.trend.lastTotal, severity: insights.trend.direction === 'up' ? 'yellow' : 'green' },
-    { id: 'vibecard', label: t('vibecard.heading') },
-  ]
-
   // Cross-sell by journey: broker fee (before signing), plus the 311 coach
   // (living there — the record above is exactly what it acts on). Fixed, not
   // rotating — the same building must not offer a different tool tomorrow.
@@ -166,7 +113,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
   const thirdTool = onProtected && { id: 'protected', icon: ShieldCheck, tile: 'bg-sky/30', title: t('protected.entry.title'), body: t('protected.entry.body'), onClick: onProtected }
 
   return (
-    <div ref={root} className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-16 sm:px-6">
+    <div ref={root} className="mx-auto w-full max-w-3xl space-y-5 px-4 pb-16 sm:px-6">
       {celebrate && <Confetti />}
 
       {/* Answer-first hero: address, mood, flag counts, top flag, actions. */}
@@ -240,132 +187,110 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
         </p>
       )}
 
-      <nav aria-label={t('results.contents')} className="no-print">
-        <h2 className="text-micro font-bold uppercase tracking-widest text-ink/70">{t('results.contents')}</h2>
-        <div className="relative">
-          <ul
-            className="mt-2 flex gap-2 overflow-x-auto pb-1 pe-8 sm:flex-wrap sm:overflow-visible sm:pe-0"
-            style={{ maskImage: `linear-gradient(to ${t.dir === 'rtl' ? 'left' : 'right'}, black calc(100% - 2rem), transparent)`, WebkitMaskImage: `linear-gradient(to ${t.dir === 'rtl' ? 'left' : 'right'}, black calc(100% - 2rem), transparent)` }}
-          >
-            {contents.map((item) => (
-              <li key={item.id} className="shrink-0">
-                <button type="button" onClick={() => { jumpToSection(item.id); onSectionJump?.(item.id) }} className="chip press whitespace-nowrap">
-                  {item.label}
-                  {item.count != null && <span className="text-ink/70">{t.num(item.count)}</span>}
-                  {item.severity && (
-                    <span className="flex items-center gap-1 text-meta font-bold">
-                      <FlagDot level={item.severity} size="h-2.5 w-2.5" /> {t(`level.${item.severity}`)}
-                    </span>
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
+      {/* Group chips: the group list IS the contents (Stoop Sheet). Five
+          wrap chips jump to groups; rows carry per-section counts. */}
+      <nav id="groups" aria-label={t('results.contents')} className="no-print">
+        <div className="flex flex-wrap items-center gap-2">
+          {[
+            ['group-answer', t('results.group.answer'), counts.red ? 'red' : counts.yellow ? 'yellow' : 'green'],
+            ['group-record', t('results.group.record'), null],
+            ['group-living', t('results.group.living'), null],
+            ['group-act', t('results.group.act'), null],
+            ['group-share', t('results.group.share'), null],
+          ].map(([gid, label, severity]) => (
+            <button key={gid} type="button" onClick={() => document.getElementById(gid)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })} className="chip press">
+              {label}
+              {severity && <FlagDot level={severity} size="h-2.5 w-2.5" />}
+            </button>
+          ))}
+          <span className="ms-auto flex gap-1">
+            <button type="button" onClick={() => setAllSections(true)} className="min-h-11 rounded-full px-2 text-body-sm font-bold text-sky-deep">{t('results.showAll')}</button>
+            <button type="button" onClick={() => setAllSections(false)} className="min-h-11 rounded-full px-2 text-body-sm font-bold text-sky-deep">{t('results.hideAll')}</button>
+          </span>
         </div>
       </nav>
 
-      <div className="space-y-3">
-        <BuildingStory summary={summary} fallback={fallbackStory} />
-        <FlagSummary flags={flags} counts={counts} benchmark={insights.benchmark} basis={scoringBasis(record, t)} />
-      </div>
-      <StoryMap
-        place={place}
-        building={record.building && !record.building.error ? record.building : null}
-        open={mapOpen}
-        onOpenChange={setMapOpen}
-        onOpenBuilding={onOpenBuilding}
-      />
-      <div className="space-y-2">
-        <SunlightSection
-          place={place}
-          building={record.building && !record.building.error ? record.building : null}
-        />
-      </div>
-      <div className="space-y-3">
-        <Questions questions={questions} placeName={place.name} />
-        <ListingCheck summary={summary} mood={mood} onFeeCheck={onFeeCheck} />
-        <AskBuilding summary={summary} mood={mood} />
-      </div>
-      <div className="space-y-2">
+      <Group id="group-answer" title={t('results.group.answer')}>
+        <Accordion id="story" icon={BookOpenText} title={t('story.heading')} caveat={t('story.caveat')} accent="bg-bubblegum/25">
+          <BuildingStory summary={summary} fallback={fallbackStory} />
+        </Accordion>
+        <Accordion id="flags" icon={Flag} title={t('flags.heading')} caveat={t('flags.caveat')} count={flags.length} severity={counts.red ? 'red' : counts.yellow ? 'yellow' : 'green'} accent="bg-sunny/30">
+          <FlagSummary flags={flags} counts={counts} benchmark={insights.benchmark} basis={scoringBasis(record, t)} />
+        </Accordion>
+      </Group>
+
+      <Group id="group-record" title={t('results.group.record')}>
         <ViolationsSection data={record.violations} />
         <ComplaintsSection data={record.complaints311} />
         <HealthHeatSection violations={record.violations} complaints={record.complaints311} healthHeat={record.healthHeat} />
-        <SleepSection life={record.life} />
-        <ClimateSection life={record.life} />
-        <EssentialsSection essentials={record.essentials} />
-        <LanguageSection essentials={record.essentials} />
         <DobSection data={record.dob} />
         <ConstructionSection data={record.construction} onCoach={onCoach} />
         <EvictionsSection data={record.evictions} />
         <DeeperRecord record={record} />
         <DistressSection data={record.distress} />
-        <FutureSection record={record} />
-        <NegotiateSection record={record} />
+        <Accordion id="trend" icon={TrendingUp} title={t('trend.heading')} caveat={t('trend.caveat')} accent="bg-sky/15">
+          <TrendAndFixes trend={insights.trend} fixRate={insights.fixRate} />
+        </Accordion>
         <WhatChangedSection record={record} since={since} onSinceChange={onSinceChange} />
-        <TrendAndFixes trend={insights.trend} fixRate={insights.fixRate} />
-      </div>
-      <VibeCard place={place} mood={mood} counts={counts} />
+        <FutureSection record={record} />
+      </Group>
 
-      {onFeeCheck && (
-        <button type="button" onClick={onFeeCheck} className="surface-flat press flex w-full items-center gap-3 p-4 text-start hover:border-ink/50">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-sunny">
-            <ReceiptText aria-hidden size={22} strokeWidth={2.5} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-display text-h3 font-extrabold leading-tight">{t('fare.results.title')}</span>
-            <span className="mt-0.5 block text-body-sm text-ink/80">{t('fare.results.body')}</span>
-          </span>
-          <ArrowRight aria-hidden size={22} strokeWidth={2.75} className="shrink-0 rtl:-scale-x-100" />
-        </button>
-      )}
-      {onTrueCost && (
-        <button type="button" onClick={onTrueCost} className="surface-flat press flex w-full items-center gap-3 p-4 text-start hover:border-ink/50">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-grape/10">
-            <Calculator aria-hidden size={22} strokeWidth={2.5} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-display text-h3 font-extrabold leading-tight">{t('cost.results.title')}</span>
-            <span className="mt-0.5 block text-body-sm text-ink/80">{t('cost.results.body')}</span>
-          </span>
-          <ArrowRight aria-hidden size={22} strokeWidth={2.75} className="shrink-0 rtl:-scale-x-100" />
-        </button>
-      )}
-      {onScam && (
-        <button type="button" onClick={onScam} className="surface-flat press flex w-full items-center gap-3 p-4 text-start hover:border-ink/50">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-sky/10">
-            <ShieldAlert aria-hidden size={22} strokeWidth={2.5} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-display text-h3 font-extrabold leading-tight">{t('scam.results.title')}</span>
-            <span className="mt-0.5 block text-body-sm text-ink/80">{t('scam.results.body')}</span>
-          </span>
-          <ArrowRight aria-hidden size={22} strokeWidth={2.75} className="shrink-0 rtl:-scale-x-100" />
-        </button>
-      )}
-      {secondTool && (
-        <button type="button" onClick={secondTool.onClick} className="surface-flat press flex w-full items-center gap-3 p-4 text-start hover:border-ink/50">
-          <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink ${secondTool.tile}`}>
-            <secondTool.icon aria-hidden size={22} strokeWidth={2.5} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-display text-h3 font-extrabold leading-tight">{secondTool.title}</span>
-            <span className="mt-0.5 block text-body-sm text-ink/80">{secondTool.body}</span>
-          </span>
-          <ArrowRight aria-hidden size={22} strokeWidth={2.75} className="shrink-0 rtl:-scale-x-100" />
-        </button>
-      )}
-      {thirdTool && (
-        <button type="button" onClick={thirdTool.onClick} className="surface-flat press flex w-full items-center gap-3 p-4 text-start hover:border-ink/50">
-          <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink ${thirdTool.tile}`}>
-            <thirdTool.icon aria-hidden size={22} strokeWidth={2.5} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-display text-h3 font-extrabold leading-tight">{thirdTool.title}</span>
-            <span className="mt-0.5 block text-body-sm text-ink/80">{thirdTool.body}</span>
-          </span>
-          <ArrowRight aria-hidden size={22} strokeWidth={2.75} className="shrink-0 rtl:-scale-x-100" />
-        </button>
-      )}
+      <Group id="group-living" title={t('results.group.living')}>
+        <Accordion id="map" icon={Box} title={t('map.heading')} caveat={t('map.caveat')} accent="bg-bubblegum/25" defaultOpen={startWith === 'map'}>
+          <StoryMap
+            place={place}
+            building={record.building && !record.building.error ? record.building : null}
+            open={mapOpen}
+            onOpenChange={setMapOpen}
+            onOpenBuilding={onOpenBuilding}
+          />
+        </Accordion>
+        <SunlightSection place={place} building={record.building && !record.building.error ? record.building : null} />
+        <SleepSection life={record.life} />
+        <ClimateSection life={record.life} />
+        <EssentialsSection essentials={record.essentials} />
+        <LanguageSection essentials={record.essentials} />
+      </Group>
+
+      <Group id="group-act" title={t('results.group.act')}>
+        <Accordion id="questions" icon={ClipboardList} title={t('q.heading')} caveat={t('q.caveat')} count={questions.length} accent="bg-mint/40">
+          <Questions questions={questions} placeName={place.name} />
+        </Accordion>
+        <Accordion id="check-listing" icon={ReceiptText} title={t('check.heading')} caveat={t('check.caveat')} accent="bg-sunny/30">
+          <ListingCheck summary={summary} mood={mood} onFeeCheck={onFeeCheck} />
+        </Accordion>
+        <Accordion id="ask" icon={MessagesSquare} title={t('ask.heading')} caveat={t('ask.caveat')} accent="bg-bubblegum/25">
+          <AskBuilding summary={summary} mood={mood} />
+        </Accordion>
+        <NegotiateSection record={record} />
+      </Group>
+
+      <Group id="group-share" title={t('results.group.share')}>
+        <Accordion id="vibecard" icon={Heart} title={t('vibecard.heading')} caveat={t('vibecard.caveat')} accent="bg-bubblegum/25">
+          <VibeCard place={place} mood={mood} counts={counts} />
+        </Accordion>
+        <Accordion id="next-tools" icon={ArrowRight} title={t('results.group.share')} caveat={t('next.caveat')} accent="bg-sky/15">
+          <div className="divide-y divide-ink/10">
+            {[
+              onFeeCheck && { icon: ReceiptText, tile: 'bg-sunny', title: t('fare.results.title'), body: t('fare.results.body'), onClick: onFeeCheck },
+              onTrueCost && { icon: Calculator, tile: 'bg-grape/15', title: t('cost.results.title'), body: t('cost.results.body'), onClick: onTrueCost },
+              onScam && { icon: ShieldAlert, tile: 'bg-sky/15', title: t('scam.results.title'), body: t('scam.results.body'), onClick: onScam },
+              secondTool, thirdTool,
+            ].filter(Boolean).map((tool) => (
+              <button key={tool.title} type="button" onClick={tool.onClick} className="flex min-h-16 w-full items-center gap-3 py-3 text-start">
+                <span aria-hidden className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-ink/12 ${tool.tile}`}>
+                  <tool.icon size={22} strokeWidth={2.5} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-h3 font-extrabold leading-tight">{tool.title}</span>
+                  <span className="mt-0.5 block text-body-sm text-ink/80">{tool.body}</span>
+                </span>
+                <ArrowRight aria-hidden size={22} strokeWidth={2.75} className="shrink-0 rtl:-scale-x-100" />
+              </button>
+            ))}
+          </div>
+        </Accordion>
+      </Group>
 
       <div className="text-center">
         <Disclaimer />
@@ -374,6 +299,16 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
 
       <StickyBar heroRef={heroRef} place={place} counts={counts} compare={compare} record={record} hasTray={hasTray} />
     </div>
+  )
+}
+
+// One named group of collapsed rows: eyebrow heading + grouped card.
+function Group({ id, title, children }) {
+  return (
+    <section id={id} aria-label={title}>
+      <h2 className="mb-2 ps-1 text-meta font-extrabold uppercase tracking-widest text-ink/70">{title}</h2>
+      <div className="group-card">{children}</div>
+    </section>
   )
 }
 
@@ -409,7 +344,8 @@ function StickyBar({ heroRef, place, counts, compare, record, hasTray }) {
       root.style.removeProperty('--sticky-space')
       return
     }
-    root.style.setProperty('--sticky-space', showDisclaimer ? 'min(24rem, 42dvh)' : '5rem')
+    const h = barRef.current?.offsetHeight || 80
+    root.style.setProperty('--sticky-space', `${h + 8}px`)
     return () => root.style.removeProperty('--sticky-space')
   }, [visible, showDisclaimer])
 
@@ -435,7 +371,11 @@ function StickyBar({ heroRef, place, counts, compare, record, hasTray }) {
           </p>
         )}
         <div className="surface-card flex items-center gap-1.5 bg-paper p-1.5 ps-3">
-          <span className="min-w-0 flex-1 truncate font-display text-body-sm font-extrabold">{place.name}</span>
+          <button type="button" onClick={() => document.getElementById('groups')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-2 font-display text-body-sm font-bold">
+            <ListTree aria-hidden size={18} strokeWidth={2.5} /> {t('results.groups')}
+          </button>
+          <span className="hidden min-w-0 flex-1 truncate font-display text-body-sm font-extrabold sm:block">{place.name}</span>
+          <span className="flex-1 sm:hidden" />
           <span className="flex shrink-0 items-center gap-1.5 text-meta font-bold" role="img" aria-label={`${t('flags.red')} ${counts.red}, ${t('flags.yellow')} ${counts.yellow}, ${t('flags.green')} ${counts.green}`}>
             {['red', 'yellow', 'green'].map((level) => (
               <span key={level} aria-hidden className="flex items-center gap-1">

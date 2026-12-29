@@ -71,7 +71,7 @@ export function FutureSection({ record }) {
       caveat={t('future.caveat')}
       severity={ok ? (signals.length ? 'yellow' : 'green') : null}
       count={ok ? signals.length : null}
-      defaultOpen={ok && signals.length > 0}
+      defaultOpen={false}
     >
       {!ok ? (
         <p className="flex items-center gap-2 rounded-2xl bg-ink/5 p-3 text-ink/80">
