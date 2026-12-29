@@ -237,12 +237,18 @@ washes, zero image weight for texture.
   stacked bars, ink 6%) may close the footer — geometry from the logo,
   not scenery.
 - Illustration: flat geometric buildings/stoops/windows/doors/keys/letters
-  from the logo's shapes — rounded rects, arches, step bars, one lit
-  window per scene. Ink + canvas + paper + one windowlight accent; link
-  blue only when the scene is about a route/official channel. No people,
-  no faces, no blob characters, no gradients. Severity hues never appear
-  in illustration. Icons: Lucide stroke 2.5 in ink on canvas tiles; no
-  emoji in UI.
+  from the logo's shapes — rounded rects, arches, step bars, lit windows
+  per the visual-first addendum below (decorative ≤3; data windows are
+  counts with the unit stated). Ink + canvas + paper + windowlight accent;
+  link blue only when the scene is about a route/official channel. No
+  people, no faces, no blob characters, no gradients. Severity hues appear
+  only as data encoding (stacks, data windows), never as decoration.
+  Icons: Lucide stroke 2.5 in ink on canvas tiles; no emoji in UI.
+- **Light surfaces reset text to ink.** The ink band sets paper text; any
+  paper/canvas card, menu, dropdown, input, or icon button inside it must
+  carry ink text/icons explicitly (`.surface-*` does this in CSS). Paper
+  text inherited onto a paper surface is a bug class, not a style choice
+  (invisible mic + white-on-white suggestions, Dec 29, 2026).
 - **Vibe the mascot: kept, quarantined.** Ink/canvas redraw in logo
   geometry (ink facade body, one lit window, arch door, step base); mood
   by posture/tilt, never hue. Empty states and help moments only; fade
@@ -263,6 +269,131 @@ washes, zero image weight for texture.
   goes to OpenFreeMap + NYC Open Data and nothing is stored by us.
   Skeleton colors match loaded colors; loading skeletons are neutral,
   never severity tints.
+
+
+## Visual-first addendum (Dec 29, 2026): the building is the chart
+
+Rahul's direction: more visual, like buildings; less text; stats glanceable
+in seconds; friendly obvious next tap; and no overwhelm. The signature idea:
+one flat building — stoop, arch, window grid — whose windows light up to
+carry counts and whose shape carries building type, sitting next to every
+big number so a stressed renter reads "building + number + one plain label"
+in under three seconds. Everything else stays quiet Windowlight. This
+addendum supersedes the earlier "one lit window per scene" and "severity
+hues never in illustration" lines where they conflict; the rest of this
+document (pattern language, one yellow action, collapse contract, contrast
+floors, mascot quarantine) is unchanged and binding.
+
+### Tier A strict palette (binding until Rahul says otherwise)
+
+- Facades are **ink, canvas-deep, or paper-with-ink-border only**. The
+  facade tints proposed in the illustration spec (brownstone/brick/
+  limestone/slate) are **not adopted** — no new facade tint, and no new
+  illustration hue of any kind, without Rahul's explicit sign-off.
+- The whole visual system uses ink / canvas / canvas-deep / paper +
+  windowlight + severity hues (severity only where it encodes severity
+  data) + link blue only for route/official-channel scenes. No rainbow
+  tool identity, ever. Every scene must pass in grayscale: shape, pattern,
+  and words carry the meaning, color only speeds it up.
+- SVG hexes mirror the `index.css` tokens as documented geometry constants
+  in the component that draws them (BrandMark/Mascot/BuildingScene class);
+  no other hexes in `src`.
+
+### BuildingScene rules
+
+- Parametric flat SVG (`src/components/BuildingScene.jsx`, 240×200):
+  brownstone / walkup / tower / house, or `auto` from PLUTO floors/units/
+  building class. Stoop, arch door, window grid, cornice/fire-escape/water
+  tower/pitched cap by variant. Floors shown are capped (tower = 5 rows
+  whether 7 or 40 floors) — a pictogram of type, exact counts are text.
+  Unknown building = brownstone, the logo's building. Variant/tone never
+  encode quality.
+- **No face, no verdict posture.** The building never tilts, leans, cracks,
+  droops, or darkens with severity; only windows light. (Mascot posture
+  tilt is the only tilt in the system, quarantined to empty/help.)
+- **Decorative lit windows ≤3** and ≤20% of the grid, top row at most 1
+  lit (two top windows + centered arch = eyes + nose). Seeded by BIN/scene
+  id, deterministic — never `Math.random` in render, so language switches
+  and print show the same building. A decorative scene never competes with
+  the region's primary action: lit windows stay small against the 48px
+  yellow button, and atlas tiles carry no yellow at all (one lit window
+  per scene, never per tile).
+- **Data windows = count with the unit stated.** One severity hue per
+  figure, lit bottom-up, capped at the usable grid, exact count as a big
+  number beside it and a visible caption stating count + unit ("8 open
+  Class B violations — each lit window is 1", "+n more" worded by the
+  caller in the visitor's language). No green all-clear pictograms; green
+  lives in the severity stack/dialect only. Data encoding is data-viz, not
+  decoration — that is the only severity-hue exception in illustration.
+- RTL: the scene mirrors (stoop symmetric; lit offset and door bay flip
+  with the page); caption/label text lives outside the SVG and never
+  mirrors. Static inside — no animation, so reduced-motion is satisfied
+  by construction. Decorative scenes are `aria-hidden`; a scene that is
+  the sole carrier gets a label, and data scenes always have caption text.
+
+### Glanceable stat formula
+
+Every stat, everywhere: **big Archivo number (≥28px, tabular, exact,
+locale-formatted) + simple bar/pictogram/scene + one short plain label
+(≤6 words, sentence case, unit in the label) + optional one-line caveat**.
+No stat may exist only inside a sentence. Comparisons are two bars or a
+marker on a scale, never "X compared with Y" prose; zero baseline, never
+dual-axis, never a truncated axis; values >20× apart get big numbers side
+by side with a difference label instead of invisible bars. Pictograms:
+denominator 10 by default ("3 of 10 homes"), exact %/count in the label,
+only when the rounded filled count is 1–9 of 10, never an invented rate,
+no people-with-faces icons. The exact number is always present in text —
+visuals speed up reading, they never replace the receipt, and the receipt
+list (label + exact value + source/date) stays one tap or one scroll away.
+
+Kit (build once, reuse everywhere; no chart library, no canvas charts):
+`BuildingScene`, `GlanceStat` + `Pictogram`, `StackBar` (pattern fills +
+dot/word/count legend, never color-only), `SeverityStack` (in
+`FlagSummary.jsx`, beside the severity dialect), `BarCompare`, `Timeline`
+(vertical on phones, RTL-safe, equal spacing with dates carrying the
+truth). Bars are ink on canvas-deep tracks; text never wears data color;
+missing data is a gap or "not in public records", never zero. Every visual
+ships with visible words/numbers and a text equivalent for screen readers
+(real label text beside an `aria-hidden` visual, or `role="img"` +
+aria-label where no legend is shown).
+
+### Overwhelm budget (the anti-noise contract)
+
+A chunk that breaks budget needs Rahul's sign-off, not enthusiasm:
+
+- **One visual idea per section** (scene, pictogram, bar comparison,
+  timeline, or big number — never two in one card) and **one loud thing
+  per screen region** (one windowlight fill, one big number, one severity
+  tint; severity tint counts as loud).
+- **One clear thing per screen/section:** landing = search, building hero
+  = flag answer, checker screen = one question, outcome = pattern + big
+  number + first official route. Everything else collapsed, below, or gone.
+- **Numbers above the fold ≤3** on hero/outcome (flag counts = one
+  cluster); max 2 pills/badges per card; choices at a time ≤5 visible
+  primary choices (atlas excepted: chunked by journey so the eye picks a
+  neighbourhood first).
+- **Illustration budget:** landing = hero scene + atlas tiles (navigation,
+  not decoration); building page = one building figure in the hero + at
+  most one viz per opened row; checker = one scene on intro, one viz on
+  outcome, none mid-questions; crisis surfaces = no scene beyond the tile
+  tapped. Mascot stays quarantined.
+- **Text caps:** atlas body ≤8 words; row caveat ≤8 words (full caveat
+  repeats inside the body); checker intro ≤14 words; outcome blurb ≤20
+  words; stat label ≤6 words; official-route note ≤10 words. Privacy and
+  disclaimer honesty is shortened and relocated, never deleted — full text
+  stays one tap or one line inside.
+- **Deletion test:** remove the visual — if the screen says the same thing
+  in the same time, it was decoration; cut it. Every visual must delete at
+  least one sentence or table row that exists today. Calm spacing is the
+  friendliness: 4pt scale, fewer bigger things, labels wrap and visuals
+  shrink first at 360px in long translations.
+- **Fixed bars are budgeted:** counts + one primary action + one icon at
+  360px, wrap safety net, safe-area counted once, stack height published
+  (`--tray-space` / `--sticky-space`), zero truncated text at 360/390/430
+  in EN + long translations + RTL. Acceptance per chunk: no horizontal
+  scroll, fixed bars inside the viewport, no `truncate`/`line-clamp`,
+  nothing below 12px, contrast floors unchanged, reduced-motion checked
+  at interaction time.
 
 ## Tone
 
@@ -342,9 +473,11 @@ Answer first, evidence second, everything findable.
 - **Results:** hero answer sheet open on top (severity tint, flag counts,
   top flag, disclaimer, actions), failed-sources warning directly under
   it, five group chips, then grouped collapsed rows per the collapse
-  contract above. Sticky bar: Groups jump + severity counts + Ask +
-  Compare (address only where it fits, never truncated to an ellipsis on
-  phones).
+  contract above. Sticky bar (phone budget): severity counts cluster
+  (tap = disclaimer) + Compare + Ask only; Groups/address return at sm+
+  where they fit. The row wraps and labels wrap — never truncated, never
+  `shrink-0` labelled buttons in a fixed bar (the ~490px row that pushed
+  Ask off every phone, fixed Dec 29, 2026).
 - **Checkers:** one question at a time, progress shown, letters/scripts
   never collapsed by default, official routes as full-width 48px rows.
   Intro is neutral paper/canvas; outcome carries the severity tint.

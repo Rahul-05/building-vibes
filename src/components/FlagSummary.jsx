@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ChevronDown, Flag } from 'lucide-react'
 import { contextRulesFor, rulesFor } from '../lib/scoring.js'
 import { HowItCompares } from './Context.jsx'
+import { StackBar } from './VisualKit.jsx'
 import { useT } from '../i18n/index.jsx'
 
 // Labels are flags.red / flags.yellow / flags.green in the dictionary.
@@ -40,6 +41,27 @@ export function FlagTiles({ counts, compact = false }) {
         </div>
       ))}
     </div>
+  )
+}
+
+// SeverityStack: one proportional stack (red/yellow/green segments sized by
+// flag counts) with the dialect legend — ringed dot + word + count, pattern
+// fills so segments differ without color. Replaces repeated dot-count
+// clusters (hero tiles + sticky bar + vibecard saying the same thing three
+// ways) as surfaces adopt the visual kit. Building stays neutral beside it;
+// severity never paints the building's posture.
+export function SeverityStack({ counts, legend = true, className = '' }) {
+  const t = useT()
+  return (
+    <StackBar
+      className={className}
+      legend={legend}
+      segments={[
+        { value: counts.red, label: t('flags.red'), display: t.num(counts.red), tone: 'sevRed', pattern: 'solid' },
+        { value: counts.yellow, label: t('flags.yellow'), display: t.num(counts.yellow), tone: 'sevAmber', pattern: 'hatch' },
+        { value: counts.green, label: t('flags.green'), display: t.num(counts.green), tone: 'sevGreen', pattern: 'dots' },
+      ]}
+    />
   )
 }
 

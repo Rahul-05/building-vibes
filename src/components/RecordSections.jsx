@@ -160,8 +160,10 @@ export function ComplaintsSection({ data }) {
                     <span className="min-w-0 font-semibold">{plainComplaintType(c.type, t)}</span>
                     <span className="shrink-0 font-display text-h3 font-extrabold">{t.num(c.count)}</span>
                   </div>
-                  <div className="mt-1 h-3 overflow-hidden rounded-full border-2 border-ink bg-ink/5">
-                    <div className="bar h-full rounded-full bg-canvas" style={{ width: `${Math.max(6, (c.count / max) * 100)}%` }} />
+                  {/* Ink fill on canvas-deep track (was canvas on ink/5 —
+                      nearly invisible). Decorative: the count is text above. */}
+                  <div aria-hidden className="mt-1 h-3 overflow-hidden rounded-full bg-canvas-deep">
+                    <div className="bar h-full rounded-full bg-ink" style={{ width: `${Math.max(6, (c.count / max) * 100)}%` }} />
                   </div>
                   <p className="mt-0.5 text-meta text-ink/70">{t('complaints.latest', { date: t.date(c.lastDate) })}</p>
                 </li>
