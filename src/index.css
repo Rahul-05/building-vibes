@@ -107,6 +107,21 @@
 }
 
 @layer components {
+  /* Hierarchy tiers (final polish, Dec 29 2026): one dominant thing per
+     section, everything else visibly demoted by size AND weight AND
+     color — never size alone. Dominant = Archivo 800 at display/h1/h2;
+     secondary = Inter 600 body; tertiary = Inter 400 meta/body-sm at
+     ink/70 (canvas/85 on the ink band). If two neighbours share a tier,
+     one of them is wrong. Spacing rhythm is the 4/8 scale only:
+     4/8 tight, 12/16 inside a group, 24 between blocks, 32 between
+     groups, 48 between sections. */
+  .tier-section { @apply font-display text-h1 font-extrabold leading-tight; }
+  .tier-group { @apply font-display text-h2 font-extrabold leading-tight; }
+  .tier-tile { @apply font-display text-body font-extrabold leading-snug; }
+  .tier-secondary { @apply text-body-sm font-semibold leading-snug; }
+  .tier-tertiary { @apply text-body-sm font-normal leading-snug text-ink/70; }
+  .tier-tertiary-sm { @apply text-meta font-normal leading-snug text-ink/70; }
+  .tier-tertiary-band { @apply text-body-sm font-normal leading-snug text-canvas/85; }
   /* Money and counts set like a receipt. */
   .num {
     font-variant-numeric: tabular-nums;
@@ -193,7 +208,7 @@
     @apply flex rounded-[20px] border-2 border-ink/10 bg-ink/5 p-1;
   }
   .segment {
-    @apply flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] px-0.5 py-1.5 text-center text-meta font-bold leading-[1.15] text-ink/70 transition-colors sm:min-h-12 sm:flex-row sm:gap-1.5 sm:rounded-2xl sm:px-2 sm:text-body-sm;
+    @apply flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] px-0.5 py-1.5 text-center text-meta font-bold leading-[1.15] text-ink/70 transition-colors sm:min-h-12 sm:flex-row sm:gap-1.5 sm:rounded-2xl sm:px-2 sm:text-body-sm;
     overflow-wrap: anywhere;
     hyphens: auto;
   }

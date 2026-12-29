@@ -104,28 +104,33 @@ smooth scroll, loading-message rotation, and map camera moves.
 One building, one lit window, one arch, two steps. Four shapes total; the
 same geometry in masthead, favicon, OG image, PWA icons, and print masthead.
 
-- Canvas: 64×64 tile, radius 14, fill windowlight `#FFCE1F` (never
-  transparent).
-- Facade: ink `#17263F` rounded rect, x 18–46, y 10–48, top radius 6,
-  bottom radius 0. One silhouette, no outline.
-- Lit window: windowlight square 8×8, radius 2, at x 34–42, y 18–26
-  (upper end side). Single and offset — never a symmetric pair, so no
-  eyes/face pareidolia. This is the brand device; it repeats in
-  illustration and empty states.
-- Door: canvas-colored arch, width 12, x 26–38, y 32–48. Negative space,
+- Canvas: 64×64 tile, radius 12, fill windowlight `#FFCE1F` (never
+  transparent). Refined Dec 29, 2026 (final polish): the facade fills
+  the tile so the yellow reads as a lit frame, not a giant field the
+  building floats in.
+- Facade: ink `#17263F`, x 14–50, y 8–46 (36×38, near-square brownstone
+  proportions), top radius 5, bottom radius 0. One silhouette, no outline.
+- Lit window: windowlight vertical rect 9×11, radius 2.5, at x 36–45,
+  y 15–26 (upper end side) — a window, not a dot. Single and offset —
+  never a symmetric pair, so no eyes/face pareidolia. This is the brand
+  device; it repeats in illustration and empty states.
+- Door: canvas-colored arch, width 12, x 26–38, y 31–46. Negative space,
   no knob, no detail.
-- Stoop steps: two ink bars — y 48–52, x 14–50; y 54–58, x 10–54,
-  radius 2. Symmetric, so RTL-safe.
-- 16px test: tile reads yellow, facade reads dark block, window is a 2px
-  light dot, arch is a 3px notch, steps merge into a base bar. Silhouette
+- Stoop steps: two ink bars — y 46–50, x 11–53; y 52–56, x 8–56,
+  radius 2, stepping out 3px a side (never a skirt wider than the
+  facade by more than that). Symmetric, so RTL-safe.
+- 16px test: tile reads yellow, facade ≈9px dark block, window ≈2×3px
+  light, arch ≈3px notch, steps merge into a base bar. Silhouette
   survives grayscale and one-color. Three lockups only: full color,
   ink-on-paper, paper-on-ink.
 - Clear space = one step-height (4/64 of tile) on all sides; minimum tile
   16px favicon / 28px in UI. Never recolor, outline, rotate, add
   sun/clouds/skyline, or put a face in the window.
-- Wordmark: "NYC Rent Hub" in Archivo 800, sentence case as written,
-  tracking −0.02em, ink only, mark at inline-start. No yellow text on
-  canvas (1.34:1 — fails); no two-tone wordmark.
+- Wordmark: "NYC Rent Hub" in Archivo 800 at h2 size in the masthead,
+  sentence case as written, tracking −0.02em, ink only, mark (36px) at
+  inline-start. **No bordered pill around the lockup** — box-in-box read
+  crude and weak (Dec 29, 2026). No yellow text on canvas (1.34:1 —
+  fails); no two-tone wordmark.
 
 ## Color: two owned colors, severity owns its hues
 
@@ -478,10 +483,26 @@ Motion budget: the motion table in the brand section.
 
 Answer first, evidence second, everything findable.
 
+**Tiers (Dec 29, 2026 final polish — everything-same-weight was the
+critique):** one dominant thing per section; neighbours demoted by size
+AND weight AND color, never size alone. Classes in `index.css`:
+`.tier-section` (Archivo 800 h1) > `.tier-group` (Archivo 800 h2) >
+`.tier-tile` (Archivo 800 body) > `.tier-secondary` (Inter 600 body-sm)
+> `.tier-tertiary` / `-sm` (Inter 400, ink/70) and `.tier-tertiary-band`
+(Inter 400, canvas/85 on ink). Spacing rhythm is the 4/8 scale only:
+4/8 tight, 12/16 inside a group, 24 between blocks, 32 between groups,
+48 between sections. Hero order is fixed: scene dominant (one building,
+neighbours quieter/smaller) → headline → search → trust/demo/language
+as tertiary quiet lines, **no chip rows in the hero**. Atlas: group
+header dominant with the count as a tertiary aside, one featured tile
+(the building record) larger, standard tiles scene+title dominant with
+tertiary body and the scene unboxed, crisis distinct by calm (canvas
+fill, start rule, bigger title, smaller scene) — never by alarm color.
+
 - **Landing:** calm ink-band hero — building street scene visible on
   phones (never a desktop-only logo), headline, search above the fold at
-  360×640 as the one windowlight action, trust + language as quiet
-  one-liners, real demo building chips — then the capability atlas as
+  360×640 as the one windowlight action, trust/demo/language as tertiary quiet
+  one-liners (links, not chips) — then the capability atlas as
   scene tiles (2-col at 360px, crisis 1-col calm rows, bodies ≤8 words,
   no yellow in tiles) grouped by journey (Check a home / Money + papers /
   Living there / Crisis & help / Renewal and moving out), counts as three

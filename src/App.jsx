@@ -469,14 +469,17 @@ export default function App() {
     // dir and lang follow the chosen language; RTL layouts lean on logical (start/end) classes.
     <div dir={t.dir} lang={t.code} className="relative min-h-dvh" style={{ paddingBottom: 'calc(var(--tray-space, 0px) + var(--sticky-space, 0px))' }}>
       <div className="print-masthead"><BrandMark className="h-8 w-8" /> {APP_NAME} · {new Date().toLocaleDateString()}</div>
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-1.5 sm:gap-3 sm:px-6 sm:py-4">
-        <button type="button" onClick={reset} className="press flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl border-2 border-ink bg-paper px-3 py-1.5 font-display text-h3 font-extrabold tracking-[-0.02em] text-ink">
-          <BrandMark className="h-7 w-7" />
+      {/* Masthead: the lockup IS the brand — mark + wordmark at h2 weight,
+          no bordered pill around it (box-in-box read crude and weak).
+          Everything else in the header is secondary/tertiary. */}
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6 sm:py-4">
+        <button type="button" onClick={reset} className="press flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl pe-2 font-display text-h2 font-extrabold leading-none tracking-[-0.02em] text-ink">
+          <BrandMark className="h-9 w-9" />
           {APP_NAME}
         </button>
         <div className="flex min-w-0 items-center gap-1 sm:gap-3">
           {(view.name !== 'idle' || overlayOpen) && (
-            <button type="button" onClick={reset} className="flex min-h-11 items-center justify-center gap-1 whitespace-nowrap px-1 text-body-sm font-bold underline decoration-2 underline-offset-4">
+            <button type="button" onClick={reset} className="flex min-h-11 items-center justify-center gap-1 whitespace-nowrap px-1 text-body-sm font-semibold underline decoration-2 underline-offset-4">
               <ArrowLeft aria-hidden size={16} className="shrink-0 rtl:-scale-x-100" /> {t('app.newSearch')}
             </button>
           )}
@@ -770,8 +773,10 @@ function headlineText(text) {
   return text.replace(/[\[\]]/g, '')
 }
 
-// Trust as one quiet line of three icon facts under the search — units
-// wrap whole, never mid-item. Full sentences live in the disclaimer.
+// Trust as one quiet tertiary line under the search: body size for
+// second-language readers, but regular weight + canvas/85 + small icons
+// so it never competes with headline/search. Units wrap whole, never
+// mid-item. Full sentences live in the disclaimer.
 function TrustStrip() {
   const t = useT()
   const items = [
@@ -780,10 +785,10 @@ function TrustStrip() {
     { icon: FileText, label: t('trust.publicRecords') },
   ]
   return (
-    <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-body-sm font-bold text-paper">
+    <ul className="tier-tertiary-band mt-4 flex flex-wrap gap-x-4 gap-y-1">
       {items.map(({ icon: Icon, label }) => (
-        <li key={label} className="flex items-center gap-1.5">
-          <Icon aria-hidden size={16} strokeWidth={2.5} className="shrink-0" /> {label}
+        <li key={label} className="flex items-center gap-1">
+          <Icon aria-hidden size={14} strokeWidth={2.5} className="shrink-0" /> {label}
         </li>
       ))}
     </ul>
@@ -797,35 +802,38 @@ function LanguageStrip({ onMoreLanguages }) {
   const t = useT()
   const { language } = useI18n()
   const current = LANGUAGE_BY_CODE[language]
+  // No chips: one tertiary line — current language named, picker linked.
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-2 text-paper">
-      <Languages aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+    <div className="tier-tertiary-band mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+      <Languages aria-hidden size={14} strokeWidth={2.5} className="shrink-0" />
       {current && (
-        <span lang={language} aria-current="true" className="chip selected-choice">
+        <span lang={language} aria-current="true" className="font-semibold text-paper">
           {current.native}
         </span>
       )}
-      <button type="button" onClick={onMoreLanguages} className="chip press underline decoration-2 underline-offset-4">
+      <span aria-hidden>·</span>
+      <button type="button" onClick={onMoreLanguages} className="min-h-11 font-semibold text-paper underline decoration-2 underline-offset-4">
         {t('lang.moreLanguages')} · <span className="num">{t.num(LANGUAGE_COUNT)}</span>
       </button>
     </div>
   )
 }
 
-// The hero street: three buildings on one stoop line, two lit windows
-// total (decorative budget), calm ink band behind. Visible on phones —
-// visual-first means the picture is not a desktop-only extra. Replaces
-// the md-only giant BrandMark (a logo blown up read as a placeholder).
+// The hero street: ONE dominant building (the logo's brownstone, paper
+// tone, the only lit windows) flanked by two quieter neighbours at
+// reduced size/opacity — depth by hierarchy, not three equal buildings
+// shouting. Visible on phones; visual-first means the picture is not a
+// desktop-only extra.
 function HeroScene() {
   return (
     <div aria-hidden className="order-first flex items-end justify-center gap-2 md:order-last md:gap-3">
-      <div className="w-[27%] max-w-36">
-        <BuildingScene variant="walkup" tone="canvas" seed="hero-walkup" lit={1} className="w-full" />
+      <div className="w-[21%] max-w-28 opacity-60">
+        <BuildingScene variant="walkup" tone="canvas" seed="hero-walkup" lit={0} className="w-full" />
       </div>
-      <div className="w-[38%] max-w-52">
-        <BuildingScene variant="brownstone" tone="paper" seed="hero-brownstone" lit={1} className="w-full" />
+      <div className="w-[44%] max-w-56">
+        <BuildingScene variant="brownstone" tone="paper" seed="hero-brownstone" lit={2} className="w-full" />
       </div>
-      <div className="w-[23%] max-w-32">
+      <div className="w-[17%] max-w-24 opacity-60">
         <BuildingScene variant="tower" tone="canvas" seed="hero-tower" lit={0} className="w-full" />
       </div>
     </div>
@@ -856,23 +864,24 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
           {notice}
         </p>
       )}
-      {/* The one ink band on the page, calm plain ink: building scene
-          first on phones, headline, one search (the one windowlight
-          action), then quiet one-liners. Search stays above the fold at
-          360x640 — the scene height is funded by the cut chips/text. */}
-      <div className="ink-band flex flex-col gap-4 rounded-3xl p-5 sm:p-8 md:grid md:grid-cols-[1.35fr_1fr] md:items-center md:gap-6">
+      {/* The one ink band on the page, calm plain ink. Hierarchy, in
+          order: building scene dominant, headline second, search third
+          (the one windowlight action), then trust/demo/language as
+          tertiary quiet lines — no chip rows. Spacing rhythm 24 between
+          blocks, 8/16 inside. */}
+      <div className="ink-band flex flex-col gap-6 rounded-3xl p-5 sm:p-8 md:grid md:grid-cols-[1.35fr_1fr] md:items-center md:gap-8">
         <div className="min-w-0">
-          <h1 className="text-display font-extrabold">{headline}</h1>
-          <p className="mt-2 max-w-lg text-body-sm text-canvas sm:text-body">
+          <h1 className="text-display font-extrabold leading-[1.02] sm:text-[2.75rem]">{headline}</h1>
+          <p className="mt-2 max-w-lg text-body-sm font-normal text-canvas/85">
             {t('landing.intro')}
           </p>
-          <div ref={searchRef} className="relative z-50 mt-4">
+          <div ref={searchRef} className="relative z-50 mt-6">
             <AddressSearch onSearch={go} />
           </div>
           <TrustStrip />
           {pending && (
-            <p className="mt-3 flex max-w-lg flex-wrap items-center gap-x-3 gap-y-1 text-body-sm font-bold text-paper" aria-live="polite">
-              <span className="flex min-w-0 items-center gap-1.5">
+            <p className="mt-4 flex max-w-lg flex-wrap items-center gap-x-3 gap-y-1 text-body-sm font-bold text-paper" aria-live="polite">
+              <span className="flex min-w-0 items-center gap-2">
                 <ArrowUp aria-hidden size={16} strokeWidth={2.75} className="shrink-0" />
                 {pending === 'check' ? t('landing.listingNote') : pending === 'compare' ? t('landing.compareNote') : t('landing.pickAddress')}
               </span>
@@ -881,21 +890,22 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
               </button>
             </p>
           )}
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="flex items-center gap-1.5 text-body-sm font-bold text-paper">
-              <Building2 aria-hidden size={16} strokeWidth={2.5} /> {t('landing.tryBuilding')}
+          {/* Demo as quiet secondary links, not a chip row. */}
+          <div className="tier-tertiary-band mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="flex items-center gap-1">
+              <Building2 aria-hidden size={14} strokeWidth={2.5} className="shrink-0" /> {t('landing.tryBuilding')}
             </span>
             <a
               href={`?b=${DEMO_BUILDING.bbl}&bin=${DEMO_BUILDING.bin}`}
               onClick={(e) => { e.preventDefault(); onSearch(DEMO_BUILDING) }}
-              className="chip press font-bold hover:bg-canvas"
+              className="inline-flex min-h-11 items-center font-semibold text-paper underline decoration-2 underline-offset-4"
             >
               {t('landing.demo')}
             </a>
             <a
               href={`?b=${DEMO_BUILDING.bbl}&bin=${DEMO_BUILDING.bin}&tool=map`}
               onClick={(e) => { e.preventDefault(); onSearch(DEMO_BUILDING, { startWith: 'map' }) }}
-              className="chip press font-bold hover:bg-canvas"
+              className="inline-flex min-h-11 items-center font-semibold text-paper underline decoration-2 underline-offset-4"
             >
               {t('landing.demo3d')}
             </a>

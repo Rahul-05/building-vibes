@@ -57,20 +57,21 @@ def font(size, display=True):
 
 def draw_mark(d, ox, oy, s):
     """Stoop mark in a 64x64 box at (ox, oy), scale s. Same geometry as
-    BrandMark.jsx: windowlight tile r14, ink facade x18-46 y10-48 top
-    r6, lit window 8x8 at (34,18), canvas arch x26-38 y32-48, steps."""
+    BrandMark.jsx (refined Dec 29 2026): windowlight tile r12, ink
+    facade x14-50 y8-46 top r5, lit window 9x11 at (36,15), canvas
+    arch x26-38 y31-46, steps x11-53 / x8-56."""
     def box(x, y, w, h):
         return [round(ox + x * s), round(oy + y * s), round(ox + (x + w) * s), round(oy + (y + h) * s)]
-    d.rounded_rectangle(box(0, 0, 64, 64), radius=int(14 * s), fill=WINDOWLIGHT)
+    d.rounded_rectangle(box(0, 0, 64, 64), radius=int(12 * s), fill=WINDOWLIGHT)
     # facade: rounded top, square bottom (overdraw the bottom corners)
-    d.rounded_rectangle(box(18, 10, 28, 38), radius=int(6 * s), fill=INK)
-    d.rectangle(box(18, 42, 28, 6), fill=INK)
-    d.rounded_rectangle(box(34, 18, 8, 8), radius=max(1, int(2 * s)), fill=WINDOWLIGHT)
+    d.rounded_rectangle(box(14, 8, 36, 38), radius=int(5 * s), fill=INK)
+    d.rectangle(box(14, 40, 36, 6), fill=INK)
+    d.rounded_rectangle(box(36, 15, 9, 11), radius=max(1, int(2.5 * s)), fill=WINDOWLIGHT)
     # arch door: semicircle top + rect
-    d.pieslice(box(26, 32, 12, 12), start=180, end=360, fill=CANVAS)
-    d.rectangle(box(26, 38, 12, 10), fill=CANVAS)
-    d.rounded_rectangle(box(14, 48, 36, 4), radius=max(1, int(1.9 * s)), fill=INK)
-    d.rounded_rectangle(box(10, 54, 44, 4), radius=max(1, int(1.9 * s)), fill=INK)
+    d.pieslice(box(26, 31, 12, 12), start=180, end=360, fill=CANVAS)
+    d.rectangle(box(26, 37, 12, 9), fill=CANVAS)
+    d.rounded_rectangle(box(11, 46, 42, 4), radius=max(1, int(1.9 * s)), fill=INK)
+    d.rounded_rectangle(box(8, 52, 48, 4), radius=max(1, int(1.9 * s)), fill=INK)
 
 
 # --- OG image: ink band, window grid, mark, wordmark, one honest line ---

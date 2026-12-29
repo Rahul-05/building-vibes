@@ -92,7 +92,7 @@ export default function LanguagePicker({ openRequest = 0, onPick } = {}) {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={`${t('lang.button')}: ${current.native}`}
-        className="surface-flat press flex min-h-11 max-w-full min-w-0 items-center gap-1.5 bg-paper px-2.5 py-1.5 text-body-sm font-bold"
+        className="surface-flat press flex min-h-11 max-w-full min-w-0 items-center gap-2 bg-paper px-3 py-2 text-body-sm font-semibold"
       >
         <Languages aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
         <span lang={current.code} className="min-w-0 text-start leading-tight wrap-anywhere">{current.native}</span>

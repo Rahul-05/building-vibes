@@ -92,44 +92,53 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
   ]
 
   return (
-    <section id="atlas" aria-labelledby="atlas-heading" className="mt-10">
-      <h2 id="atlas-heading" className="text-h2 font-extrabold">{t('atlas.title')}</h2>
-      {/* Honest counts as three glanceable numbers, caveat one short line. */}
-      <div className="mt-3 grid max-w-md grid-cols-3 gap-3">
+    <section id="atlas" aria-labelledby="atlas-heading" className="mt-12">
+      {/* One dominant per section: the title. Counts are secondary
+          numbers, labels/caveat tertiary — they support, not shout. */}
+      <h2 id="atlas-heading" className="tier-section">{t('atlas.title')}</h2>
+      <div className="mt-4 grid max-w-md grid-cols-3 gap-4">
         {stats.map((s) => (
           <div key={s.label} className="min-w-0">
-            <span className="num block font-display text-h1 font-extrabold leading-none">{t.num(s.value)}</span>
-            <span className="mt-1 block text-body-sm font-semibold leading-snug text-ink/70">{s.label}</span>
+            <span className="num block font-display text-h2 font-extrabold leading-none">{t.num(s.value)}</span>
+            <span className="tier-tertiary-sm mt-1 block">{s.label}</span>
           </div>
         ))}
       </div>
-      <p className="mt-2 text-body-sm font-semibold text-ink/70">{t('atlas.countsNote')}</p>
+      <p className="tier-tertiary-sm mt-2">{t('atlas.countsNote')}</p>
 
       {groups.map((group) => (
-        <div key={group.id} className="mt-8">
-          <h3 className="flex flex-wrap items-baseline gap-x-2 ps-1 text-meta font-extrabold uppercase tracking-widestst text-ink/70">
+        <div key={group.id} className="mt-8 border-t-2 border-ink/10 pt-6">
+          {/* Group header is the dominant of its neighbourhood: h2
+              sentence case, count demoted to a tertiary aside. */}
+          <h3 className="tier-group flex flex-wrap items-baseline gap-x-2">
             {group.label}
-            <span className="num font-display text-h3 normal-case tracking-normal text-ink">{t.num(group.rows.length)}</span>
+            <span className="tier-tertiary-sm">
+              <span className="num font-semibold">{t.num(group.rows.length)}</span> {t('atlas.stat.tools')}
+            </span>
           </h3>
-          <ul className={group.crisis ? 'mt-3 grid gap-3' : 'mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4'}>
+          <ul className={group.crisis ? 'mt-4 grid gap-3' : 'mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4'}>
             {group.rows.map((row, i) => {
               const selected = row.arm != null && pending === row.arm && !(row.id === 'compare' && compareCount > 0)
               const tone = i % 2 === 0 ? 'paper' : 'canvas'
               if (group.crisis) {
+                // Crisis is distinct by calm, not alarm: canvas fill,
+                // heavy start rule, bigger title, smaller scene, more
+                // padding — fewer, larger, quieter choices. No severity
+                // hue, no yellow.
                 return (
                   <li key={row.id} className="h-full">
                     <button
                       type="button"
                       onClick={row.onClick}
                       aria-pressed={row.arm != null ? selected : undefined}
-                      className={`surface-flat press flex h-full min-h-[88px] w-full items-center gap-4 p-4 text-start hover:border-ink/50 ${selected ? 'selected-choice' : ''}`}
+                      className={`surface-flat press flex h-full min-h-24 w-full items-center gap-4 border-s-4 border-s-ink bg-canvas p-5 text-start hover:border-ink/50 ${selected ? 'selected-choice' : ''}`}
                     >
-                      <ToolScene icon={row.icon} variant={row.variant} tone={tone} seed={row.id} className="w-20 sm:w-24" />
+                      <ToolScene icon={row.icon} variant={row.variant} tone={tone} seed={row.id} className="w-14 shrink-0 sm:w-20" />
                       <span className="min-w-0 flex-1">
                         <span className="block font-display text-h3 font-extrabold leading-tight">{row.title}</span>
-                        <span className="mt-0.5 block text-body-sm text-ink/70">{row.body}</span>
+                        <span className="tier-tertiary mt-1 block">{row.body}</span>
                         {selected && (
-                          <span className="mt-1 flex items-center gap-1 text-body-sm font-bold">
+                          <span className="mt-2 flex items-center gap-1 text-body-sm font-bold">
                             <Check aria-hidden size={16} strokeWidth={3} /> {t('atlas.selected')}
                           </span>
                         )}
@@ -139,22 +148,29 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
                   </li>
                 )
               }
+              // One featured tile (the building record — the primary
+              // journey) spans the row on phones with a horizontal
+              // layout; every other tile is the calm standard. Scene +
+              // title dominant, body tertiary, scene unboxed (the old
+              // bordered canvas box inside the card was a box-in-box
+              // that shrank the picture and added a competing edge).
+              const featured = row.id === 'record'
               return (
-                <li key={row.id} className="h-full">
+                <li key={row.id} className={`h-full ${featured ? 'col-span-2 sm:col-span-1' : ''}`}>
                   <button
                     type="button"
                     onClick={row.onClick}
                     aria-pressed={row.arm != null ? selected : undefined}
-                    className={`surface-flat press flex h-full min-h-16 w-full flex-col items-start gap-2 p-3 text-start hover:border-ink/50 ${selected ? 'selected-choice' : ''}`}
+                    className={`surface-flat press flex h-full w-full p-4 text-start hover:border-ink/50 ${featured ? 'items-center gap-4 sm:flex-col sm:items-start' : 'flex-col items-start'} ${selected ? 'selected-choice' : ''}`}
                   >
-                    <span aria-hidden className="flex w-full justify-center rounded-2xl border border-ink/10 bg-canvas px-2 py-2.5">
-                      <ToolScene icon={row.icon} variant={row.variant} tone={tone} seed={row.id} className="w-20 sm:w-24" />
+                    <span aria-hidden className={`flex shrink-0 justify-center ${featured ? 'w-28 sm:w-full' : 'w-full'}`}>
+                      <ToolScene icon={row.icon} variant={row.variant} tone={tone} seed={row.id} className={featured ? 'w-28 sm:w-32' : 'w-24 sm:w-28'} />
                     </span>
                     <span className="min-w-0">
-                      <span className="block font-display text-h3 font-extrabold leading-tight">{row.title}</span>
-                      <span className="mt-0.5 block text-body-sm leading-snug text-ink/70">{row.body}</span>
+                      <span className={`block ${featured ? 'font-display text-h3 font-extrabold leading-tight sm:mt-3' : 'tier-tile mt-3'}`}>{row.title}</span>
+                      <span className="tier-tertiary mt-1 block">{row.body}</span>
                       {selected && (
-                        <span className="mt-1 flex items-center gap-1 text-body-sm font-bold">
+                        <span className="mt-2 flex items-center gap-1 text-body-sm font-bold">
                           <Check aria-hidden size={16} strokeWidth={3} /> {t('atlas.selected')}
                         </span>
                       )}
@@ -168,8 +184,8 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
       ))}
 
       {roadmap.length > 0 && (
-      <div className="mt-8">
-        <h3 className="text-micro font-bold uppercase tracking-widestst text-ink/70">
+      <div className="mt-8 border-t-2 border-ink/10 pt-6">
+        <h3 className="tier-group">
           {t('atlas.group.roadmap')}
         </h3>
         {/* Plain text list: no pill, no border, nothing that looks tappable. */}
