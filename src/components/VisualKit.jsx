@@ -110,7 +110,7 @@ export function Pictogram({ filled, total = 10, tone = 'ink', highlightIndex }) 
 function BarTrack({ value, max, tone = 'ink' }) {
   const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0
   return (
-    <div aria-hidden className="relative h-5 overflow-hidden rounded-full bg-canvas-deep">
+    <div aria-hidden className="relative h-6 overflow-hidden rounded-full bg-canvas-deep">
       {value > 0 && (
         <div
           className={`absolute inset-y-0 start-0 rounded-full ${TONES[tone] || TONES.ink}`}
@@ -135,7 +135,7 @@ export function StackBar({ segments, legend = true, ariaLabel, className = '' })
     <div className={`min-w-0 ${className}`}>
       <div
         {...(legend ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })}
-        className="flex h-5 gap-0.5 overflow-hidden rounded-full bg-canvas-deep"
+        className="flex h-6 gap-0.5 overflow-hidden rounded-full bg-canvas-deep"
       >
         {shown.map((s) => (
           <div
@@ -307,10 +307,10 @@ export function ColumnBars({ rows, className = '' }) {
           <span aria-hidden className="flex h-20 w-full max-w-14 items-end overflow-hidden rounded-t-xl bg-canvas-deep">
             <span
               className={`w-full rounded-t-xl ${TONES[r.tone] || TONES.ink}`}
-              style={{ height: r.value > 0 ? `${Math.max(8, (r.value / max) * 100)}%` : '0%' }}
+              style={{ height: r.value > 0 ? `${Math.max(8, (r.value / max) * 100)}%` : '0%', ...patternStyle(r.pattern) }}
             />
           </span>
-          <span className="text-center text-meta font-bold leading-tight text-ink/70">{r.label}</span>
+          <span className="text-center text-meta font-bold leading-tight text-ink/70 wrap-anywhere">{r.label}</span>
         </li>
       ))}
     </ul>
@@ -325,7 +325,7 @@ export function DayArc({ sunrise, sunset, windows = [], className = '' }) {
   if (sunrise == null || sunset == null || sunset <= sunrise) return null
   const pos = (m) => Math.min(100, Math.max(0, ((m - sunrise) / (sunset - sunrise)) * 100))
   return (
-    <div aria-hidden className={`relative h-5 overflow-hidden rounded-full bg-canvas-deep ${className}`} dir="ltr">
+    <div aria-hidden className={`relative h-6 overflow-hidden rounded-full bg-canvas-deep ${className}`} dir="ltr">
       {windows.map((w, i) => (
         <span
           key={i}
@@ -487,5 +487,404 @@ export function StepChart({ points, rentLabel, guidelineLabel, ariaLabel, classN
         </span>
       </figcaption>
     </figure>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Casual infographic kit (chunk 2, ui-casual-infographics-spec §2). Every
+// opened dropdown / result leads with one of these pictures: big number +
+// ≤7-word meaning, labels ≤4 words, exact numbers beside the picture, one
+// windowlight accent per picture, severity only as dot + word + count.
+// Zero is a calm picture (EmptyPicture 'none'); unknown/error is a dashed
+// "?" picture — never dressed as zero. All display strings arrive
+// pre-formatted (locale digits via t.num/t.pct); labels wrap, never truncate.
+// ---------------------------------------------------------------------------
+
+const SEV_TONES = { red: 'bg-sev-red', yellow: 'bg-sev-amber', green: 'bg-sev-green' }
+const SEV_TINTS = { red: 'bg-sev-red-tint', yellow: 'bg-sev-amber-tint', green: 'bg-sev-green-tint' }
+
+// Severity as dot + word (+ count), the only severity-color dialect.
+// `word` is the caller's plain word ("Serious" / "Worth asking" /
+// "Looks fine"); count is a pre-formatted display string.
+export function SeverityWord({ level, word, count, className = '' }) {
+  if (!level || !word) return null
+  return (
+    <span className={`inline-flex items-center gap-1.5 text-body-sm font-bold ${className}`}>
+      <span aria-hidden className={`h-3 w-3 shrink-0 rounded-full ring-1 ring-ink/25 ${SEV_TONES[level] || 'bg-ink'}`} />
+      <span className="min-w-0 leading-tight wrap-anywhere">
+        {word}
+        {count != null && <> · <span className="num">{count}</span></>}
+      </span>
+    </span>
+  )
+}
+
+// Standard top of every opened section: big number + ≤7-word meaning +
+// severity dot+word, then the picture (children), then exactly one honest
+// caveat line. The rhythm is identical everywhere so a second-language
+// reader learns it once. `value` may be omitted for picture-only heads
+// (map, questions); `label` then carries the ≤12-word sentence.
+export function InfoHead({ value, label, caveat, severity, icon: Icon, children, className = '' }) {
+  return (
+    <div className={`min-w-0 ${className}`}>
+      <div className="flex min-w-0 items-start gap-3">
+        {Icon && (
+          <span aria-hidden className="icon-tile h-12 w-12 shrink-0 rounded-[18px]">
+            <Icon size={24} strokeWidth={2} />
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          {value != null && value !== '' && (
+            <span className="num block font-display text-display font-extrabold leading-none" dir="auto">{value}</span>
+          )}
+          {label && (
+            <span className={`block font-semibold leading-snug text-ink/85 wrap-anywhere ${value != null && value !== '' ? 'mt-1.5 text-body' : 'text-h3 font-bold text-ink'}`}>
+              {label}
+            </span>
+          )}
+          {severity && <SeverityWord {...severity} className="mt-1.5" />}
+        </div>
+      </div>
+      {children && <div className="mt-4 min-w-0">{children}</div>}
+      {caveat && <p className="mt-3 text-body-sm leading-snug text-ink/70">{caveat}</p>}
+    </div>
+  )
+}
+
+// Pictogram row of named things (distress flags, essentials, evidence,
+// program doors): 2–8 icon tiles. State is always worded under the icon
+// (`detail`): on = present (soft filled tile), off = checked, absent
+// (quiet tile), unknown = dashed tile + "?" (never read as absent),
+// bad = severity tint + red dot, and `detail` must carry the severity
+// word so color is never alone. `value` is the exact count beside it.
+export function IconRow({ items, className = '' }) {
+  if (!items?.length) return null
+  return (
+    <ul className={`grid min-w-0 grid-cols-2 gap-2 min-[420px]:grid-cols-3 sm:grid-cols-4 ${className}`}>
+      {items.map((item) => {
+        const Icon = item.icon
+        const state = item.state || 'on'
+        return (
+          <li
+            key={item.label}
+            className={`relative min-w-0 rounded-[20px] p-3 ${
+              state === 'bad'
+                ? SEV_TINTS.red
+                : state === 'unknown'
+                  ? 'border border-dashed border-ink/35 bg-paper'
+                  : state === 'off'
+                    ? 'border border-ink/10 bg-paper'
+                    : 'bg-canvas-deep/60'
+            }`}
+          >
+            <span className="flex items-start justify-between gap-2">
+              {Icon && (
+                <Icon
+                  aria-hidden
+                  size={24}
+                  strokeWidth={2}
+                  className={`shrink-0 ${state === 'off' || state === 'unknown' ? 'text-ink/45' : ''}`}
+                />
+              )}
+              {state === 'unknown' && (
+                <span aria-hidden className="num font-display text-h2 font-extrabold leading-none text-ink/60">?</span>
+              )}
+              {state === 'bad' && (
+                <span aria-hidden className="mt-1 h-3 w-3 shrink-0 rounded-full bg-sev-red ring-1 ring-ink/25" />
+              )}
+            </span>
+            {item.value != null && item.value !== '' && (
+              <span className="num mt-2 block font-display text-h1 font-extrabold leading-none" dir="auto">{item.value}</span>
+            )}
+            <span className="mt-1 block text-body-sm font-bold leading-tight wrap-anywhere">{item.label}</span>
+            {item.detail && (
+              <span className="mt-0.5 block text-meta font-semibold leading-tight text-ink/70 wrap-anywhere">{item.detail}</span>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+// Vertical stack of money blocks sized by dollars, total on top
+// (rent + extras, offer vs cost, deposit split). Soft fills only, ink
+// text always readable; a minimum block height keeps small dollars
+// visible and the exact $ is printed on every block. A $0 part stays as
+// a dashed block — shown, never hidden. One windowlight block max.
+const MONEY_TONES = {
+  ink: 'bg-canvas-deep',
+  ink70: 'bg-ink/15',
+  ink35: 'bg-ink/10',
+  canvasDeep: 'bg-canvas-deep',
+  windowlight: 'bg-windowlight',
+  link: 'bg-link/15',
+  sevRed: 'bg-sev-red-tint',
+  sevAmber: 'bg-sev-amber-tint',
+  sevGreen: 'bg-sev-green-tint',
+}
+export function MoneyStack({ parts, totalLabel, totalDisplay, className = '' }) {
+  const total = parts.reduce((sum, p) => sum + Math.max(0, p.amount || 0), 0)
+  return (
+    <div className={`min-w-0 ${className}`}>
+      {(totalLabel || totalDisplay) && (
+        <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <span className="min-w-0 text-body-sm font-bold leading-tight wrap-anywhere">{totalLabel}</span>
+          <span className="num shrink-0 font-display text-h1 font-extrabold leading-none" dir="auto">{totalDisplay}</span>
+        </p>
+      )}
+      <ul className="mt-2 space-y-1">
+        {parts.map((p) => {
+          const share = total > 0 ? Math.max(0, p.amount || 0) / total : 0
+          const height = total > 0 && p.amount > 0 ? Math.round(40 + share * 120) : 40
+          return (
+            <li
+              key={p.label}
+              className={`flex items-center justify-between gap-3 rounded-[16px] px-3 py-2 ${
+                p.amount > 0 ? MONEY_TONES[p.tone] || MONEY_TONES.ink : 'border border-dashed border-ink/30 bg-paper'
+              }`}
+              style={{ minHeight: `${height}px`, ...(p.amount > 0 ? patternStyle(p.pattern) : undefined) }}
+            >
+              <span className="min-w-0 text-body-sm font-bold leading-tight wrap-anywhere">{p.label}</span>
+              <span className="num shrink-0 font-display text-h3 font-extrabold leading-tight" dir="auto">{p.display}</span>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+// One row of day cells for short windows (14-day deposit clock, 30-day
+// sublet reply, notice countdown). Past days soft, today is the one
+// windowlight cell, a deadline day is ink-ringed; marks are worded in
+// the legend under the strip with their day numbers, so the cells are
+// decorative. Time axis stays LTR in every language. >45 days: Timeline.
+export function CalendarStrip({ days, marks = [], todayIndex, caption, className = '' }) {
+  const cells = Array.from({ length: days }, (_, i) => i + 1)
+  const markFor = (day) => marks.find((m) => m.day === day)
+  return (
+    <figure className={`min-w-0 ${className}`}>
+      <div aria-hidden dir="ltr" className="flex flex-wrap gap-1">
+        {cells.map((day) => {
+          const mark = markFor(day)
+          const isToday = todayIndex === day
+          const past = todayIndex != null && day < todayIndex
+          return (
+            <span
+              key={day}
+              className={`num grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-meta font-bold ${
+                isToday
+                  ? 'bg-windowlight ring-1 ring-ink/40'
+                  : mark?.state === 'bad'
+                    ? 'bg-sev-red-tint ring-1 ring-ink/25'
+                    : mark
+                      ? 'bg-paper ring-2 ring-ink'
+                      : past
+                        ? 'bg-canvas-deep/60 text-ink/60'
+                        : 'bg-canvas-deep'
+              }`}
+            >
+              {day}
+            </span>
+          )
+        })}
+      </div>
+      {marks.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-body-sm font-semibold">
+          {marks.map((m) => (
+            <li key={`${m.day}-${m.label}`} className="flex min-w-0 items-center gap-1.5">
+              {m.state === 'bad' && <span aria-hidden className="h-3 w-3 shrink-0 rounded-full bg-sev-red ring-1 ring-ink/25" />}
+              <span className="min-w-0 leading-tight wrap-anywhere">
+                <span className="num font-bold">{m.day}</span> · {m.label}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {caption && <figcaption className="mt-1.5 text-meta leading-snug text-ink/70">{caption}</figcaption>}
+    </figure>
+  )
+}
+
+// Simple friendly building: stacked floor bands + window grid, with the
+// floors/units that carry open problems highlighted. Schematic — the
+// caller captions exact floors/units and "not to scale" when unknown,
+// and never invents a floor for a violation that has none. Highlight
+// labels are real text beside the picture; the drawing itself is
+// role="img" with the caption as its name. Display bands cap at 8;
+// exact counts live in the caption/labels, not the drawing.
+export function BuildingDiagram({ floors, units, highlights = [], caption, className = '' }) {
+  const shownFloors = Math.min(8, Math.max(1, floors || 4))
+  const cols = units && floors ? Math.min(6, Math.max(2, Math.round(units / floors))) : 4
+  const floorState = (floor) => highlights.find((h) => h.floor === floor)?.state
+  const bandTone = (state) =>
+    state === 'bad' ? 'bg-sev-red-tint' : state === 'warn' ? 'bg-sev-amber-tint' : 'bg-paper'
+  const windowTone = (state) =>
+    state === 'bad' ? 'bg-sev-red' : state === 'warn' ? 'bg-sev-amber' : state === 'you' ? 'bg-windowlight ring-1 ring-ink/40' : 'bg-canvas-deep'
+  // Bands render top floor first; highlight floors are real floor numbers
+  // mapped onto the shown bands only when the building fits uncapped —
+  // a capped tower highlights its top band instead of lying about a floor.
+  const capped = floors != null && floors > shownFloors
+  const bandFloor = (band) => shownFloors - band
+  const bandState = (band) => {
+    if (!capped) return floorState(bandFloor(band))
+    return band === 0 ? highlights.find((h) => h.floor != null)?.state : undefined
+  }
+  return (
+    <figure className={`flex min-w-0 items-start gap-4 ${className}`}>
+      <div role="img" aria-label={caption} className="w-32 shrink-0 sm:w-40">
+        <div aria-hidden className="mx-auto h-3 w-3/4 rounded-t-[14px] bg-canvas-deep" />
+        <div aria-hidden className="overflow-hidden rounded-[16px] border border-ink/12">
+          {Array.from({ length: shownFloors }, (_, band) => {
+            const state = bandState(band)
+            return (
+              <div key={band} className={`flex items-center justify-center gap-1.5 px-2 py-1.5 ${bandTone(state)} ${band > 0 ? 'border-t border-ink/8' : ''}`}>
+                {Array.from({ length: cols }, (_, col) => (
+                  <span key={col} className={`h-4 w-4 rounded-[5px] ${windowTone(state)}`} />
+                ))}
+              </div>
+            )
+          })}
+          <div aria-hidden className="flex justify-center bg-canvas-deep/60 pb-0 pt-1.5">
+            <span className="h-7 w-6 rounded-t-full bg-ink/70" />
+          </div>
+        </div>
+        <div aria-hidden className="mx-auto mt-1 h-1.5 w-5/6 rounded-full bg-ink/15" />
+      </div>
+      <figcaption className="min-w-0 flex-1">
+        {highlights.length > 0 && (
+          <ul className="space-y-1.5 text-body-sm font-semibold">
+            {highlights.map((h, i) => (
+              <li key={`${h.label}-${i}`} className="flex min-w-0 items-center gap-1.5">
+                {(h.state === 'bad' || h.state === 'warn') && (
+                  <span aria-hidden className={`h-3 w-3 shrink-0 rounded-full ring-1 ring-ink/25 ${h.state === 'bad' ? 'bg-sev-red' : 'bg-sev-amber'}`} />
+                )}
+                <span className="min-w-0 leading-tight wrap-anywhere">{h.label}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {caption && <p className="mt-1.5 text-meta leading-snug text-ink/70">{caption}</p>}
+      </figcaption>
+    </figure>
+  )
+}
+
+// "3 of 8 done": segmented pill (one segment per item, filled = done)
+// + big fraction. With `segments` ({label, value, state}) the pill is
+// proportional and each segment is worded in the legend — state 'bad'
+// segments take the severity tint and their label carries the word.
+export function ChecklistMeter({ done, total, label, display, segments, className = '' }) {
+  const doneN = Number(done) || 0
+  const totalN = Number(total) || 0
+  const cells = segments?.length
+    ? null
+    : Array.from({ length: Math.min(48, Math.max(0, totalN)) }, (_, i) => i)
+  return (
+    <div className={`min-w-0 ${className}`}>
+      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="num font-display text-h1 font-extrabold leading-none" dir="auto">
+          {display ?? `${done}/${total}`}
+        </span>
+        {label && <span className="min-w-0 text-body-sm font-bold leading-tight wrap-anywhere">{label}</span>}
+      </p>
+      {segments?.length ? (
+        <StackBar className="mt-3" segments={segments.map((s) => ({
+          value: s.value,
+          label: s.label,
+          display: s.display ?? s.value,
+          tone: s.tone || (s.state === 'bad' ? 'sevRed' : s.state === 'warn' ? 'sevAmber' : s.state === 'off' ? 'canvasDeep' : 'ink'),
+          pattern: s.pattern || (s.state === 'warn' ? 'hatch' : s.state === 'off' ? 'dots' : 'solid'),
+        }))} />
+      ) : (
+        <div aria-hidden className="mt-3 flex gap-1">
+          {cells.map((i) => (
+            <span key={i} className={`h-6 min-w-1 flex-1 rounded-full ${i < doneN ? 'bg-ink' : 'bg-canvas-deep ring-1 ring-ink/10'}`} />
+          ))}
+          {totalN === 0 && <span className="h-6 flex-1 rounded-full bg-canvas-deep" />}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Honest range: soft band low→high on a zero-baseline track, marker for
+// "you" (the one windowlight). Never a fake point estimate: low/high
+// labels are exact and printed at the band ends. Axis stays LTR.
+export function RangeBar({ low, high, value, lowLabel, highLabel, valueLabel, className = '' }) {
+  const lo = Math.min(low, value ?? low)
+  const hi = Math.max(high, value ?? high)
+  const scaleMax = hi > 0 ? hi * 1.08 : 1
+  const pos = (v) => `${Math.min(100, Math.max(0, (v / scaleMax) * 100)).toFixed(2)}%`
+  const clampLabel = (v) => `clamp(3rem, ${pos(v)}, calc(100% - 3rem))`
+  return (
+    <div className={`min-w-0 ${className}`} dir="ltr">
+      <div className="relative h-14">
+        {value != null && valueLabel && (
+          <span
+            className="num absolute top-0 max-w-32 -translate-x-1/2 text-center font-display text-h3 font-extrabold leading-tight wrap-anywhere"
+            style={{ left: clampLabel(value) }}
+          >
+            {valueLabel}
+          </span>
+        )}
+        <div aria-hidden className="absolute inset-x-0 top-9 h-6 -translate-y-1/2 rounded-full bg-canvas-deep" />
+        <div
+          aria-hidden
+          className="absolute top-9 h-6 -translate-y-1/2 rounded-full bg-ink/70"
+          style={{ left: pos(lo === low ? low : lo), width: `max(1.5rem, calc(${pos(high)} - ${pos(low)}))` }}
+        />
+        {value != null && (
+          <span
+            aria-hidden
+            className="absolute top-9 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-windowlight ring-2 ring-ink"
+            style={{ left: pos(value) }}
+          />
+        )}
+      </div>
+      <div className="relative h-10 text-body-sm font-bold text-ink/80">
+        <span className="absolute max-w-32 -translate-x-1/2 text-center leading-tight wrap-anywhere" style={{ left: clampLabel(low) }}>
+          {lowLabel}
+        </span>
+        <span className="absolute max-w-32 -translate-x-1/2 text-center leading-tight wrap-anywhere" style={{ left: clampLabel(high) }}>
+          {highLabel}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+// The zero / unknown / error picture, same shape everywhere so
+// "nothing" reads in one second. kind 'none': big 0 + empty pill track
+// + calm label (zero is a result, not a blank). kind 'unknown'/'error':
+// dashed tile + big "?" — absence of data is never dressed as zero.
+// `value` overrides the big glyph (e.g. a localized 0).
+export function EmptyPicture({ kind = 'none', label, caveat, icon: Icon, value, className = '' }) {
+  const unknown = kind !== 'none'
+  return (
+    <div className={`min-w-0 ${className}`}>
+      <div className="flex min-w-0 items-start gap-3">
+        {Icon && (
+          <span
+            aria-hidden
+            className={`icon-tile h-12 w-12 shrink-0 rounded-[18px] ${unknown ? 'border border-dashed border-ink/35 bg-paper text-ink/50' : ''}`}
+          >
+            <Icon size={24} strokeWidth={2} />
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <span className="num block font-display text-display font-extrabold leading-none" dir="auto">
+            {value ?? (unknown ? '?' : '0')}
+          </span>
+          {label && <span className="mt-1.5 block text-body font-semibold leading-snug text-ink/85 wrap-anywhere">{label}</span>}
+        </div>
+      </div>
+      <div
+        aria-hidden
+        className={`mt-4 h-6 rounded-full ${unknown ? 'border border-dashed border-ink/35 bg-paper' : 'bg-canvas-deep'}`}
+      />
+      {caveat && <p className="mt-3 text-body-sm leading-snug text-ink/70">{caveat}</p>}
+    </div>
   )
 }
