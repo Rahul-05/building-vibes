@@ -20,11 +20,11 @@ function Section({ id, icon, title, subtitle, caveat, data, isEmpty, emptyText, 
       </p>
     )
   } else if (isEmpty) {
-    body = <p className="rounded-2xl bg-mint/25 p-3 font-medium">{emptyText}</p>
+    body = <p className="rounded-2xl bg-mint/25 p-3 font-semibold">{emptyText}</p>
   } else if (subtitle) {
     body = (
       <>
-        <p className="text-meta font-medium text-ink/70">{subtitle}</p>
+        <p className="text-meta font-semibold text-ink/70">{subtitle}</p>
         <div className="mt-2">{children}</div>
       </>
     )
@@ -96,7 +96,7 @@ export function ViolationsSection({ data }) {
             {['C', 'B', 'A'].map((c) => (
               <span key={c} className={`inline-flex rounded-2xl border-2 border-ink flex-wrap gap-x-1 px-3 py-1.5 text-body-sm font-bold ${CLASS_INFO[c].cls}`}>
                 <span className="whitespace-nowrap">{t('viol.openClass', { n: data.openByClass[c], cls: c })}</span>
-                <span className="whitespace-nowrap font-medium opacity-75">· {t(`class.${c}.note`)}</span>
+                <span className="whitespace-nowrap font-semibold opacity-75">· {t(`class.${c}.note`)}</span>
               </span>
             ))}
           </div>
@@ -110,7 +110,7 @@ export function ViolationsSection({ data }) {
                   {v.class}
                 </span>
                 <div className="min-w-0">
-                  <p className="badge-row font-medium">
+                  <p className="badge-row font-semibold">
                     <span lang="en">{v.text}</span>
                     {v.count > 1 && <span className="pill bg-ink px-2 py-0.5 text-meta font-bold text-cream">×{t.num(v.count)}</span>}
                   </p>
@@ -158,7 +158,7 @@ export function ComplaintsSection({ data }) {
               {housing.map((c, i) => (
                 <li key={c.type} hidden={!showAll && i >= 7} className="sliced">
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="min-w-0 font-medium">{plainComplaintType(c.type, t)}</span>
+                    <span className="min-w-0 font-semibold">{plainComplaintType(c.type, t)}</span>
                     <span className="shrink-0 font-display text-lg font-extrabold">{t.num(c.count)}</span>
                   </div>
                   <div className="mt-1 h-3 overflow-hidden rounded-full border-2 border-ink bg-ink/5">
@@ -169,7 +169,7 @@ export function ComplaintsSection({ data }) {
               ))}
             </ul>
           ) : (
-            <p className="rounded-2xl bg-mint/25 p-3 font-medium">{t('complaints.noInside')}</p>
+            <p className="rounded-2xl bg-mint/25 p-3 font-semibold">{t('complaints.noInside')}</p>
           )}
           <ShowMore total={housing.length} shown={7} showAll={showAll} onToggle={() => setShowAll((s) => !s)} />
           {otherTotal > 0 && (
@@ -205,7 +205,7 @@ export function DobSection({ data }) {
             {items.map((c, i) => (
               <li key={c.id} hidden={!showAll && i >= 6} className="sliced flex items-start justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <p lang="en" className="font-medium">{c.label}</p>
+                  <p lang="en" className="font-semibold">{c.label}</p>
                   <p className="text-body-sm text-ink/70">{t.date(c.date)}</p>
                 </div>
                 <span className={`pill border-2 border-ink px-2.5 py-0.5 text-meta font-bold ${c.status === 'Active' ? 'bg-tangerine/15' : 'bg-ink/5'}`}>
@@ -239,7 +239,7 @@ export function EvictionsSection({ data }) {
     >
       {data && !data.error && (
         <>
-          <p className="font-medium">{t('evictions.summary', { count: t.count('eviction', data.total), date: t.date(data.lastDate) })}</p>
+          <p className="font-semibold">{t('evictions.summary', { count: t.count('eviction', data.total), date: t.date(data.lastDate) })}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {years.map(([y, n]) => (
               <span key={y} className="whitespace-nowrap rounded-2xl border-[1.5px] border-ink/40 bg-paper px-3 py-1 text-body-sm font-bold">{y}: {t.num(n)}</span>
@@ -306,7 +306,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
                 </p>
               </>
             ) : (
-              <p className="mt-2 rounded-2xl bg-mint/25 p-4 font-medium">
+              <p className="mt-2 rounded-2xl bg-mint/25 p-4 font-semibold">
                 {t('health.lead.none')}
                 {lead.closed ? ` ${t('health.lead.closed', { n: lead.closed })}` : ''}
               </p>
@@ -324,7 +324,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
                   {heat.seasons.map((s) => (
                     <li key={s.startYear}>
                       <div className="flex items-baseline justify-between gap-3">
-                        <span className="min-w-0 font-medium">{t('health.heat.season', { start: String(s.startYear), end: String(s.startYear + 1) })}</span>
+                        <span className="min-w-0 font-semibold">{t('health.heat.season', { start: String(s.startYear), end: String(s.startYear + 1) })}</span>
                         <span className="shrink-0 font-display text-lg font-extrabold">{t.num(s.count)}</span>
                       </div>
                       <div className="mt-1 h-3 overflow-hidden rounded-full border-2 border-ink bg-ink/5">
@@ -339,7 +339,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
                 </p>
               </>
             ) : (
-              <p className="mt-2 rounded-2xl bg-mint/25 p-4 font-medium">{t('health.heat.none')}</p>
+              <p className="mt-2 rounded-2xl bg-mint/25 p-4 font-semibold">{t('health.heat.none')}</p>
             )}
             <p className="mt-2 text-meta text-ink/70">{t('health.heat.caveat')}</p>
           </div>

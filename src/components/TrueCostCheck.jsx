@@ -56,7 +56,7 @@ export default function TrueCostCheck({ onClose, building, initial }) {
               inputMode="numeric"
               value={values.leaseMonths}
               onChange={(e) => set('leaseMonths')(e.target.value)}
-              className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-medium"
+              className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold"
             />
           </label>
         </div>
@@ -71,7 +71,7 @@ export default function TrueCostCheck({ onClose, building, initial }) {
           <h2 className="mt-1 font-display text-display font-extrabold leading-tight">
             {money(t, result.totalLow)}–{money(t, result.totalHigh)}
           </h2>
-          <p className="mt-1 font-medium">
+          <p className="mt-1 font-semibold">
             {t('cost.result.body', {
               rent: money(t, result.rent),
               extraLow: money(t, result.extraLow),
@@ -86,7 +86,7 @@ export default function TrueCostCheck({ onClose, building, initial }) {
             {result.lines.filter((l) => l.amount > 0).map((line) => (
               <li key={line.id} className="flex items-baseline justify-between gap-3 py-2">
                 <span className="min-w-0">{t(`cost.field.${line.id}`)}</span>
-                <span className="shrink-0 font-medium">
+                <span className="shrink-0 font-semibold">
                   {money(t, line.low)}–{money(t, line.high)}
                 </span>
               </li>
@@ -99,13 +99,13 @@ export default function TrueCostCheck({ onClose, building, initial }) {
                     months: result.leaseMonths,
                   })}
                 </span>
-                <span className="shrink-0 font-medium">{money(t, result.feesOnceMonthly)}</span>
+                <span className="shrink-0 font-semibold">{money(t, result.feesOnceMonthly)}</span>
               </li>
             )}
           </ul>
         </section>
       ) : (
-        <p className="surface-flat p-4 font-medium" role="note">{t('cost.result.empty')}</p>
+        <p className="surface-flat p-4 font-semibold" role="note">{t('cost.result.empty')}</p>
       )}
 
       <section className="surface-card bg-paper p-5 sm:p-6">

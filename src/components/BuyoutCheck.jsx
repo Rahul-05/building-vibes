@@ -123,7 +123,7 @@ function DateField({ label, value, onChange, errorId, error }) {
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className={`surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-medium ${error ? 'border-tomato' : ''}`}
+        className={`surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold ${error ? 'border-tomato' : ''}`}
       />
     </label>
   )
@@ -232,7 +232,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                       maxLength={4}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={error ? errorId : undefined}
-                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-medium placeholder:text-ink/70"
+                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold placeholder:text-ink/70"
                     />
                   </label>
                   <p className="font-display font-bold">{t('buyout.q.regulated')}</p>
@@ -289,7 +289,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                       maxLength={3}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={error ? errorId : undefined}
-                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-medium placeholder:text-ink/70"
+                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold placeholder:text-ink/70"
                     />
                   </label>
                 </>
@@ -308,7 +308,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                       onChange={(e) => set('priorMonths', e.target.value)}
                       placeholder="0"
                       maxLength={3}
-                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-medium placeholder:text-ink/70"
+                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold placeholder:text-ink/70"
                     />
                   </label>
                   <p className="font-display font-bold">{t('buyout.q.furnished')}</p>

@@ -32,7 +32,7 @@ export default function Questions({ questions, placeName }) {
             <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-ink bg-sunny font-display text-meta font-extrabold text-ink">
               {t.num(i + 1)}
             </span>
-            <p className="min-w-0 flex-1 font-medium">{q.text}</p>
+            <p className="min-w-0 flex-1 font-semibold">{q.text}</p>
             {q.level !== 'general' && (
               <span className="flex shrink-0 items-center gap-1.5 pt-1 text-meta font-bold">
                 <FlagDot level={q.level} size="h-3 w-3" /> {t(`level.${q.level}`)}

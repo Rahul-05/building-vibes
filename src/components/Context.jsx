@@ -15,7 +15,7 @@ export function HowItCompares({ benchmark }) {
         <p className="mt-1 text-body-sm text-ink/70">{benchmark.unavailable}</p>
       ) : (
         <>
-          <p className="mt-1 font-medium">{benchmark.lines.all}</p>
+          <p className="mt-1 font-semibold">{benchmark.lines.all}</p>
           <p className="mt-1 text-body-sm text-ink/75">{benchmark.lines.classC}</p>
           <p className="mt-2 text-meta text-ink/70">{benchmark.basis}</p>
         </>

@@ -191,7 +191,7 @@ function RowsEditor({ rows, onChange }) {
             placeholder={t('history.paste.placeholder')}
             rows={5}
             dir="ltr"
-            className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-paper p-3 text-body-sm font-medium placeholder:text-ink/70"
+            className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-paper p-3 text-body-sm font-semibold placeholder:text-ink/70"
           />
         </label>
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -229,7 +229,7 @@ function RowsEditor({ rows, onChange }) {
                   onChange={(e) => update(i, { year: e.target.value.replace(/[^\d]/g, '').slice(0, 4) })}
                   placeholder="2023"
                   dir="ltr"
-                  className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-paper px-3 text-body font-medium placeholder:text-ink/70"
+                  className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-paper px-3 text-body font-semibold placeholder:text-ink/70"
                 />
               </label>
               <label className="block">
@@ -242,7 +242,7 @@ function RowsEditor({ rows, onChange }) {
                     onChange={(e) => update(i, { legal: e.target.value })}
                     placeholder="1850"
                     maxLength={12}
-                    className="ms-1 min-h-12 w-full min-w-0 bg-transparent text-body font-medium placeholder:text-ink/70 focus:outline-none"
+                    className="ms-1 min-h-12 w-full min-w-0 bg-transparent text-body font-semibold placeholder:text-ink/70 focus:outline-none"
                   />
                 </span>
               </label>
@@ -258,7 +258,7 @@ function RowsEditor({ rows, onChange }) {
                     onChange={(e) => update(i, { pref: e.target.value })}
                     placeholder="1700"
                     maxLength={12}
-                    className="ms-1 min-h-12 w-full min-w-0 bg-transparent text-body font-medium placeholder:text-ink/70 focus:outline-none"
+                    className="ms-1 min-h-12 w-full min-w-0 bg-transparent text-body font-semibold placeholder:text-ink/70 focus:outline-none"
                   />
                 </span>
               </label>
@@ -342,7 +342,7 @@ function TableCard({ result }) {
               )}
             </div>
             {row.legalPct != null && (
-              <p className="mt-1 text-body-sm font-medium text-ink/80">{guidelineText(t, row)}</p>
+              <p className="mt-1 text-body-sm font-semibold text-ink/80">{guidelineText(t, row)}</p>
             )}
             {row.flags.length > 0 && (
               <ul className="mt-2 grid gap-1.5">
@@ -381,7 +381,7 @@ function GetHistoryCard() {
       <div className="mt-4">
         <EvidenceList items={[1, 2, 3, 4].map((n) => t(`protected.next.history${n}`))} />
       </div>
-      <p className="mt-3 font-medium">{t('history.get.then')}</p>
+      <p className="mt-3 font-semibold">{t('history.get.then')}</p>
     </section>
   )
 }
@@ -404,7 +404,7 @@ function PacketCard({ result }) {
         <ClipboardList aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('history.packet.heading')}
       </h2>
       <p className="mt-2 text-ink/80">{t('history.packet.intro')}</p>
-      <p className="mt-2 font-medium">{t('history.packet.lookback')}</p>
+      <p className="mt-2 font-semibold">{t('history.packet.lookback')}</p>
       <ol className="mt-5 grid gap-4">
         <NextStep n={1} icon={FileText} title={t('history.packet.gather')}>
           <EvidenceList items={[1, 2, 3, 4, 5, 6].map((n) => t(`history.packet.item${n}`))} />
@@ -436,7 +436,7 @@ function CrossLinks({ onProtected, onRenewal }) {
         <Icon aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />
         <span className="min-w-0 flex-1">
           <span className="block font-display font-bold">{t(titleKey)}</span>
-          <span className="mt-0.5 block text-body-sm font-medium text-ink/80">{t(bodyKey)}</span>
+          <span className="mt-0.5 block text-body-sm font-semibold text-ink/80">{t(bodyKey)}</span>
         </span>
       </>
     )

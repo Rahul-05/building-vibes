@@ -311,7 +311,7 @@ function ProgramCard({ result, vars, onFreeze }) {
 
       <ul className="mt-4 grid gap-2">
         {reasons.map((reason) => (
-          <li key={reason} className="surface-flat bg-cream p-3 font-medium">
+          <li key={reason} className="surface-flat bg-cream p-3 font-semibold">
             {t(`benefits.reason.${reason}`, vars)}
           </li>
         ))}
@@ -328,7 +328,7 @@ function ProgramCard({ result, vars, onFreeze }) {
       </div>
 
       {program.status && (
-        <p className="surface-flat mt-4 bg-sky/20 p-3 font-medium">{t(`benefits.status.${id}`)}</p>
+        <p className="surface-flat mt-4 bg-sky/20 p-3 font-semibold">{t(`benefits.status.${id}`)}</p>
       )}
 
       <div className="mt-5">
@@ -354,7 +354,7 @@ function ProgramCard({ result, vars, onFreeze }) {
             <Landmark aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
             <span className="min-w-0 text-start">
               <span className="block font-display font-bold">{t(`benefits.route.${id}`)}</span>
-              <span className="block text-body-sm font-medium text-ink/80">{t(`benefits.route.${id}.note`)}</span>
+              <span className="block text-body-sm font-semibold text-ink/80">{t(`benefits.route.${id}.note`)}</span>
             </span>
           </a>
         )}

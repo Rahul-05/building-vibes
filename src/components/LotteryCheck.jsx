@@ -180,7 +180,7 @@ function Outcome({ result, onRestart, onEdit }) {
           {result.ceilings.map((c) => (
             <li
               key={c.band}
-              className={`surface-flat px-3 py-2 font-medium ${c.under ? 'bg-mint/30' : 'bg-paper text-ink/70'}`}
+              className={`surface-flat px-3 py-2 font-semibold ${c.under ? 'bg-mint/30' : 'bg-paper text-ink/70'}`}
             >
               {t(c.under ? 'lottery.ceiling.under' : 'lottery.ceiling.over', {
                 band: c.band,
@@ -214,7 +214,7 @@ function Outcome({ result, onRestart, onEdit }) {
         <ol className="mt-5 grid gap-4">
           {[1, 2, 3].map((n) => (
             <NextStep key={n} n={n} title={t(`lottery.next.${n}.title`)}>
-              <p className="font-medium">{t(`lottery.next.${n}.body`)}</p>
+              <p className="font-semibold">{t(`lottery.next.${n}.body`)}</p>
             </NextStep>
           ))}
         </ol>

@@ -349,7 +349,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
   if (status === 'dataFail') {
     return (
       <div className="surface-flat p-4" role="alert">
-        <p className="font-medium">{t('map.dataFail')}</p>
+        <p className="font-semibold">{t('map.dataFail')}</p>
         <button type="button" onClick={() => setAttempt((n) => n + 1)} className="btn-secondary press mt-3">
           {t('app.tryAgain')}
         </button>
@@ -394,10 +394,10 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
       </div>
 
       {webglFail && (
-        <p className="surface-flat mt-3 border-tangerine p-4 font-medium" role="alert">{t('map.webglFail')}</p>
+        <p className="surface-flat mt-3 border-tangerine p-4 font-semibold" role="alert">{t('map.webglFail')}</p>
       )}
       {!data.exact && (
-        <p className="surface-flat mt-3 p-4 text-body-sm font-medium" role="note">{t('map.noShape')}</p>
+        <p className="surface-flat mt-3 p-4 text-body-sm font-semibold" role="note">{t('map.noShape')}</p>
       )}
       {dataSaver && view === '2d' && !webglFail && (
         <p className="mt-2 text-meta text-ink/70">{t('map.dataSaver')}</p>
@@ -561,7 +561,7 @@ function SheetBody({ t, place, selected, selectedName, selectedPlace, selectedFl
                 ))}
               </select>
               {floor && (
-                <p className="mt-2 text-body-sm font-medium" role="note">
+                <p className="mt-2 text-body-sm font-semibold" role="note">
                   {t('map.floorBand', { floor: t.num(floor), floors: t.num(selectedFloors) })}
                 </p>
               )}

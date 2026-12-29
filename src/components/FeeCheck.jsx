@@ -180,7 +180,7 @@ function Question({ step, answers, set, go }) {
                           maxLength={80}
                           aria-invalid={error ? true : undefined}
                           aria-describedby={error ? errorId : undefined}
-                          className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-paper px-3 font-medium placeholder:text-ink/70"
+                          className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-paper px-3 font-semibold placeholder:text-ink/70"
                         />
                       </label>
                       <MoneyField
@@ -288,7 +288,7 @@ function Outcome({ result, onRestart, onEdit }) {
         <h2 id="fare-rule" className="flex items-center gap-2 text-h2 font-extrabold">
           <Scale aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('fare.rule.heading')}
         </h2>
-        <p className="mt-3 font-medium">{t(`fare.rule.${applies}`)}</p>
+        <p className="mt-3 font-semibold">{t(`fare.rule.${applies}`)}</p>
         <p className="mt-2 text-ink/80">{t(`fare.rule.hired.${hired}`)}</p>
         <p className="mt-2 text-ink/80">{t('fare.rule.caps')}</p>
         <ul className="mt-5 grid gap-3">
@@ -326,7 +326,7 @@ function Outcome({ result, onRestart, onEdit }) {
                   <p className="flex items-center gap-2 text-meta font-bold uppercase tracking-wide text-ink/70">
                     <FlagDot level={STATUS_LEVEL[c.status]} /> {t(`fare.status.${c.status}`)}
                   </p>
-                  <p className="mt-1 font-medium">{t(`fare.charge.${c.note}`, { cap: 20 })}</p>
+                  <p className="mt-1 font-semibold">{t(`fare.charge.${c.note}`, { cap: 20 })}</p>
                 </div>
               </li>
             ))}

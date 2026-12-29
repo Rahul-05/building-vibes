@@ -68,7 +68,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
             placeholder={t('scam.paste.placeholder')}
             rows={7}
             dir="auto"
-            className="surface-flat focus-shell mt-3 block w-full bg-cream p-3 text-body font-medium placeholder:text-ink/70"
+            className="surface-flat focus-shell mt-3 block w-full bg-cream p-3 text-body font-semibold placeholder:text-ink/70"
           />
         </label>
         <p className="mt-2 text-meta text-ink/70">
@@ -136,7 +136,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
                       <span className="min-w-0">{t(`scam.flag.${f.id}.title`)}</span>
                     </p>
                     <p className="mt-1 text-body-sm">{t(`scam.flag.${f.id}.body`)}</p>
-                    <p className="mt-2 rounded-2xl bg-paper p-3 text-body-sm font-medium" dir="auto" lang="en">
+                    <p className="mt-2 rounded-2xl bg-paper p-3 text-body-sm font-semibold" dir="auto" lang="en">
                       “{f.snippet}”
                     </p>
                     <p className="mt-2 text-body-sm font-bold">{t(`scam.flag.${f.id}.ask`)}</p>
@@ -152,7 +152,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
                 <FlagDot level={result.price.level} />
                 <span className="min-w-0">{t('scam.price.heading')}</span>
               </h2>
-              <p className="mt-2 font-medium">
+              <p className="mt-2 font-semibold">
                 {result.price.level === 'green'
                   ? t('scam.price.ok', { rent: money(t, result.price.rent), area: money(t, result.price.areaRent) })
                   : t('scam.price.low', {
@@ -173,7 +173,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
                 {result.invoice.flags.map((f) => (
                   <li key={f.id} className="flex items-start gap-2.5">
                     <FlagDot level={f.level} size="mt-1 h-3.5 w-3.5" />
-                    <span className="min-w-0 font-medium">{t(`lease.flag.${f.id}`, flagVars(t, f.vars))}</span>
+                    <span className="min-w-0 font-semibold">{t(`lease.flag.${f.id}`, flagVars(t, f.vars))}</span>
                   </li>
                 ))}
               </ul>

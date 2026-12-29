@@ -187,7 +187,7 @@ function Question({ step, steps, answers, set, go, building }) {
                 )}
                 <label className="block">
                   <span className="text-meta font-bold uppercase tracking-wide text-ink/70">
-                    {t('coach.building.label')} <span className="font-medium normal-case">({t('checker.fill.optional')})</span>
+                    {t('coach.building.label')} <span className="font-semibold normal-case">({t('checker.fill.optional')})</span>
                   </span>
                   <input
                     type="text"
@@ -197,7 +197,7 @@ function Question({ step, steps, answers, set, go, building }) {
                     onChange={(e) => pick('address', e.target.value)}
                     placeholder={t('coach.building.placeholder')}
                     maxLength={160}
-                    className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-medium placeholder:text-ink/70"
+                    className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold placeholder:text-ink/70"
                   />
                 </label>
               </div>
@@ -305,7 +305,7 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
       {!emergency && (
         <section aria-labelledby="coach-route-kind" className="coach-in surface-card bg-bubblegum/15 p-5 sm:p-6">
           <h2 id="coach-route-kind" className="text-h2 font-extrabold">{t('coach.routeKind.heading')}</h2>
-          <p className="mt-2 font-medium">{t(`coach.routeKind.${result.routeKind === 'emergency' ? 'rental' : result.routeKind}`)}</p>
+          <p className="mt-2 font-semibold">{t(`coach.routeKind.${result.routeKind === 'emergency' ? 'rental' : result.routeKind}`)}</p>
         </section>
       )}
 
@@ -313,7 +313,7 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
         <h2 id="coach-pattern" className="flex items-center gap-2 text-h2 font-extrabold">
           <Wrench aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('coach.pattern.heading')}
         </h2>
-        <p className="mt-3 font-medium">{t(`coach.pattern.${problem}`)}</p>
+        <p className="mt-3 font-semibold">{t(`coach.pattern.${problem}`)}</p>
         <dl className="mt-5 grid gap-3">
           <div className="surface-flat bg-cream p-4">
             <dt className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('coach.category.label')}</dt>
@@ -334,7 +334,7 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
         {heat && (
           <div className="surface-flat mt-3 bg-paper p-4">
             <h3 className="text-h3 font-extrabold">{t('coach.heatContext.heading')}</h3>
-            <p className="mt-2 font-medium">
+            <p className="mt-2 font-semibold">
               {t('coach.heatContext.line', {
                 total: heat.total,
                 seasons: heat.seasons
@@ -343,7 +343,7 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
                 scope: t('coach.heatContext.scope', { entire: heat.entireBuilding, apartment: heat.apartmentOnly }),
               })}
             </p>
-            {building.heatSensor?.active && <p className="mt-2 font-medium">{t('coach.heatContext.sensor')}</p>}
+            {building.heatSensor?.active && <p className="mt-2 font-semibold">{t('coach.heatContext.sensor')}</p>}
             <p className="mt-2 text-body-sm text-ink/80">{t('coach.heatContext.caveat')}</p>
           </div>
         )}
@@ -403,7 +403,7 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
         <ol className="mt-5 grid gap-4">
           {[1, 2, 3, 4].map((n) => (
             <NextStep key={n} n={n} title={t(`coach.follow.${n}.title`)}>
-              <p className="font-medium">
+              <p className="font-semibold">
                 {t(`coach.follow.${n}.body`, { clock: t(`coach.clock.${result.clock}`) })}
               </p>
             </NextStep>

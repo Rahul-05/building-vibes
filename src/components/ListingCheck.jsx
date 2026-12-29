@@ -86,15 +86,15 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
           rows={6}
           placeholder={t('check.placeholder')}
           autoComplete="off"
-          className="block min-h-36 w-full resize-y rounded-2xl border-[1.5px] border-ink/40 bg-paper px-4 py-3 font-medium placeholder:text-ink/70 disabled:opacity-60"
+          className="block min-h-36 w-full resize-y rounded-2xl border-[1.5px] border-ink/40 bg-paper px-4 py-3 font-semibold placeholder:text-ink/70 disabled:opacity-60"
         />
         <p className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
-          <span className="font-medium text-ink/80">{t('check.privacy')}</span>
+          <span className="font-semibold text-ink/80">{t('check.privacy')}</span>
           <span className="whitespace-nowrap text-meta text-ink/70">{t.num(text.length)} / {t.num(MAX_LISTING_CHARS)}</span>
         </p>
         <AiDisclosure className="mt-2" />
         {onFeeCheck && mentionsFee(text) && (
-          <p className="surface-flat mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 bg-tangerine/15 p-3 text-body-sm font-medium">
+          <p className="surface-flat mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 bg-tangerine/15 p-3 text-body-sm font-semibold">
             <ReceiptText aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
             <span className="min-w-0 flex-1">{t('fare.listingHint')}</span>
             <button type="button" onClick={onFeeCheck} className="min-h-11 font-bold underline decoration-2 underline-offset-4">
@@ -139,14 +139,14 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
         )}
 
         {result.status === 'failed' && (
-          <p role="status" className="check-in surface-flat p-4 font-medium">
+          <p role="status" className="check-in surface-flat p-4 font-semibold">
             {result.resting ? t('ai.resting') : result.cooldown ? t('ask.cooldown') : t('check.failed')}
           </p>
         )}
 
         {result.status === 'text' && (
           <div className="space-y-3">
-            <p className="check-in surface-flat whitespace-pre-line p-4 font-medium">{result.text}</p>
+            <p className="check-in surface-flat whitespace-pre-line p-4 font-semibold">{result.text}</p>
             <AiFooter className="check-in" />
           </div>
         )}
@@ -156,7 +156,7 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
             {result.pairs.length === 0 && (
               <div className="check-in surface-flat flex items-center gap-3 p-4">
                 <Mascot mood={mood} className="h-16 w-16 shrink-0" title={t('mascot.vibe')} />
-                <p className="min-w-0 font-medium">{t('check.noClaims')}</p>
+                <p className="min-w-0 font-semibold">{t('check.noClaims')}</p>
               </div>
             )}
             {result.pairs.length > 0 && (
@@ -171,7 +171,7 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
                     </div>
                     <div className={`p-4 ${none ? 'bg-ink/5' : 'bg-sky/10'}`}>
                       <p className="text-micro font-bold uppercase tracking-wide text-ink/70">{t('check.recordShows')}</p>
-                      <p className={`mt-1 wrap-anywhere ${none ? 'text-ink/70' : 'font-medium'}`}>{none ? t('check.noMention') : p.record}</p>
+                      <p className={`mt-1 wrap-anywhere ${none ? 'text-ink/70' : 'font-semibold'}`}>{none ? t('check.noMention') : p.record}</p>
                     </div>
                   </li>
                   )

@@ -74,7 +74,7 @@ export default function BuildingStory({ summary, fallback }) {
         ) : (
           <>
             {story.status === 'fallback' && story.resting && (
-              <p role="status" className="mb-3 font-medium">{t('ai.resting')}</p>
+              <p role="status" className="mb-3 font-semibold">{t('ai.resting')}</p>
             )}
             <StoryBody text={text} />
             <div className="no-print mt-3 flex flex-wrap items-center gap-2">

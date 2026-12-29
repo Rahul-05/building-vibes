@@ -184,7 +184,7 @@ export function MoneyField({ label, value, onChange, errorId, error, placeholder
           maxLength={12}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className="ms-1 min-h-12 w-full min-w-0 bg-transparent text-body font-medium placeholder:text-ink/70 focus:outline-none"
+          className="ms-1 min-h-12 w-full min-w-0 bg-transparent text-body font-semibold placeholder:text-ink/70 focus:outline-none"
         />
       </span>
     </label>
@@ -294,7 +294,7 @@ export function OfficialRoutes({ heading, routes }) {
               {r.icon && <r.icon aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />}
               <span className="min-w-0 flex-1">
                 <span className="block font-display font-bold">{r.label}</span>
-                {r.note && <span className="mt-0.5 block text-body-sm font-medium text-ink/80">{r.note}</span>}
+                {r.note && <span className="mt-0.5 block text-body-sm font-semibold text-ink/80">{r.note}</span>}
               </span>
               {r.external !== false && (
                 <ExternalLink aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
@@ -501,7 +501,7 @@ export function LetterCard({ title, note, text, filename, testId, fields = ['nam
               return (
                 <label key={key} className="block">
                   <span className="text-meta font-bold uppercase tracking-wide text-ink/70">
-                    {t(field.labelKey)} <span className="font-medium normal-case">({t('checker.fill.optional')})</span>
+                    {t(field.labelKey)} <span className="font-semibold normal-case">({t('checker.fill.optional')})</span>
                   </span>
                   <input
                     type={field.type || 'text'}
@@ -510,7 +510,7 @@ export function LetterCard({ title, note, text, filename, testId, fields = ['nam
                     value={fills[key]}
                     onChange={(e) => setFills((f) => ({ ...f, [key]: e.target.value }))}
                     maxLength={120}
-                    className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-medium"
+                    className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold"
                   />
                 </label>
               )
@@ -565,7 +565,7 @@ export function ReceiptCard({ tool, lines, filename = 'nyc-rent-hub-result.txt' 
       <dl className="mt-3 divide-y divide-ink/10">
         {lines.map((l, i) =>
           typeof l === 'string' ? (
-            <div key={i} className="py-2 font-medium">
+            <div key={i} className="py-2 font-semibold">
               {l}
             </div>
           ) : (

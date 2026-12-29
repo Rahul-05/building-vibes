@@ -75,7 +75,7 @@ export function MicButton({ onTranscript, disabled = false, className = '' }) {
       </button>
       {listening && <span className="text-body-sm font-bold">{t('ai.voiceListening')}</span>}
       {failed && !listening && (
-        <span role="status" className="text-body-sm font-medium text-ink/70">
+        <span role="status" className="text-body-sm font-semibold text-ink/70">
           {t('ai.voiceFailed')}
         </span>
       )}

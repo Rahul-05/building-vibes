@@ -117,7 +117,7 @@ export default function LanguagePicker({ openRequest = 0, onPick } = {}) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('lang.search')}
               autoComplete="off"
-              className="min-h-11 min-w-0 flex-1 bg-transparent font-medium placeholder:text-ink/70 focus:outline-none"
+              className="min-h-11 min-w-0 flex-1 bg-transparent font-semibold placeholder:text-ink/70 focus:outline-none"
             />
           </label>
           <div className="mt-2 max-h-[min(60dvh,26rem)] overflow-y-auto overscroll-contain">
@@ -133,7 +133,7 @@ export default function LanguagePicker({ openRequest = 0, onPick } = {}) {
                 <ul>{others.map((e) => <Row key={e.code} e={e} />)}</ul>
               </>
             )}
-            {!matches.length && <p className="px-3 py-4 text-sm font-medium text-ink/70">{t('lang.none', { query: query.trim() })}</p>}
+            {!matches.length && <p className="px-3 py-4 text-sm font-semibold text-ink/70">{t('lang.none', { query: query.trim() })}</p>}
           </div>
           <p className="mt-2 border-t-2 border-dashed border-ink/15 px-1 pt-2 text-meta text-ink/70">{t('lang.more')}</p>
         </div>

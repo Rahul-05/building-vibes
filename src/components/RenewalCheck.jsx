@@ -302,7 +302,7 @@ function Outcome({ result, answers, onRestart, onEdit, onHistory }) {
         <h2 id="renewal-rule" className="flex items-center gap-2 text-h2 font-extrabold">
           <Scale aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('renewal.rule.heading')}
         </h2>
-        <p className="mt-3 font-medium">{t('renewal.rule.stabilized')}</p>
+        <p className="mt-3 font-semibold">{t('renewal.rule.stabilized')}</p>
         <p className="mt-2 text-ink/80">{t('renewal.rule.market')}</p>
         <ul className="mt-5 grid gap-3">
           {reasons.map((r) => (

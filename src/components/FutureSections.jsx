@@ -88,12 +88,12 @@ export function FutureSection({ record }) {
                 {signals.map((s, i) => (
                   <li key={`${s.id}-${i}`} className="surface-flat flex items-start gap-2.5 border-tangerine bg-tangerine/10 p-3">
                     <FlagDot level="yellow" size="mt-1 h-3.5 w-3.5" />
-                    <span className="min-w-0 font-medium">{t(`future.signal.${s.id}`, signalVars(t, s))}</span>
+                    <span className="min-w-0 font-semibold">{t(`future.signal.${s.id}`, signalVars(t, s))}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 rounded-2xl bg-mint/25 p-3 font-medium">{t('future.signals.none')}</p>
+              <p className="mt-2 rounded-2xl bg-mint/25 p-3 font-semibold">{t('future.signals.none')}</p>
             )}
             {checked.length > 0 && (
               <Note>
@@ -110,15 +110,15 @@ export function FutureSection({ record }) {
               {t('future.acris.heading')}
             </h3>
             {acris?.covered === false ? (
-              <p className="mt-1 font-medium">{t('future.acris.si')}</p>
+              <p className="mt-1 font-semibold">{t('future.acris.si')}</p>
             ) : !data.sources.acris ? (
-              <p className="mt-1 font-medium">{t('future.acris.failed')}</p>
+              <p className="mt-1 font-semibold">{t('future.acris.failed')}</p>
             ) : acris.totalDocs === 0 ? (
-              <p className="mt-1 font-medium">{t('future.acris.empty')}</p>
+              <p className="mt-1 font-semibold">{t('future.acris.empty')}</p>
             ) : (
               <div className="mt-1 space-y-1.5">
                 {pricedDeed && (
-                  <p className="font-medium">
+                  <p className="font-semibold">
                     {t('future.acris.deed', { date: t.date(pricedDeed.date), amount: money(t, pricedDeed.amount) })}
                     {pricedDeed.lots > 1 ? ` ${t('future.acris.lots', { count: pricedDeed.lots })}` : ''}
                   </p>
@@ -127,7 +127,7 @@ export function FutureSection({ record }) {
                   <p className="text-body-sm text-ink/80" lang="en">{partyLine(pricedDeed)}</p>
                 )}
                 {latestMortgage && (
-                  <p className="font-medium">
+                  <p className="font-semibold">
                     {t('future.acris.mortgage', {
                       date: t.date(latestMortgage.date),
                       amount: latestMortgage.amount ? money(t, latestMortgage.amount) : t('future.acris.noAmount'),
@@ -158,7 +158,7 @@ export function FutureSection({ record }) {
             {data.exemption421a || data.abatements?.length ? (
               <ul className="mt-1 space-y-1.5">
                 {data.exemption421a && (
-                  <li className="font-medium">
+                  <li className="font-semibold">
                     {t('future.benefit.421a', {
                       start: data.exemption421a.benefitStart ? String(data.exemption421a.benefitStart) : '?',
                       years: data.exemption421a.benefitYears || '?',
@@ -168,7 +168,7 @@ export function FutureSection({ record }) {
                   </li>
                 )}
                 {(data.abatements || []).map((a) => (
-                  <li key={a.code} className="font-medium">
+                  <li key={a.code} className="font-semibold">
                     {t(`future.benefit.${a.code.toLowerCase()}`, {
                       ends: a.ends ? t.monthYear(a.ends, 'long') : t('future.benefit.noEnd'),
                       taxYear: a.taxYear || '?',
@@ -178,7 +178,7 @@ export function FutureSection({ record }) {
                 ))}
               </ul>
             ) : (
-              <p className="mt-1 font-medium">{t('future.benefit.none')}</p>
+              <p className="mt-1 font-semibold">{t('future.benefit.none')}</p>
             )}
             <Note>{t('future.benefit.condoNote')}</Note>
           </div>
@@ -189,10 +189,10 @@ export function FutureSection({ record }) {
               {t('future.ll97.heading')}
             </h3>
             {!estimate ? (
-              <p className="mt-1 font-medium">{t('future.ll97.none')}</p>
+              <p className="mt-1 font-semibold">{t('future.ll97.none')}</p>
             ) : (
               <div className="mt-1 space-y-1.5">
-                <p className="font-medium">
+                <p className="font-semibold">
                   {t('future.ll97.value', {
                     tons: t.num(Math.round(estimate.ghgTons)),
                     sqft: t.num(Math.round(estimate.grossSqFt)),
@@ -201,7 +201,7 @@ export function FutureSection({ record }) {
                 </p>
                 {estimate.multifamily ? (
                   <>
-                    <p className="font-medium">
+                    <p className="font-semibold">
                       {estimate.through2029.overTons > 0
                         ? t('future.ll97.over29', {
                             limit: t.num(Math.round(estimate.through2029.limitTons)),
@@ -210,7 +210,7 @@ export function FutureSection({ record }) {
                           })
                         : t('future.ll97.under29', { limit: t.num(Math.round(estimate.through2029.limitTons)) })}
                     </p>
-                    <p className="font-medium">
+                    <p className="font-semibold">
                       {estimate.from2030.overTons > 0
                         ? t('future.ll97.over30', {
                             limit: t.num(Math.round(estimate.from2030.limitTons)),
@@ -221,7 +221,7 @@ export function FutureSection({ record }) {
                     </p>
                   </>
                 ) : (
-                  <p className="font-medium">{t('future.ll97.otherType', { type: estimate.propertyType || '?' })}</p>
+                  <p className="font-semibold">{t('future.ll97.otherType', { type: estimate.propertyType || '?' })}</p>
                 )}
                 <Note>{t('future.ll97.estimateNote')}</Note>
               </div>
@@ -314,7 +314,7 @@ export function NegotiateSection({ record }) {
         {(math.increase || math.compMedian) && (
           <div className="surface-flat bg-cream p-4" aria-live="polite">
             {math.increase && (
-              <p className="font-medium">
+              <p className="font-semibold">
                 {t('negotiate.math.increase', {
                   increase: money(t, math.increase),
                   pct: t.pct(math.increasePct),
@@ -323,7 +323,7 @@ export function NegotiateSection({ record }) {
               </p>
             )}
             {math.compMedian && math.vsComps != null && (
-              <p className="mt-1 font-medium">
+              <p className="mt-1 font-semibold">
                 {math.vsComps > 0
                   ? t('negotiate.math.above', { median: money(t, math.compMedian), count: math.compCount, diff: money(t, math.vsComps) })
                   : math.vsComps < 0
@@ -346,7 +346,7 @@ export function NegotiateSection({ record }) {
               ))}
             </ul>
           ) : (
-            <p className="mt-2 font-medium">{t('negotiate.asks.none')}</p>
+            <p className="mt-2 font-semibold">{t('negotiate.asks.none')}</p>
           )}
         </div>
 

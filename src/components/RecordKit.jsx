@@ -18,7 +18,7 @@ export function TextField({ label, value, onChange, type = 'text', placeholder, 
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         maxLength={maxLength}
-        className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-medium placeholder:text-ink/70"
+        className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold placeholder:text-ink/70"
       />
     </label>
   )
@@ -35,7 +35,7 @@ export function TextArea({ label, value, onChange, placeholder, rows = 3 }) {
         placeholder={placeholder}
         maxLength={600}
         rows={rows}
-        className="surface-flat focus-shell mt-1 block w-full bg-cream px-3 py-2 text-body font-medium placeholder:text-ink/70"
+        className="surface-flat focus-shell mt-1 block w-full bg-cream px-3 py-2 text-body font-semibold placeholder:text-ink/70"
       />
     </label>
   )

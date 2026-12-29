@@ -106,7 +106,7 @@ export default function AddressSearch({
           aria-expanded={showList}
           aria-controls={listId}
           aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-          className={`min-w-0 flex-1 bg-transparent font-medium placeholder:text-ink/70 focus:outline-none ${compact ? 'text-base' : 'text-base sm:text-xl'}`}
+          className={`min-w-0 flex-1 bg-transparent font-semibold placeholder:text-ink/70 focus:outline-none ${compact ? 'text-base' : 'text-base sm:text-xl'}`}
         />
         {!compact && (
           <MicButton disabled={disabled} onTranscript={(transcript) => setText(transcript)} />
@@ -140,7 +140,7 @@ export default function AddressSearch({
               className={`flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 ${i === active ? 'bg-sunny' : 'hover:bg-sky/10'}`}
             >
               <MapPin aria-hidden size={16} className="shrink-0" />
-              <span className="min-w-0 font-medium">{s.name}</span>
+              <span className="min-w-0 font-semibold">{s.name}</span>
               <span className="ms-auto shrink-0 text-meta text-ink/70">{s.borough}</span>
             </li>
           ))}

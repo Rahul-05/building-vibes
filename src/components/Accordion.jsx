@@ -117,7 +117,7 @@ export default function Accordion({
                 <span className="text-meta font-bold text-ink/70">{typeof count === 'number' ? t.num(count) : count}</span>
               )}
             </span>
-            {caveat && <span className="mt-0.5 block font-sans text-meta font-medium leading-snug text-ink/70">{caveat}</span>}
+            {caveat && <span className="mt-0.5 block font-sans text-meta font-semibold leading-snug text-ink/70">{caveat}</span>}
           </span>
           <span aria-hidden className="flex shrink-0 items-center gap-1 text-body-sm font-bold text-sky-deep">
             {open ? t('results.hide') : t('results.show')}

@@ -17,7 +17,7 @@ import { useT } from '../i18n/index.jsx'
 const Note = ({ children }) => <p className="text-meta text-ink/70">{children}</p>
 
 function Gap({ children }) {
-  return <p className="rounded-2xl bg-ink/5 p-3 text-body-sm font-medium">{children}</p>
+  return <p className="rounded-2xl bg-ink/5 p-3 text-body-sm font-semibold">{children}</p>
 }
 
 // Straight-line metres -> "320 m · about 4 min walk, straight line".
@@ -52,7 +52,7 @@ function PoiRow({ icon, label, data, note }) {
         <p>{t('ess.none', { what: label.toLowerCase() })}</p>
       ) : (
         <p>
-          <span lang="en" className="font-medium text-ink">{t('ess.nearest', { name: data.nearest.name || label })}</span>
+          <span lang="en" className="font-semibold text-ink">{t('ess.nearest', { name: data.nearest.name || label })}</span>
           {data.nearest.address && <span lang="en"> · {data.nearest.address}</span>}
           <span> · {distText(t, data.nearest.distM)}</span>
         </p>
@@ -178,7 +178,7 @@ export function EssentialsSection({ essentials }) {
                 <Row icon={UtensilsCrossed} label={t('ess.restaurants.label')} count={rest.count}>
                   {rest.count > 0 && rest.nearest && (
                     <p>
-                      <span lang="en" className="font-medium text-ink">
+                      <span lang="en" className="font-semibold text-ink">
                         {t('ess.nearest', { name: rest.nearest.name })}
                       </span>
                       {rest.nearest.cuisine && <span lang="en"> · {rest.nearest.cuisine}</span>}
@@ -351,7 +351,7 @@ export function LanguageSection({ essentials }) {
               <h4 className="font-bold">{t(`lang.need.${id}`)}</h4>
               <p className="mt-1 text-body-sm">{t(`lang.need.${id}.body`)}</p>
               {id === 'library' && fac?.library?.nearest && (
-                <p className="mt-1 text-body-sm font-medium">
+                <p className="mt-1 text-body-sm font-semibold">
                   <span lang="en">
                     {t('lang.nearestLibrary', {
                       name: fac.library.nearest.name,
@@ -361,7 +361,7 @@ export function LanguageSection({ essentials }) {
                 </p>
               )}
               {id === 'clinic' && fac?.clinic?.nearest && (
-                <p className="mt-1 text-body-sm font-medium">
+                <p className="mt-1 text-body-sm font-semibold">
                   <span lang="en">
                     {t('lang.nearestClinic', {
                       name: fac.clinic.nearest.name,

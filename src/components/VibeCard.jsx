@@ -27,7 +27,7 @@ export default function VibeCard({ place, mood, counts }) {
           </div>
           <div className="min-w-0">
             <p className="font-display text-2xl font-extrabold leading-tight">{moodLabel(mood, t)}</p>
-            <p className="mt-1 text-body-sm font-medium">{place.name}</p>
+            <p className="mt-1 text-body-sm font-semibold">{place.name}</p>
             <p className="text-body-sm text-ink/80">{place.borough}</p>
           </div>
         </div>

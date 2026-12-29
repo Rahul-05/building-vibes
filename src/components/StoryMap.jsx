@@ -60,7 +60,7 @@ export default function StoryMap({ place, building, open, onOpenChange, onOpenBu
       </div>
 
       {!hasCoords ? (
-        <p className="surface-flat mt-4 p-4 text-body-sm font-medium" role="note">{t('map.noCoords')}</p>
+        <p className="surface-flat mt-4 p-4 text-body-sm font-semibold" role="note">{t('map.noCoords')}</p>
       ) : !isOpen ? (
         <div className="no-print mt-4">
           <button type="button" onClick={() => setOpen(true)} className="btn-primary press w-full sm:w-auto">

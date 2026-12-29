@@ -75,7 +75,7 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
   return (
     <section id="atlas" aria-labelledby="atlas-heading" className="mt-8">
       <h2 id="atlas-heading" className="text-h2 font-extrabold">{t('atlas.title')}</h2>
-      <p className="mt-1 text-body-sm font-medium text-ink/70">
+      <p className="mt-1 text-body-sm font-semibold text-ink/70">
         {t('atlas.counts', { sources: t.num(PUBLIC_SOURCES), tools: t.num(TOOLS), languages: t.num(LANGUAGE_COUNT) })}
       </p>
 

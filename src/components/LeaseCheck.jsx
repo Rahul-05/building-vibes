@@ -207,7 +207,7 @@ function Question({ step, answers, setAnswers, go }) {
                       placeholder={t('lease.paste.placeholder')}
                       rows={10}
                       dir="auto"
-                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream p-3 text-body-sm font-medium placeholder:text-ink/70"
+                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream p-3 text-body-sm font-semibold placeholder:text-ink/70"
                     />
                   </label>
                   <div className="flex flex-wrap items-center gap-2">
@@ -364,7 +364,7 @@ function Outcome({ result, onRestart, onEdit }) {
         {invoice.flags.length > 0 ? (
           <FlagList flags={invoice.flags} render={(f) => <p>{t(`lease.flag.${f.id}`, flagVars(t, f.vars))}</p>} />
         ) : (
-          <p className="mt-4 font-medium">{t('lease.invoice.none')}</p>
+          <p className="mt-4 font-semibold">{t('lease.invoice.none')}</p>
         )}
       </section>
 
@@ -374,14 +374,14 @@ function Outcome({ result, onRestart, onEdit }) {
         </h2>
         <p className="mt-2 text-ink/80">{t('lease.clause.intro')}</p>
         {clauses.chars === 0 ? (
-          <p className="mt-4 font-medium">{t('lease.clause.skipped')}</p>
+          <p className="mt-4 font-semibold">{t('lease.clause.skipped')}</p>
         ) : clauses.flags.length === 0 ? (
-          <p className="mt-4 font-medium">
+          <p className="mt-4 font-semibold">
             {clauses.longEnough ? t('lease.clause.none') : t('lease.clause.tooShort')}
           </p>
         ) : (
           <>
-            {!clauses.longEnough && <p className="mt-3 font-medium">{t('lease.clause.tooShort')}</p>}
+            {!clauses.longEnough && <p className="mt-3 font-semibold">{t('lease.clause.tooShort')}</p>}
             <FlagList
               flags={clauses.flags}
               render={(f) => (

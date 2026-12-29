@@ -28,11 +28,11 @@ function Shell({ id, icon, title, subtitle, caveat, data, isEmpty, emptyText, se
       </p>
     )
   } else if (isEmpty) {
-    body = <p className="rounded-2xl bg-mint/25 p-3 font-medium">{emptyText}</p>
+    body = <p className="rounded-2xl bg-mint/25 p-3 font-semibold">{emptyText}</p>
   } else if (subtitle) {
     body = (
       <>
-        <p className="text-meta font-medium text-ink/70">{subtitle}</p>
+        <p className="text-meta font-semibold text-ink/70">{subtitle}</p>
         <div className="mt-2">{children}</div>
       </>
     )
@@ -83,7 +83,7 @@ export function ConstructionSection({ data, onCoach }) {
             {items.map((p, i) => (
               <li key={p.id} hidden={!showAll && i >= 6} className="sliced flex items-start justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <p className="font-medium" lang="en">{p.work}</p>
+                  <p className="font-semibold" lang="en">{p.work}</p>
                   {p.detail && p.detail !== p.work && (
                     <p className="mt-0.5 line-clamp-2 text-body-sm text-ink/70" lang="en">{p.detail}</p>
                   )}
@@ -111,7 +111,7 @@ export function ConstructionSection({ data, onCoach }) {
           )}
           <div className="surface-flat bg-cream p-4">
             <h3 className="font-display text-h3 font-bold">{t('construction.tpp.heading')}</h3>
-            <p className="mt-1 font-medium">{t('construction.tpp.body')}</p>
+            <p className="mt-1 font-semibold">{t('construction.tpp.body')}</p>
             <a
               href="https://www.nyc.gov/site/buildings/tenant/tenant-protection-plan.page"
               target="_blank"
@@ -124,7 +124,7 @@ export function ConstructionSection({ data, onCoach }) {
           </div>
           <div className="surface-flat bg-paper p-4">
             <h3 className="font-display text-h3 font-bold">{t('construction.hours.heading')}</h3>
-            <p className="mt-1 font-medium">{t('construction.hours.body')}</p>
+            <p className="mt-1 font-semibold">{t('construction.hours.body')}</p>
             {onCoach && (
               <button
                 type="button"
@@ -173,14 +173,14 @@ export function DistressSection({ data }) {
     >
       {ok && (
         <div className="space-y-3">
-          {data.present === 0 && <p className="rounded-2xl bg-mint/25 p-3 font-medium">{t('distress.empty')}</p>}
+          {data.present === 0 && <p className="rounded-2xl bg-mint/25 p-3 font-semibold">{t('distress.empty')}</p>}
           {(!data.sources.taxLien || !data.sources.ecb || !data.sources.speculation) && (
             <Note>{t('distress.oneSource')}</Note>
           )}
           <FlagBlock title={t('distress.lien.title')} asOf={asOf?.taxLien} present={!!taxLien}>
             {taxLien ? (
               <>
-                <p className="font-medium">
+                <p className="font-semibold">
                   {t('distress.lien.present', {
                     month: t.monthYear(taxLien.latestMonth, 'long'),
                     cycle: taxLien.latestCycle || '',
@@ -196,13 +196,13 @@ export function DistressSection({ data }) {
                 </Note>
               </>
             ) : (
-              <p className="font-medium">{t('distress.lien.absent')}</p>
+              <p className="font-semibold">{t('distress.lien.absent')}</p>
             )}
           </FlagBlock>
           <FlagBlock title={t('distress.ecb.title')} asOf={asOf?.ecb} present={!!ecb && ecb.active > 0}>
             {ecb ? (
               <>
-                <p className="font-medium">
+                <p className="font-semibold">
                   {t('distress.ecb.present', {
                     active: ecb.active,
                     count: t.count('ecb', ecb.total),
@@ -214,7 +214,7 @@ export function DistressSection({ data }) {
                   {ecb.items.map((e) => (
                     <li key={e.id} className="flex items-start justify-between gap-3 py-2">
                       <div className="min-w-0">
-                        {e.description && <p className="line-clamp-2 text-body-sm font-medium" lang="en">{e.description}</p>}
+                        {e.description && <p className="line-clamp-2 text-body-sm font-semibold" lang="en">{e.description}</p>}
                         <p className="text-body-sm text-ink/70">
                           {e.date ? t.date(e.date) : ''}
                           {e.severity ? ` · ${e.severity}` : ''}
@@ -229,13 +229,13 @@ export function DistressSection({ data }) {
                 </ul>
               </>
             ) : (
-              <p className="font-medium">{t('distress.ecb.absent')}</p>
+              <p className="font-semibold">{t('distress.ecb.absent')}</p>
             )}
           </FlagBlock>
           <FlagBlock title={t('distress.spec.title')} asOf={asOf?.speculation} present={!!speculation}>
             {speculation ? (
               <>
-                <p className="font-medium">
+                <p className="font-semibold">
                   {t('distress.spec.present', {
                     date: t.date(speculation.deedDate),
                     price: speculation.price ? t('distress.spec.price', { price: money(speculation.price, t) }) : '',
@@ -252,7 +252,7 @@ export function DistressSection({ data }) {
                 {speculation.scope === 'lot' && <Note>{t('deeper.sameLot')}</Note>}
               </>
             ) : (
-              <p className="font-medium">
+              <p className="font-semibold">
                 {asOf?.speculationCitywide
                   ? t('distress.spec.absent', { count: asOf.speculationCitywide })
                   : t('distress.spec.absentNoCount')}
@@ -319,7 +319,7 @@ export function WhatChangedSection({ record, since, onSinceChange }) {
               onChange={(e) => {
                 if (isValidSince(e.target.value)) onSinceChange?.(e.target.value)
               }}
-              className="surface-flat focus-shell mt-1 block min-h-12 w-full max-w-xs bg-cream px-3 text-body font-medium"
+              className="surface-flat focus-shell mt-1 block min-h-12 w-full max-w-xs bg-cream px-3 text-body font-semibold"
             />
           </label>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -359,7 +359,7 @@ export function WhatChangedSection({ record, since, onSinceChange }) {
             <ul className="mt-1 divide-y-2 divide-dashed divide-ink/15">
               {g.items.slice(0, 8).map((item, i) => (
                 <li key={`${item.date}-${i}`} className="py-2">
-                  <p className="line-clamp-2 font-medium" lang={item.kind === 'complaintType' ? undefined : 'en'}>
+                  <p className="line-clamp-2 font-semibold" lang={item.kind === 'complaintType' ? undefined : 'en'}>
                     {itemLine(item)}
                   </p>
                   <p className="text-body-sm text-ink/70">{itemMeta(item)}</p>

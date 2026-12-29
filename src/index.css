@@ -1,53 +1,66 @@
 @import "tailwindcss";
 
-/* Stoop Sheet theme (Dec 29, 2026) — see DESIGN.md. GOV.UK civic spine +
-   Duolingo ledge-on-pressables-only + Transit glanceable rows + Apple
-   grouped lists. Evidence is flat; only pressables have a ledge.
-   Color = one meaning each; outside its role = bug.
-   Contrast: ink/cream 11.9:1, ink/paper 12.8:1, ink/sunny 8.2:1,
-   paper/sky-deep 4.56:1, ink/70 on cream 4.86:1. */
+/* Windowlight brand (Dec 29, 2026) — see DESIGN.md. Wise discipline
+   transposed: two owned colors (windowlight + stoop ink), quiet canvas,
+   heavy Archivo display + Inter body, severity hues only for severity,
+   windowlight only for primary action / active segment / logo.
+   Contrast (WCAG luminance): ink on windowlight 10.18:1, ink on canvas
+   13.68:1, ink on paper 15.16:1, ink/70 on canvas 5.41:1, link on paper
+   6.37:1 / on canvas 5.74:1, severity label on tint red 5.59:1,
+   amber 5.66:1, green 5.56:1. */
 @theme {
-  --font-display: "Nunito", "Noto Sans", ui-rounded, system-ui, sans-serif;
-  --font-sans: "Nunito", "Noto Sans", system-ui, sans-serif;
+  --font-display: "Archivo", "Inter", "Noto Sans", "Noto Sans Arabic",
+    "Noto Sans Hebrew", "Noto Sans Devanagari", "Noto Sans Bengali",
+    "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Thai", "Noto Sans SC",
+    "Noto Sans TC", "Noto Sans JP", "Noto Sans KR", system-ui, sans-serif;
+  --font-sans: "Inter", "Noto Sans", "Noto Sans Arabic", "Noto Sans Hebrew",
+    "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Tamil",
+    "Noto Sans Telugu", "Noto Sans Thai", "Noto Sans SC", "Noto Sans TC",
+    "Noto Sans JP", "Noto Sans KR", system-ui, sans-serif;
 
-  --color-ink: #26324b; /* text; borders/shadows at low alpha */
-  --color-cream: #eff6ec; /* page background */
-  --color-paper: #ffffff; /* card background */
-  --color-sunny: #ffc800; /* primary action / active state ONLY */
-  --color-sunny-edge: #d9a400; /* primary button ledge */
-  --color-tomato: #ff4b4b; /* red-flag severity ONLY */
-  --color-tomato-ink: #c6283c; /* red-flag label text */
-  --color-tangerine: #ff9600; /* yellow-flag severity ONLY */
-  --color-tangerine-ink: #9a5200; /* yellow-flag label text */
-  --color-leaf: #46a302; /* green-flag severity accent */
-  --color-leaf-ink: #357a00; /* green-flag label text */
-  --color-mint: #b8f28b; /* Freeze identity + green tint */
-  --color-sky: #1cb0f6; /* info accent / selected tint — never text-bearing */
-  --color-sky-deep: #1479c9; /* links, focus ring, text-bearing blue */
-  --color-grape: #ce82ff; /* Renewal accent */
-  --color-lilac: #f0e2ff; /* Renewal identity background, ink text */
-  --color-bubblegum: #ff86d0; /* Story / Ask identity accent, ink text */
+  --color-windowlight: #ffce1f; /* primary action / active / logo ONLY */
+  --color-windowlight-edge: #d9a800; /* primary stoop-step edge */
+  --color-ink: #17263f; /* stoop ink: text, display, logo facade */
+  --color-canvas: #f2f4ee; /* page background, quiet sage-stone neutral */
+  --color-canvas-deep: #e3e7dc; /* neutral tile/step tone on canvas */
+  --color-paper: #ffffff; /* cards, evidence, search, print */
+  --color-link: #0f639e; /* links, focus ring, exact building on map */
+  --color-sev-red: #e5483f; /* red-flag accent ONLY */
+  --color-sev-red-ink: #b4232a; /* red-flag label text */
+  --color-sev-red-tint: #fce9e8; /* red-flag fill */
+  --color-sev-amber: #e8890c; /* yellow-flag accent ONLY */
+  --color-sev-amber-ink: #8f4d00; /* yellow-flag label text */
+  --color-sev-amber-tint: #fceddb; /* yellow-flag fill */
+  --color-sev-green: #3e8e2f; /* green-flag accent ONLY */
+  --color-sev-green-ink: #2f6b1f; /* green-flag label text */
+  --color-sev-green-tint: #e2f3d8; /* green-flag fill */
 
-  /* Semantic aliases (shadcn names, our values) for shared/new components. */
-  --color-background: var(--color-cream);
-  --color-foreground: var(--color-ink);
-  --color-card: var(--color-paper);
-  --color-card-foreground: var(--color-ink);
-  --color-primary: var(--color-sunny);
-  --color-primary-foreground: var(--color-ink);
-  --color-secondary: var(--color-paper);
-  --color-secondary-foreground: var(--color-ink);
-  --color-accent: var(--color-lilac);
-  --color-accent-foreground: var(--color-ink);
-  --color-destructive: var(--color-tomato-ink);
-  --color-ring: var(--color-sky-deep);
+  /* Legacy Stoop Sheet names remapped to Windowlight values for this
+     chunk only; chunk 3 renames every usage and deletes these aliases.
+     Identity hues already resolve to neutrals. */
+  --color-sunny: var(--color-windowlight);
+  --color-sunny-edge: var(--color-windowlight-edge);
+  --color-cream: var(--color-canvas);
+  --color-tomato: var(--color-sev-red);
+  --color-tomato-ink: var(--color-sev-red-ink);
+  --color-tangerine: var(--color-sev-amber);
+  --color-tangerine-ink: var(--color-sev-amber-ink);
+  --color-leaf: var(--color-sev-green);
+  --color-leaf-ink: var(--color-sev-green-ink);
+  --color-mint: var(--color-sev-green-tint);
+  --color-sky: var(--color-link);
+  --color-sky-deep: var(--color-link);
+  --color-grape: var(--color-canvas-deep);
+  --color-lilac: var(--color-canvas);
+  --color-bubblegum: var(--color-canvas-deep);
 
   --radius: 1rem;
-  /* Type scale. Nothing below 12px; 12px is uppercase eyebrows only. */
-  --text-display: 2.5rem;
+  /* Type scale (Windowlight retune): Archivo 800 is wider than Nunito,
+     so display steps down. Nothing below 12px; 12px is eyebrows only. */
+  --text-display: 2.125rem;
   --text-display--line-height: 1.05;
-  --text-h1: 2rem;
-  --text-h1--line-height: 1.1;
+  --text-h1: 1.75rem;
+  --text-h1--line-height: 1.12;
   --text-h2: 1.375rem;
   --text-h2--line-height: 1.2;
   --text-h3: 1.125rem;
@@ -61,11 +74,12 @@
   --text-micro: 0.75rem;
   --text-micro--line-height: 1.4;
 
-  /* Duolingo ledge: solid vertical bottom edge, RTL-neutral, collapses on press. */
-  --shadow-pop: 0 4px 0 0 rgb(38 50 75 / 0.12);
-  --shadow-pop-sm: 0 3px 0 0 rgb(38 50 75 / 0.10);
-  --shadow-ledge: 0 4px 0 0 var(--color-sunny-edge);
-  --shadow-ledge-soft: 0 4px 0 0 rgb(38 50 75 / 0.15);
+  /* Stoop-step edge: solid vertical bottom edge on pressables only,
+     RTL-neutral, collapses on press. Never blur, never diagonal. */
+  --shadow-pop: 0 4px 0 0 rgb(23 38 63 / 0.12);
+  --shadow-pop-sm: 0 3px 0 0 rgb(23 38 63 / 0.1);
+  --shadow-ledge: 0 4px 0 0 var(--color-windowlight-edge);
+  --shadow-ledge-soft: 0 4px 0 0 rgb(23 38 63 / 0.15);
 }
 
 @layer base {
@@ -73,23 +87,36 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-cream font-sans text-body text-ink antialiased;
+    @apply bg-canvas font-sans text-body text-ink antialiased;
     min-height: 100dvh;
-    /* Long record strings (owner names, case types) wrap instead of pushing the page sideways.
-       clip (not hidden) keeps the backdrop blobs from adding a horizontal scroll without breaking sticky. */
     overflow-wrap: break-word;
     overflow-x: clip;
   }
   h1, h2, h3 {
-    @apply font-display;
+    @apply font-display font-extrabold;
+    letter-spacing: -0.02em;
+  }
+  /* Script rules: no negative tracking in caseless/mark-bearing scripts;
+     taller leading for Arabic/Indic/Thai. Noto loads per language. */
+  :lang(ar), :lang(he), :lang(hi), :lang(bn), :lang(ta), :lang(te),
+  :lang(th), :lang(zh), :lang(ja), :lang(ko) {
+    letter-spacing: normal;
+  }
+  :lang(ar) body, :lang(hi) body, :lang(bn) body, :lang(ta) body,
+  :lang(te) body, :lang(th) body {
+    line-height: 1.7;
+  }
+  :lang(ar) h1, :lang(ar) h2, :lang(hi) h1, :lang(bn) h1, :lang(ta) h1,
+  :lang(te) h1, :lang(th) h1 {
+    line-height: 1.25;
   }
   :focus-visible {
-    outline: 3px solid var(--color-sky-deep);
-    outline-offset: 3px;
+    outline: 3px solid var(--color-link);
+    outline-offset: 2px;
   }
-  /* The sticky results bar and compare tray sit at the BOTTOM edge, so anchored
-     sections and focused controls clear them at the bottom, not the top. The
-     tray and sticky bar publish their heights as --tray-space/--sticky-space. */
+  table {
+    font-variant-numeric: tabular-nums;
+  }
   html {
     scroll-padding-top: 1rem;
     scroll-padding-bottom: calc(var(--tray-space, 0px) + var(--sticky-space, 0px) + 1rem);
@@ -101,35 +128,30 @@
 }
 
 @layer components {
-  /* Surface hierarchy (replaces one-size .pop in migrated surfaces).
-     Spacing is a 4pt scale: 4/8/12/16/24/32/48. Card padding 20 mobile / 24 sm. */
-  /* Answer sheet: the one loud surface. Flat — loudness comes from size,
-     tint, and position, not shadow. */
+  /* Money and counts set like a receipt. */
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
   .surface-hero {
     @apply rounded-3xl border-2 border-ink/12;
   }
   .surface-card {
     @apply rounded-2xl border border-ink/12 bg-paper;
   }
-  /* Evidence layer: flat, quiet, hairline. */
   .surface-flat {
     @apply rounded-2xl border border-ink/12 bg-paper;
   }
-  /* Grouped evidence: one paper group, hairline-divided rows (Apple inset
-     grouped list). Rows are accordion headers; separators inset past tile. */
   .group-card {
     @apply overflow-hidden rounded-2xl border border-ink/12 bg-paper;
   }
   .group-card > section + section {
-    border-top: 1px solid rgb(38 50 75 / 0.10);
+    border-top: 1px solid rgb(23 38 63 / 0.1);
   }
   .group-card > section {
     border: 0;
     border-radius: 0;
     background: transparent;
   }
-  /* Embedded block inside an accordion row: flatten its own card + heading
-     (the row header already names it). */
   .row-body > section {
     border: 0 !important;
     box-shadow: none !important;
@@ -140,42 +162,48 @@
   .row-body > section > header {
     display: none;
   }
+  /* One windowlight thing per screen region: the primary action. */
   .btn-primary {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-sunny-edge/40 bg-sunny px-4 py-2 text-start font-display font-extrabold text-ink shadow-ledge;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-windowlight-edge/40 bg-windowlight px-4 py-2 text-start font-display font-extrabold text-ink shadow-ledge;
   }
   .btn-secondary {
     @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-ink/15 bg-paper px-4 py-2 text-start font-display font-extrabold text-ink shadow-ledge-soft;
   }
   .chip {
     @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-ink/12 bg-paper px-3 py-1.5 text-body-sm font-bold text-ink;
-    box-shadow: 0 2px 0 0 rgb(38 50 75 / 0.10);
+    box-shadow: 0 2px 0 0 rgb(23 38 63 / 0.1);
   }
-  /* Legacy aliases, now identical to the new surfaces. */
-  .pop {
-    @apply rounded-3xl border-2 border-ink/12;
+  /* Neutral tool identity: canvas tile + ink icon, never hue. */
+  .icon-tile {
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-ink/12 bg-canvas text-ink;
   }
-  .pop-sm {
-    @apply rounded-2xl border border-ink/12;
+  /* Selected choice is not primary: canvas + 2px ink border + check. */
+  .selected-choice {
+    @apply border-2 border-ink bg-canvas;
   }
-  /* Badge pattern: a text line with a pill beside it is a .badge-row, which wraps only BETWEEN
-     its children; the .pill itself never breaks or shrinks, so on a narrow screen it drops whole
-     to the next line. Text children of a .badge-row should be their own <span>. */
+  /* The one ink band per page (landing hero OR footer), window-grid
+     texture, paper text, windowlight CTA. Never above evidence. */
+  .ink-band {
+    @apply bg-ink text-paper;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='72'%3E%3Crect x='57' y='9' width='6' height='6' rx='2' fill='%23ffce1f'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='9' y='9' width='6' height='6' rx='2' fill='%23ffffff' fill-opacity='0.08'/%3E%3C/svg%3E");
+  }
+  .window-grid {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='9' y='9' width='6' height='6' rx='2' fill='%2317263f' fill-opacity='0.05'/%3E%3C/svg%3E");
+  }
+  .print-masthead {
+    display: none;
+  }
   .badge-row {
     @apply flex flex-wrap items-center gap-x-2 gap-y-1;
   }
-  /* Text beside a pill may shrink to the row, so one very long word breaks instead of overflowing. */
   .badge-row > :not(.pill) {
     @apply min-w-0;
   }
-  /* One capsule, one choice: the segmented control for mutually exclusive picks (the hub
-     menu). The active segment is a sunny pill inside the capsule; the inactive segments are
-     plain text on paper. Never three separate buttons for a tab-like choice. */
   .segmented {
     @apply flex rounded-[20px] border-2 border-ink/10 bg-ink/5 p-1;
   }
-  /* Icon above label, label wraps to two lines: at 360px each segment is ~68px,
-     too narrow for icon+label on one line in English, let alone longer
-     translations. Nothing truncates; long words break. 56px+ target. */
   .segment {
     @apply flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] px-0.5 py-1.5 text-center text-meta font-bold leading-[1.15] text-ink/70 transition-colors sm:min-h-12 sm:flex-row sm:gap-1.5 sm:rounded-2xl sm:px-2 sm:text-body-sm;
     overflow-wrap: anywhere;
@@ -184,40 +212,33 @@
   .segment:focus-visible {
     outline-offset: -3px;
   }
-  /* Input shells (search, ask, listing): the ring lives on the shell so the
-     inner input can stay outline-free without losing visible focus. */
   .focus-shell:focus-within {
-    outline: 3px solid var(--color-sky-deep);
+    outline: 3px solid var(--color-link);
     outline-offset: 2px;
   }
   .segment:hover {
     @apply bg-ink/5 text-ink;
   }
   .segment-active {
-    @apply bg-sunny text-ink;
-    box-shadow: 0 3px 0 0 var(--color-sunny-edge);
+    @apply bg-windowlight text-ink;
+    box-shadow: 0 3px 0 0 var(--color-windowlight-edge);
   }
   .segment-active:hover {
-    @apply bg-sunny;
+    @apply bg-windowlight;
   }
   .pill {
     @apply inline-flex shrink-0 items-center whitespace-nowrap rounded-full;
   }
   .press {
-    @apply transition-transform duration-150 active:translate-y-[3px] active:shadow-none;
+    @apply transition-transform duration-75 active:translate-y-[3px] active:shadow-none;
   }
-  /* Accordion bodies stay in the DOM (find-in-page, print); expansion animates
-     only the chevron + a short fade so layout never jumps twice. */
   .accordion-body {
     animation: accordion-in 160ms ease-out;
   }
-  /* Story map (chunk 4): MapLibre's own CSS ships in the lazy chunk; these
-     overrides keep its controls inside the design system — 44px touch
-     targets, nothing below 12px, ink borders. */
   .story-map .maplibregl-ctrl-group {
-    border: 2px solid rgb(38 50 75 / 0.15);
+    border: 2px solid rgb(23 38 63 / 0.15);
     border-radius: 16px;
-    box-shadow: 0 3px 0 0 rgb(38 50 75 / 0.15);
+    box-shadow: 0 3px 0 0 rgb(23 38 63 / 0.15);
     overflow: hidden;
   }
   .story-map .maplibregl-ctrl-group button {
@@ -232,7 +253,7 @@
     font-size: 15px;
     font-weight: 700;
     color: var(--color-ink);
-    background: rgba(239, 246, 236, 0.9);
+    background: rgba(242, 244, 238, 0.9);
   }
   .story-map .maplibregl-ctrl-scale {
     font-size: 12px;
@@ -244,6 +265,13 @@
     from { opacity: 0; }
     to { opacity: 1; }
   }
+  @keyframes mascot-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .mascot-in {
+    animation: mascot-in 200ms ease-out;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -254,16 +282,31 @@
   }
 }
 
-/* Print: the record, letters, and questions on paper. Chrome and floating UI go;
-   every accordion expands; flat borders only, no shadows. */
+/* Print: record, letters, questions on paper. Chrome, backdrop, and
+   brand texture go; accordions expand; flat borders; print masthead. */
 @media print {
-  header, nav, footer, .no-print {
+  header, nav, footer, .no-print, .backdrop {
     display: none !important;
   }
   body {
     background: #fff;
   }
-  .surface-hero, .surface-card, .surface-flat, .pop, .pop-sm {
+  .ink-band, .window-grid {
+    background-image: none !important;
+    background-color: #fff !important;
+    color: var(--color-ink) !important;
+  }
+  .print-masthead {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    border-bottom: 2px solid var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+  .surface-hero, .surface-card, .surface-flat {
     box-shadow: none !important;
     border-width: 1.5px !important;
   }
@@ -271,15 +314,12 @@
   #freeze-reference[hidden] {
     display: block !important;
   }
-  /* Sliced lists stay in the DOM hidden; print shows every row. */
   .sliced[hidden] {
     display: list-item !important;
   }
   section {
     break-inside: avoid-page;
   }
-  /* Letter / receipt / questions Print buttons print just that card, not the
-     whole outcome page. CheckerKit toggles these classes around window.print. */
   body.printing-target * {
     visibility: hidden;
   }
@@ -295,7 +335,6 @@
   body.printing-target .is-printing .no-print {
     display: none !important;
   }
-  /* Compare prints as the full table, not the phone scroll window. */
   .compare-scroll {
     overflow: visible !important;
     max-height: none !important;

@@ -134,7 +134,7 @@ function TextField({ label, value, onChange, type = 'text', placeholder, inputMo
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         maxLength={140}
-        className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-medium placeholder:text-ink/70"
+        className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold placeholder:text-ink/70"
       />
     </label>
   )
@@ -148,7 +148,7 @@ function CheckRow({ roomId, item, mark, onMark }) {
   const flagged = mark === 'flag'
   return (
     <div className={`surface-flat p-3 ${flagged ? (item.level === 'red' ? 'border-tomato bg-tomato/15' : 'border-tangerine bg-tangerine/15') : 'bg-paper'}`}>
-      <p className="font-medium">
+      <p className="font-semibold">
         {t(`tour.item.${item.id}`)}
         {flagged && (
           <span className="ms-2 inline-flex items-center gap-1 align-middle text-meta font-bold uppercase tracking-wide text-ink/70">
@@ -316,7 +316,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                           onChange={(e) => setRoom(roomId, { note: e.target.value })}
                           placeholder={t('tour.field.notePlaceholder')}
                           maxLength={240}
-                          className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-medium placeholder:text-ink/70"
+                          className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold placeholder:text-ink/70"
                         />
                       </label>
                     </>

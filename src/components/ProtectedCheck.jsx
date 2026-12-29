@@ -320,7 +320,7 @@ function Outcome({ result, answers, onRenewal, onHistory, onRestart, onEdit }) {
         <p className="mt-1 text-ink/80">{t('protected.mean.stab')}</p>
         <h3 className="mt-4 text-h3 font-extrabold">{t('protected.mean.gcTitle')}</h3>
         <p className="mt-1 text-ink/80">{t('protected.mean.gc', vars)}</p>
-        <p className="mt-4 font-medium">{t('protected.mean.renewalBody')}</p>
+        <p className="mt-4 font-semibold">{t('protected.mean.renewalBody')}</p>
         {onRenewal ? (
           <button type="button" onClick={onRenewal} className="btn-primary press mt-3">
             <CalendarClock aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />

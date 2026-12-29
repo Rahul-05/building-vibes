@@ -36,7 +36,7 @@ function SameLot() {
   const t = useT()
   return <Note>{t('deeper.sameLot')}</Note>
 }
-const Quiet = ({ children }) => <p className="rounded-2xl bg-ink/5 p-3 text-body-sm font-medium text-ink/75">{children}</p>
+const Quiet = ({ children }) => <p className="rounded-2xl bg-ink/5 p-3 text-body-sm font-semibold text-ink/75">{children}</p>
 const Note = ({ children }) => <p className="text-meta text-ink/70">{children}</p>
 const Badge = ({ cls, children }) => <span className={`pill border-2 border-ink px-2.5 py-0.5 text-meta font-bold ${cls}`}>{children}</span>
 
@@ -79,7 +79,7 @@ function StatusBlock({ aep, vacate }) {
             {vacate.orders.map((o, i) => (
               <li key={o.id} hidden={i >= 4} className="sliced flex items-start justify-between gap-3 py-2">
                 <div className="min-w-0">
-                  <p className="font-medium">{[o.type && t('deeper.vacate.type', { type: o.type }), o.reason.toLowerCase()].filter(Boolean).join(' · ')}</p>
+                  <p className="font-semibold">{[o.type && t('deeper.vacate.type', { type: o.type }), o.reason.toLowerCase()].filter(Boolean).join(' · ')}</p>
                   <p className="text-body-sm text-ink/70">
                     {t.date(o.effectiveDate)}
                     {o.units ? ` · ${t.count('apartment', o.units)}` : ''}
@@ -107,7 +107,7 @@ function CourtBlock({ data }) {
         <Quiet>{t('deeper.court.none')}</Quiet>
       ) : (
         <>
-          <p className="badge-row font-medium">
+          <p className="badge-row font-semibold">
             <span>{t('deeper.court.opened', { count: t.count('case', data.recentTotal) })}</span>
             {data.open > 0 && <Badge cls="bg-tangerine/15">{t('deeper.court.pending', { n: data.open })}</Badge>}
           </p>
@@ -169,7 +169,7 @@ function DeedLine({ label, deed }) {
   return (
     <div>
       <p className="text-micro font-bold uppercase tracking-wide text-ink/70">{label}</p>
-      <p className="badge-row font-medium">
+      <p className="badge-row font-semibold">
         <span className="whitespace-nowrap">{t.date(deed.date)}</span>
         <span aria-hidden className="text-ink/70">·</span>
         <span>{deed.amount > 0 ? money(deed.amount, t) : t('deeper.owner.noPrice')}</span>
@@ -215,19 +215,19 @@ function OwnershipBlock({ owner, sale }) {
           {owner.owners.length > 0 && (
             <div>
               <dt className="text-micro font-bold uppercase tracking-wide text-ink/70">{t('deeper.owner.owner')}</dt>
-              <dd className="font-medium wrap-anywhere">{owner.owners.join(', ')}</dd>
+              <dd className="font-semibold wrap-anywhere">{owner.owners.join(', ')}</dd>
             </div>
           )}
           {owner.managingAgent && (
             <div>
               <dt className="text-micro font-bold uppercase tracking-wide text-ink/70">{t('deeper.owner.agent')}</dt>
-              <dd className="font-medium wrap-anywhere">{owner.managingAgent}</dd>
+              <dd className="font-semibold wrap-anywhere">{owner.managingAgent}</dd>
             </div>
           )}
           {owner.headOfficer && (
             <div>
               <dt className="text-micro font-bold uppercase tracking-wide text-ink/70">{t('deeper.owner.headOfficer')}</dt>
-              <dd className="font-medium wrap-anywhere">{owner.headOfficer}</dd>
+              <dd className="font-semibold wrap-anywhere">{owner.headOfficer}</dd>
             </div>
           )}
           <Note>{t('deeper.owner.registration', { date: t.date(owner.registeredOn) })}</Note>

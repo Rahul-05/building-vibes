@@ -138,7 +138,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
         <div className="relative mt-4">
           <FlagTiles counts={counts} compact />
           {topFlag && (
-            <p className="mt-3 flex items-start gap-2 font-medium">
+            <p className="mt-3 flex items-start gap-2 font-semibold">
               <FlagDot level={topFlag.level} size="mt-1 h-4 w-4" />
               <span className="min-w-0"><span className="font-bold">{t(`level.${topFlag.level}`)} · </span>{topFlag.title}</span>
             </p>
@@ -181,7 +181,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
       </section>
 
       {failed.length > 0 && (
-        <p className="surface-flat flex items-start gap-3 border-tangerine p-4 font-medium" role="alert">
+        <p className="surface-flat flex items-start gap-3 border-tangerine p-4 font-semibold" role="alert">
           <AlertTriangle aria-hidden size={22} strokeWidth={2.5} className="mt-0.5 shrink-0" />
           <span className="min-w-0">{t('results.failedSources', { sources: failed.map((k) => t(`source.${k}`)).join(', ') })}</span>
         </p>

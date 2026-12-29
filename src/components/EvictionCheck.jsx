@@ -105,7 +105,7 @@ function DateField({ label, value, onChange }) {
         type="date"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-medium"
+        className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold"
       />
     </label>
   )
@@ -216,7 +216,7 @@ function Question({ step, answers, setAnswers, go }) {
                       placeholder={t('eviction.paste.placeholder')}
                       rows={8}
                       dir="auto"
-                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream p-3 text-body-sm font-medium placeholder:text-ink/70"
+                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream p-3 text-body-sm font-semibold placeholder:text-ink/70"
                     />
                   </label>
                   <div className="flex flex-wrap items-center gap-2">
@@ -280,7 +280,7 @@ function Question({ step, answers, setAnswers, go }) {
                       dir="ltr"
                       aria-invalid={error ? true : undefined}
                       aria-describedby={error ? errorId : undefined}
-                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-medium placeholder:text-ink/70"
+                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold placeholder:text-ink/70"
                     />
                   </label>
                   <fieldset>
@@ -320,7 +320,7 @@ export function CrisisCard({ crisis }) {
       <h2 id="eviction-crisis" className="flex items-center gap-2 text-h2 font-extrabold">
         <AlertTriangle aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('eviction.crisis.heading')}
       </h2>
-      <p className="mt-2 font-medium">{t(`eviction.crisis.${key}`)}</p>
+      <p className="mt-2 font-semibold">{t(`eviction.crisis.${key}`)}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <a href="tel:911" className="btn-primary press">
           <Phone aria-hidden size={18} strokeWidth={2.5} className="shrink-0" /> {t('eviction.crisis.call911')}
@@ -366,7 +366,7 @@ function DeadlineCard({ deadlines }) {
       </h2>
       <p className="mt-2 text-ink/80">{t('eviction.deadline.intro')}</p>
       {deadlines.rows.length === 0 ? (
-        <p className="mt-4 font-medium">{t('eviction.deadline.none')}</p>
+        <p className="mt-4 font-semibold">{t('eviction.deadline.none')}</p>
       ) : (
         <ul className="mt-4 grid gap-3">
           {deadlines.rows.map((row, i) => (
@@ -470,12 +470,12 @@ function Outcome({ result, answers, onRestart, onEdit }) {
           <Scale aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('eviction.rtc.heading')}
         </h2>
         <p className="mt-2">{t('eviction.rtc.intro')}</p>
-        <p className="mt-2 font-medium">
+        <p className="mt-2 font-semibold">
           {answers.zip ? t('eviction.rtc.zipLine', { zip: answers.zip }) : t('eviction.rtc.noZip')}
         </p>
         <p className="mt-2">{t('eviction.rtc.eligibility')}</p>
         {answers.household && answers.household !== 'unsure' && (
-          <p className="mt-2 font-medium">
+          <p className="mt-2 font-semibold">
             {t('eviction.rtc.household', { size: t(`eviction.a.household.${answers.household}`) })}
           </p>
         )}

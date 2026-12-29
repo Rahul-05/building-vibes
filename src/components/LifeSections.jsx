@@ -15,7 +15,7 @@ import { useT } from '../i18n/index.jsx'
 const Note = ({ children }) => <p className="text-meta text-ink/70">{children}</p>
 
 function Gap({ children }) {
-  return <p className="rounded-2xl bg-ink/5 p-3 text-body-sm font-medium">{children}</p>
+  return <p className="rounded-2xl bg-ink/5 p-3 text-body-sm font-semibold">{children}</p>
 }
 
 // Minutes after midnight -> localized clock time, rounded to about a
@@ -182,7 +182,7 @@ export function SunlightSection({ place, building }) {
                 </button>
                 <p className="mt-2 text-meta text-ink/70">{t('sun.privacy')}</p>
                 {state.status === 'error' && (
-                  <p className="mt-2 flex items-center gap-2 font-medium" role="alert">
+                  <p className="mt-2 flex items-center gap-2 font-semibold" role="alert">
                     <AlertTriangle aria-hidden size={18} className="shrink-0" /> {t('sun.error')}
                   </p>
                 )}
@@ -213,7 +213,7 @@ export function SunlightSection({ place, building }) {
                     </li>
                   ))}
                 </ul>
-                <p className="text-body-sm font-medium">
+                <p className="text-body-sm font-semibold">
                   {t(`sun.confidence.${result.confidence}`, { neighbors: result.neighbors })}
                 </p>
                 {!result.exactFound && <Note>{t('sun.noExact')}</Note>}
@@ -271,7 +271,7 @@ export function SleepSection({ life }) {
                 {noise.lastDate ? ` ${t('sleep.last', { date: t.date(noise.lastDate) })}` : ''}
               </p>
             </div>
-            <ul className="space-y-1.5 text-body-sm font-medium">
+            <ul className="space-y-1.5 text-body-sm font-semibold">
               {noise.total > 0 && (
                 <li>
                   {t('sleep.nightShare', {
@@ -305,7 +305,7 @@ export function SleepSection({ life }) {
                 <ul className="mt-1 divide-y-2 divide-dashed divide-ink/15">
                   {noise.byType.slice(0, 5).map((row, i) => (
                     <li key={`${row.type}-${row.descriptor}-${i}`} className="flex items-baseline justify-between gap-3 py-2">
-                      <span className="min-w-0 text-body-sm font-medium" lang="en">
+                      <span className="min-w-0 text-body-sm font-semibold" lang="en">
                         {row.type}
                         {row.descriptor ? <span className="text-ink/70"> · {row.descriptor}</span> : null}
                       </span>

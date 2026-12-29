@@ -41,7 +41,7 @@ function useVisualViewport() {
 // each add so the box clears; a failed add keeps the typed text.
 function CompareAdd({ count, adding, onAdd, dropUp, listMaxHeight }) {
   const t = useT()
-  if (count >= MAX_PINNED) return <p className="text-sm font-medium text-ink/70">{t('compare.trayFull', { max: MAX_PINNED })}</p>
+  if (count >= MAX_PINNED) return <p className="text-sm font-semibold text-ink/70">{t('compare.trayFull', { max: MAX_PINNED })}</p>
   const loading = adding?.status === 'loading'
   return (
     <div className="min-w-0">
@@ -55,7 +55,7 @@ function CompareAdd({ count, adding, onAdd, dropUp, listMaxHeight }) {
         placeholder={count === 1 ? t('compare.addSecond') : t('compare.addAnother')}
         submitLabel={t('compare.add')}
       />
-      <p aria-live="polite" className={`px-2 text-sm font-medium empty:hidden ${adding?.status === 'error' ? 'mt-2 text-ink' : 'mt-2 text-ink/70'}`}>
+      <p aria-live="polite" className={`px-2 text-sm font-semibold empty:hidden ${adding?.status === 'error' ? 'mt-2 text-ink' : 'mt-2 text-ink/70'}`}>
         {loading && t('compare.lookingUp', { label: adding.label })}
         {adding?.status === 'error' && adding.message}
       </p>
@@ -257,7 +257,7 @@ function Head({ entry, onRemove }) {
       <div className="min-w-0 flex-1 text-start">
         <p className="font-display text-h3 font-extrabold leading-tight wrap-anywhere">{record.place.name}</p>
         <p className="text-meta font-bold uppercase tracking-wide text-ink/70">{record.place.borough}</p>
-        <p className="text-body-sm font-medium">{moodLabel(scored.mood, t)}</p>
+        <p className="text-body-sm font-semibold">{moodLabel(scored.mood, t)}</p>
       </div>
       <button type="button" onClick={() => onRemove(record.place.bbl)} aria-label={t('compare.remove', { name: record.place.name })} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-ink bg-paper hover:bg-ink/10">
         <X aria-hidden size={16} strokeWidth={3} />
@@ -360,7 +360,7 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
           </div>
           {entries.length === 1 && (
             <section className="surface-flat flex flex-wrap items-center gap-3 bg-paper p-4">
-              <p className="min-w-0 flex-1 font-medium">{t('compare.onlyOne')}</p>
+              <p className="min-w-0 flex-1 font-semibold">{t('compare.onlyOne')}</p>
               <button type="button" onClick={focusAdd} className="btn-primary press">
                 {t('compare.emptyAction')}
               </button>

@@ -205,7 +205,7 @@ function Question({ step, steps, answers, set, go }) {
                     onChange={(e) => pick('vacated', e.target.value)}
                     aria-invalid={error ? true : undefined}
                     aria-describedby={error ? errorId : undefined}
-                    className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-4 text-body font-medium"
+                    className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-4 text-body font-semibold"
                   />
                 </label>
               )}
@@ -321,7 +321,7 @@ function Outcome({ result, answers, onRestart, onEdit }) {
         <h2 id="deposit-rule" className="flex items-center gap-2 text-h2 font-extrabold">
           <Scale aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('deposit.rule.heading')}
         </h2>
-        <p className="mt-3 font-medium">{t('deposit.rule.main')}</p>
+        <p className="mt-3 font-semibold">{t('deposit.rule.main')}</p>
         <p className="mt-2 text-ink/80">{t('deposit.rule.deductions')}</p>
         <ul className="mt-5 grid gap-3">
           {reasons.map((r) => (

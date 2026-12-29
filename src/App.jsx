@@ -858,7 +858,7 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
   return (
     <section ref={root} className="mx-auto w-full max-w-5xl px-4 pb-12 pt-1 sm:px-6 md:pt-8">
       {notice && (
-        <p className="surface-flat mb-4 flex items-start gap-3 border-tangerine p-4 font-medium" role="alert">
+        <p className="surface-flat mb-4 flex items-start gap-3 border-tangerine p-4 font-semibold" role="alert">
           {notice}
         </p>
       )}
@@ -893,7 +893,7 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="flex items-center gap-1 text-body-sm font-bold"><Sparkles aria-hidden size={16} /> {t('landing.try')}</span>
             {EXAMPLES.map((ex) => (
-              <button key={ex} type="button" dir="ltr" onClick={() => go(ex)} className="chip press whitespace-nowrap font-medium hover:bg-sunny">
+              <button key={ex} type="button" dir="ltr" onClick={() => go(ex)} className="chip press whitespace-nowrap font-semibold hover:bg-sunny">
                 {ex}
               </button>
             ))}

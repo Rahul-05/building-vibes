@@ -98,7 +98,7 @@ export default function AskBuilding({ summary, mood }) {
         </div>
         <div className="min-w-0 flex-1 space-y-3 pb-2" aria-live="polite">
           {exchange && (
-            <p dir="auto" className="asked-bubble ms-auto w-fit max-w-[90%] rounded-2xl rounded-ee-md border-2 border-ink/15 bg-sunny px-4 py-2 font-medium wrap-anywhere">
+            <p dir="auto" className="asked-bubble ms-auto w-fit max-w-[90%] rounded-2xl rounded-ee-md border-2 border-ink/15 bg-sunny px-4 py-2 font-semibold wrap-anywhere">
               {exchange.q}
             </p>
           )}
@@ -113,7 +113,7 @@ export default function AskBuilding({ summary, mood }) {
               </span>
             ) : (
               <>
-                <p className="relative whitespace-pre-line font-medium">
+                <p className="relative whitespace-pre-line font-semibold">
                   {exchange?.resting
                     ? t('ai.resting')
                     : exchange?.cooldown
@@ -123,7 +123,7 @@ export default function AskBuilding({ summary, mood }) {
                         : answer || t('ask.intro')}
                 </p>
                 {exchange?.simplerFailed && (
-                  <p role="status" className="relative mt-2 font-medium">
+                  <p role="status" className="relative mt-2 font-semibold">
                     {exchange.simplerFailed === 'resting' ? t('ai.resting') : t('ask.failed')}
                   </p>
                 )}
@@ -179,7 +179,7 @@ export default function AskBuilding({ summary, mood }) {
           disabled={asking}
           placeholder={t('ask.placeholder')}
           autoComplete="off"
-          className="min-w-0 flex-1 rounded-2xl border-[1.5px] border-ink/40 bg-paper px-4 py-3 font-medium placeholder:text-ink/70 focus:outline-none disabled:opacity-60"
+          className="min-w-0 flex-1 rounded-2xl border-[1.5px] border-ink/40 bg-paper px-4 py-3 font-semibold placeholder:text-ink/70 focus:outline-none disabled:opacity-60"
         />
         <MicButton
           disabled={asking}
@@ -207,7 +207,7 @@ export default function AskBuilding({ summary, mood }) {
             type="button"
             disabled={asking || coolingDown}
             onClick={() => ask(t(key))}
-            className="min-h-11 rounded-full border-2 border-ink bg-paper px-3 py-1 text-sm font-medium hover:bg-sunny disabled:opacity-50 disabled:hover:bg-paper"
+            className="min-h-11 rounded-full border-2 border-ink bg-paper px-3 py-1 text-sm font-semibold hover:bg-sunny disabled:opacity-50 disabled:hover:bg-paper"
           >
             {t(key)}
           </button>
