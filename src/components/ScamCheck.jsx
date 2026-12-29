@@ -5,7 +5,8 @@ import {
   NextStep, OfficialRoutes, OutcomeHero, ReceiptCard,
 } from './CheckerKit.jsx'
 import { FlagDot, SEVERITY_BG } from './FlagSummary.jsx'
-import { BarCompare, GlanceStat, StackBar } from './VisualKit.jsx'
+import { BarCompare, GlanceStat, MoreDetail, StackBar } from './VisualKit.jsx'
+import { ScamCheckedPicture, ScamIntroPicture } from './CheckerPictures.jsx'
 import { MAX_SCAM_PASTE_CHARS, parseAmount, scamCheck } from '../lib/scam.js'
 import { useT } from '../i18n/index.jsx'
 import { prefersReducedMotion } from '../lib/motion.js'
@@ -57,6 +58,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
         title={t('scam.heading')}
         intro={t('scam.intro')}
         privacy={t('scam.privacy')}
+        visual={<ScamIntroPicture />}
       />
 
       <section className="surface-card bg-paper p-5 sm:p-6" aria-label={t('scam.paste.label')}>
@@ -140,6 +142,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
                       ]}
                     />
                   )}
+                  <ScamCheckedPicture checked={result.checked} anyChecked={result.anyChecked} patterns={reds + yellows} />
                   {result.price && (
                     <>
                       <p className="mt-4 font-bold">{t('scam.summary.price')}</p>
@@ -160,6 +163,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
           {result.text.flags.length > 0 && (
             <section className="surface-card bg-paper p-5 sm:p-6" aria-label={t('scam.flags.heading')}>
               <h2 className="text-h2 font-bold">{t('scam.flags.heading')}</h2>
+              <MoreDetail showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
               <ul className="mt-3 space-y-3">
                 {result.text.flags.map((f) => (
                   <li key={f.id} className={`surface-flat p-4 ${f.level === 'red' ? 'border-sev-red bg-sev-red-tint' : 'border-sev-amber bg-sev-amber-tint'}`}>
@@ -175,6 +179,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
                   </li>
                 ))}
               </ul>
+              </MoreDetail>
             </section>
           )}
 
@@ -201,6 +206,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
           {result.invoice.flags.length > 0 && (
             <section className="surface-card bg-paper p-5 sm:p-6" aria-label={t('scam.fees.heading')}>
               <h2 className="text-h2 font-bold">{t('scam.fees.heading')}</h2>
+              <MoreDetail showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
               <ul className="mt-3 space-y-3">
                 {result.invoice.flags.map((f) => (
                   <li key={f.id} className="flex items-start gap-2.5">
@@ -209,6 +215,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
                   </li>
                 ))}
               </ul>
+              </MoreDetail>
               {onLease && (
                 <button
                   type="button"
@@ -223,6 +230,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
 
           <section className="surface-card bg-paper p-5 sm:p-6" aria-label={t('scam.verify.heading')}>
             <h2 className="text-h2 font-bold">{t('scam.verify.heading')}</h2>
+            <MoreDetail showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
             <ol className="mt-3 space-y-3">
               <NextStep n={1} icon={Landmark} title={t('scam.verify.owner.title')}>
                 <p>{t('scam.verify.owner.body')}</p>
@@ -241,6 +249,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
                 />
               </NextStep>
             </ol>
+            </MoreDetail>
           </section>
 
           <OfficialRoutes

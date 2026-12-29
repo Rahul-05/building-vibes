@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { Building2, FileText, Footprints, KeyRound, Landmark, Plus, ReceiptText, Scale, Trash2, User } from 'lucide-react'
 import { FLAG_STYLES, FlagDot, SEVERITY_BG } from './FlagSummary.jsx'
 import {
+  CheckerDetail,
   CheckerTopBar,
   ChoiceList,
   DisclaimerChip,
@@ -18,6 +19,7 @@ import {
   StepNav,
 } from './CheckerKit.jsx'
 import { FlowDiagram } from './VisualKit.jsx'
+import { FeeChargesPicture } from './CheckerPictures.jsx'
 import { assessFee, parseAmount } from '../lib/fare.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
@@ -262,7 +264,7 @@ function Outcome({ result, onRestart, onEdit }) {
           bigValue={money(t, total)}
           bigLabel={`${t('fare.total')}${yearShare != null ? ` · ${t('fare.yearShare', { share: t.pct(yearShare) })}` : ''}`}
           disclaimer={t('fare.disclaimer')}
-          visual={<WhoPays hired={hired} />}
+          visual={<><WhoPays hired={hired} /><FeeChargesPicture charges={charges} total={total} /></>}
         />
       </div>
 
@@ -295,6 +297,7 @@ function Outcome({ result, onRestart, onEdit }) {
         <h2 id="fare-rule" className="flex items-center gap-2 text-h2 font-bold">
           <Scale aria-hidden strokeWidth={2} className="shrink-0" /> {t('fare.rule.heading')}
         </h2>
+        <CheckerDetail>
         <p className="mt-3 font-semibold">{t(`fare.rule.${applies}`)}</p>
         <p className="mt-2 text-ink/80">{t(`fare.rule.hired.${hired}`)}</p>
         <p className="mt-2 text-ink/80">{t('fare.rule.caps')}</p>
@@ -309,12 +312,14 @@ function Outcome({ result, onRestart, onEdit }) {
             </li>
           ))}
         </ul>
+        </CheckerDetail>
       </section>
 
       <section aria-labelledby="fare-charges" className="fee-in surface-card bg-paper p-5 sm:p-6">
         <h2 id="fare-charges" className="flex items-center gap-2 text-h2 font-bold">
           <ReceiptText aria-hidden strokeWidth={2} className="shrink-0" /> {t('fare.charges.heading')}
         </h2>
+        <CheckerDetail>
         {charges.length > 0 ? (
           <ul className="mt-4 grid gap-3">
             {charges.map((c, i) => (
@@ -341,6 +346,7 @@ function Outcome({ result, onRestart, onEdit }) {
         ) : (
           <p className="mt-3 text-ink/80">{t('fare.charges.none')}</p>
         )}
+        </CheckerDetail>
       </section>
 
       <NextSteps result={result} />

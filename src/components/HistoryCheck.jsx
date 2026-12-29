@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { CalendarClock, ClipboardList, FileText, Footprints, History, Landmark, Phone, Plus, Scale, ShieldCheck, Trash2 } from 'lucide-react'
 import {
-  CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, NextStep,
+  CheckerDetail, CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, NextStep,
   OfficialRoutes, OutcomeHero, QuestionShell, ReceiptCard, StepNav,
 } from './CheckerKit.jsx'
 import { FlagDot, SEVERITY_BG } from './FlagSummary.jsx'
@@ -10,7 +10,7 @@ import {
   MAX_PASTE_CHARS, MAX_ROWS, auditHistory, normalizeRows, parsePastedRows,
 } from '../lib/history.js'
 import { prefersReducedMotion } from '../lib/motion.js'
-import { StepChart } from './VisualKit.jsx'
+import { HistoryIntroPicture, HistoryResultPicture } from './CheckerPictures.jsx'
 import { useT } from '../i18n/index.jsx'
 
 const STEPS = ['source', 'rows']
@@ -118,6 +118,7 @@ function Question({ step, answers, setAnswers, go }) {
             title={t('history.heading')}
             intro={t('history.intro')}
             privacy={t('history.privacy')}
+            visual={<HistoryIntroPicture />}
           />
         </div>
       )}
@@ -316,37 +317,8 @@ function TableCard({ result }) {
       <h2 id="history-table" className="flex items-center gap-2 text-h2 font-bold">
         <History aria-hidden strokeWidth={2} className="shrink-0" /> {t('history.table.heading')}
       </h2>
+      <CheckerDetail>
       <p className="mt-2 text-ink/80">{t('history.table.intro')}</p>
-      {/* Step chart first: your rent vs the guideline path (compounded
-          highest candidate order). Exact numbers stay in the rows. */}
-      <StepChart
-        className="mt-4"
-        rentLabel={t('history.chart.rent')}
-        guidelineLabel={t('history.chart.guideline')}
-        ariaLabel={t('history.chart.aria')}
-        points={(() => {
-          let guide = result.rows[0]?.legal ?? null
-          return result.rows.map((row, i) => {
-            if (i > 0 && guide != null) {
-              guide = row.guidelineMax != null ? guide * (1 + row.guidelineMax / 100) : null
-            }
-            const worst = row.flags.some((f) => f.level === 'red')
-              ? 'red'
-              : row.flags.some((f) => f.level === 'yellow')
-                ? 'yellow'
-                : row.legalPct != null
-                  ? 'green'
-                  : null
-            return {
-              label: String(row.year),
-              rent: row.legal,
-              guideline: guide,
-              level: worst,
-              flagLabel: worst === 'red' && row.legalPct != null ? pctText(t, row.legalPct) : undefined,
-            }
-          })
-        })()}
-      />
       <ol className="mt-4 grid gap-3">
         {result.rows.map((row) => (
           <li key={row.year} className="surface-flat bg-canvas p-4">
@@ -390,6 +362,7 @@ function TableCard({ result }) {
         ))}
       </ol>
       <p className="mt-3 text-body-sm font-bold text-ink/80">{t('history.table.caveat')}</p>
+      </CheckerDetail>
     </section>
   )
 }
@@ -401,11 +374,13 @@ function GetHistoryCard() {
       <h2 id="history-get" className="flex items-center gap-2 text-h2 font-bold">
         <Landmark aria-hidden strokeWidth={2} className="shrink-0" /> {t('protected.next.history')}
       </h2>
+      <CheckerDetail>
       <p className="mt-2 text-ink/80">{t('history.get.intro')}</p>
       <div className="mt-4">
         <EvidenceList items={[1, 2, 3, 4].map((n) => t(`protected.next.history${n}`))} />
       </div>
       <p className="mt-3 font-semibold">{t('history.get.then')}</p>
+      </CheckerDetail>
     </section>
   )
 }
@@ -530,6 +505,7 @@ function Outcome({ result, onRestart, onEdit, onProtected, onRenewal }) {
           blurb={t(audit ? `history.blurb.${audit.level}` : 'history.blurb.get')}
           disclaimer={t('history.disclaimer')}
           mood={audit ? audit.mood : 'mixed'}
+          visual={<HistoryResultPicture audit={audit} />}
         />
       </div>
 
@@ -557,6 +533,7 @@ function Outcome({ result, onRestart, onEdit, onProtected, onRenewal }) {
       {audit && (
         <section aria-labelledby="history-why" className="history-in surface-card bg-paper p-5 sm:p-6">
           <h2 id="history-why" className="text-h2 font-bold">{t('history.why.heading')}</h2>
+          <CheckerDetail>
           <p className="mt-2 text-ink/80">{t('history.why.intro')}</p>
           <ul className="mt-4 grid gap-3">
             {['iai', 'mci', 'dates', 'preferential', 'correction'].map((id) => (
@@ -566,6 +543,7 @@ function Outcome({ result, onRestart, onEdit, onProtected, onRenewal }) {
               </li>
             ))}
           </ul>
+          </CheckerDetail>
         </section>
       )}
 

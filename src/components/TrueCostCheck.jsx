@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Calculator, ChevronDown, Zap } from 'lucide-react'
 import { CheckerTopBar, IntroHero, MoneyField } from './CheckerKit.jsx'
-import { StackBar } from './VisualKit.jsx'
+import { MoreDetail, StackBar } from './VisualKit.jsx'
+import { TrueCostIntroPicture, TrueCostRangePicture } from './CheckerPictures.jsx'
 import { COST_LINES, DEFAULT_COSTS, round10, trueMonthlyCost } from '../lib/truecost.js'
 import { useT } from '../i18n/index.jsx'
 
@@ -29,6 +30,7 @@ export default function TrueCostCheck({ onClose, building, initial }) {
         title={t('cost.heading')}
         intro={building?.name ? t('cost.intro.building', { name: building.name }) : t('cost.intro')}
         privacy={t('cost.privacy')}
+        visual={<TrueCostIntroPicture />}
       />
 
       <section className="surface-card bg-paper p-5 sm:p-6" aria-label={t('cost.fields.heading')}>
@@ -97,12 +99,14 @@ export default function TrueCostCheck({ onClose, building, initial }) {
             ]}
           />
           <p className="mt-1 text-meta font-bold text-ink/70">{t('cost.stackLabel')}</p>
+          <div className="mt-4"><TrueCostRangePicture result={result} /></div>
+          <MoreDetail showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')} className="mt-2">
           <ul className="mt-4 divide-y divide-dashed divide-ink/15">
             <li className="flex items-baseline justify-between gap-3 py-2 font-bold">
               <span>{t('cost.field.rent')}</span>
               <span>{money(t, result.rent)}</span>
             </li>
-            {result.lines.filter((l) => l.amount > 0).map((line) => (
+            {result.lines.map((line) => (
               <li key={line.id} className="flex items-baseline justify-between gap-3 py-2">
                 <span className="min-w-0">{t(`cost.field.${line.id}`)}</span>
                 <span className="shrink-0 font-semibold">
@@ -122,9 +126,13 @@ export default function TrueCostCheck({ onClose, building, initial }) {
               </li>
             )}
           </ul>
+          </MoreDetail>
         </section>
       ) : (
-        <p className="surface-flat p-4 font-semibold" role="note">{t('cost.result.empty')}</p>
+        <section className="surface-card bg-canvas p-5 sm:p-6" role="note">
+          <TrueCostRangePicture result={null} />
+          <p className="mt-3 font-semibold">{t('cost.result.empty')}</p>
+        </section>
       )}
 
       <section className="surface-card bg-paper p-5 sm:p-6">

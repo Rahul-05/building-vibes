@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { CalendarClock, FileText, Footprints, History, Landmark, Phone, Scale, ShieldCheck } from 'lucide-react'
 import { FLAG_STYLES, FlagDot, SEVERITY_BG } from './FlagSummary.jsx'
 import {
+  CheckerDetail,
   CheckerTopBar,
   ChoiceList,
   EvidenceList,
@@ -17,6 +18,7 @@ import {
   StepNav,
 } from './CheckerKit.jsx'
 import { TwoPath } from './VisualKit.jsx'
+import { ProtectedResultPicture } from './CheckerPictures.jsx'
 import { assessProtected, stepsFor } from '../lib/protected.js'
 import { parseAmount } from '../lib/renewal.js'
 import { prefersReducedMotion } from '../lib/motion.js'
@@ -132,14 +134,15 @@ function Question({ step, steps, answers, set, go }) {
             title={t('protected.heading')}
             intro={t('protected.intro')}
             privacy={t('protected.privacy')}
-            visual={
+            visual={<>
               <TwoPath
                 paths={[
                   { icon: ShieldCheck, title: t('protected.stab.heading'), pattern: t('protected.stab.pattern.strong') },
                   { icon: Scale, title: t('protected.gc.heading'), pattern: t('protected.gc.pattern.covered') },
                 ]}
               />
-            }
+              <p className="mt-2 text-body-sm text-ink/70">{t('info.example')}</p>
+            </>}
           />
         </div>
       )}
@@ -254,38 +257,7 @@ function Outcome({ result, answers, onRenewal, onHistory, onRestart, onEdit }) {
           title={t(`protected.outcome.${outcome}`)}
           blurb={t(`protected.blurb.${outcome}`)}
           disclaimer={t('protected.disclaimer')}
-          visual={
-            <TwoPath
-              paths={[
-                {
-                  icon: ShieldCheck,
-                  title: t('protected.stab.heading'),
-                  pattern: t(`protected.stab.pattern.${stabilized.pattern}`),
-                  active: stabilized.pattern === 'strong' || stabilized.pattern === 'possible',
-                  statusLabel: t(
-                    stabilized.pattern === 'strong'
-                      ? 'protected.path.matches'
-                      : stabilized.pattern === 'weak'
-                        ? 'protected.path.away'
-                        : 'protected.path.unclear',
-                  ),
-                },
-                {
-                  icon: Scale,
-                  title: t('protected.gc.heading'),
-                  pattern: t(`protected.gc.pattern.${goodCause.pattern}`),
-                  active: goodCause.pattern === 'covered',
-                  statusLabel: t(
-                    goodCause.pattern === 'covered'
-                      ? 'protected.path.matches'
-                      : goodCause.pattern === 'exempt'
-                        ? 'protected.path.away'
-                        : 'protected.path.unclear',
-                  ),
-                },
-              ]}
-            />
-          }
+          visual={<ProtectedResultPicture stabilized={stabilized} goodCause={goodCause} />}
         />
       </div>
 
@@ -317,15 +289,18 @@ function Outcome({ result, answers, onRenewal, onHistory, onRestart, onEdit }) {
         <h2 id="protected-stab" className="flex items-center gap-2 text-h2 font-bold">
           <ShieldCheck aria-hidden strokeWidth={2} className="shrink-0" /> {t('protected.stab.heading')}
         </h2>
+        <CheckerDetail>
         <p className="mt-2 text-h3 font-bold">{t(`protected.stab.pattern.${stabilized.pattern}`)}</p>
         <ReasonList reasons={stabilized.reasons} vars={vars} />
         <p className="mt-4 text-ink/80">{t('protected.stab.confirm')}</p>
+        </CheckerDetail>
       </section>
 
       <section aria-labelledby="protected-gc" className="protected-in surface-card bg-paper p-5 sm:p-6">
         <h2 id="protected-gc" className="flex items-center gap-2 text-h2 font-bold">
           <Scale aria-hidden strokeWidth={2} className="shrink-0" /> {t('protected.gc.heading')}
         </h2>
+        <CheckerDetail>
         <p className="mt-2 text-h3 font-bold">{t(`protected.gc.pattern.${goodCause.pattern}`)}</p>
         <ReasonList reasons={goodCause.reasons} vars={vars} />
         <h3 className="mt-5 text-h3 font-bold">{t('protected.exempt.heading')}</h3>
@@ -346,6 +321,7 @@ function Outcome({ result, answers, onRenewal, onHistory, onRestart, onEdit }) {
             )
           })}
         </ul>
+        </CheckerDetail>
       </section>
 
       <section aria-labelledby="protected-mean" className="protected-in surface-card bg-paper p-5 sm:p-6">

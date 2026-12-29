@@ -3,14 +3,14 @@ import gsap from 'gsap'
 import { ClipboardList, FileSearch, FileText, Footprints, Landmark, Phone, ReceiptText } from 'lucide-react'
 import { FLAG_STYLES, FlagDot, SEVERITY_BG } from './FlagSummary.jsx'
 import {
-  CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, MoneyField,
+  CheckerDetail, CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, MoneyField,
   NextStep, OfficialRoutes, OutcomeHero, QuestionShell, ReceiptCard, StepNav,
 } from './CheckerKit.jsx'
 import {
   INVOICE_FIELDS, MAX_PASTE_CHARS, auditInvoice, flagClauses, overallLevel, parseAmount,
 } from '../lib/lease.js'
 import { prefersReducedMotion } from '../lib/motion.js'
-import { GlanceStat, StackBar } from './VisualKit.jsx'
+import { LeaseIntroPicture, LeaseResultPicture } from './CheckerPictures.jsx'
 import { useT } from '../i18n/index.jsx'
 
 const STEPS = ['invoice', 'broker', 'paste']
@@ -126,6 +126,7 @@ function Question({ step, answers, setAnswers, go }) {
             title={t('lease.heading')}
             intro={t('lease.intro')}
             privacy={t('lease.privacy')}
+            visual={<LeaseIntroPicture />}
           />
         </div>
       )}
@@ -279,7 +280,7 @@ export function leaseLetterFor(t, invoice, clauses) {
 
 function Outcome({ result, onRestart, onEdit }) {
   const t = useT()
-  const { invoice, clauses, level } = result
+  const { amounts, invoice, clauses, level } = result
   const mood = level === 'green' ? 'happy' : level === 'yellow' ? 'mixed' : 'worried'
   const reds = invoice.flags.filter((f) => f.level === 'red').length
     + clauses.flags.filter((f) => f.level === 'red').length
@@ -315,23 +316,7 @@ function Outcome({ result, onRestart, onEdit }) {
           bigValue={money(t, invoice.sum)}
           bigLabel={t('lease.invoice.sum')}
           disclaimer={t('lease.disclaimer')}
-          visual={
-            <>
-              <div className="flex flex-wrap gap-x-8 gap-y-3">
-                <GlanceStat value={t.num(reds)} label={t('lease.summary.reds')} />
-                <GlanceStat value={t.num(yellows)} label={t('lease.summary.yellows')} />
-              </div>
-              {(reds > 0 || yellows > 0) && (
-                <StackBar
-                  className="mt-3"
-                  segments={[
-                    { value: reds, label: t('lease.summary.reds'), display: t.num(reds), tone: 'sevRed', pattern: 'solid' },
-                    { value: yellows, label: t('lease.summary.yellows'), display: t.num(yellows), tone: 'sevAmber', pattern: 'hatch' },
-                  ]}
-                />
-              )}
-            </>
-          }
+          visual={<LeaseResultPicture amounts={amounts} invoice={invoice} clauses={clauses} reds={reds} yellows={yellows} />}
         />
       </div>
 
@@ -364,18 +349,21 @@ function Outcome({ result, onRestart, onEdit }) {
         <h2 id="lease-invoice" className="flex items-center gap-2 text-h2 font-bold">
           <ReceiptText aria-hidden strokeWidth={2} className="shrink-0" /> {t('lease.invoice.heading')}
         </h2>
+        <CheckerDetail>
         <p className="mt-2 text-ink/80">{t('lease.invoice.intro', { sum: money(t, invoice.sum) })}</p>
         {invoice.flags.length > 0 ? (
           <FlagList flags={invoice.flags} render={(f) => <p>{t(`lease.flag.${f.id}`, flagVars(t, f.vars))}</p>} />
         ) : (
           <p className="mt-4 font-semibold">{t('lease.invoice.none')}</p>
         )}
+        </CheckerDetail>
       </section>
 
       <section aria-labelledby="lease-clauses" className="lease-in surface-card bg-paper p-5 sm:p-6">
         <h2 id="lease-clauses" className="flex items-center gap-2 text-h2 font-bold">
           <FileSearch aria-hidden strokeWidth={2} className="shrink-0" /> {t('lease.clause.heading')}
         </h2>
+        <CheckerDetail>
         <p className="mt-2 text-ink/80">{t('lease.clause.intro')}</p>
         {clauses.chars === 0 ? (
           <p className="mt-4 font-semibold">{t('lease.clause.skipped')}</p>
@@ -411,6 +399,7 @@ function Outcome({ result, onRestart, onEdit }) {
             />
           </>
         )}
+        </CheckerDetail>
       </section>
 
       <section aria-labelledby="lease-next" className="lease-in surface-card bg-paper p-5 sm:p-6">

@@ -2,10 +2,11 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { AlertTriangle, ClipboardList, FileText, Footprints, Landmark, Phone, PhoneCall, Wrench } from 'lucide-react'
 import {
-  CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, NextStep,
+  CheckerDetail, CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, NextStep,
   OfficialRoutes, OutcomeHero, QuestionShell, ReceiptCard, StepNav,
 } from './CheckerKit.jsx'
 import { SEVERITY_BG } from './FlagSummary.jsx'
+import { CoachIntroPicture, CoachResultPicture } from './CheckerPictures.jsx'
 import { assessCoach, choicesFor, stepsFor } from '../lib/coach311.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
@@ -150,6 +151,7 @@ function Question({ step, steps, answers, set, go, building }) {
             title={t('coach.heading')}
             intro={t('coach.intro')}
             privacy={t('coach.privacy')}
+            visual={<CoachIntroPicture />}
           />
           <p className="surface-flat mt-3 flex items-start gap-3 border-sev-amber p-4 font-bold" role="alert">
             <AlertTriangle aria-hidden size={22} strokeWidth={2} className="mt-0.5 shrink-0" />
@@ -284,6 +286,7 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
           bigLabel={emergency ? t('coach.hero.emergency') : t('coach.hero.call')}
           disclaimer={t('coach.disclaimer')}
           mood={result.mood}
+          visual={<CoachResultPicture result={result} heat={heat} />}
         />
       </div>
 
@@ -301,7 +304,9 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
       {!emergency && (
         <section aria-labelledby="coach-route-kind" className="coach-in surface-card bg-canvas p-5 sm:p-6">
           <h2 id="coach-route-kind" className="text-h2 font-bold">{t('coach.routeKind.heading')}</h2>
+          <CheckerDetail>
           <p className="mt-2 font-semibold">{t(`coach.routeKind.${result.routeKind === 'emergency' ? 'rental' : result.routeKind}`)}</p>
+          </CheckerDetail>
         </section>
       )}
 
@@ -309,6 +314,7 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
         <h2 id="coach-pattern" className="flex items-center gap-2 text-h2 font-bold">
           <Wrench aria-hidden strokeWidth={2} className="shrink-0" /> {t('coach.pattern.heading')}
         </h2>
+        <CheckerDetail>
         <p className="mt-3 font-semibold">{t(`coach.pattern.${problem}`)}</p>
         <dl className="mt-5 grid gap-3">
           <div className="surface-flat bg-canvas p-4">
@@ -343,6 +349,7 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
             <p className="mt-2 text-body-sm text-ink/80">{t('coach.heatContext.caveat')}</p>
           </div>
         )}
+        </CheckerDetail>
       </section>
 
       <section aria-labelledby="coach-script" className="coach-in surface-card bg-paper p-5 sm:p-6">
@@ -377,6 +384,7 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
         <h2 id="coach-evidence" className="flex items-center gap-2 text-h2 font-bold">
           <ClipboardList aria-hidden strokeWidth={2} className="shrink-0" /> {t('coach.evidence.heading')}
         </h2>
+        <CheckerDetail>
         <p className="mt-1 text-ink/80">{t('coach.evidence.intro')}</p>
         <div className="mt-4">
           <EvidenceList
@@ -389,12 +397,14 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
             ]}
           />
         </div>
+        </CheckerDetail>
       </section>
 
       <section aria-labelledby="coach-follow" className="coach-in surface-card bg-paper p-5 sm:p-6">
         <h2 id="coach-follow" className="flex items-center gap-2 text-h2 font-bold">
           <Footprints aria-hidden strokeWidth={2} className="shrink-0" /> {t('coach.follow.heading')}
         </h2>
+        <CheckerDetail>
         <p className="mt-1 text-ink/80">{t('coach.follow.intro')}</p>
         <ol className="mt-5 grid gap-4">
           {[1, 2, 3, 4].map((n) => (
@@ -405,6 +415,7 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
             </NextStep>
           ))}
         </ol>
+        </CheckerDetail>
       </section>
 
       <div className="coach-in">

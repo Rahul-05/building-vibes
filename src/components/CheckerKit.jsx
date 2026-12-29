@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { AlertCircle, ArrowLeft, ArrowRight, Check, Copy, Download, ExternalLink, ListChecks, Lock, Route, Printer, ReceiptText, Scale, Share2, X } from 'lucide-react'
 import { FlagDot } from './FlagSummary.jsx'
+import { MoreDetail } from './VisualKit.jsx'
 import { APP_NAME } from '../lib/brand.js'
 import { useT } from '../i18n/index.jsx'
 
@@ -246,6 +247,19 @@ export function DisclaimerChip({ text }) {
   )
 }
 
+// Below-hero detail, collapsed (casual chunk 3): rule/numbers/reasons
+// cards keep their heading visible and fold the body behind Show/Hide.
+// Letters, scripts, official routes, receipts and crisis cards never use
+// this — they stay fully visible.
+export function CheckerDetail({ children, className = '' }) {
+  const t = useT()
+  return (
+    <MoreDetail showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')} className={className}>
+      {children}
+    </MoreDetail>
+  )
+}
+
 // The one outcome hero per checker: pattern language first, the big number or
 // dollars beside it, disclaimer attached. Never a verdict.
 export function OutcomeHero({ bg, level, eyebrow, title, blurb, bigValue, bigLabel, disclaimer, visual }) {
@@ -260,7 +274,10 @@ export function OutcomeHero({ bg, level, eyebrow, title, blurb, bigValue, bigLab
         <div className="min-w-0 flex-1">
           <p className={`inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1 text-meta font-semibold text-ink/80 ${bg || 'bg-canvas-deep'}`}>
             {level && <FlagDot level={level} />}
-            <span className="min-w-0">{eyebrow}</span>
+            <span className="min-w-0">
+              {eyebrow}
+              {level && <> · {t(`info.sev.${level}`)}</>}
+            </span>
           </p>
           <h1 ref={headingRef} tabIndex={-1} className="mt-1 text-h1 font-extrabold" data-level={level}>
             {title}

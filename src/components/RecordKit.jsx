@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { FileText } from 'lucide-react'
-import { TextActions } from './CheckerKit.jsx'
+import { CheckerDetail, TextActions } from './CheckerKit.jsx'
 
 // Shared furniture for the record-building checkers (diary/HP, succession/SOI):
 // fields, mode picker, and printable sheets that are never collapsed. All
@@ -94,14 +94,14 @@ export function ModePicker({ label, modes, mode, onMode, labelFor, bodyFor, clas
   )
 }
 
-export function Card({ heading, children, icon: Icon, className = '' }) {
+export function Card({ heading, children, icon: Icon, className = '', detail = false }) {
   return (
     <section className={`surface-card bg-paper p-5 sm:p-6 ${className}`} aria-label={heading}>
       <h2 className="flex items-center gap-2 text-h2 font-bold">
         {Icon && <Icon aria-hidden size={22} strokeWidth={2} className="shrink-0" />}
         <span className="min-w-0">{heading}</span>
       </h2>
-      <div className="mt-3">{children}</div>
+      {detail ? <CheckerDetail className="mt-1">{children}</CheckerDetail> : <div className="mt-3">{children}</div>}
     </section>
   )
 }

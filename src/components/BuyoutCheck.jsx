@@ -2,10 +2,11 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ArrowRight, HandCoins, KeyRound, Landmark, Phone, Scale, ShieldAlert, Users } from 'lucide-react'
 import {
-  CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, MoneyField,
+  CheckerDetail, CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, MoneyField,
   OfficialRoutes, OutcomeHero, QuestionShell, ReceiptCard, StatTile, StepNav,
 } from './CheckerKit.jsx'
 import { BUYOUT_FLAGS, assessBuyout, assessRoommate, assessSublet, parseMoney } from '../lib/buyout.js'
+import { BuyoutModeMini, BuyoutResultPicture, RoommateResultPicture, SubletResultPicture } from './CheckerPictures.jsx'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
@@ -104,6 +105,7 @@ function ModePicker({ mode, onMode }) {
             <span className="icon-tile"><Icon aria-hidden size={24} strokeWidth={2} /></span>
             <span className="mt-2 block text-h3 font-bold leading-tight">{t(`buyout.mode.${id}`)}</span>
             <span className="mt-1 block text-body-sm text-ink/80">{t(`buyout.mode.${id}.body`)}</span>
+            <span className="mt-3 block"><BuyoutModeMini mode={id} /></span>
           </button>
         ))}
       </div>
@@ -184,7 +186,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
       {step === 0 && (
         <>
           <div className="buyout-in">
-            <IntroHero icon={HandCoins} title={t('buyout.heading')} intro={t('buyout.intro')} privacy={t('buyout.privacy')} />
+            <IntroHero icon={HandCoins} title={t('buyout.heading')} intro={t('buyout.intro')} privacy={t('buyout.privacy')} visual={<BuyoutModeMini mode={mode} />} />
           </div>
           <ModePicker mode={mode} onMode={onMode} />
         </>
@@ -352,14 +354,14 @@ function Routes({ mode }) {
   )
 }
 
-function Card({ heading, children, icon: Icon }) {
+function Card({ heading, children, icon: Icon, detail = false }) {
   return (
     <section className="buyout-in surface-card bg-paper p-5 sm:p-6" aria-label={heading}>
       <h2 className="flex items-center gap-2 text-h2 font-bold">
         {Icon && <Icon aria-hidden size={22} strokeWidth={2} className="shrink-0" />}
         <span className="min-w-0">{heading}</span>
       </h2>
-      <div className="mt-3">{children}</div>
+      {detail ? <CheckerDetail className="mt-1">{children}</CheckerDetail> : <div className="mt-3">{children}</div>}
     </section>
   )
 }
@@ -394,6 +396,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
         })}
         disclaimer={t('buyout.disclaimer')}
         mood={level === 'red' ? 'worried' : level === 'green' ? 'happy' : 'mixed'}
+        visual={<BuyoutResultPicture buyout={buyout} />}
       />
     )
     receiptLines = [
@@ -416,6 +419,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
         blurb={t('buyout.blurb.room', { rent: money(t, room.rent), people: t.num(room.people), cap: money(t, room.cap) })}
         disclaimer={t('buyout.disclaimer')}
         mood={level === 'red' ? 'worried' : level === 'green' ? 'happy' : 'mixed'}
+        visual={<RoommateResultPicture room={room} />}
       />
     )
     receiptLines = [
@@ -437,6 +441,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
         blurb={t('buyout.blurb.sub', { mailBy: date(sub.mailBy), askBy: date(sub.askBy), replyBy: date(sub.replyBy) })}
         disclaimer={t('buyout.disclaimer')}
         mood={level === 'red' ? 'worried' : level === 'green' ? 'happy' : 'mixed'}
+        visual={<SubletResultPicture sub={sub} />}
       />
     )
     receiptLines = [
@@ -457,6 +462,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
 
       {mode === 'buyout' && (
         <>
+          <CheckerDetail>
           <section className="buyout-in grid grid-cols-2 gap-3" aria-label={t('buyout.mode.buyout')}>
             <StatTile value={money(t, Math.max(0, buyout.monthlyDiff))} label={t('buyout.stat.diff')} />
             <StatTile value={buyout.monthsCovered == null ? '—' : t.num(Math.round(buyout.monthsCovered))} label={t('buyout.stat.months')} />
@@ -465,16 +471,17 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
             <StatTile value={money(t, buyout.moving)} label={t('buyout.stat.moving')} />
             <StatTile value={money(t, buyout.gap)} label={t('buyout.stat.gap')} />
           </section>
-          <Card heading={t('buyout.neverSign.heading')} icon={ShieldAlert}>
+          </CheckerDetail>
+          <Card detail heading={t('buyout.neverSign.heading')} icon={ShieldAlert}>
             <p className="text-ink/80">{t('buyout.neverSign.body')}</p>
           </Card>
           {answers.flags.length > 0 && (
-            <Card heading={t('buyout.flags.heading')} icon={ShieldAlert}>
+            <Card detail heading={t('buyout.flags.heading')} icon={ShieldAlert}>
               <EvidenceList items={answers.flags.map((f) => t(`buyout.a.flags.${f}`))} />
               <p className="mt-3 text-ink/80">{t('buyout.flags.note')}</p>
             </Card>
           )}
-          <Card heading={t('buyout.rights.heading')}>
+          <Card detail heading={t('buyout.rights.heading')}>
             <EvidenceList items={[1, 2, 3, 4, 5, 6].map((n) => t(`buyout.rights.r${n}`))} />
           </Card>
           <Card heading={t('buyout.letter.heading')}>
@@ -500,13 +507,15 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
 
       {mode === 'roommate' && (
         <>
+          <CheckerDetail>
           <section className="buyout-in grid grid-cols-2 gap-3" aria-label={t('buyout.mode.roommate')}>
             <StatTile value={money(t, room.cap)} label={t('buyout.stat.cap')} />
             <StatTile value={t.num(room.people)} label={t('buyout.stat.people')} />
             <StatTile value={room.charged > 0 ? money(t, room.charged) : '—'} label={t('buyout.stat.charged')} />
             <StatTile value={money(t, Math.max(0, room.over))} label={t('buyout.stat.over')} />
           </section>
-          <Card heading={t('buyout.room.rights.heading')}>
+          </CheckerDetail>
+          <Card detail heading={t('buyout.room.rights.heading')}>
             <EvidenceList items={[1, 2, 3, 4, 5, 6].map((n) => t(`buyout.room.rights.r${n}`))} />
           </Card>
           <Card heading={t('buyout.agreement.heading')}>
@@ -532,6 +541,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
 
       {mode === 'sublet' && (
         <>
+          <CheckerDetail>
           <section className="buyout-in grid grid-cols-2 gap-3" aria-label={t('buyout.mode.sublet')}>
             <StatTile value={date(sub.mailBy)} label={t('buyout.stat.mailBy')} />
             <StatTile value={date(sub.askBy)} label={t('buyout.stat.askBy')} />
@@ -540,10 +550,11 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
             <StatTile value={sub.cap == null ? '—' : money(t, sub.cap)} label={t('buyout.stat.subCap')} />
             <StatTile value={money(t, sub.overCap)} label={t('buyout.stat.over')} />
           </section>
-          <Card heading={t('buyout.sub.rights.heading')}>
+          </CheckerDetail>
+          <Card detail heading={t('buyout.sub.rights.heading')}>
             <EvidenceList items={[1, 2, 3, 4, 5, 6].map((n) => t(`buyout.sub.rights.r${n}`))} />
           </Card>
-          <Card heading={t('buyout.assign.heading')}>
+          <Card detail heading={t('buyout.assign.heading')}>
             <p className="text-ink/80">{t('buyout.assign.body')}</p>
           </Card>
           <Card heading={t('buyout.sub.letter.heading')}>

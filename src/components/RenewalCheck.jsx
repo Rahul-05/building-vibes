@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { CalendarClock, FileText, Footprints, History, Landmark, Scale } from 'lucide-react'
 import { FLAG_STYLES, FlagDot, SEVERITY_BG } from './FlagSummary.jsx'
 import {
+  CheckerDetail,
   CheckerTopBar,
   ChoiceList,
   EvidenceList,
@@ -18,6 +19,7 @@ import {
   StepNav,
 } from './CheckerKit.jsx'
 import { ScaleMarker } from './VisualKit.jsx'
+import { RenewalResultPicture } from './CheckerPictures.jsx'
 import { assessRenewal, parseAmount } from '../lib/renewal.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
@@ -125,7 +127,7 @@ function Question({ step, steps, answers, set, go }) {
             title={t('renewal.heading')}
             intro={t('renewal.intro')}
             privacy={t('renewal.privacy')}
-            visual={
+            visual={<>
               <ScaleMarker
                 value={0}
                 min={0}
@@ -135,7 +137,8 @@ function Question({ step, steps, answers, set, go }) {
                   { value: 8.38, label: t('renewal.gauge.market') },
                 ]}
               />
-            }
+              <p className="mt-1 text-body-sm text-ink/70">{t('info.example')}</p>
+            </>}
           />
         </div>
       )}
@@ -247,24 +250,7 @@ function Outcome({ result, answers, onRestart, onEdit, onHistory }) {
           bigValue={bigValue}
           bigLabel={bigLabel}
           disclaimer={t('renewal.disclaimer')}
-          visual={
-            pct != null ? (
-              <>
-                <p className="label-soft">{t('renewal.gauge.yours')}</p>
-                <ScaleMarker
-                  value={pct}
-                  min={0}
-                  max={10}
-                  valueLabel={pctText(t, pct)}
-                  tone={pct > 8.38 ? 'sevAmber' : 'ink'}
-                  ticks={[
-                    { value: 0, label: t('renewal.gauge.stabilized') },
-                    { value: 8.38, label: t('renewal.gauge.market') },
-                  ]}
-                />
-              </>
-            ) : null
-          }
+          visual={<RenewalResultPicture result={result} />}
         />
       </div>
 
@@ -302,6 +288,7 @@ function Outcome({ result, answers, onRestart, onEdit, onHistory }) {
         <h2 id="renewal-numbers" className="flex items-center gap-2 text-h2 font-bold">
           <CalendarClock aria-hidden strokeWidth={2} className="shrink-0" /> {t('renewal.numbers.heading')}
         </h2>
+        <CheckerDetail>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <StatTile
             value={`${current != null ? money(t, current) : '—'} → ${next != null ? money(t, next) : '—'}`}
@@ -321,12 +308,14 @@ function Outcome({ result, answers, onRestart, onEdit, onHistory }) {
             />
           )}
         </div>
+        </CheckerDetail>
       </section>
 
       <section aria-labelledby="renewal-rule" className="renewal-in surface-card bg-paper p-5 sm:p-6">
         <h2 id="renewal-rule" className="flex items-center gap-2 text-h2 font-bold">
           <Scale aria-hidden strokeWidth={2} className="shrink-0" /> {t('renewal.rule.heading')}
         </h2>
+        <CheckerDetail>
         <p className="mt-3 font-semibold">{t('renewal.rule.stabilized')}</p>
         <p className="mt-2 text-ink/80">{t('renewal.rule.market')}</p>
         <ul className="mt-5 grid gap-3">
@@ -340,6 +329,7 @@ function Outcome({ result, answers, onRestart, onEdit, onHistory }) {
             </li>
           ))}
         </ul>
+        </CheckerDetail>
       </section>
 
       <NextSteps result={result} answers={answers} />

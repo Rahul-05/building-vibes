@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { AlertTriangle, CalendarClock, ClipboardList, FileWarning, Footprints, Landmark, Phone, Scale } from 'lucide-react'
 import {
-  CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, NextStep,
+  CheckerDetail, CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, NextStep,
   OfficialRoutes, OutcomeHero, QuestionShell, ReceiptCard, StepNav,
 } from './CheckerKit.jsx'
 import { SEVERITY_BG } from './FlagSummary.jsx'
@@ -10,7 +10,7 @@ import {
   MAX_PASTE_CHARS, PAPER_LEVEL, deadlinePattern, daysBetween, identifyPaper, validZip,
 } from '../lib/eviction.js'
 import { prefersReducedMotion } from '../lib/motion.js'
-import { GlanceStat } from './VisualKit.jsx'
+import { EvictionIntroPicture, EvictionResultPicture } from './CheckerPictures.jsx'
 import { useT } from '../i18n/index.jsx'
 
 const STEPS = ['crisis', 'sender', 'ask', 'paste', 'dates', 'zip']
@@ -149,6 +149,7 @@ function Question({ step, answers, setAnswers, go }) {
             title={t('eviction.heading')}
             intro={t('eviction.intro')}
             privacy={t('eviction.privacy')}
+            visual={<EvictionIntroPicture />}
           />
         </div>
       )}
@@ -336,11 +337,13 @@ function PaperCard({ type }) {
       <h2 id="eviction-paper" className="flex items-center gap-2 text-h2 font-bold">
         <FileWarning aria-hidden strokeWidth={2} className="shrink-0" /> {t('eviction.pattern.heading')}
       </h2>
+      <CheckerDetail>
       <h3 className="mt-3 text-h3 font-bold">{t(`eviction.paper.${type}.title`)}</h3>
       <p className="mt-2">{t(`eviction.paper.${type}.is`)}</p>
       <p className="mt-2">{t(`eviction.paper.${type}.not`)}</p>
       <p className="mt-2 font-bold">{t(`eviction.paper.${type}.next`)}</p>
       <p className="mt-3 text-body-sm font-bold text-ink/80">{t('eviction.verify')}</p>
+      </CheckerDetail>
     </section>
   )
 }
@@ -360,6 +363,7 @@ function DeadlineCard({ deadlines }) {
       <h2 id="eviction-deadline" className="flex items-center gap-2 text-h2 font-bold">
         <CalendarClock aria-hidden strokeWidth={2} className="shrink-0" /> {t('eviction.deadline.heading')}
       </h2>
+      <CheckerDetail>
       <p className="mt-2 text-ink/80">{t('eviction.deadline.intro')}</p>
       {deadlines.rows.length === 0 ? (
         <p className="mt-4 font-semibold">{t('eviction.deadline.none')}</p>
@@ -378,6 +382,7 @@ function DeadlineCard({ deadlines }) {
         </ul>
       )}
       <p className="mt-3 text-body-sm font-bold text-ink/80">{t('eviction.deadline.verify')}</p>
+      </CheckerDetail>
     </section>
   )
 }
@@ -410,15 +415,7 @@ function Outcome({ result, answers, onRestart, onEdit }) {
           blurb={t(clear ? 'eviction.blurb.clear' : 'eviction.blurb.unclear')}
           disclaimer={t('eviction.disclaimer')}
           mood={level === 'red' ? 'worried' : 'mixed'}
-          visual={
-            <div className="flex flex-wrap gap-x-8 gap-y-3">
-              <GlanceStat value={t(`eviction.paper.${type}.title`)} label={t('eviction.summary.paper')} size="card" />
-              <GlanceStat
-                value={firstDate ? t.date(firstDate) : '—'}
-                label={firstDate ? t('eviction.summary.deadline') : t('eviction.summary.noDate')}
-              />
-            </div>
-          }
+          visual={<EvictionResultPicture type={type} clear={clear} also={also} deadlines={deadlines} level={level} />}
         />
       </div>
 
@@ -453,6 +450,7 @@ function Outcome({ result, answers, onRestart, onEdit }) {
       {also.length > 0 && (
         <section aria-labelledby="eviction-also" className="eviction-in surface-card bg-paper p-5 sm:p-6">
           <h2 id="eviction-also" className="text-h2 font-bold">{t('eviction.also.heading')}</h2>
+          <CheckerDetail>
           <p className="mt-2 text-ink/80">{t('eviction.also.note')}</p>
           <ul className="mt-4 grid gap-3">
             {also.map((m) => (
@@ -463,6 +461,7 @@ function Outcome({ result, answers, onRestart, onEdit }) {
               </li>
             ))}
           </ul>
+          </CheckerDetail>
         </section>
       )}
 
@@ -504,6 +503,7 @@ function Outcome({ result, answers, onRestart, onEdit }) {
 
       <section aria-labelledby="eviction-arrears" className="eviction-in surface-card bg-paper p-5 sm:p-6">
         <h2 id="eviction-arrears" className="text-h2 font-bold">{t('eviction.arrears.heading')}</h2>
+        <CheckerDetail>
         <p className="mt-2 text-ink/80">{t('eviction.arrears.intro')}</p>
         <ul className="mt-4 grid gap-3">
           {['oneShot', 'homebase', 'cityfheps'].map((id) => (
@@ -513,6 +513,7 @@ function Outcome({ result, answers, onRestart, onEdit }) {
             </li>
           ))}
         </ul>
+        </CheckerDetail>
       </section>
 
       <div className="eviction-in">

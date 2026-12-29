@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { Check, ChevronDown, ClipboardList, ExternalLink, FileText, Phone, RefreshCw, Snowflake } from 'lucide-react'
 import { FlagDot } from './FlagSummary.jsx'
 import {
+  CheckerDetail,
   CheckerTopBar,
   ChoiceList,
   IntroHero,
@@ -14,7 +15,8 @@ import {
   StatTile,
   StepNav,
 } from './CheckerKit.jsx'
-import { GlanceStat, Pictogram, RentLines } from './VisualKit.jsx'
+import { GlanceStat, RentLines } from './VisualKit.jsx'
+import { FreezeResultPicture } from './CheckerPictures.jsx'
 import { assessFreeze, parseAmount } from '../lib/freeze.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
@@ -247,13 +249,7 @@ function Outcome({ result, gap, onRestart, onEdit, onCalculator }) {
           bigValue={gap != null && gap > 0 ? money(t, gap) : null}
           bigLabel={gap != null && gap > 0 ? `${t('freeze.calc.monthly')} · ${t('freeze.calc.estimate')}` : null}
           disclaimer={t('freeze.disclaimer')}
-          visual={
-            <RentLines
-              flatLabel={t('freeze.lines.flat')}
-              risingLabel={t('freeze.lines.rising')}
-              gapLabel={t('freeze.lines.gap')}
-            />
-          }
+          visual={<FreezeResultPicture result={result} gap={gap} />}
         />
       </div>
 
@@ -297,6 +293,7 @@ function Outcome({ result, gap, onRestart, onEdit, onCalculator }) {
 
       <section className="freeze-in surface-card bg-paper p-5 sm:p-6">
         <h2 className="text-h2 font-bold">{t('freeze.decides.heading')}</h2>
+        <CheckerDetail>
         <ul className="mt-4 grid gap-3">
           {result.reasons.map((r) => (
             <li key={r} className="flex items-start gap-3">
@@ -326,6 +323,7 @@ function Outcome({ result, gap, onRestart, onEdit, onCalculator }) {
             <li className="text-ink/80">{t('freeze.blurb.yellow')}</li>
           )}
         </ul>
+        </CheckerDetail>
         <div className="mt-5 flex flex-wrap gap-2">
           <button type="button" onClick={onCalculator} className="btn-secondary press">
             {t('freeze.calc.heading')}

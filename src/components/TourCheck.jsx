@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { Camera, ClipboardCheck, FileText, KeyRound, Landmark, LogOut, Phone, PiggyBank, Scale } from 'lucide-react'
 import {
-  CheckerTopBar, EvidenceList, IntroHero, OfficialRoutes, OutcomeHero,
+  CheckerDetail, CheckerTopBar, EvidenceList, IntroHero, OfficialRoutes, OutcomeHero,
   QuestionShell, StatTile, StepNav, TextActions,
 } from './CheckerKit.jsx'
 import { FlagDot } from './FlagSummary.jsx'
@@ -10,6 +10,7 @@ import {
   ASK_ITEMS, CONDITIONS, MOVE_ROOMS, TOUR_ROOMS, assessMove, tallyAsk, tallyTour,
 } from '../lib/tour.js'
 import { prefersReducedMotion } from '../lib/motion.js'
+import { MoveInResultPicture, MoveOutPicture, TourIntroPicture, TourResultPicture } from './CheckerPictures.jsx'
 import { useT } from '../i18n/index.jsx'
 
 // Three modes in one overlay: the room-by-room tour checklist with disclosure
@@ -202,7 +203,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
       {step === 0 && (
         <>
           <div className="tour-in">
-            <IntroHero icon={ClipboardCheck} title={t('tour.heading')} intro={t('tour.intro')} privacy={t('tour.privacy')} />
+            <IntroHero icon={ClipboardCheck} title={t('tour.heading')} intro={t('tour.intro')} privacy={t('tour.privacy')} visual={<TourIntroPicture />} />
           </div>
           <ModePicker mode={mode} onMode={onMode} />
         </>
@@ -395,14 +396,14 @@ function Routes({ mode }) {
   )
 }
 
-function Card({ heading, children, icon: Icon }) {
+function Card({ heading, children, icon: Icon, detail = false }) {
   return (
     <section className="tour-in surface-card bg-paper p-5 sm:p-6" aria-label={heading}>
       <h2 className="flex items-center gap-2 text-h2 font-bold">
         {Icon && <Icon aria-hidden size={22} strokeWidth={2} className="shrink-0" />}
         <span className="min-w-0">{heading}</span>
       </h2>
-      <div className="mt-3">{children}</div>
+      {detail ? <CheckerDetail className="mt-1">{children}</CheckerDetail> : <div className="mt-3">{children}</div>}
     </section>
   )
 }
@@ -496,6 +497,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
         blurb={t(`tour.blurb.${tally.pattern}`, { flagged: tally.flagged, checked: tally.checked, red: tally.red })}
         disclaimer={t('tour.disclaimer')}
         mood={level === 'red' ? 'worried' : level === 'green' ? 'happy' : 'mixed'}
+        visual={<TourResultPicture tally={tally} ask={ask} marks={answers.marks} rooms={TOUR_ROOMS} />}
       />
     )
   } else if (mode === 'movein') {
@@ -511,6 +513,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
         blurb={t('tour.mblurb', { rooms: move.present.length, noted: move.noted.length })}
         disclaimer={t('tour.disclaimer')}
         mood={level === 'green' ? 'happy' : 'mixed'}
+        visual={<MoveInResultPicture move={move} rooms={answers.rooms} roomIds={MOVE_ROOMS} />}
       />
     )
   } else {
@@ -525,6 +528,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
         blurb={t('tour.pblurb')}
         disclaimer={t('tour.disclaimer')}
         mood="mixed"
+        visual={<MoveOutPicture />}
       />
     )
   }
@@ -561,12 +565,14 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
 
       {mode === 'tour' && (
         <>
+          <CheckerDetail>
           <section className="tour-in grid grid-cols-2 gap-3" aria-label={t('tour.mode.tour')}>
             <StatTile value={t.num(tally.fine)} label={t('tour.mark.fine')} />
             <StatTile value={t.num(tally.red)} label={t('level.red')} />
             <StatTile value={t.num(ask.paper)} label={t('tour.mark.paper')} />
             <StatTile value={t.num(ask.open)} label={t('tour.sheet.askStatus.open')} />
           </section>
+          </CheckerDetail>
           <Card heading={t('tour.sheet.heading')} icon={FileText}>
             <div ref={sheetRef} className="print-target">
               <p className="text-body-sm font-bold text-ink/80">{t('tour.sheet.note')}</p>
@@ -590,7 +596,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
               <TextActions text={recordText} title={t('tour.record.title')} filename="move-in-condition-record.txt" printRef={recordRef} />
             </div>
           </Card>
-          <Card heading={t('tour.rights.heading')} icon={Scale}>
+          <Card detail heading={t('tour.rights.heading')} icon={Scale}>
             <EvidenceList items={[1, 2, 3, 4].map((n) => t(`tour.rights.r${n}`))} />
           </Card>
           <Card heading={t('tour.email.heading')} icon={FileText}>
@@ -602,7 +608,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
               <TextActions text={emailText} title={t('tour.email.heading')} filename="move-in-email.txt" printRef={emailRef} />
             </div>
           </Card>
-          <Card heading={t('tour.pair.heading')} icon={LogOut}>
+          <Card detail heading={t('tour.pair.heading')} icon={LogOut}>
             <p className="text-ink/80">{t('tour.pair.body')}</p>
             <button type="button" onClick={() => onMode('moveout')} className="btn-secondary press mt-3">
               <LogOut aria-hidden size={18} strokeWidth={2} className="shrink-0" /> {t('tour.mode.moveout')}
@@ -628,7 +634,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
               <TextActions text={pairText} title={t('tour.pair.sheetTitle')} filename="move-out-pairing.txt" printRef={pairRef} />
             </div>
           </Card>
-          <Card heading={t('tour.deposit.heading')} icon={PiggyBank}>
+          <Card detail heading={t('tour.deposit.heading')} icon={PiggyBank}>
             <p className="text-ink/80">{t('tour.deposit.body')}</p>
             {onDeposit && (
               <button type="button" onClick={onDeposit} className="btn-primary press mt-3">

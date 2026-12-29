@@ -133,8 +133,21 @@ Binding budgets (grep gates in acceptance):
   calm 0 picture, unknown/error is a dashed "?" picture, never zero;
   exact numbers beside every picture; city text in detail only;
   pattern language, never verdicts; letters/routes/receipts never
-  collapsed. All 25 building dropdowns + hero + Compare follow it;
-  checker intro/result pictures are chunk 3.
+  collapsed. All 25 building dropdowns + hero + Compare follow it.
+- **Checkers (chunk 3, shipped):** every checker intro carries a
+  schematic picture (labelled example where numbers are made up) and
+  every result hero carries its picture in the `OutcomeHero` visual
+  slot — composed only from the kit in `CheckerPictures.jsx` (311 route
+  flow, buyout offer-vs-given-up `MoneyStack`s, roommate people split,
+  sublet timeline + 24-month meter, tour/move-in room grids, diary/HP,
+  succession, SOI, lottery AMI staircase, eviction timeline, history
+  hero `StepChart`, lease/true-cost/benefits/scam/rights/protected/
+  freeze/fee/renewal/deposit). Outcome eyebrow carries the severity
+  word (Serious / Worth asking / Looks fine) beside the dot. Below-hero
+  rule/numbers/reasons/stat cards collapse behind `CheckerDetail`
+  (Show/Hide words); letters, scripts, official routes, receipts and
+  crisis cards never collapse. New picture labels are `pic.*` keys
+  (en + es; other dictionaries fall back to English until translated).
 
 What casual must not become: rainbow tool colours, blob/gradient/glass,
 emoji, face, yellow decoration, Nunito comeback, new hues. Warmth is

@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { FileText, Footprints, Landmark, PiggyBank, Scale } from 'lucide-react'
 import { FLAG_STYLES, FlagDot, SEVERITY_BG } from './FlagSummary.jsx'
 import {
+  CheckerDetail,
   CheckerTopBar,
   ChoiceList,
   EvidenceList,
@@ -17,7 +18,7 @@ import {
   StatTile,
   StepNav,
 } from './CheckerKit.jsx'
-import { StackBar, Timeline } from './VisualKit.jsx'
+import { DepositIntroPicture, DepositResultPicture } from './CheckerPictures.jsx'
 import { assessDeposit, parseAmount, parseDate } from '../lib/deposit.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
@@ -130,14 +131,7 @@ function Question({ step, steps, answers, set, go }) {
             title={t('deposit.heading')}
             intro={t('deposit.intro')}
             privacy={t('deposit.privacy')}
-            visual={
-              <Timeline
-                events={[
-                  { date: `${t('deposit.timeline.movedOut')}`, label: t('deposit.timeline.movedOut') },
-                  { date: t.num(14), label: t('deposit.timeline.deadline'), tone: 'sevAmber' },
-                ]}
-              />
-            }
+            visual={<DepositIntroPicture />}
           />
         </div>
       )}
@@ -252,41 +246,7 @@ function Outcome({ result, answers, onRestart, onEdit }) {
           bigValue={bigValue}
           bigLabel={bigLabel}
           disclaimer={t('deposit.disclaimer')}
-          visual={
-            answers.stage === 'still' ? (
-              <p className="font-semibold">{t('deposit.timeline.still')}</p>
-            ) : deadline ? (
-              <>
-                <Timeline
-                  events={[
-                    ...(result.vacated ? [{ iso: result.vacated, date: t.date(result.vacated), label: t('deposit.timeline.movedOut') }] : []),
-                    {
-                      iso: deadline,
-                      date: t.date(deadline),
-                      label: t('deposit.timeline.deadline'),
-                      detail:
-                        daysLeft != null
-                          ? daysLeft >= 0
-                            ? t('deposit.numbers.daysLeft', { n: daysLeft })
-                            : t('deposit.numbers.daysOver', { n: Math.abs(daysLeft) })
-                          : undefined,
-                      tone: daysLeft != null && daysLeft < 0 ? 'sevRed' : 'ink',
-                    },
-                    { iso: new Date().toISOString().slice(0, 10), date: t.date(new Date().toISOString().slice(0, 10)), label: t('deposit.timeline.today'), today: true },
-                  ].sort((a, b) => a.iso.localeCompare(b.iso))}
-                />
-                {deposit != null && deposit > 0 && (
-                  <StackBar
-                    className="mt-4"
-                    segments={[
-                      { value: Math.min(returned ?? 0, deposit), label: t('deposit.amounts.returnedLabel'), display: money(t, returned ?? 0), tone: 'ink', pattern: 'solid' },
-                      { value: Math.max(0, shortfall ?? 0), label: t('deposit.amounts.keptLabel'), display: money(t, Math.max(0, shortfall ?? 0)), tone: 'sevAmber', pattern: 'hatch' },
-                    ]}
-                  />
-                )}
-              </>
-            ) : null
-          }
+          visual={<DepositResultPicture result={result} answers={answers} />}
         />
       </div>
 
@@ -325,6 +285,7 @@ function Outcome({ result, answers, onRestart, onEdit }) {
         <h2 id="deposit-numbers" className="flex items-center gap-2 text-h2 font-bold">
           <PiggyBank aria-hidden strokeWidth={2} className="shrink-0" /> {t('deposit.numbers.heading')}
         </h2>
+        <CheckerDetail>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <StatTile value={deposit != null ? money(t, deposit) : '—'} label={t('deposit.numbers.deposit')} />
           <StatTile
@@ -349,12 +310,14 @@ function Outcome({ result, answers, onRestart, onEdit }) {
             />
           )}
         </div>
+        </CheckerDetail>
       </section>
 
       <section aria-labelledby="deposit-rule" className="deposit-in surface-card bg-paper p-5 sm:p-6">
         <h2 id="deposit-rule" className="flex items-center gap-2 text-h2 font-bold">
           <Scale aria-hidden strokeWidth={2} className="shrink-0" /> {t('deposit.rule.heading')}
         </h2>
+        <CheckerDetail>
         <p className="mt-3 font-semibold">{t('deposit.rule.main')}</p>
         <p className="mt-2 text-ink/80">{t('deposit.rule.deductions')}</p>
         <ul className="mt-5 grid gap-3">
@@ -372,6 +335,7 @@ function Outcome({ result, answers, onRestart, onEdit }) {
             </li>
           ))}
         </ul>
+        </CheckerDetail>
       </section>
 
       <NextSteps result={result} answers={answers} />

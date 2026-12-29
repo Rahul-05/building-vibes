@@ -2,13 +2,14 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ClipboardList, Footprints, Landmark, Ticket, TicketCheck } from 'lucide-react'
 import {
-  CheckerTopBar, ChoiceList, EvidenceList, IntroHero, MoneyField, NextStep,
+  CheckerDetail, CheckerTopBar, ChoiceList, EvidenceList, IntroHero, MoneyField, NextStep,
   OfficialRoutes, OutcomeHero, QuestionShell, ReceiptCard, StepNav,
 } from './CheckerKit.jsx'
 import { SEVERITY_BG } from './FlagSummary.jsx'
 import { AMI_YEAR, HOUSEHOLD_SIZES, assessLottery } from '../lib/lottery.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
+import { LotteryIntroPicture, LotteryResultPicture } from './CheckerPictures.jsx'
 
 const EMPTY = { household: null, income: '' }
 const STEPS = ['household', 'income']
@@ -93,6 +94,7 @@ function Question({ step, answers, setAnswers, go }) {
             title={t('lottery.heading')}
             intro={t('lottery.intro', { year: String(AMI_YEAR) })}
             privacy={t('lottery.privacy')}
+            visual={<LotteryIntroPicture />}
           />
         </div>
       )}
@@ -156,6 +158,7 @@ function Outcome({ result, onRestart, onEdit }) {
           bigLabel={t('lottery.hero.band', { n: result.household })}
           disclaimer={t('lottery.disclaimer', { year: String(AMI_YEAR) })}
           mood={result.mood}
+          visual={<LotteryResultPicture result={result} />}
         />
       </div>
       <div className="lottery-in">
@@ -173,6 +176,7 @@ function Outcome({ result, onRestart, onEdit }) {
           <TicketCheck aria-hidden strokeWidth={2} className="shrink-0" />
           {t('lottery.ceilings.heading', { n: result.household })}
         </h2>
+        <CheckerDetail>
         <p className="mt-2 font-bold">{t(`lottery.bandName.${result.bandName}`)}</p>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
           {result.ceilings.map((c) => (
@@ -195,20 +199,24 @@ function Outcome({ result, onRestart, onEdit }) {
           ))}
         </div>
         <p className="mt-2 text-body-sm text-ink/80">{t('lottery.units.note')}</p>
+        </CheckerDetail>
       </section>
       <section aria-labelledby="lottery-docs" className="lottery-in surface-card bg-paper p-5 sm:p-6">
         <h2 id="lottery-docs" className="flex items-center gap-2 text-h2 font-bold">
           <ClipboardList aria-hidden strokeWidth={2} className="shrink-0" /> {t('lottery.docs.heading')}
         </h2>
+        <CheckerDetail>
         <p className="mt-1 text-ink/80">{t('lottery.docs.intro')}</p>
         <div className="mt-4">
           <EvidenceList items={['id', 'income', 'tax', 'bank', 'household', 'voucher'].map((k) => t(`lottery.doc.${k}`))} />
         </div>
+        </CheckerDetail>
       </section>
       <section aria-labelledby="lottery-next" className="lottery-in surface-card bg-paper p-5 sm:p-6">
         <h2 id="lottery-next" className="flex items-center gap-2 text-h2 font-bold">
           <Footprints aria-hidden strokeWidth={2} className="shrink-0" /> {t('lottery.next.heading')}
         </h2>
+        <CheckerDetail>
         <ol className="mt-5 grid gap-4">
           {[1, 2, 3].map((n) => (
             <NextStep key={n} n={n} title={t(`lottery.next.${n}.title`)}>
@@ -216,6 +224,7 @@ function Outcome({ result, onRestart, onEdit }) {
             </NextStep>
           ))}
         </ol>
+        </CheckerDetail>
       </section>
       <div className="lottery-in">
         <ReceiptCard

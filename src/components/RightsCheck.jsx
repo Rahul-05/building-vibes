@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { Home, KeyRound, Landmark, Phone, Scale, TicketCheck, Users } from 'lucide-react'
 import {
-  CheckerTopBar, EvidenceList, IntroHero, OfficialRoutes, OutcomeHero,
+  CheckerDetail, CheckerTopBar, EvidenceList, IntroHero, OfficialRoutes, OutcomeHero,
   QuestionShell, StatTile, StepNav,
 } from './CheckerKit.jsx'
 import { Card, ChipGroup, ModePicker, SheetCard, TextArea, TextField, todayIso } from './RecordKit.jsx'
@@ -12,6 +12,7 @@ import {
 } from '../lib/rights.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
+import { SoiIntroPicture, SoiResultPicture, SuccessionIntroPicture, SuccessionResultPicture } from './CheckerPictures.jsx'
 
 // Two modes in one overlay: the succession screener (relationship, time living
 // together, evidence) and the source-of-income kit (denial log, broker script,
@@ -144,6 +145,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
               title={t(`${ns}.heading`)}
               intro={t(`${ns}.intro`)}
               privacy={t('succ.privacy')}
+              visual={mode === 'soi' ? <SoiIntroPicture /> : <SuccessionIntroPicture />}
             />
           </div>
           <Picker mode={mode} onMode={onMode} />
@@ -388,6 +390,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
         blurb={t(`succ.blurb.${succ.pattern}`, { years: succ.requiredYears, months: succ.months ?? 0 })}
         disclaimer={t('succ.disclaimer')}
         mood={level === 'green' ? 'happy' : level === 'red' ? 'worried' : 'mixed'}
+        visual={<SuccessionResultPicture succ={succ} evidence={answers.evidence} evidenceItems={EVIDENCE_ITEMS} />}
       />
     )
   } else {
@@ -403,6 +406,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
         blurb={t(`soi.blurb.${soi.pattern}`, { count: soi.count, patterns: answers.patterns.length })}
         disclaimer={t('soi.disclaimer')}
         mood={level === 'red' ? 'worried' : 'mixed'}
+        visual={<SoiResultPicture soi={soi} denials={answers.denials} patterns={answers.patterns} />}
       />
     )
   }
@@ -414,11 +418,13 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
 
       {mode === 'succession' && (
         <>
+          <CheckerDetail>
           <section className="rights-in grid grid-cols-2 gap-3" aria-label={t('succ.mode.succession')}>
             <StatTile value={t.num(succ.requiredYears)} label={t('succ.stat.required')} />
             <StatTile value={t.num(succ.evidenceCount)} label={t('succ.stat.evidence')} />
           </section>
-          <Card className="rights-in" heading={t('succ.early.heading')} icon={Scale}>
+          </CheckerDetail>
+          <Card detail className="rights-in" heading={t('succ.early.heading')} icon={Scale}>
             <EvidenceList items={[1, 2, 3].map((n) => t(`succ.early.r${n}`))} />
           </Card>
           <SheetCard
@@ -458,7 +464,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
             filename="soi-complaint-draft.txt"
             testId="soi-draft"
           />
-          <Card className="rights-in" heading={t('soi.rights.heading')} icon={TicketCheck}>
+          <Card detail className="rights-in" heading={t('soi.rights.heading')} icon={TicketCheck}>
             <EvidenceList items={[1, 2, 3].map((n) => t(`soi.rights.r${n}`))} />
           </Card>
         </>

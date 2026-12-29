@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { Gavel, Hammer, Landmark, NotebookPen, Phone, Scale, ShieldAlert, Wrench } from 'lucide-react'
 import {
-  CheckerTopBar, EvidenceList, IntroHero, OfficialRoutes, OutcomeHero,
+  CheckerDetail, CheckerTopBar, EvidenceList, IntroHero, OfficialRoutes, OutcomeHero,
   QuestionShell, StatTile, StepNav,
 } from './CheckerKit.jsx'
 import { Card, ChipGroup, ModePicker, SheetCard, TextArea, TextField } from './RecordKit.jsx'
@@ -12,6 +12,7 @@ import {
 } from '../lib/diary.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
+import { DiaryIntroPicture, DiaryResultPicture, HpResultPicture } from './CheckerPictures.jsx'
 
 // Two modes in one overlay: the harassment diary (incident log + printable
 // chronology + routing) and the HP packet builder (conditions, 311 numbers,
@@ -150,6 +151,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
               title={t(mode === 'hp' ? 'hp.heading' : 'diary.heading')}
               intro={t(mode === 'hp' ? 'hp.intro' : 'diary.intro')}
               privacy={t('diary.privacy')}
+              visual={<DiaryIntroPicture mode={mode} />}
             />
           </div>
           <Picker mode={mode} onMode={onMode} />
@@ -387,6 +389,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
         blurb={t(`diary.blurb.${diary.pattern}`, { count: diary.count, types: diary.types.length, span: diary.spanDays })}
         disclaimer={t('diary.disclaimer')}
         mood={level === 'red' ? 'worried' : level === 'yellow' ? 'mixed' : 'happy'}
+        visual={<DiaryResultPicture diary={diary} incidents={answers.incidents} />}
       />
     )
   } else {
@@ -402,6 +405,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
         blurb={t(`hp.blurb.${hp.pattern}`, { count: hp.conditions.length, serious: hp.serious.length, srs: hp.srs.length })}
         disclaimer={t('hp.disclaimer')}
         mood={level === 'red' ? 'worried' : 'mixed'}
+        visual={<HpResultPicture hp={hp} conditions={HP_CONDITIONS} />}
       />
     )
   }
@@ -413,12 +417,14 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
 
       {mode === 'diary' && (
         <>
+          <CheckerDetail>
           <section className="diary-in grid grid-cols-2 gap-3" aria-label={t('diary.mode.diary')}>
             <StatTile value={t.num(diary.types.length)} label={t('diary.stat.types')} />
             <StatTile value={t.num(diary.withEvidence)} label={t('diary.stat.evidence')} />
             <StatTile value={t.num(diary.withWitness)} label={t('diary.stat.witness')} />
             <StatTile value={t.num(diary.reported)} label={t('diary.stat.reported')} />
           </section>
+          </CheckerDetail>
           <SheetCard
             className="diary-in"
             heading={t('diary.sheet.heading')}
@@ -428,10 +434,10 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
             filename="harassment-diary.txt"
             testId="diary-chronology"
           />
-          <Card className="diary-in" heading={t('diary.tips.heading')} icon={ShieldAlert}>
+          <Card detail className="diary-in" heading={t('diary.tips.heading')} icon={ShieldAlert}>
             <EvidenceList items={[1, 2, 3, 4].map((n) => t(`diary.tips.r${n}`))} />
           </Card>
-          <Card className="diary-in" heading={t('diary.conh.heading')} icon={Landmark}>
+          <Card detail className="diary-in" heading={t('diary.conh.heading')} icon={Landmark}>
             <p className="text-ink/80">{t('diary.conh.body')}</p>
             <a href={DIARY_ROUTES.conh} target="_blank" rel="noopener noreferrer" className="btn-secondary press mt-3">
               <Landmark aria-hidden size={18} strokeWidth={2} className="shrink-0" /> {t('diary.conh.cta')}
@@ -442,7 +448,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
 
       {mode === 'hp' && (
         <>
-          <Card className="diary-in" heading={t('hp.court.heading')} icon={Gavel}>
+          <Card detail className="diary-in" heading={t('hp.court.heading')} icon={Gavel}>
             {answers.borough ? (
               <p className="text-ink/80">
                 <strong>{t(`hp.borough.${answers.borough}`)}:</strong> {COURTS[answers.borough]}
@@ -456,7 +462,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
             )}
             <p className="mt-3 font-bold">{t('hp.fee.body', { fee: HP_FEE })}</p>
           </Card>
-          <Card className="diary-in" heading={t('hp.steps.heading')} icon={Wrench}>
+          <Card detail className="diary-in" heading={t('hp.steps.heading')} icon={Wrench}>
             <EvidenceList items={[1, 2, 3, 4, 5].map((n) => t(`hp.steps.r${n}`))} />
           </Card>
           <SheetCard

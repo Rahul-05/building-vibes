@@ -12,7 +12,8 @@ import {
   ReceiptCard,
   StepNav,
 } from './CheckerKit.jsx'
-import { MoreDetail, StackBar } from './VisualKit.jsx'
+import { MoreDetail } from './VisualKit.jsx'
+import { BenefitsIntroPicture, BenefitsResultPicture } from './CheckerPictures.jsx'
 import { BENEFIT_STEPS, assessBenefits } from '../lib/benefits.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
@@ -125,7 +126,7 @@ function Question({ step, answers, set, go }) {
     <>
       {step === 0 && (
         <div className="benefits-in">
-          <IntroHero icon={HandHeart} title={t('benefits.heading')} intro={t('benefits.intro')} privacy={t('benefits.privacy')} />
+          <IntroHero icon={HandHeart} title={t('benefits.heading')} intro={t('benefits.intro')} privacy={t('benefits.privacy')} visual={<BenefitsIntroPicture />} />
         </div>
       )}
       <div className="benefits-in">
@@ -201,15 +202,7 @@ function Outcome({ result, onFreeze, onRestart, onEdit }) {
           })}
           disclaimer={t('benefits.disclaimer')}
           mood={crisis ? 'worried' : counts.likely > 0 ? 'happy' : 'mixed'}
-          visual={
-            <StackBar
-              segments={[
-                { value: counts.likely, label: t('benefits.summary.likely'), display: t.num(counts.likely), tone: 'sevGreen', pattern: 'solid' },
-                { value: counts.worth, label: t('benefits.summary.worth'), display: t.num(counts.worth), tone: 'sevAmber', pattern: 'hatch' },
-                { value: counts.unlikely, label: t('benefits.summary.unlikely'), display: t.num(counts.unlikely), tone: 'ink35', pattern: 'dots' },
-              ]}
-            />
-          }
+          visual={<BenefitsResultPicture counts={counts} results={results} crisis={crisis} />}
         />
       </div>
 
