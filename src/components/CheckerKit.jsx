@@ -7,6 +7,9 @@ import {
   Copy,
   Download,
   ExternalLink,
+  ListChecks,
+  Lock,
+  Route,
   Printer,
   ReceiptText,
   Scale,
@@ -39,7 +42,17 @@ export function CheckerTopBar({ title, onClose }) {
   )
 }
 
-export function IntroHero({ icon: Icon, title, intro, privacy }) {
+// Intro: title + ≤14-word intro + optional diagram slot + 3-step
+// pictogram strip (answer → pattern → next step) + privacy as one
+// lock-chip line. Detail the old long intros carried now lives in the
+// outcome/rule cards, where it is earned — not deleted from the product.
+export function IntroHero({ icon: Icon, title, intro, privacy, visual, steps = true }) {
+  const t = useT()
+  const strip = [
+    { icon: ListChecks, label: t('checker.steps.answer') },
+    { icon: Scale, label: t('checker.steps.pattern') },
+    { icon: Route, label: t('checker.steps.next') },
+  ]
   return (
     <section className="surface-hero bg-paper p-5 sm:p-6">
       <div className="flex items-start gap-4">
@@ -50,10 +63,29 @@ export function IntroHero({ icon: Icon, title, intro, privacy }) {
         )}
         <div className="min-w-0">
           <h1 className="text-h1 font-extrabold">{title}</h1>
-          <p className="mt-2 text-body-sm text-ink/80">{intro}</p>
-          <p className="mt-2 text-body-sm font-bold">{privacy}</p>
+          <p className="mt-2 text-body font-semibold">{intro}</p>
         </div>
       </div>
+      {visual && <div className="mt-4">{visual}</div>}
+      {steps && (
+        <ol className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2" aria-label={t('checker.steps.label')}>
+          {strip.map((s, i) => (
+            <li key={s.label} className="flex items-center gap-2">
+              {i > 0 && <ArrowRight aria-hidden size={16} strokeWidth={2.5} className="shrink-0 text-ink/70 rtl:-scale-x-100" />}
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-canvas px-2.5 py-1 text-body-sm font-bold">
+                <s.icon aria-hidden size={16} strokeWidth={2.5} className="shrink-0" />
+                {s.label}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {privacy && (
+        <p className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full border-2 border-ink bg-canvas px-3 py-1.5 text-body-sm font-bold">
+          <Lock aria-hidden size={16} strokeWidth={2.5} className="shrink-0" />
+          <span className="min-w-0">{privacy}</span>
+        </p>
+      )}
     </section>
   )
 }
@@ -232,7 +264,7 @@ export function DisclaimerChip({ text }) {
 
 // The one outcome hero per checker: pattern language first, the big number or
 // dollars beside it, disclaimer attached. Never a verdict.
-export function OutcomeHero({ bg, level, eyebrow, title, blurb, bigValue, bigLabel, disclaimer }) {
+export function OutcomeHero({ bg, level, eyebrow, title, blurb, bigValue, bigLabel, disclaimer, visual }) {
   const t = useT()
   const headingRef = useRef(null)
   useEffect(() => {
@@ -257,7 +289,8 @@ export function OutcomeHero({ bg, level, eyebrow, title, blurb, bigValue, bigLab
               {bigLabel && <span className="mt-1 block text-body-sm font-bold text-ink/80">{bigLabel}</span>}
             </p>
           )}
-          <p className="mt-3 text-ink/80">{blurb}</p>
+          {visual && <div className="mt-4 rounded-2xl bg-paper p-4">{visual}</div>}
+          {blurb && <p className="mt-3 text-ink/80">{blurb}</p>}
           {disclaimer && (
             <div className="mt-4">
               <DisclaimerChip text={disclaimer} />
@@ -271,7 +304,7 @@ export function OutcomeHero({ bg, level, eyebrow, title, blurb, bigValue, bigLab
 
 // Official routes as full-width 48px rows, first one primary, right under the
 // outcome so the next real-world step is never buried at the bottom.
-export function OfficialRoutes({ heading, routes }) {
+export function OfficialRoutes({ heading, routes, primaryFirst = true }) {
   return (
     <section aria-label={heading} className="surface-card bg-paper p-5 sm:p-6">
       <h2 className="text-h2 font-extrabold">{heading}</h2>
@@ -282,7 +315,7 @@ export function OfficialRoutes({ heading, routes }) {
               href={r.href}
               {...(r.external === false ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
               className={`press flex min-h-12 w-full items-center gap-3 px-4 py-3 text-start ${
-                i === 0 ? 'btn-primary justify-start' : 'surface-flat bg-paper hover:border-ink/50'
+                primaryFirst && i === 0 ? 'btn-primary justify-start' : 'surface-flat bg-paper hover:border-ink/50'
               }`}
             >
               {r.icon && <r.icon aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />}
