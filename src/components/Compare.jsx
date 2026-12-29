@@ -93,12 +93,17 @@ export function CompareTray({ tray, adding, onAdd, onRemove, onClear, onView }) 
     <aside
       ref={ref}
       aria-label={t('compare.trayLabel')}
-      style={vp.inset ? { bottom: vp.inset } : undefined}
-      className="fixed inset-x-0 bottom-0 z-[60] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-5"
+      style={{
+        ...(vp.inset ? { bottom: vp.inset } : null),
+        // Physical safe-area padding (notch side is physical, also in RTL).
+        paddingLeft: 'max(0.75rem, env(safe-area-inset-left, 0px))',
+        paddingRight: 'max(0.75rem, env(safe-area-inset-right, 0px))',
+      }}
+      className="fixed inset-x-0 bottom-0 z-[60] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-5"
     >
       <div className="surface-card mx-auto flex max-h-[38dvh] max-w-3xl flex-col gap-2 overflow-y-auto bg-paper p-2.5 sm:p-3">
         <CompareAdd count={tray.length} adding={adding} onAdd={onAdd} dropUp listMaxHeight={listMaxHeight} />
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <ul className="flex min-w-0 flex-1 flex-wrap gap-2">
             {tray.map(({ bbl, record }) => (
               <li key={bbl} className="flex min-h-11 min-w-0 max-w-full items-center gap-1 rounded-2xl border-2 border-ink bg-paper ps-3 pe-0.5 text-body-sm font-bold">
@@ -109,14 +114,21 @@ export function CompareTray({ tray, adding, onAdd, onRemove, onClear, onView }) 
               </li>
             ))}
           </ul>
-          <div className="flex shrink-0 items-center justify-end gap-2">
-            <button type="button" onClick={onClear} className="min-h-11 px-2 text-body-sm font-bold underline decoration-2 underline-offset-4">{t('compare.clear')}</button>
+          {/* Wrap safety (visual audit §2): no shrink-0/nowrap here — long
+              translations (e.g. Russian "Посмотреть сравнение") wrap the
+              actions taller instead of spilling off a 360px tray. Zero
+              truncated text. */}
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+            <button type="button" onClick={onClear} className="min-h-11 min-w-0 px-2 text-body-sm font-bold underline decoration-2 underline-offset-4">
+              <span className="leading-tight wrap-anywhere">{t('compare.clear')}</span>
+            </button>
             <button
               type="button"
               onClick={onView}
-              className="btn-primary press min-h-11 whitespace-nowrap"
+              className="btn-primary press min-h-11 min-w-0 flex-1 justify-center sm:flex-none"
             >
-              <GitCompareArrows aria-hidden size={18} strokeWidth={2.5} /> {t('compare.view')}
+              <GitCompareArrows aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+              <span className="min-w-0 text-center leading-tight wrap-anywhere">{t('compare.view')}</span>
             </button>
           </div>
         </div>

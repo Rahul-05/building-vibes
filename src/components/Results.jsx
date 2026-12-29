@@ -295,13 +295,20 @@ function Group({ id, title, children }) {
   )
 }
 
-// Slim sticky bar once the hero scrolls off: address, severity counts, labeled
-// Compare and Ask, and a disclaimer affordance (the flags are never shown
-// without one). Tray z-60 sits above this z-50. Safe area is counted once:
-// when the tray is present its published height already includes it, so the
-// bar adds env() only when there is no tray. The bar publishes --sticky-space
-// (including the open disclaimer popover) so page bottom padding and
-// scroll-padding clear the whole stack.
+// Slim sticky bar once the hero scrolls off. Phone budget (visual audit §2,
+// DESIGN.md overwhelm budget): counts cluster + Compare + Ask, nothing else —
+// the old non-wrapping shrink-0 row (Groups + counts + ⓘ + Compare + Ask)
+// measured ~490px and pushed Ask off every phone. Groups/address return at
+// sm+ where they fit. The counts cluster IS the disclaimer toggle (the flags
+// are never shown without one), so no separate ⓘ button spends width.
+// Wrap safety, zero truncation: the row wraps, Compare/Ask are min-w-0 flex-1
+// with wrapping labels, so long translations grow the bar taller instead of
+// spilling sideways. Tray z-60 sits above this z-50. Safe area is counted
+// once: when the tray is present its published height already includes it,
+// so the bar adds env() only when there is no tray. The bar publishes
+// --sticky-space (ResizeObserver, so wrapped labels and the open disclaimer
+// popover are included) so page bottom padding and scroll-padding clear the
+// whole stack.
 function StickyBar({ heroRef, place, counts, compare, record, hasTray }) {
   const t = useT()
   const [visible, setVisible] = useState(false)
@@ -320,17 +327,26 @@ function StickyBar({ heroRef, place, counts, compare, record, hasTray }) {
   }, [heroRef])
 
   // Publish occupied height; cap the popover so bar + tray cannot cover the
-  // screen (popover scrolls internally past 30dvh).
+  // screen (popover scrolls internally past 30dvh). ResizeObserver keeps the
+  // published height honest when labels wrap (long translations), the
+  // disclaimer opens, or fonts load late.
   useEffect(() => {
     const root = document.documentElement
-    if (!visible) {
+    const el = barRef.current
+    if (!visible || !el) {
       root.style.removeProperty('--sticky-space')
-      return
+      return undefined
     }
-    const h = barRef.current?.offsetHeight || 80
-    root.style.setProperty('--sticky-space', `${h + 8}px`)
-    return () => root.style.removeProperty('--sticky-space')
-  }, [visible, showDisclaimer])
+    const publish = () => root.style.setProperty('--sticky-space', `${(el.offsetHeight || 80) + 8}px`)
+    publish()
+    if (typeof ResizeObserver === 'undefined') return () => root.style.removeProperty('--sticky-space')
+    const ro = new ResizeObserver(publish)
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      root.style.removeProperty('--sticky-space')
+    }
+  }, [visible])
 
   // inert toggling must not strand focus inside a hidden bar.
   useEffect(() => {
@@ -347,35 +363,43 @@ function StickyBar({ heroRef, place, counts, compare, record, hasTray }) {
       style={{ bottom: hasTray ? 'var(--tray-space, 0px)' : 'env(safe-area-inset-bottom, 0px)' }}
       className={`no-print fixed inset-x-0 z-50 transition-[opacity,translate] duration-200 ${visible ? '' : 'pointer-events-none translate-y-4 opacity-0'}`}
     >
-      <div className="mx-auto w-full max-w-3xl px-3 pb-2 sm:px-6">
+      {/* Physical safe-area padding (notch side is physical, also in RTL);
+          logical layout inside follows dir. */}
+      <div
+        className="mx-auto w-full max-w-3xl pb-2"
+        style={{
+          paddingLeft: 'max(0.5rem, env(safe-area-inset-left, 0px))',
+          paddingRight: 'max(0.5rem, env(safe-area-inset-right, 0px))',
+        }}
+      >
         {showDisclaimer && (
           <p id="sticky-disclaimer" style={{ maxHeight: hasTray ? '18dvh' : '30dvh' }} className="surface-flat mb-2 overflow-y-auto p-3 text-body-sm font-bold" role="note">
             {t('disclaimer')} {t('results.sources')}
           </p>
         )}
-        <div className="surface-card flex items-center gap-1.5 bg-paper p-1.5 ps-3">
-          <button type="button" onClick={() => document.getElementById('groups')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-2 font-display text-body-sm font-extrabold">
-            <ListTree aria-hidden size={18} strokeWidth={2.5} /> {t('results.groups')}
+        <div className="surface-card flex flex-wrap items-center gap-1 bg-paper p-1">
+          <button type="button" onClick={() => document.getElementById('groups')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })} className="hidden min-h-11 min-w-0 items-center gap-1.5 rounded-full px-2 font-display text-body-sm font-extrabold sm:flex">
+            <ListTree aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
+            <span className="min-w-0 leading-tight wrap-anywhere">{t('results.groups')}</span>
           </button>
           <span className="hidden min-w-0 flex-1 font-display text-body-sm font-extrabold leading-tight wrap-anywhere sm:block">{place.name}</span>
-          <span className="flex-1 sm:hidden" />
-          <span className="flex shrink-0 items-center gap-1.5 text-meta font-bold" role="img" aria-label={`${t('flags.red')} ${counts.red}, ${t('flags.yellow')} ${counts.yellow}, ${t('flags.green')} ${counts.green}`}>
-            {['red', 'yellow', 'green'].map((level) => (
-              <span key={level} aria-hidden className="flex items-center gap-1">
-                <FlagDot level={level} size="h-2.5 w-2.5" />
-                {t.num(counts[level])}
-              </span>
-            ))}
-          </span>
+          {/* Counts cluster = disclaimer toggle: one ≥44px target, counts and
+              the ⓘ affordance together, aria carries words + counts. */}
           <button
             type="button"
             onClick={() => setShowDisclaimer((v) => !v)}
             aria-expanded={showDisclaimer}
             aria-controls="sticky-disclaimer"
-            aria-label={t('results.disclaimerLabel')}
-            className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-full hover:bg-ink/5"
+            aria-label={`${t('flags.red')} ${t.num(counts.red)}, ${t('flags.yellow')} ${t.num(counts.yellow)}, ${t('flags.green')} ${t.num(counts.green)}. ${t('results.disclaimerLabel')}`}
+            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-1.5 text-meta font-bold hover:bg-ink/5"
           >
-            <Info aria-hidden size={20} strokeWidth={2.5} />
+            {['red', 'yellow', 'green'].map((level) => (
+              <span key={level} aria-hidden className="flex items-center gap-1">
+                <FlagDot level={level} size="h-2.5 w-2.5" />
+                <span className="num">{t.num(counts[level])}</span>
+              </span>
+            ))}
+            <Info aria-hidden size={16} strokeWidth={2.5} className="shrink-0" />
           </button>
           {compare && (
             <button
@@ -384,19 +408,19 @@ function StickyBar({ heroRef, place, counts, compare, record, hasTray }) {
               disabled={!compare.pinned && compare.full}
               aria-pressed={compare.pinned}
               aria-label={compare.pinned ? t('results.pinned') : compare.full ? t('results.trayFull', { max: 3 }) : t('results.compareThis')}
-              className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-ink px-3 font-display text-body-sm font-extrabold disabled:opacity-60 ${compare.pinned ? 'bg-canvas' : 'bg-paper'}`}
+              className={`flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border-2 border-ink px-2 py-1.5 font-display text-body-sm font-extrabold disabled:opacity-60 sm:flex-none sm:px-3 ${compare.pinned ? 'bg-canvas' : 'bg-paper'}`}
             >
-              {compare.pinned ? <Check aria-hidden size={16} strokeWidth={3} /> : <GitCompareArrows aria-hidden size={16} strokeWidth={2.5} />}
-              {t('results.compareShort')}
+              {compare.pinned ? <Check aria-hidden size={16} strokeWidth={3} className="shrink-0" /> : <GitCompareArrows aria-hidden size={16} strokeWidth={2.5} className="shrink-0" />}
+              <span className="min-w-0 leading-tight wrap-anywhere">{t('results.compareShort')}</span>
             </button>
           )}
           <button
             type="button"
             onClick={openAsk}
-            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-ink bg-paper px-3 font-display text-body-sm font-extrabold"
+            className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border-2 border-ink bg-paper px-2 py-1.5 font-display text-body-sm font-extrabold sm:flex-none sm:px-3"
           >
-            <MessagesSquare aria-hidden size={16} strokeWidth={2.5} />
-            {t('ask.submit')}
+            <MessagesSquare aria-hidden size={16} strokeWidth={2.5} className="shrink-0" />
+            <span className="min-w-0 leading-tight wrap-anywhere">{t('ask.submit')}</span>
           </button>
         </div>
       </div>
