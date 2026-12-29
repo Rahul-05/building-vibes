@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AlertTriangle, CloudSun, MoonStar, Sun } from 'lucide-react'
 import Accordion from './Accordion.jsx'
+import { BarCompare, DayArc, GlanceStat, MoreDetail, ScaleMarker, StackBar } from './VisualKit.jsx'
 import { FACINGS, PRESETS, prepareObstructions, sunWindowsForDay, windowHeightForFloor, windowPointM } from '../lib/sun.js'
 import { fetchFootprints } from '../data/footprints.js'
 import { useT } from '../i18n/index.jsx'
@@ -113,7 +114,6 @@ export function SunlightSection({ place, building }) {
       defaultOpen={false}
     >
       <div className="space-y-4">
-        <p className="text-body-sm text-ink/80">{t('sun.intro')}</p>
         {!hasCoords ? (
           <Gap>{t('sun.noCoords')}</Gap>
         ) : (
@@ -198,8 +198,9 @@ export function SunlightSection({ place, building }) {
                     <li key={row.id} className="py-3">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <span className="font-bold">{t(`sun.preset.${row.id}`)}</span>
-                        <span className="text-body-sm font-bold">{hoursRange(t, row.totalMinutes)}</span>
+                        <span className="font-display text-h3 font-extrabold">{hoursRange(t, row.totalMinutes)}</span>
                       </div>
+                      <DayArc className="mt-2" sunrise={row.sunrise} sunset={row.sunset} windows={row.windows} />
                       <p className="mt-0.5 text-body-sm text-ink/80">
                         {row.windows.length
                           ? row.windows.map((w) => `${clock(t, w.start)}–${clock(t, w.end)}`).join(' · ')
@@ -264,20 +265,23 @@ export function SleepSection({ life }) {
           <>
             <div>
               <p className="font-display text-h3 font-extrabold">{t(`sleep.band.${band}`)}</p>
-              <p className="mt-1 text-body-sm text-ink/80">
-                {t('sleep.summary', { total: noise.total, years: noise.years })}
-                {noise.lastDate ? ` ${t('sleep.last', { date: t.date(noise.lastDate) })}` : ''}
-              </p>
+              <GlanceStat
+                className="mt-2"
+                value={t.num(noise.total)}
+                label={t('sleep.totalLabel', { years: noise.years })}
+                caveat={noise.lastDate ? t('sleep.last', { date: t.date(noise.lastDate) }) : undefined}
+              />
+              {noise.total > 0 && (
+                <StackBar
+                  className="mt-3"
+                  segments={[
+                    { value: noise.night, label: `${t('sleep.night')} · ${t.pct(noise.nightShare || 0)}`, display: t.num(noise.night), tone: 'ink', pattern: 'solid' },
+                    { value: Math.max(0, noise.total - noise.night), label: t('sleep.day'), display: t.num(Math.max(0, noise.total - noise.night)), tone: 'ink35', pattern: 'dots' },
+                  ]}
+                />
+              )}
             </div>
             <ul className="space-y-1.5 text-body-sm font-semibold">
-              {noise.total > 0 && (
-                <li>
-                  {t('sleep.nightShare', {
-                    pct: t.pct(noise.nightShare || 0),
-                    night: noise.night,
-                  })}
-                </li>
-              )}
               {permits && permits.activeNearby > 0 && (
                 <li>
                   {t('sleep.permits', {
@@ -300,23 +304,19 @@ export function SleepSection({ life }) {
             {noise.byType.length > 0 && (
               <div>
                 <h3 className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('sleep.topTypes')}</h3>
-                <ul className="mt-1 divide-y-2 divide-dashed divide-ink/15">
-                  {noise.byType.slice(0, 5).map((row, i) => (
-                    <li key={`${row.type}-${row.descriptor}-${i}`} className="flex items-baseline justify-between gap-3 py-2">
-                      <span className="min-w-0 text-body-sm font-semibold" lang="en">
-                        {row.type}
-                        {row.descriptor ? <span className="text-ink/70"> · {row.descriptor}</span> : null}
-                      </span>
-                      <span className="shrink-0 font-bold">{t.num(row.count)}</span>
-                    </li>
-                  ))}
-                </ul>
+                <BarCompare
+                  className="mt-2"
+                  rows={noise.byType.slice(0, 5).map((row) => ({
+                    label: row.descriptor ? `${row.type} · ${row.descriptor}` : row.type,
+                    value: row.count,
+                    display: t.num(row.count),
+                  }))}
+                />
               </div>
             )}
-            <div className="surface-flat bg-canvas p-4">
-              <h3 className="font-display text-h3 font-extrabold">{t('sleep.read.heading')}</h3>
-              <p className="mt-1 text-body-sm">{t('sleep.read.body')}</p>
-            </div>
+            <MoreDetail showLabel={t('sleep.read.heading')} hideLabel={t('visual.lessDetail')}>
+              <p className="text-body-sm text-ink/80">{t('sleep.read.body')}</p>
+            </MoreDetail>
             <Note>{t('sleep.sources', { years: noise.years })}</Note>
           </>
         )}
@@ -367,10 +367,19 @@ export function ClimateSection({ life }) {
             <ClimateCard heading={t('climate.heat.heading')}>
               {heat ? (
                 <>
-                  <p className="font-bold">
-                    {t('climate.heat.value', { hvi: heat.hvi, band: bandWord(t, heat.hvi), zip: heat.zip })}
+                  <p className="font-display text-h3 font-extrabold">
+                    {t('climate.ofFive', { value: heat.hvi })} · {bandWord(t, heat.hvi)}
                   </p>
-                  <p>{t('climate.heat.body')}</p>
+                  <ScaleMarker
+                    value={heat.hvi}
+                    min={1}
+                    max={5}
+                    ticks={[1, 2, 3, 4, 5].map((n) => ({ value: n, label: t.num(n) }))}
+                  />
+                  <p className="text-body-sm text-ink/70">{t('climate.heat.value', { hvi: heat.hvi, band: bandWord(t, heat.hvi), zip: heat.zip })}</p>
+                  <MoreDetail showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
+                    <p>{t('climate.heat.body')}</p>
+                  </MoreDetail>
                 </>
               ) : (
                 <p>{t('climate.heat.gap')}</p>
@@ -382,9 +391,18 @@ export function ClimateSection({ life }) {
               {flood ? (
                 <>
                   {flood.composite != null && (
-                    <p className="font-bold">
-                      {t('climate.flood.value', { value: flood.composite, band: bandWord(t, flood.composite) })}
-                    </p>
+                    <>
+                      <p className="font-display text-h3 font-extrabold">
+                        {t('climate.ofFive', { value: flood.composite })} · {bandWord(t, flood.composite)}
+                      </p>
+                      <ScaleMarker
+                        value={flood.composite}
+                        min={1}
+                        max={5}
+                        ticks={[1, 2, 3, 4, 5].map((n) => ({ value: n, label: t.num(n) }))}
+                      />
+                      <p className="text-body-sm text-ink/70">{t('climate.flood.value', { value: flood.composite, band: bandWord(t, flood.composite) })}</p>
+                    </>
                   )}
                   {(flood.surgeNow != null || flood.surge2050s != null) && (
                     <p>
@@ -405,7 +423,9 @@ export function ClimateSection({ life }) {
                   {flood.surgeNow == null && flood.tidal2020s == null && (
                     <p>{t('climate.flood.coastalGap')}</p>
                   )}
-                  <p>{t('climate.flood.body')}</p>
+                  <MoreDetail showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
+                    <p>{t('climate.flood.body')}</p>
+                  </MoreDetail>
                 </>
               ) : (
                 <p>{t('climate.flood.gap')}</p>
@@ -417,24 +437,30 @@ export function ClimateSection({ life }) {
               {air ? (
                 <>
                   {air.pm25 != null && (
-                    <p className="font-bold">
-                      {t('climate.air.pm25', {
-                        value: oneDecimal(air.pm25),
-                        city: oneDecimal(air.cityPm25),
-                        vs: vsCity(air.pm25, air.cityPm25),
-                      })}
-                    </p>
+                    <>
+                      <p className="font-bold">{t('climate.air.pm25Label')} — {vsCity(air.pm25, air.cityPm25)}</p>
+                      <BarCompare
+                        rows={[
+                          { label: t('climate.air.here'), value: air.pm25, display: oneDecimal(air.pm25), tone: 'windowlight' },
+                          { label: t('climate.air.city'), value: air.cityPm25 ?? 0, display: oneDecimal(air.cityPm25), tone: 'ink35' },
+                        ]}
+                      />
+                    </>
                   )}
                   {air.no2 != null && (
-                    <p>
-                      {t('climate.air.no2', {
-                        value: oneDecimal(air.no2),
-                        city: oneDecimal(air.cityNo2),
-                        vs: vsCity(air.no2, air.cityNo2),
-                      })}
-                    </p>
+                    <>
+                      <p className="mt-3 font-bold">{t('climate.air.no2Label')} — {vsCity(air.no2, air.cityNo2)}</p>
+                      <BarCompare
+                        rows={[
+                          { label: t('climate.air.here'), value: air.no2, display: oneDecimal(air.no2), tone: 'windowlight' },
+                          { label: t('climate.air.city'), value: air.cityNo2 ?? 0, display: oneDecimal(air.cityNo2), tone: 'ink35' },
+                        ]}
+                      />
+                    </>
                   )}
-                  <p>{t('climate.air.body', { place: air.placeName || '', period: String(air.period) })}</p>
+                  <MoreDetail showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
+                    <p>{t('climate.air.body', { place: air.placeName || '', period: String(air.period) })}</p>
+                  </MoreDetail>
                 </>
               ) : (
                 <p>{t('climate.air.gap')}</p>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Calculator, ChevronDown, Zap } from 'lucide-react'
 import { CheckerTopBar, IntroHero, MoneyField } from './CheckerKit.jsx'
+import { StackBar } from './VisualKit.jsx'
 import { COST_LINES, DEFAULT_COSTS, round10, trueMonthlyCost } from '../lib/truecost.js'
 import { useT } from '../i18n/index.jsx'
 
@@ -77,6 +78,25 @@ export default function TrueCostCheck({ onClose, building, initial }) {
               extraHigh: money(t, result.extraHigh),
             })}
           </p>
+          {/* Stacked bar first: rent + each line at its range middle;
+              the exact low–high list below is the receipt. */}
+          <StackBar
+            className="mt-4"
+            segments={[
+              { value: result.rent, label: t('cost.field.rent'), display: money(t, result.rent), tone: 'ink', pattern: 'solid' },
+              ...result.lines.filter((l) => l.amount > 0).map((l, i) => ({
+                value: (l.low + l.high) / 2,
+                label: t(`cost.field.${l.id}`),
+                display: `${money(t, l.low)}–${money(t, l.high)}`,
+                tone: i % 2 ? 'ink70' : 'ink35',
+                pattern: i % 2 ? 'hatch' : 'dots',
+              })),
+              ...(result.feesOnceMonthly > 0
+                ? [{ value: result.feesOnceMonthly, label: t('cost.result.feesShort'), display: money(t, result.feesOnceMonthly), tone: 'windowlight', pattern: 'solid' }]
+                : []),
+            ]}
+          />
+          <p className="mt-1 text-meta font-bold text-ink/70">{t('cost.stackLabel')}</p>
           <ul className="mt-4 divide-y-2 divide-dashed divide-ink/15">
             <li className="flex items-baseline justify-between gap-3 py-2 font-bold">
               <span>{t('cost.field.rent')}</span>
@@ -162,6 +182,12 @@ export default function TrueCostCheck({ onClose, building, initial }) {
                     median: t.num(Math.round(energy.nationalMedianEui)),
                   })}
                 </p>
+              )}
+              {energy.nationalMedianEui != null && (
+                <div aria-hidden className="relative h-5 overflow-hidden rounded-full bg-canvas-deep">
+                  <div className="absolute inset-y-0 start-0 rounded-full bg-ink" style={{ width: `${Math.min(100, (energy.eui / Math.max(energy.eui, energy.nationalMedianEui)) * 100)}%` }} />
+                  <div className="absolute inset-y-0 w-1 bg-windowlight ring-1 ring-ink" style={{ insetInlineStart: `${Math.min(98, (energy.nationalMedianEui / Math.max(energy.eui, energy.nationalMedianEui)) * 100)}%` }} />
+                </div>
               )}
               <p>{t('cost.energy.body')}</p>
             </div>

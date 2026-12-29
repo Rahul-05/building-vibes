@@ -4,6 +4,7 @@ import {
   ShoppingBasket, Stethoscope, TreePine, Trees, UtensilsCrossed, WashingMachine,
 } from 'lucide-react'
 import Accordion from './Accordion.jsx'
+import { BarCompare } from './VisualKit.jsx'
 import { useT } from '../i18n/index.jsx'
 
 // Chunk D2 record sections: 15-minute essentials (public point lists
@@ -24,7 +25,7 @@ function Gap({ children }) {
 const distText = (t, distM) =>
   distM == null ? '' : t('ess.dist', { dist: t.num(distM), min: Math.max(1, Math.round(distM / 80)) })
 
-function Row({ icon: Icon, label, count, children }) {
+function Row({ icon: Icon, label, count, distM, children }) {
   const t = useT()
   return (
     <li className="flex items-start gap-3 py-3">
@@ -36,6 +37,11 @@ function Row({ icon: Icon, label, count, children }) {
           <span className="font-bold">{label}</span>
           {count != null && <span className="font-display text-h3 font-extrabold">{t.num(count)}</span>}
         </p>
+        {distM != null && (
+          <div aria-hidden className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-canvas-deep" title={t('ess.walkBar')}>
+            <div className="h-full rounded-full bg-ink" style={{ width: `${Math.max(3, Math.min(100, (distM / 800) * 100))}%` }} />
+          </div>
+        )}
         <div className="mt-0.5 space-y-1 text-body-sm text-ink/80">{children}</div>
       </div>
     </li>
@@ -47,7 +53,7 @@ function PoiRow({ icon, label, data, note }) {
   const t = useT()
   if (!data) return null
   return (
-    <Row icon={icon} label={label} count={data.count}>
+    <Row icon={icon} label={label} count={data.count} distM={data.nearest?.distM}>
       {data.count === 0 || !data.nearest ? (
         <p>{t('ess.none', { what: label.toLowerCase() })}</p>
       ) : (
@@ -111,7 +117,6 @@ export function EssentialsSection({ essentials }) {
           <Gap>{t('ess.gap')}</Gap>
         ) : (
           <>
-            <p className="text-body-sm text-ink/80">{t('ess.intro')}</p>
             <ul className="divide-y-2 divide-dashed divide-ink/15">
               <PoiRow
                 icon={ShoppingBasket}
@@ -174,7 +179,7 @@ export function EssentialsSection({ essentials }) {
                 note={fac && <Note>{t('ess.facNote')}</Note>}
               />
               {rest && (
-                <Row icon={UtensilsCrossed} label={t('ess.restaurants.label')} count={rest.count}>
+                <Row icon={UtensilsCrossed} label={t('ess.restaurants.label')} count={rest.count} distM={rest.nearest?.distM}>
                   {rest.count > 0 && rest.nearest && (
                     <p>
                       <span lang="en" className="font-semibold text-ink">
@@ -303,25 +308,23 @@ export function LanguageSection({ essentials }) {
       defaultOpen={false}
     >
       <div className="space-y-4">
-        <p className="text-body-sm text-ink/80">{t('lang.intro')}</p>
         {lang ? (
           <div>
             <p className="font-display text-h3 font-extrabold" lang="en">
               {t('lang.district', { district: lang.district || '', period: lang.period || '' })}
             </p>
-            <ul className="mt-1 divide-y-2 divide-dashed divide-ink/15">
-              {lang.languages.map((row) => (
-                <li key={row.language} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
-                  <span className="font-bold" lang="en">{row.language}</span>
-                  <span className="text-body-sm text-ink/80">
-                    {t('lang.row', {
-                      estimate: row.estimate != null ? t.num(row.estimate) : '—',
-                      pct: row.sharePct != null ? row.sharePct : '—',
-                    })}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <BarCompare
+              className="mt-3"
+              rows={lang.languages.map((row) => ({
+                label: row.language,
+                value: row.sharePct ?? 0,
+                display: t('lang.row', {
+                  estimate: row.estimate != null ? t.num(row.estimate) : '—',
+                  pct: row.sharePct != null ? row.sharePct : '—',
+                }),
+              }))}
+            />
+            <p className="mt-1 text-meta font-bold text-ink/70">{t('lang.shareLabel')}</p>
             <Note>{t('lang.note', { period: lang.period || '' })}</Note>
           </div>
         ) : (

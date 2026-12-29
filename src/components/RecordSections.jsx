@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AlertTriangle, Building2, Flame, Gavel, Phone, Wrench } from 'lucide-react'
 import { groupViolations, isHousingComplaint, plainComplaintType } from '../lib/plainLanguage.js'
 import Accordion from './Accordion.jsx'
+import { ColumnBars, GlanceStat, MoreDetail, StackBar, Timeline } from './VisualKit.jsx'
 import { useT } from '../i18n/index.jsx'
 
 // Section chrome is translated; violation and DOB complaint descriptions are the city's own text
@@ -92,17 +93,19 @@ export function ViolationsSection({ data }) {
     >
       {data && !data.error && (
         <>
-          <div className="flex flex-wrap gap-2">
-            {['C', 'B', 'A'].map((c) => (
-              <span key={c} className={`inline-flex rounded-2xl border-2 border-ink flex-wrap gap-x-1 px-3 py-1.5 text-body-sm font-bold ${CLASS_INFO[c].cls}`}>
-                <span className="whitespace-nowrap">{t('viol.openClass', { n: data.openByClass[c], cls: c })}</span>
-                <span className="whitespace-nowrap font-semibold opacity-75">· {t(`class.${c}.note`)}</span>
-              </span>
-            ))}
-          </div>
-          <p className="mt-3 text-body-sm text-ink/70">{t('viol.issued', { count: t.count('violation', data.recentTotal) })}</p>
+          <GlanceStat value={t.num(data.openTotal)} label={t('viol.openTotalLabel')} />
+          <StackBar
+            className="mt-3"
+            segments={[
+              { value: data.openByClass.C, label: `C · ${t('class.C.note')}`, display: t.num(data.openByClass.C), tone: 'sevRed', pattern: 'solid' },
+              { value: data.openByClass.B, label: `B · ${t('class.B.note')}`, display: t.num(data.openByClass.B), tone: 'sevAmber', pattern: 'hatch' },
+              { value: data.openByClass.A, label: `A · ${t('class.A.note')}`, display: t.num(data.openByClass.A), tone: 'ink35', pattern: 'dots' },
+            ]}
+          />
+          <p className="mt-2 text-body-sm text-ink/70">{t('viol.issued', { count: t.count('violation', data.recentTotal) })}</p>
 
-          <h3 className="mt-5 font-display text-h3 font-extrabold">{t('viol.telling')}</h3>
+          <MoreDetail className="mt-3" showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
+          <h3 className="font-display text-h3 font-extrabold">{t('viol.telling')}</h3>
           <ul className="mt-2 divide-y-2 divide-dashed divide-ink/15">
             {items.map((v, i) => (
               <li key={`${v.class}|${v.text}`} hidden={i >= shown} className="sliced flex gap-3 py-3">
@@ -124,6 +127,7 @@ export function ViolationsSection({ data }) {
             ))}
           </ul>
           <ShowMore total={items.length} shown={5} showAll={showAll} onToggle={() => setShowAll((s) => !s)} />
+          </MoreDetail>
         </>
       )}
     </Section>
@@ -153,8 +157,9 @@ export function ComplaintsSection({ data }) {
     >
       {data && !data.error && (
         <>
+          <GlanceStat value={t.num(data.total)} label={t('complaints.totalLabel')} />
           {housing.length > 0 ? (
-            <ul className="space-y-3">
+            <ul className="mt-4 space-y-3">
               {housing.map((c, i) => (
                 <li key={c.type} hidden={!showAll && i >= 7} className="sliced">
                   <div className="flex items-baseline justify-between gap-3">
@@ -202,21 +207,23 @@ export function DobSection({ data }) {
     >
       {data && !data.error && (
         <>
-          <p className="text-body-sm text-ink/70">{t('dob.summary', { count: t.count('complaint', data.total), active: data.active })}</p>
-          <ul className="mt-2 divide-y-2 divide-dashed divide-ink/15">
-            {items.map((c, i) => (
-              <li key={c.id} hidden={!showAll && i >= 6} className="sliced flex items-start justify-between gap-3 py-3">
-                <div className="min-w-0">
-                  <p lang="en" className="font-semibold">{c.label}</p>
-                  <p className="text-body-sm text-ink/70">{t.date(c.date)}</p>
-                </div>
-                <span className={`pill border-2 border-ink px-2.5 py-0.5 text-meta font-bold ${c.status === 'Active' ? 'bg-sev-amber-tint' : 'bg-ink/5'}`}>
-                  {t(`status.${c.status}`)}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <ShowMore total={items.length} shown={6} showAll={showAll} onToggle={() => setShowAll((s) => !s)} />
+          <GlanceStat
+            value={t.num(data.active)}
+            label={t('dob.activeLabel')}
+            caveat={t('dob.totalLabel', { count: t.count('complaint', data.total) })}
+            bar={{ value: data.active, max: Math.max(1, data.total), tone: data.active > 0 ? 'sevAmber' : 'ink' }}
+          />
+          <MoreDetail className="mt-3" showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
+            <Timeline
+              events={(showAll ? items : items.slice(0, 6)).map((c) => ({
+                date: t.date(c.date),
+                label: c.label,
+                detail: t(`status.${c.status}`),
+                tone: c.status === 'Active' ? 'sevAmber' : 'ink35',
+              }))}
+            />
+            <ShowMore total={items.length} shown={6} showAll={showAll} onToggle={() => setShowAll((s) => !s)} />
+          </MoreDetail>
         </>
       )}
     </Section>
@@ -225,7 +232,7 @@ export function DobSection({ data }) {
 
 export function EvictionsSection({ data }) {
   const t = useT()
-  const years = data?.byYear ? Object.entries(data.byYear).sort(([a], [b]) => b.localeCompare(a)) : []
+  const years = data?.byYear ? Object.entries(data.byYear).sort(([a], [b]) => a.localeCompare(b)) : []
   return (
     <Section
       id="evictions"
@@ -241,12 +248,17 @@ export function EvictionsSection({ data }) {
     >
       {data && !data.error && (
         <>
-          <p className="font-semibold">{t('evictions.summary', { count: t.count('eviction', data.total), date: t.date(data.lastDate) })}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {years.map(([y, n]) => (
-              <span key={y} className="whitespace-nowrap rounded-2xl border border-ink/12 bg-paper px-3 py-1 text-body-sm font-bold">{y}: {t.num(n)}</span>
-            ))}
-          </div>
+          <GlanceStat
+            value={t.num(data.total)}
+            label={t('evictions.totalLabel')}
+            caveat={data.lastDate ? t('evictions.latestLabel', { date: t.date(data.lastDate) }) : undefined}
+          />
+          {years.length > 0 && (
+            <ColumnBars
+              className="mt-4"
+              rows={years.map(([y, n]) => ({ label: y, value: n, display: t.num(n), tone: n > 0 ? 'sevAmber' : 'ink35' }))}
+            />
+          )}
           <p className="mt-3 text-meta text-ink/70">{t('evictions.note')}</p>
         </>
       )}
@@ -290,22 +302,22 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
             <h3 className="font-display text-h3 font-extrabold">{t('health.lead.heading')}</h3>
             {lead.openTotal > 0 ? (
               <>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {lead.open['617'] > 0 && (
-                    <span className="rounded-2xl border-2 border-ink bg-sev-red-tint px-3 py-1.5 text-body-sm font-bold">{t('health.lead.tested', { n: lead.open['617'] })}</span>
-                  )}
-                  {lead.open['616'] > 0 && (
-                    <span className="rounded-2xl border-2 border-ink bg-sev-amber-tint px-3 py-1.5 text-body-sm font-bold">{t('health.lead.presumed', { n: lead.open['616'] })}</span>
-                  )}
-                  {lead.open['624'] > 0 && (
-                    <span className="rounded-2xl border-2 border-ink bg-paper px-3 py-1.5 text-body-sm font-bold">{t('health.lead.inconclusive', { n: lead.open['624'] })}</span>
-                  )}
-                </div>
-                <p className="mt-3 text-body-sm text-ink/70">
-                  {t('health.lead.openLine', { count: t.count('leadOrder', lead.openTotal) })}
-                  {lead.latestOpen ? ` ${t('health.lead.latest', { date: t.date(lead.latestOpen) })}` : ''}
+                <GlanceStat className="mt-3" value={t.num(lead.openTotal)} label={t('health.lead.openLabel')} />
+                <StackBar
+                  className="mt-3"
+                  segments={[
+                    { value: lead.open['617'] || 0, label: t('health.lead.tested', { n: lead.open['617'] || 0 }), display: t.num(lead.open['617'] || 0), tone: 'sevRed', pattern: 'solid' },
+                    { value: lead.open['616'] || 0, label: t('health.lead.presumed', { n: lead.open['616'] || 0 }), display: t.num(lead.open['616'] || 0), tone: 'sevAmber', pattern: 'hatch' },
+                    { value: lead.open['624'] || 0, label: t('health.lead.inconclusive', { n: lead.open['624'] || 0 }), display: t.num(lead.open['624'] || 0), tone: 'ink35', pattern: 'dots' },
+                  ]}
+                />
+                <p className="mt-2 text-body-sm text-ink/70">
+                  {lead.latestOpen ? t('health.lead.latest', { date: t.date(lead.latestOpen) }) : ''}
                   {lead.closed ? ` ${t('health.lead.closed', { n: lead.closed })}` : ''}
                 </p>
+                <MoreDetail className="mt-1" showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
+                  <p className="text-body-sm text-ink/80">{t('health.lead.openLine', { count: t.count('leadOrder', lead.openTotal) })}</p>
+                </MoreDetail>
               </>
             ) : (
               <p className="mt-2 rounded-2xl bg-canvas p-4 font-semibold">
@@ -322,23 +334,30 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
             <h3 className="font-display text-h3 font-extrabold">{t('health.heat.heading')}</h3>
             {heat.total > 0 ? (
               <>
-                <ul className="mt-3 space-y-3">
+                <GlanceStat className="mt-3" value={t.num(heat.total)} label={t('health.heat.totalLabel')} />
+                <ul className="mt-4 space-y-3">
                   {heat.seasons.map((s) => (
                     <li key={s.startYear}>
                       <div className="flex items-baseline justify-between gap-3">
                         <span className="min-w-0 font-semibold">{t('health.heat.season', { start: String(s.startYear), end: String(s.startYear + 1) })}</span>
                         <span className="shrink-0 font-display text-h3 font-extrabold">{t.num(s.count)}</span>
                       </div>
-                      <div className="mt-1 h-3 overflow-hidden rounded-full border-2 border-ink bg-ink/5">
-                        <div className="bar h-full rounded-full bg-sev-amber" style={{ width: `${Math.max(s.count ? 6 : 0, (s.count / maxSeason) * 100)}%` }} />
+                      <div aria-hidden className="mt-1 h-3 overflow-hidden rounded-full bg-canvas-deep">
+                        <div className="bar h-full rounded-full bg-ink" style={{ width: `${Math.max(s.count ? 6 : 0, (s.count / maxSeason) * 100)}%` }} />
                       </div>
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-body-sm text-ink/70">
-                  {t('health.heat.scope', { entire: heat.entireBuilding, apartment: heat.apartmentOnly })}
-                  {heat.lastDate ? ` ${t('health.heat.latest', { date: t.date(heat.lastDate) })}` : ''}
-                </p>
+                {(heat.entireBuilding > 0 || heat.apartmentOnly > 0) && (
+                  <StackBar
+                    className="mt-4"
+                    segments={[
+                      { value: heat.entireBuilding, label: t('health.heat.entire'), display: t.num(heat.entireBuilding), tone: 'ink', pattern: 'solid' },
+                      { value: heat.apartmentOnly, label: t('health.heat.apartment'), display: t.num(heat.apartmentOnly), tone: 'ink35', pattern: 'hatch' },
+                    ]}
+                  />
+                )}
+                {heat.lastDate && <p className="mt-2 text-body-sm text-ink/70">{t('health.heat.latest', { date: t.date(heat.lastDate) })}</p>}
               </>
             ) : (
               <p className="mt-2 rounded-2xl bg-canvas p-4 font-semibold">{t('health.heat.none')}</p>

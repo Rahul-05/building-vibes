@@ -1,4 +1,5 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Minus, TrendingUp } from 'lucide-react'
+import { BarCompare, GlanceStat, MoreDetail, StackBar } from './VisualKit.jsx'
 import { useT } from '../i18n/index.jsx'
 
 // Phase 4 context blocks: "How it compares" (sits inside the flags card) and the trend and
@@ -15,8 +16,21 @@ export function HowItCompares({ benchmark }) {
         <p className="mt-1 text-body-sm text-ink/70">{benchmark.unavailable}</p>
       ) : (
         <>
-          <p className="mt-1 font-semibold">{benchmark.lines.all}</p>
-          <p className="mt-1 text-body-sm text-ink/80">{benchmark.lines.classC}</p>
+          {/* Benchmark bar first: this building vs the typical similar
+              building, per apartment. The percentile sentences stay as
+              the honest detail below. */}
+          <BarCompare
+            className="mt-3"
+            rows={[
+              { label: t('bench.thisBuilding'), value: benchmark.rate, display: t.num(Math.round(benchmark.rate * 100) / 100), tone: 'windowlight' },
+              { label: t('bench.typical'), value: benchmark.median ?? 0, display: t.num(Math.round((benchmark.median ?? 0) * 100) / 100), tone: 'ink35' },
+            ]}
+          />
+          <p className="mt-1 text-meta font-bold text-ink/70">{t('bench.perApartment')} · {benchmark.peers}</p>
+          <MoreDetail className="mt-1" showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
+            <p className="font-semibold">{benchmark.lines.all}</p>
+            <p className="mt-1 text-body-sm text-ink/80">{benchmark.lines.classC}</p>
+          </MoreDetail>
           <p className="mt-2 text-meta text-ink/70">{benchmark.basis}</p>
         </>
       )}
@@ -115,13 +129,31 @@ export function TrendAndFixes({ trend, fixRate }) {
       {!fixRate.unavailable && (
         <div className="mt-6 border-t-2 border-dashed border-ink/15 pt-5">
           <h3 className="font-display text-h3 font-extrabold">{t('fix.heading')}</h3>
-          <p className="mt-1 text-ink/80">{fixRate.sentence}</p>
-          {fixRate.issued > 0 && (
-            <div className="mt-3 flex flex-wrap gap-2 text-body-sm">
-              <span className="rounded-2xl border border-ink/12 bg-canvas px-3 py-1 font-bold">{t('fix.closedPill', { pct: t.pct(Math.round(fixRate.closedShare * 100) / 100) })}</span>
-              {fixRate.medianDays !== null && <span className="rounded-2xl border border-ink/12 bg-paper px-3 py-1 font-bold">{t('fix.typicalPill', { count: t.count('day', fixRate.medianDays) })}</span>}
-              {fixRate.openOverYear > 0 && <span className="rounded-2xl border border-ink/12 bg-sev-amber-tint px-3 py-1 font-bold">{t('fix.oldPill', { n: fixRate.openOverYear })}</span>}
-            </div>
+          {fixRate.issued > 0 ? (
+            <>
+              <div className="mt-3 flex flex-wrap items-start gap-x-8 gap-y-4">
+                <GlanceStat
+                  value={t.pct(Math.round(fixRate.closedShare * 100) / 100)}
+                  label={t('fix.closedLabel')}
+                  caveat={fixRate.openOverYear > 0 ? t('fix.oldPill', { n: fixRate.openOverYear }) : undefined}
+                />
+                {fixRate.medianDays !== null && (
+                  <GlanceStat value={t.num(fixRate.medianDays)} label={t('fix.medianLabel')} />
+                )}
+              </div>
+              <StackBar
+                className="mt-3"
+                segments={[
+                  { value: fixRate.closed, label: t('fix.closedLabel'), display: t.num(fixRate.closed), tone: 'ink', pattern: 'solid' },
+                  { value: fixRate.issued - fixRate.closed, label: t('fix.openLabel'), display: t.num(fixRate.issued - fixRate.closed), tone: 'sevAmber', pattern: 'hatch' },
+                ]}
+              />
+              <MoreDetail className="mt-1" showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
+                <p className="text-ink/80">{fixRate.sentence}</p>
+              </MoreDetail>
+            </>
+          ) : (
+            <p className="mt-1 text-ink/80">{fixRate.sentence}</p>
           )}
           <p className="mt-3 text-meta text-ink/70">
             {t('fix.note')}
