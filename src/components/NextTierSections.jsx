@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
-import { AlertTriangle, ArrowRight, Check, Copy, ExternalLink } from 'lucide-react'
+import { ArrowRight, Check, Copy, Droplets, ExternalLink, Flame, Hammer, HardHat, Landmark, Receipt, Signpost, TrendingUp, Wrench, Zap } from 'lucide-react'
 import Accordion from './Accordion.jsx'
 import { ROW_ICONS } from './toolIcons.js'
 import { plainComplaintType } from '../lib/plainLanguage.js'
 import { daysAgoIso, isValidSince, whatChanged } from '../lib/changed.js'
+import { BarCompare, EmptyPicture, GlanceStat, IconRow, InfoHead, MoreDetail, StackBar } from './VisualKit.jsx'
 import { useT } from '../i18n/index.jsx'
 
 // Chunk 8b record sections: construction permits with the tenant protection
@@ -17,32 +18,21 @@ const Badge = ({ cls, children }) => (
   <span className={`pill shrink-0 px-2.5 py-0.5 text-meta font-bold ${cls}`}>{children}</span>
 )
 
-function Shell({ id, icon, title, subtitle, caveat, fullCaveat, data, isEmpty, emptyText, severity, count, defaultOpen, children }) {
+function Shell({ id, icon, title, subtitle, caveat, fullCaveat, data, isEmpty, emptyText, emptyLabel, emptyCaveat, severity, count, defaultOpen, children }) {
   const t = useT()
   let body = children
   if (data?.error) {
-    body = (
-      <p className="flex items-center gap-2 rounded-[20px] bg-ink/5 p-3 text-ink/80">
-        <AlertTriangle aria-hidden size={18} className="shrink-0" /> {t('section.error')}
-      </p>
-    )
+    body = <EmptyPicture kind="error" label={t('info.couldNotLoad')} caveat={t('section.error')} />
   } else if (isEmpty) {
-    body = <p className="rounded-[20px] bg-canvas p-3 font-semibold">{emptyText}</p>
-  } else if (subtitle) {
-    body = (
-      <>
-        <p className="text-meta font-semibold text-ink/70">{subtitle}</p>
-        <div className="mt-2">{children}</div>
-      </>
-    )
+    body = <EmptyPicture kind="none" value={t.num(0)} label={emptyLabel || t('info.noneFound')} caveat={emptyCaveat || emptyText} />
   }
   return (
     <Accordion
       id={id}
       icon={icon}
       title={title}
-      caveat={data?.error ? t('section.error') : isEmpty ? emptyText : caveat}
-      fullCaveat={data?.error || isEmpty ? undefined : fullCaveat}
+      caveat={data?.error ? t('info.couldNotLoad') : isEmpty ? (emptyLabel || emptyText) : caveat}
+      fullCaveat={data?.error || isEmpty ? undefined : [subtitle, fullCaveat].filter(Boolean).join(' · ')}
       severity={data?.error ? null : severity}
       count={data?.error ? null : count}
       defaultOpen={defaultOpen && !data?.error && !isEmpty}
@@ -52,11 +42,37 @@ function Shell({ id, icon, title, subtitle, caveat, fullCaveat, data, isEmpty, e
   )
 }
 
+// Work kinds grouped from the permit words (city text stays in detail).
+// First keyword match wins; anything unmatched is honestly "Other work".
+const WORK_KINDS = [
+  ['plumbing', Droplets, /plumb|sprinkler|standpipe/i],
+  ['electrical', Zap, /electric/i],
+  ['heating', Flame, /boiler|heating|hvac|mechanical/i],
+  ['facade', HardHat, /facade|scaffold|sidewalk shed|exterior|roof/i],
+  ['demolition', Hammer, /demolition/i],
+  ['newBuilding', Landmark, /new building/i],
+  ['sign', Signpost, /^sign|sign\b/i],
+  ['alteration', Wrench, /alteration|renovation|interior/i],
+]
+function workKinds(items) {
+  const counts = new Map()
+  for (const item of items) {
+    const text = `${item.work} ${item.detail || ''}`
+    const kind = WORK_KINDS.find(([, , re]) => re.test(text))?.[0] || 'other'
+    counts.set(kind, (counts.get(kind) || 0) + 1)
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([kind, count]) => ({ kind, count, icon: WORK_KINDS.find(([k]) => k === kind)?.[1] || Wrench }))
+}
+
 export function ConstructionSection({ data, onCoach }) {
   const t = useT()
   const [showAll, setShowAll] = useState(false)
   const items = data?.items || []
   const ok = data && !data.error
+  const kinds = ok ? workKinds(items) : []
   return (
     <Shell
       id="construction"
@@ -66,74 +82,107 @@ export function ConstructionSection({ data, onCoach }) {
       caveat={t('construction.caveatShort')} fullCaveat={t('construction.caveat')}
       data={data}
       isEmpty={ok && data.total === 0}
+      emptyLabel={t('info.noPermits')}
       emptyText={t('construction.empty')}
+      emptyCaveat={t('info.noPermitCaveat')}
       severity={ok ? (data.active > 0 ? 'yellow' : 'green') : null}
       count={ok ? data.total : null}
       defaultOpen={false}
     >
       {ok && (
         <div className="space-y-4">
-          <p className="text-body-sm text-ink/70">
-            {t('construction.summary', { count: t.count('permit', data.total), active: data.active })}
-          </p>
-          {data.scope === 'lot' && <Note>{t('construction.lotScope')}</Note>}
-          {(!data.sources.dobNow || !data.sources.bis) && <Note>{t('construction.oneSource')}</Note>}
-          <ol className="divide-y divide-dashed divide-ink/15">
-            {items.map((p, i) => (
-              <li key={p.id} hidden={!showAll && i >= 6} className="sliced flex items-start justify-between gap-3 py-3">
-                <div className="min-w-0">
-                  <p className="font-semibold" lang="en">{p.work}</p>
-                  {p.detail && p.detail !== p.work && (
-                    <p className="mt-0.5 text-body-sm text-ink/70" lang="en">{p.detail}</p>
-                  )}
-                  <p className="mt-0.5 text-body-sm text-ink/70">
-                    {t('construction.issued', { date: t.date(p.issued) })}
-                    {p.expires && ` · ${t('construction.expires', { date: t.date(p.expires) })}`}
-                    {p.floor && ` · ${t('construction.floor', { floor: p.floor })}`}
-                  </p>
-                </div>
-                <Badge cls={p.active ? 'bg-sev-amber-tint' : 'bg-ink/5'}>
-                  {p.active ? t('construction.active') : t('construction.ended')}
-                </Badge>
-              </li>
-            ))}
-          </ol>
-          {items.length > 6 && (
-            <button
-              type="button"
-              onClick={() => setShowAll((s) => !s)}
-              aria-expanded={showAll}
-              className="inline-flex min-h-11 items-center text-body-sm font-bold underline decoration-1 underline-offset-4"
-            >
-              {showAll ? t('section.showFewer') : t('section.showMore', { more: items.length - 6 })}
-            </button>
-          )}
+          <InfoHead
+            value={t.num(data.active)}
+            label={data.active > 0 ? t('info.workNow') : t('info.noWorkNow')}
+            caveat={t('info.permitCaveat')}
+            severity={data.active > 0 ? { level: 'yellow', word: t('info.sev.yellow'), count: t.num(data.active) } : undefined}
+          >
+            <StackBar
+              segments={[
+                { value: data.active, label: t('info.permitsActive'), display: t.num(data.active), tone: 'sevAmber', pattern: 'hatch' },
+                { value: Math.max(0, data.total - data.active), label: t('info.permitsEnded'), display: t.num(Math.max(0, data.total - data.active)), tone: 'ink35', pattern: 'dots' },
+              ]}
+            />
+            {kinds.length > 0 && (
+              <IconRow
+                className="mt-4"
+                items={kinds.map(({ kind, count, icon }) => ({
+                  icon,
+                  label: t(`info.work.${kind}`),
+                  value: t.num(count),
+                  state: 'on',
+                }))}
+              />
+            )}
+          </InfoHead>
           <div className="surface-flat bg-canvas p-4">
             <h3 className="text-h3 font-bold">{t('construction.tpp.heading')}</h3>
-            <p className="mt-1 font-semibold">{t('construction.tpp.body')}</p>
+            <MoreDetail showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
+              <p className="font-semibold">{t('construction.tpp.body')}</p>
+              <Note>{t('construction.route.tpp.note')}</Note>
+            </MoreDetail>
             <a
               href="https://www.nyc.gov/site/buildings/tenant/tenant-protection-plan.page"
               target="_blank"
               rel="noreferrer"
-              className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-bold underline decoration-1 underline-offset-4"
+              className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-bold underline decoration-1 underline-offset-4"
             >
               {t('construction.route.tpp')} <ExternalLink aria-hidden size={16} strokeWidth={2} className="shrink-0" />
             </a>
-            <Note>{t('construction.route.tpp.note')}</Note>
           </div>
           <div className="surface-flat bg-paper p-4">
             <h3 className="text-h3 font-bold">{t('construction.hours.heading')}</h3>
-            <p className="mt-1 font-semibold">{t('construction.hours.body')}</p>
+            <MoreDetail showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
+              <p className="font-semibold">{t('construction.hours.body')}</p>
+            </MoreDetail>
             {onCoach && (
               <button
                 type="button"
                 onClick={onCoach}
-                className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-bold underline decoration-1 underline-offset-4"
+                className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-bold underline decoration-1 underline-offset-4"
               >
                 {t('construction.coach')} <ArrowRight aria-hidden size={16} strokeWidth={2} className="shrink-0 rtl:-scale-x-100" />
               </button>
             )}
           </div>
+          <MoreDetail showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
+            <p className="text-body-sm text-ink/80">
+              {t('construction.summary', { count: t.count('permit', data.total), active: data.active })}
+            </p>
+            <Note>{t('info.workKindNote')}</Note>
+            {data.scope === 'lot' && <Note>{t('construction.lotScope')}</Note>}
+            {(!data.sources.dobNow || !data.sources.bis) && <Note>{t('construction.oneSource')}</Note>}
+            <ol className="divide-y divide-dashed divide-ink/15">
+              {items.map((permit, i) => (
+                <li key={permit.id} hidden={!showAll && i >= 6} className="sliced flex items-start justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold" lang="en">{permit.work}</p>
+                    {permit.detail && permit.detail !== permit.work && (
+                      <p className="mt-0.5 text-body-sm text-ink/70" lang="en">{permit.detail}</p>
+                    )}
+                    <p className="mt-0.5 text-body-sm text-ink/70">
+                      {t('construction.issued', { date: t.date(permit.issued) })}
+                      {permit.expires && ` · ${t('construction.expires', { date: t.date(permit.expires) })}`}
+                      {permit.floor && ` · ${t('construction.floor', { floor: permit.floor })}`}
+                    </p>
+                  </div>
+                  <Badge cls={permit.active ? 'bg-sev-amber-tint' : 'bg-ink/5'}>
+                    {permit.active ? t('construction.active') : t('construction.ended')}
+                  </Badge>
+                </li>
+              ))}
+            </ol>
+            {items.length > 6 && (
+              <button
+                type="button"
+                onClick={() => setShowAll((v) => !v)}
+                aria-expanded={showAll}
+                className="inline-flex min-h-11 items-center text-body-sm font-bold underline decoration-1 underline-offset-4"
+              >
+                {showAll ? t('section.showFewer') : t('section.showMore', { more: items.length - 6 })}
+              </button>
+            )}
+          </MoreDetail>
         </div>
       )}
     </Shell>
@@ -157,6 +206,15 @@ export function DistressSection({ data }) {
   const t = useT()
   const ok = data && !data.error
   const { taxLien, ecb, speculation, asOf } = ok ? data : {}
+  const tile = ({ icon, label, present, sourceOk, asOfDate }) => ({
+    icon,
+    label,
+    state: !sourceOk ? 'unknown' : present ? 'bad' : 'off',
+    level: 'yellow',
+    detail: !sourceOk
+      ? t('info.couldNotLoad')
+      : `${present ? `${t('info.sev.yellow')} · ${t('info.onList')}` : t('info.notOnList')}${asOfDate ? ` · ${t('info.asOf', { date: t.monthYear(asOfDate) })}` : ''}`,
+  })
   return (
     <Shell
       id="distress"
@@ -171,93 +229,123 @@ export function DistressSection({ data }) {
       defaultOpen={false}
     >
       {ok && (
-        <div className="space-y-3">
-          {data.present === 0 && <p className="rounded-[20px] bg-canvas p-3 font-semibold">{t('distress.empty')}</p>}
-          {(!data.sources.taxLien || !data.sources.ecb || !data.sources.speculation) && (
-            <Note>{t('distress.oneSource')}</Note>
-          )}
-          <FlagBlock title={t('distress.lien.title')} asOf={asOf?.taxLien} present={!!taxLien}>
-            {taxLien ? (
-              <>
-                <p className="font-semibold">
-                  {t('distress.lien.present', {
-                    month: t.monthYear(taxLien.latestMonth, 'long'),
-                    cycle: taxLien.latestCycle || '',
-                  })}
-                </p>
-                <Note>
-                  {t('distress.lien.cycles', {
-                    count: taxLien.cycles,
-                    start: t.monthYear(taxLien.earliestMonth),
-                    end: t.monthYear(taxLien.latestMonth),
-                  })}
-                  {taxLien.waterDebtOnly ? ` ${t('distress.lien.water')}` : ''}
-                </Note>
-              </>
-            ) : (
-              <p className="font-semibold">{t('distress.lien.absent')}</p>
+        <div className="space-y-4">
+          <InfoHead
+            value={t.num(data.present)}
+            label={data.present > 0 ? t('info.signsToWatch') : t('info.noneOfThree')}
+            caveat={t('info.listsSnapshots')}
+            severity={data.present > 0 ? { level: 'yellow', word: t('info.sev.yellow'), count: t.num(data.present) } : undefined}
+          >
+            <IconRow
+              items={[
+                tile({ icon: Landmark, label: t('info.taxDebtList'), present: !!taxLien, sourceOk: data.sources.taxLien, asOfDate: asOf?.taxLien }),
+                tile({ icon: Receipt, label: t('info.cityFines'), present: !!ecb && ecb.active > 0, sourceOk: data.sources.ecb, asOfDate: asOf?.ecb }),
+                tile({ icon: TrendingUp, label: t('info.quickFlipList'), present: !!speculation, sourceOk: data.sources.speculation, asOfDate: asOf?.speculation }),
+              ]}
+            />
+            {ecb && ecb.balanceDue > 0 && (
+              <GlanceStat className="mt-4" value={money(ecb.balanceDue, t)} label={t('info.finesStillOwed')} />
             )}
-          </FlagBlock>
-          <FlagBlock title={t('distress.ecb.title')} asOf={asOf?.ecb} present={!!ecb && ecb.active > 0}>
-            {ecb ? (
-              <>
-                <p className="font-semibold">
-                  {t('distress.ecb.present', {
-                    active: ecb.active,
-                    count: t.count('ecb', ecb.total),
-                    balance: money(ecb.balanceDue, t),
-                  })}
-                  {ecb.latest ? ` ${t('distress.ecb.latest', { date: t.date(ecb.latest) })}.` : ''}
-                </p>
-                <ul className="divide-y divide-dashed divide-ink/15">
-                  {ecb.items.map((e) => (
-                    <li key={e.id} className="flex items-start justify-between gap-3 py-2">
-                      <div className="min-w-0">
-                        {e.description && <p className="text-body-sm font-semibold" lang="en">{e.description}</p>}
-                        <p className="text-body-sm text-ink/70">
-                          {e.date ? t.date(e.date) : ''}
-                          {e.severity ? ` · ${e.severity}` : ''}
-                          {e.balance > 0 ? ` · ${money(e.balance, t)}` : ''}
-                        </p>
-                      </div>
-                      <Badge cls={e.active ? 'bg-sev-amber-tint' : 'bg-ink/5'}>
-                        {e.active ? t('distress.ecb.activeBadge') : t('distress.ecb.resolvedBadge')}
-                      </Badge>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : (
-              <p className="font-semibold">{t('distress.ecb.absent')}</p>
-            )}
-          </FlagBlock>
-          <FlagBlock title={t('distress.spec.title')} asOf={asOf?.speculation} present={!!speculation}>
-            {speculation ? (
-              <>
-                <p className="font-semibold">
-                  {t('distress.spec.present', {
-                    date: t.date(speculation.deedDate),
-                    price: speculation.price ? t('distress.spec.price', { price: money(speculation.price, t) }) : '',
-                  })}
-                </p>
-                {speculation.capRate != null && speculation.boroughCapRate != null && (
-                  <Note>
-                    {t('distress.spec.cap', {
-                      cap: `${speculation.capRate.toFixed(2)}%`,
-                      borough: `${speculation.boroughCapRate.toFixed(2)}%`,
-                    })}
-                  </Note>
+          </InfoHead>
+          <MoreDetail showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
+            <div className="space-y-3">
+              {data.present === 0 && <p className="font-semibold">{t('distress.empty')}</p>}
+              {(!data.sources.taxLien || !data.sources.ecb || !data.sources.speculation) && (
+                <Note>{t('distress.oneSource')}</Note>
+              )}
+              <FlagBlock title={t('distress.lien.title')} asOf={asOf?.taxLien} present={!!taxLien}>
+                {taxLien ? (
+                  <>
+                    <p className="font-semibold">
+                      {t('distress.lien.present', {
+                        month: t.monthYear(taxLien.latestMonth, 'long'),
+                        cycle: taxLien.latestCycle || '',
+                      })}
+                    </p>
+                    <Note>
+                      {t('distress.lien.cycles', {
+                        count: taxLien.cycles,
+                        start: t.monthYear(taxLien.earliestMonth),
+                        end: t.monthYear(taxLien.latestMonth),
+                      })}
+                      {taxLien.waterDebtOnly ? ` ${t('distress.lien.water')}` : ''}
+                    </Note>
+                  </>
+                ) : (
+                  <p className="font-semibold">{t('distress.lien.absent')}</p>
                 )}
-                {speculation.scope === 'lot' && <Note>{t('deeper.sameLot')}</Note>}
-              </>
-            ) : (
-              <p className="font-semibold">
-                {asOf?.speculationCitywide
-                  ? t('distress.spec.absent', { count: asOf.speculationCitywide })
-                  : t('distress.spec.absentNoCount')}
-              </p>
-            )}
-          </FlagBlock>
+              </FlagBlock>
+              <FlagBlock title={t('distress.ecb.title')} asOf={asOf?.ecb} present={!!ecb && ecb.active > 0}>
+                {ecb ? (
+                  <>
+                    <p className="font-semibold">
+                      {t('distress.ecb.present', {
+                        active: ecb.active,
+                        count: t.count('ecb', ecb.total),
+                        balance: money(ecb.balanceDue, t),
+                      })}
+                      {ecb.latest ? ` ${t('distress.ecb.latest', { date: t.date(ecb.latest) })}.` : ''}
+                    </p>
+                    <ul className="divide-y divide-dashed divide-ink/15">
+                      {ecb.items.map((e) => (
+                        <li key={e.id} className="flex items-start justify-between gap-3 py-2">
+                          <div className="min-w-0">
+                            {e.description && <p className="text-body-sm font-semibold" lang="en">{e.description}</p>}
+                            <p className="text-body-sm text-ink/70">
+                              {e.date ? t.date(e.date) : ''}
+                              {e.severity ? ` · ${e.severity}` : ''}
+                              {e.balance > 0 ? ` · ${money(e.balance, t)}` : ''}
+                            </p>
+                          </div>
+                          <Badge cls={e.active ? 'bg-sev-amber-tint' : 'bg-ink/5'}>
+                            {e.active ? t('distress.ecb.activeBadge') : t('distress.ecb.resolvedBadge')}
+                          </Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : (
+                  <p className="font-semibold">{t('distress.ecb.absent')}</p>
+                )}
+              </FlagBlock>
+              <FlagBlock title={t('distress.spec.title')} asOf={asOf?.speculation} present={!!speculation}>
+                {speculation ? (
+                  <>
+                    <p className="font-semibold">
+                      {t('distress.spec.present', {
+                        date: t.date(speculation.deedDate),
+                        price: speculation.price ? t('distress.spec.price', { price: money(speculation.price, t) }) : '',
+                      })}
+                    </p>
+                    {speculation.capRate != null && speculation.boroughCapRate != null && (
+                      <>
+                        <BarCompare
+                          className="mt-2"
+                          rows={[
+                            { label: t('info.thisBuilding'), value: speculation.capRate, display: `${speculation.capRate.toFixed(2)}%`, tone: 'windowlight' },
+                            { label: t('info.boroughTypical'), value: speculation.boroughCapRate, display: `${speculation.boroughCapRate.toFixed(2)}%`, tone: 'ink35' },
+                          ]}
+                        />
+                        <Note>
+                          {t('distress.spec.cap', {
+                            cap: `${speculation.capRate.toFixed(2)}%`,
+                            borough: `${speculation.boroughCapRate.toFixed(2)}%`,
+                          })}
+                        </Note>
+                      </>
+                    )}
+                    {speculation.scope === 'lot' && <Note>{t('deeper.sameLot')}</Note>}
+                  </>
+                ) : (
+                  <p className="font-semibold">
+                    {asOf?.speculationCitywide
+                      ? t('distress.spec.absent', { count: asOf.speculationCitywide })
+                      : t('distress.spec.absentNoCount')}
+                  </p>
+                )}
+              </FlagBlock>
+            </div>
+          </MoreDetail>
         </div>
       )}
     </Shell>
@@ -272,6 +360,8 @@ export function WhatChangedSection({ record, since, onSinceChange }) {
   const effective = isValidSince(since) ? since : daysAgoIso(90)
   const diff = useMemo(() => whatChanged(record, effective), [record, effective])
   const today = new Date().toISOString().slice(0, 10)
+  const groupCount = (id) => diff.groups.find((g) => g.id === id)?.items.length || 0
+  const otherCount = diff.total - groupCount('violations') - groupCount('complaints311')
 
   const copyLink = async () => {
     try {
@@ -338,11 +428,30 @@ export function WhatChangedSection({ record, since, onSinceChange }) {
             })}
           </div>
         </div>
-        <p className="text-h3 font-bold">
-          {diff.total > 0
-            ? t('changed.summary', { count: diff.total, date: t.date(effective) })
-            : t('changed.none', { date: t.date(effective) })}
-        </p>
+        {diff.total > 0 ? (
+          <InfoHead
+            value={t.num(diff.total)}
+            label={t('info.newSince', { date: t.date(effective) })}
+            caveat={t('info.onlyLoaded')}
+          >
+            <StackBar
+              segments={[
+                { value: groupCount('violations'), label: t('info.newProblems'), display: t.num(groupCount('violations')), tone: 'ink', pattern: 'solid' },
+                { value: groupCount('complaints311'), label: t('info.newComplaints'), display: t.num(groupCount('complaints311')), tone: 'ink70', pattern: 'hatch' },
+                { value: otherCount, label: t('info.newOther'), display: t.num(otherCount), tone: 'ink35', pattern: 'dots' },
+              ]}
+            />
+          </InfoHead>
+        ) : (
+          <EmptyPicture
+            kind="none"
+            value={t.num(0)}
+            label={t('info.nothingNew')}
+            caveat={`${t('info.newSince', { date: t.date(effective) })} · ${t('info.onlyLoaded')}`}
+          />
+        )}
+        {diff.total > 0 && (
+        <MoreDetail showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
         {diff.groups.filter((g) => g.items.length > 0).map((g) => (
           <div key={g.id}>
             <h3 className="text-h3 font-bold">
@@ -367,6 +476,8 @@ export function WhatChangedSection({ record, since, onSinceChange }) {
             </ul>
           </div>
         ))}
+        </MoreDetail>
+        )}
         <div className="no-print flex flex-wrap items-center gap-2">
           <button type="button" onClick={copyLink} className="chip press">
             {copied ? <Check aria-hidden size={16} strokeWidth={2} /> : <Copy aria-hidden size={16} strokeWidth={2} />}

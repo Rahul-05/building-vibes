@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { Box } from 'lucide-react'
+import { Box, Building2, MousePointerClick, Rotate3d } from 'lucide-react'
 import { prefersReducedMotion } from '../lib/motion.js'
+import { EmptyPicture, IconRow, InfoHead } from './VisualKit.jsx'
 import { useT } from '../i18n/index.jsx'
 
 // Story map shell. This file is in the main bundle and stays tiny: the
@@ -113,7 +114,7 @@ export default function StoryMap({ place, building, open, onOpenChange, onOpenBu
   if (!hasCoords) {
     return (
       <section ref={sectionRef} aria-label={t('map.heading')}>
-        <p className="surface-flat p-4 text-body-sm font-semibold" role="note">{t('map.noCoords')}</p>
+        <EmptyPicture kind="unknown" label={t('info.exactNotFound')} caveat={t('map.noCoords')} icon={Rotate3d} />
       </section>
     )
   }
@@ -121,15 +122,22 @@ export default function StoryMap({ place, building, open, onOpenChange, onOpenBu
   if (!isOpen) {
     return (
       <section ref={sectionRef} aria-label={t('map.heading')} className="no-print">
-        {/* Text equivalent: the map is never the only way to know this. */}
-        <p className="text-body-sm text-ink/80">{t('map.body')}</p>
-        <p className="mt-1 text-body-sm font-bold">
-          {place.name}{place.borough ? ` · ${place.borough}` : ''}
-        </p>
-        <button type="button" onClick={() => setOpen(true)} className="btn-primary press mt-3 w-full sm:w-auto">
+        <InfoHead
+          label={`${place.name}${place.borough ? ` · ${place.borough}` : ''}`}
+          caveat={t('map.privacy')}
+        >
+          <IconRow
+            items={[
+              { icon: Building2, label: t('info.thisBuilding'), state: 'on', detail: place.name },
+              { icon: Rotate3d, label: t('info.nearbyBuildings'), state: 'on' },
+              { icon: MousePointerClick, label: t('info.tapBuilding'), state: 'on' },
+            ]}
+          />
+        </InfoHead>
+        <button type="button" onClick={() => setOpen(true)} className="btn-primary press mt-4 w-full sm:w-auto">
           <Box aria-hidden size={20} strokeWidth={2} /> {t('map.open')}
         </button>
-        <p className="mt-2 text-meta text-ink/70">{t('map.privacy')}</p>
+        <p className="mt-3 text-body-sm text-ink/80">{t('map.body')}</p>
       </section>
     )
   }

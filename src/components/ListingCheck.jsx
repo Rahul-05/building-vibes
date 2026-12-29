@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { ClipboardList, ReceiptText, Search, X } from 'lucide-react'
+import { Building2, ClipboardList, ReceiptText, Search, X } from 'lucide-react'
 import Disclaimer from './Disclaimer.jsx'
 import AiFooter, { AiDisclosure } from './AiFooter.jsx'
 import { checkListing } from '../data/index.js'
 import { MAX_LISTING_CHARS, looksLikeListing, mentionsFee } from '../lib/listing.js'
 import { prefersReducedMotion } from '../lib/motion.js'
+import { EmptyPicture, FlowDiagram, InfoHead, MoreDetail, StackBar } from './VisualKit.jsx'
 import { LANGUAGE_BY_CODE, useT } from '../i18n/index.jsx'
 
 // The Worker's canonical English "not in the record" line; it also flags those pairs with noMention.
@@ -58,11 +59,16 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
   }, [result.status, checking])
 
   return (
-    <section ref={root} id="check-listing" aria-labelledby="check-heading" className="surface-flat p-4 sm:p-5">
-      <h2 id="check-heading" className="flex items-center gap-2 text-h2 font-bold">
-        <ClipboardList aria-hidden strokeWidth={2} /> {t('check.heading')}
-      </h2>
-      <p className="mt-1 text-body-sm text-ink/70">{t('check.intro')}</p>
+    <section ref={root} aria-labelledby="check-heading">
+      <h2 id="check-heading" className="sr-only">{t('check.heading')}</h2>
+      <InfoHead label={t('check.intro')} caveat={t('info.silentNotLying')}>
+        <FlowDiagram
+          nodes={[
+            { icon: ClipboardList, label: t('info.listingSays') },
+            { icon: Building2, label: t('info.recordShows'), active: true, activeLabel: t('info.whoToContact') },
+          ]}
+        />
+      </InfoHead>
 
       <form
         className="mt-3"
@@ -152,9 +158,33 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
         {result.status === 'done' && (
           <div className="space-y-3">
             {result.pairs.length === 0 && (
-              <div className="check-in surface-flat flex items-center gap-3 p-4">
-                <p className="min-w-0 font-semibold">{t('check.noClaims')}</p>
-              </div>
+              <EmptyPicture kind="none" value={t.num(0)} label={t('info.noCheckableClaims')} caveat={t('check.noClaims')} />
+            )}
+            {result.pairs.length > 0 && (
+              <InfoHead
+                value={t.num(result.pairs.length)}
+                label={t('info.claimsChecked')}
+                caveat={t('info.silentNotLying')}
+              >
+                <StackBar
+                  segments={[
+                    {
+                      value: result.pairs.filter((pair) => !(pair.noMention || pair.record === NO_MENTION)).length,
+                      label: t('info.recordMentions'),
+                      display: t.num(result.pairs.filter((pair) => !(pair.noMention || pair.record === NO_MENTION)).length),
+                      tone: 'ink',
+                      pattern: 'solid',
+                    },
+                    {
+                      value: result.pairs.filter((pair) => pair.noMention || pair.record === NO_MENTION).length,
+                      label: t('info.recordSilent'),
+                      display: t.num(result.pairs.filter((pair) => pair.noMention || pair.record === NO_MENTION).length),
+                      tone: 'ink35',
+                      pattern: 'dots',
+                    },
+                  ]}
+                />
+              </InfoHead>
             )}
             {result.pairs.length > 0 && (
               <ul className="space-y-3">
@@ -175,7 +205,11 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
                 })}
               </ul>
             )}
-            {result.note && <p className="check-in text-body-sm text-ink/70">{result.note}</p>}
+            {result.note && (
+              <MoreDetail showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
+                <p className="check-in text-body-sm text-ink/70">{result.note}</p>
+              </MoreDetail>
+            )}
             <AiFooter className="check-in" />
           </div>
         )}

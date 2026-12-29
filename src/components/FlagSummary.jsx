@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { ChevronDown, Flag } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { contextRulesFor, rulesFor } from '../lib/scoring.js'
 import { HowItCompares } from './Context.jsx'
-import { StackBar } from './VisualKit.jsx'
+import { EmptyPicture, InfoHead, MoreDetail, StackBar } from './VisualKit.jsx'
 import { useT } from '../i18n/index.jsx'
 
 // Labels are flags.red / flags.yellow / flags.green in the dictionary.
@@ -37,7 +37,7 @@ export function FlagTiles({ counts, compact = false }) {
           <span className={`num font-display font-extrabold leading-none ${compact ? 'text-h2' : 'text-display'}`}>{t.num(counts[level])}</span>
           <span className="mt-1 flex items-center gap-1 text-meta font-bold uppercase leading-tight tracking-wide">
             <FlagDot level={level} size="h-2.5 w-2.5" />
-            {t(`flags.${level}`)}
+            {t(`info.sev.${level}`)}
           </span>
         </div>
       ))}
@@ -58,9 +58,9 @@ export function SeverityStack({ counts, legend = true, className = '' }) {
       className={className}
       legend={legend}
       segments={[
-        { value: counts.red, label: t('flags.red'), display: t.num(counts.red), tone: 'sevRed', pattern: 'solid' },
-        { value: counts.yellow, label: t('flags.yellow'), display: t.num(counts.yellow), tone: 'sevAmber', pattern: 'hatch' },
-        { value: counts.green, label: t('flags.green'), display: t.num(counts.green), tone: 'sevGreen', pattern: 'dots' },
+        { value: counts.red, label: t('info.sev.red'), display: t.num(counts.red), tone: 'sevRed', pattern: 'solid' },
+        { value: counts.yellow, label: t('info.sev.yellow'), display: t.num(counts.yellow), tone: 'sevAmber', pattern: 'hatch' },
+        { value: counts.green, label: t('info.sev.green'), display: t.num(counts.green), tone: 'sevGreen', pattern: 'dots' },
       ]}
     />
   )
@@ -68,29 +68,66 @@ export function SeverityStack({ counts, legend = true, className = '' }) {
 
 export default function FlagSummary({ flags, counts, benchmark, basis }) {
   const t = useT()
-  const [showRules, setShowRules] = useState(false)
   const [showAll, setShowAll] = useState(false)
-  // Grouped red → yellow → green; long lists collapse behind "Show all N".
+  // Grouped red → yellow → green; picture first (severity stack), top 3
+  // flag rows as evidence, the rest + reasons in collapsed detail.
+  // Sliced rows stay in the DOM hidden, so print and find-in-page see all.
   const order = { red: 0, yellow: 1, green: 2 }
   const grouped = [...flags].sort((a, b) => order[a.level] - order[b.level])
-  // Sliced rows stay in the DOM hidden, so print (which expands them) and
-  // find-in-page see every flag, not just the first six.
+  const worst = counts.red ? 'red' : counts.yellow ? 'yellow' : 'green'
+
+  if (flags.length === 0) {
+    return (
+      <div>
+        <EmptyPicture kind="none" value={t.num(0)} label={t('info.noFlags')} caveat={t('info.quietNotPromise')} />
+        {benchmark && <HowItCompares benchmark={benchmark} />}
+        <MoreDetail className="mt-3" showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
+          <p className="text-ink/80">{t('flags.none')}</p>
+          {basis && <p className="mt-2 font-bold text-ink">{basis}</p>}
+        </MoreDetail>
+      </div>
+    )
+  }
 
   return (
-    <section id="flags" aria-labelledby="flags-heading" className="surface-flat p-4 sm:p-5">
-      <h2 id="flags-heading" className="flex items-center gap-2 text-h2 font-bold">
-        <Flag aria-hidden strokeWidth={2} /> {t('flags.heading')}
-      </h2>
+    <div>
+      <InfoHead
+        value={t.num(flags.length)}
+        label={t('info.flagsFound')}
+        caveat={t('flags.caveat')}
+        severity={{ level: worst, word: t(`info.sev.${worst}`), count: t.num(counts[worst]) }}
+      >
+        <SeverityStack counts={counts} />
+      </InfoHead>
 
-      {flags.length > 0 ? (
-        <ul className="mt-3 divide-y divide-ink/8">
-          {grouped.map((f, i) => (
-            <li key={f.id} hidden={!showAll && i >= 6} className="sliced flex items-start gap-3 py-3">
+      <ul className="mt-4 divide-y divide-ink/8">
+        {grouped.slice(0, 3).map((f) => (
+          <li key={f.id} className="flex items-start gap-3 py-3">
+            <FlagDot level={f.level} size="mt-1 h-4 w-4" />
+            <div className="min-w-0 flex-1">
+              <p className="badge-row font-bold">
+                <span>{f.title}</span>
+                <span className={`pill px-2 py-0.5 text-meta font-bold ${FLAG_STYLES[f.level].bg} ${FLAG_STYLES[f.level].text}`}>
+                  {t(`info.sev.${f.level}`)} · {t.num(counts[f.level])}
+                </span>
+                {f.level === 'red' && <span className="pill bg-canvas-deep px-2 py-0.5 text-meta font-bold">{t('info.askFirst')}</span>}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {benchmark && <HowItCompares benchmark={benchmark} />}
+
+      <MoreDetail className="mt-3" showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
+        <ul className="divide-y divide-ink/8">
+          {grouped.map((f, index) => (
+            <li key={f.id} hidden={!showAll && index >= 6} className="sliced flex items-start gap-3 py-3">
               <FlagDot level={f.level} size="mt-1 h-4 w-4" />
               <div className="min-w-0 flex-1">
                 <p className="badge-row font-bold">
                   <span>{f.title}</span>
-                  <span className={`pill px-2 py-0.5 text-meta font-bold ${FLAG_STYLES[f.level].bg} ${FLAG_STYLES[f.level].text}`}>{t(`level.${f.level}`)}</span>
+                  <span className={`pill px-2 py-0.5 text-meta font-bold ${FLAG_STYLES[f.level].bg} ${FLAG_STYLES[f.level].text}`}>{t(`info.sev.${f.level}`)}</span>
                   <span className="pill bg-ink/10 px-2 py-0.5 text-meta font-bold">{f.source}</span>
                 </p>
                 <p className="text-ink/80">{f.reason}</p>
@@ -98,41 +135,26 @@ export default function FlagSummary({ flags, counts, benchmark, basis }) {
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="mt-3 text-ink/70">{t('flags.none')}</p>
-      )}
-      {grouped.length > 6 && (
-        <button
-          type="button"
-          onClick={() => setShowAll((v) => !v)}
-          aria-expanded={showAll}
-          className="mt-2 inline-flex min-h-11 items-center gap-1 text-body-sm font-bold underline decoration-1 underline-offset-4"
-        >
-          {showAll ? t('flags.showFewer') : t('flags.showAll', { n: grouped.length })}
-          <ChevronDown aria-hidden size={16} className={`transition-transform ${showAll ? 'rotate-180' : ''}`} />
-        </button>
-      )}
-
-      {benchmark && <HowItCompares benchmark={benchmark} />}
-
-      <button
-        type="button"
-        onClick={() => setShowRules((s) => !s)}
-        aria-expanded={showRules}
-        className="mt-3 inline-flex min-h-11 items-center gap-1 text-body-sm font-bold underline decoration-1 underline-offset-4"
-      >
-        {t('flags.howWePick')}
-        <ChevronDown aria-hidden size={16} className={`transition-transform ${showRules ? 'rotate-180' : ''}`} />
-      </button>
-      <div hidden={!showRules} className="accordion-body mt-3 space-y-3 text-body-sm text-ink/80">
-          {basis && <p className="font-bold text-ink">{basis}</p>}
-          <ul className="list-disc space-y-1 ps-5">
-            {rulesFor(t).map((r) => <li key={r}>{r}</li>)}
-          </ul>
-          <ul className="list-disc space-y-1 ps-5">
-            {contextRulesFor(t).map((r) => <li key={r}>{r}</li>)}
-          </ul>
-        </div>
-    </section>
+        {grouped.length > 6 && (
+          <button
+            type="button"
+            onClick={() => setShowAll((v) => !v)}
+            aria-expanded={showAll}
+            className="mt-2 inline-flex min-h-11 items-center gap-1 text-body-sm font-bold underline decoration-1 underline-offset-4"
+          >
+            {showAll ? t('flags.showFewer') : t('flags.showAll', { n: grouped.length })}
+            <ChevronDown aria-hidden size={16} className={`transition-transform ${showAll ? 'rotate-180' : ''}`} />
+          </button>
+        )}
+        <h3 className="mt-4 text-h3 font-bold">{t('flags.howWePick')}</h3>
+        {basis && <p className="mt-1 font-bold text-ink">{basis}</p>}
+        <ul className="mt-2 list-disc space-y-1 ps-5 text-body-sm text-ink/80">
+          {rulesFor(t).map((r) => <li key={r}>{r}</li>)}
+        </ul>
+        <ul className="mt-2 list-disc space-y-1 ps-5 text-body-sm text-ink/80">
+          {contextRulesFor(t).map((r) => <li key={r}>{r}</li>)}
+        </ul>
+      </MoreDetail>
+    </div>
   )
 }

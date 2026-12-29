@@ -569,7 +569,7 @@ export function IconRow({ items, className = '' }) {
             key={item.label}
             className={`relative min-w-0 rounded-[20px] p-3 ${
               state === 'bad'
-                ? SEV_TINTS.red
+                ? SEV_TINTS[item.level] || SEV_TINTS.red
                 : state === 'unknown'
                   ? 'border border-dashed border-ink/35 bg-paper'
                   : state === 'off'
@@ -590,7 +590,7 @@ export function IconRow({ items, className = '' }) {
                 <span aria-hidden className="num font-display text-h2 font-extrabold leading-none text-ink/60">?</span>
               )}
               {state === 'bad' && (
-                <span aria-hidden className="mt-1 h-3 w-3 shrink-0 rounded-full bg-sev-red ring-1 ring-ink/25" />
+                <span aria-hidden className={`mt-1 h-3 w-3 shrink-0 rounded-full ring-1 ring-ink/25 ${SEV_TONES[item.level] || SEV_TONES.red}`} />
               )}
             </span>
             {item.value != null && item.value !== '' && (

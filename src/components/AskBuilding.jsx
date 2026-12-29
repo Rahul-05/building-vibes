@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { MessageCircle, Send } from 'lucide-react'
+import { Send } from 'lucide-react'
 import Mascot from './Mascot.jsx'
 import AiFooter, { AiDisclosure, CitationChips } from './AiFooter.jsx'
 import { ListenButton, MicButton, VoiceNote } from './VoiceButtons.jsx'
@@ -87,10 +87,8 @@ export default function AskBuilding({ summary, mood }) {
   }, [exchange, asking, t.dir])
 
   return (
-    <section ref={root} id="ask" aria-labelledby="ask-heading" className="surface-flat p-4 sm:p-5">
-      <h2 id="ask-heading" className="flex items-center gap-2 text-h2 font-bold">
-        <MessageCircle aria-hidden strokeWidth={2} /> {t('ask.heading')}
-      </h2>
+    <section ref={root} aria-labelledby="ask-heading">
+      <h2 id="ask-heading" className="sr-only">{t('ask.heading')}</h2>
 
       <div className="mt-3 flex items-end gap-3 sm:gap-4">
         <div className="shrink-0 overflow-visible pt-2">

@@ -120,9 +120,21 @@ Binding budgets (grep gates in acceptance):
   Results hero primary = Check a listing; See in 3D and Compare quiet.
   Group chips carry no colour-only dot; sticky counts cluster is
   labelled "Flags". Zero truncated text at 360px — labels wrap.
-- **Opened rows (next chunks):** diagram + big number + ≤12 words lead,
-  prose behind MoreDetail; lead zone ≤30 words. Letters/receipts exempt
-  from cutting, never collapsed.
+- **Opened rows (chunk 2, shipped):** infographic first, whole story in
+  seconds — big number + ≤7-word meaning (`InfoHead`), picture, labels
+  ≤4 words, exactly one honest caveat line, one next tap, evidence,
+  detail collapsed (`MoreDetail`; full caveat + sources in the row's
+  "Caveats and sources" detail). Kit in `VisualKit.jsx`: existing 13
+  restyled casual-soft (24px pill bars) + `InfoHead`, `IconRow`,
+  `MoneyStack`, `CalendarStrip`, `BuildingDiagram`, `ChecklistMeter`,
+  `RangeBar`, `EmptyPicture`, `SeverityWord`. One windowlight per
+  picture ("you / this building / today"); severity colors only as
+  dot + word + count (Serious / Worth asking / Looks fine); zero is a
+  calm 0 picture, unknown/error is a dashed "?" picture, never zero;
+  exact numbers beside every picture; city text in detail only;
+  pattern language, never verdicts; letters/routes/receipts never
+  collapsed. All 25 building dropdowns + hero + Compare follow it;
+  checker intro/result pictures are chunk 3.
 
 What casual must not become: rainbow tool colours, blob/gradient/glass,
 emoji, face, yellow decoration, Nunito comeback, new hues. Warmth is
@@ -143,8 +155,9 @@ Rahul sign-off.
 - Every collapsed row: 44px icon tile (22px registry icon, no building,
   no yellow) + title +
   ≤8-word caveat + severity dot+word + count as a big number at the row
-  end + **Show/Hide word** + chevron. Full caveat repeats as first line
-  inside the body. Never truncate caveats. (Casual chunk 1.)
+  end + **Show/Hide word** + chevron. Inside, the infographic leads;
+  the full caveat waits in collapsed "Caveats and sources" detail,
+  never deleted. Never truncate caveats. (Casual chunks 1–2.)
 - Show all / Hide all above the first group. Bodies stay in DOM (`hidden`)
   for find-in-page; print expands all. One level only, no nested accordions.
 - Map's proper place: first row of Living here; closed = one row, opening

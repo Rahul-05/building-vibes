@@ -76,8 +76,8 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
   // most two fact stats beside it (≤3 above the fold). Floors are carried
   // by the scene + its label, so units/built win; floors fill a gap.
   const factStats = [
-    building?.unitsRes && { value: t.num(building.unitsRes), label: t('facts.units') },
-    building?.yearBuilt && { value: String(building.yearBuilt), label: t('facts.builtYear') },
+    building?.unitsRes && { value: t.num(building.unitsRes), label: t('info.homesInBuilding') },
+    building?.yearBuilt && { value: String(building.yearBuilt), label: t('info.builtIn') },
     building?.numFloors && { value: t.num(building.numFloors), label: t('facts.floors') },
   ].filter(Boolean).slice(0, 2)
 
@@ -148,10 +148,15 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
           <div className={`mt-3 rounded-[20px] p-3 ${FLAG_STYLES[counts.red ? 'red' : counts.yellow ? 'yellow' : 'green'].bg}`}>
             <SeverityStack counts={counts} />
           </div>
-          {topFlag && (
+          {topFlag ? (
             <p className="mt-3 flex items-start gap-2 font-semibold">
               <FlagDot level={topFlag.level} size="mt-1 h-4 w-4" />
-              <span className="min-w-0"><span className="font-bold">{t(`level.${topFlag.level}`)} · </span>{topFlag.title}</span>
+              <span className="min-w-0"><span className="font-bold">{t(`info.sev.${topFlag.level}`)} · {t.num(counts[topFlag.level])} · </span>{topFlag.title}</span>
+            </p>
+          ) : (
+            <p className="mt-3 flex items-start gap-2 font-semibold">
+              <FlagDot level="green" size="mt-1 h-4 w-4" />
+              <span className="min-w-0">{t('info.noSeriousFlags')} · {t('info.recordsCanMiss')}</span>
             </p>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -239,7 +244,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
       </Group>
 
       <Group id="group-record" title={t('results.group.record')}>
-        <ViolationsSection data={record.violations} />
+        <ViolationsSection data={record.violations} building={building} />
         <ComplaintsSection data={record.complaints311} />
         <HealthHeatSection violations={record.violations} complaints={record.complaints311} healthHeat={record.healthHeat} />
         <DobSection data={record.dob} />
@@ -286,7 +291,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
 
       <Group id="group-share" title={t('results.group.share')}>
         <Accordion id="vibecard" icon={ROW_ICONS.vibecard} title={t('vibecard.heading')} caveat={t('vibecard.caveat')}>
-          <VibeCard place={place} mood={mood} counts={counts} />
+          <VibeCard place={place} mood={mood} counts={counts} building={building} />
         </Accordion>
         <Accordion id="next-tools" icon={ROW_ICONS['next-tools']} title={t('next.caveat')}>
           <div className="divide-y divide-ink/10">
@@ -333,7 +338,7 @@ function Group({ id, title, severity, children }) {
         {severity && (
           <span className="flex items-center gap-1 normal-case tracking-normal">
             <FlagDot level={severity} size="h-2.5 w-2.5" />
-            {t(`level.${severity}`)}
+            {t(`info.sev.${severity}`)}
           </span>
         )}
       </h2>
@@ -437,7 +442,7 @@ function StickyBar({ heroRef, place, counts, compare, record, hasTray }) {
             onClick={() => setShowDisclaimer((v) => !v)}
             aria-expanded={showDisclaimer}
             aria-controls="sticky-disclaimer"
-            aria-label={`${t('flags.red')} ${t.num(counts.red)}, ${t('flags.yellow')} ${t.num(counts.yellow)}, ${t('flags.green')} ${t.num(counts.green)}. ${t('results.disclaimerLabel')}`}
+            aria-label={`${t('info.sev.red')} ${t.num(counts.red)}, ${t('info.sev.yellow')} ${t.num(counts.yellow)}, ${t('info.sev.green')} ${t.num(counts.green)}. ${t('results.disclaimerLabel')}`}
             className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-1.5 text-meta font-bold hover:bg-ink/5"
           >
             <span aria-hidden className="font-semibold">{t('results.flagsShort')}</span>

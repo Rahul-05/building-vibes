@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ChevronDown, GitCompareArrows, Minus, X } from 'lucide-react'
+import { ArrowLeft, ChevronDown, DoorClosed, Gavel, GitCompareArrows, Minus, Siren, X } from 'lucide-react'
 import AddressSearch from './AddressSearch.jsx'
 import Disclaimer from './Disclaimer.jsx'
 import BuildingScene from './BuildingScene.jsx'
-import { FlagDot, SeverityStack } from './FlagSummary.jsx'
-import { BarCompare, StackBar } from './VisualKit.jsx'
+import { SeverityStack } from './FlagSummary.jsx'
+import { BarCompare, ColumnBars, EmptyPicture, IconRow, StackBar } from './VisualKit.jsx'
 import { TREND_ICONS } from './Context.jsx'
 import { moodLabel, scoreRecord } from '../lib/scoring.js'
 import { computeInsights, ratePhrase } from '../lib/insights.js'
@@ -143,6 +143,13 @@ export function CompareTray({ tray, adding, onAdd, onRemove, onClear, onView }) 
 
 const money = (n, t) => `$${t.num(Math.round(n))}`
 const year = (iso) => (iso ? iso.slice(0, 4) : '')
+// Error cell: dashed "?" picture, never blank and never 0.
+const naCell = (t) => (
+  <span className="flex items-center gap-2 rounded-[16px] border border-dashed border-ink/35 bg-paper px-3 py-2 font-bold">
+    <span aria-hidden className="num font-display text-h2 font-extrabold leading-none text-ink/60">?</span>
+    <span className="min-w-0 leading-tight">{t('info.notAvailable')}</span>
+  </span>
+)
 
 // Each row: compare.row.<key> label, cell(entry, t). Owner names and dates' city text stay as is.
 const ROWS = [
@@ -157,7 +164,7 @@ const ROWS = [
     primary: true,
     cell: ({ record, insights }, t, entries) => {
       const v = record.violations
-      if (!v || v.error) return t('compare.na')
+      if (!v || v.error) return naCell(t)
       const max = Math.max(1, ...entries.map((e) => e.record.violations?.openTotal || 0))
       const rate = insights.units && v.openTotal ? ratePhrase(v.openTotal, insights.units, t) : ''
       const text = t('compare.openCell', { open: v.openTotal, c: v.openByClass.C })
@@ -174,7 +181,7 @@ const ROWS = [
     primary: true,
     cell: ({ record, insights }, t) => {
       const v = record.violations
-      if (!v || v.error) return t('compare.na')
+      if (!v || v.error) return naCell(t)
       return insights.units ? (
         <span className="num font-display text-h2 font-extrabold">{t.num(Math.round((v.openTotal / insights.units) * 100) / 100)}</span>
       ) : (
@@ -187,14 +194,21 @@ const ROWS = [
     key: 'trend',
     cell: ({ insights }, t) => {
       const tr = insights.trend
-      if (tr.unavailable) return t('compare.na')
+      if (tr.unavailable) return naCell(t)
       const Icon = TREND_ICONS[tr.direction] || Minus
       return (
         <span>
           <span className="flex items-start gap-1 font-bold">
             <Icon aria-hidden size={16} strokeWidth={2} className="mt-0.5 shrink-0" /> <span className="min-w-0">{tr.headline}</span>
           </span>
-          <span className="block text-meta text-ink/70">{t('compare.trendCell', { count: t.count('report', tr.lastTotal), prior: tr.priorTotal })}</span>
+          <ColumnBars
+            className="mt-2 max-w-36"
+            rows={[
+              { label: t('info.priorYear'), value: tr.priorTotal ?? 0, display: t.num(tr.priorTotal ?? 0), tone: 'ink35' },
+              { label: t('info.lastYear'), value: tr.lastTotal ?? 0, display: t.num(tr.lastTotal ?? 0), pattern: 'hatch' },
+            ]}
+          />
+          <span className="mt-1 block text-meta text-ink/70">{t('compare.trendCell', { count: t.count('report', tr.lastTotal), prior: tr.priorTotal })}</span>
         </span>
       )
     },
@@ -204,7 +218,7 @@ const ROWS = [
     primary: true,
     cell: ({ insights }, t) => {
       const f = insights.fixRate
-      if (f.unavailable) return t('compare.na')
+      if (f.unavailable) return naCell(t)
       if (!f.issued) return t('compare.fixNone')
       return (
         <>
@@ -232,26 +246,68 @@ const ROWS = [
     key: 'lists',
     cell: ({ record }, t) => {
       const { aep, vacateOrders: vac } = record
-      const parts = []
-      if (aep?.error) parts.push(t('compare.aepFailed'))
-      else if (aep?.active) parts.push(t('compare.aepNow'))
-      else if (aep?.listings?.length) parts.push(t('compare.aepWas', { year: year(aep.listings[0].startDate) }))
-      if (vac?.error) parts.push(t('compare.vacateFailed'))
-      else if (vac?.inEffect) parts.push(t('compare.vacateNotLifted', { count: t.count('vacateOrder', vac.inEffect) }))
-      else if (vac?.orders?.length) parts.push(t('compare.vacatePast', { count: t.count('pastVacateOrder', vac.orders.length) }))
-      return parts.join(' · ') || t('compare.listsNone')
+      return (
+        <IconRow
+          items={[
+            {
+              icon: Siren,
+              label: t('info.worstList'),
+              state: aep?.error ? 'unknown' : aep?.active ? 'bad' : aep?.listings?.length ? 'on' : 'off',
+              detail: aep?.error
+                ? t('info.couldNotLoad')
+                : aep?.active
+                  ? `${t('info.sev.red')} · ${t('info.onCityListNow')}`
+                  : aep?.listings?.length
+                    ? `${t('info.wasOnList')} · ${year(aep.listings[0].startDate)}`
+                    : t('info.notOnList'),
+            },
+            {
+              icon: DoorClosed,
+              label: t('info.vacateOrders'),
+              value: vac?.error ? undefined : t.num(vac?.inEffect || 0),
+              state: vac?.error ? 'unknown' : vac?.inEffect ? 'bad' : 'off',
+              detail: vac?.error
+                ? t('info.couldNotLoad')
+                : vac?.inEffect
+                  ? `${t('info.sev.red')} · ${t.count('vacateOrder', vac.inEffect)}`
+                  : vac?.orders?.length
+                    ? t.count('pastVacateOrder', vac.orders.length)
+                    : t('info.notOnList'),
+            },
+          ]}
+        />
+      )
     },
   },
   {
     key: 'court',
     cell: ({ record }, t) => {
       const l = record.litigations
-      if (!l || l.error) return t('compare.na')
-      return [
-        t('compare.courtCell', { count: t.count('case', l.recentTotal) }),
-        l.open > 0 && t('compare.pending', { n: l.open }),
-        l.recentHarassmentFindings > 0 && t.count('harassmentFinding', l.recentHarassmentFindings),
-      ].filter(Boolean).join(' · ')
+      if (!l || l.error) return naCell(t)
+      return (
+        <IconRow
+          items={[
+            {
+              icon: Gavel,
+              label: t('info.casesOpened'),
+              value: t.num(l.recentTotal),
+              state: l.recentTotal > 0 ? 'on' : 'off',
+              detail: l.recentTotal === 0 ? t('info.noneFound') : undefined,
+            },
+            {
+              icon: Gavel,
+              label: t('info.stillOpen'),
+              value: t.num(l.open),
+              state: l.recentHarassmentFindings > 0 ? 'bad' : l.open > 0 ? 'on' : 'off',
+              detail: l.recentHarassmentFindings > 0
+                ? `${t('info.harassmentFound')} · ${t.num(l.recentHarassmentFindings)}`
+                : l.open === 0
+                  ? t('info.noneFound')
+                  : undefined,
+            },
+          ]}
+        />
+      )
     },
   },
   {
@@ -259,8 +315,8 @@ const ROWS = [
     primary: true,
     cell: ({ record }, t) => {
       const b = record.bedbugs
-      if (!b || b.error) return t('compare.na')
-      if (!b.latest) return t('compare.bedbugsNone')
+      if (!b || b.error) return naCell(t)
+      if (!b.latest) return <EmptyPicture kind="unknown" label={t('info.noReportFiled')} caveat={t('info.bedbugCaveat')} />
       const text = t('compare.bedbugsCell', { infested: b.latest.infested, count: t.count('apartment', b.latest.units), year: year(b.latest.periodEnd) })
       if (!b.latest.units) return text
       return (
@@ -279,16 +335,16 @@ const ROWS = [
     key: 'owner',
     cell: ({ record }, t) => {
       const o = record.ownership
-      if (o?.error) return t('compare.na')
-      return o?.owners?.length ? o.owners.join(', ') : t('compare.ownerNone')
+      if (o?.error) return naCell(t)
+      return o?.owners?.length ? o.owners.join(', ') : <EmptyPicture kind="unknown" label={t('info.ownerNotListed')} />
     },
   },
   {
     key: 'sale',
     cell: ({ record }, t) => {
       const s = record.lastSale
-      if (s?.error) return t('compare.na')
-      if (!s?.lastDeed) return t('compare.saleNone')
+      if (s?.error) return naCell(t)
+      if (!s?.lastDeed) return <EmptyPicture kind="unknown" label={t('info.noneFound')} caveat={t('compare.saleNone')} />
       const d = s.lastPricedSale && !(s.lastDeed.amount > 0) ? s.lastPricedSale : s.lastDeed
       return `${t.date(d.date)} · ${d.amount > 0 ? money(d.amount, t) : t('compare.noPrice')}`
     },
@@ -352,7 +408,12 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
 
       {entries.length === 0 ? (
         <section className="surface-card bg-paper p-5 text-center sm:p-6">
-          <GitCompareArrows aria-hidden size={36} strokeWidth={2} className="mx-auto" />
+          <div aria-hidden className="flex items-end justify-center gap-3">
+            {[0, 1, 2].map((i) => (
+              <BuildingScene key={i} variant="auto" floors={3 + i * 2} units={6 + i * 6} tone="paper" seed={`compare-empty-${i}`} lit={i === 1 ? 1 : 0} label="" className="w-20 sm:w-24" />
+            ))}
+          </div>
+          <p className="mt-2 font-bold">{t('info.pinBuildings')}</p>
           <h2 className="mt-3 text-h2 font-bold">{t('compare.emptyTitle')}</h2>
           <p className="mx-auto mt-2 max-w-md text-ink/80">{t('compare.empty')}</p>
           <button type="button" onClick={focusAdd} className="btn-primary press mt-4">

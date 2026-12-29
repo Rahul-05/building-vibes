@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { FlagDot } from './FlagSummary.jsx'
+import { MoreDetail } from './VisualKit.jsx'
 import IconTile from './IconTile.jsx'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
@@ -11,8 +12,10 @@ import { useT } from '../i18n/index.jsx'
 // 44px icon tile (22px registry icon, no building, no yellow), title, a ≤8-word caveat,
 // severity dot+word, the count as a big number at the row end, and a
 // Show/Hide word (GOV.UK contract) so a collapsed row still says what it
-// holds. The full honest caveat (`fullCaveat`) repeats as the first line
-// inside the body — shortened on the row, never deleted. Body stays in
+// holds. Opened, the infographic leads (casual chunk 2): the full honest
+// caveat (`fullCaveat`) waits in collapsed detail at the end — shortened
+// on the row, one short caveat line under the picture, never deleted.
+// Body stays in
 // the DOM (hidden) — find-in-page works, print expands everything.
 // Motion: GSAP height tween (320 open / 240 close), loaded dynamically on
 // first toggle so it never delays the answer; reduced-motion = instant.
@@ -111,7 +114,7 @@ export default function Accordion({
               {severity && (
                 <span className="flex items-center gap-1 text-meta font-bold">
                   <FlagDot level={severity} size="h-2.5 w-2.5" />
-                  {t(`level.${severity}`)}
+                  {t(`info.sev.${severity}`)}
                 </span>
               )}
             </span>
@@ -133,10 +136,12 @@ export default function Accordion({
         </button>
       </h2>
       <div id={bodyId} ref={bodyRef} hidden={!open} className="row-body overflow-hidden px-4 pb-4">
-        {fullCaveat && fullCaveat !== caveat && (
-          <p className="mb-3 text-body-sm font-normal leading-snug text-ink/70">{fullCaveat}</p>
-        )}
         {children}
+        {fullCaveat && fullCaveat !== caveat && (
+          <MoreDetail className="mt-3" showLabel={t('info.caveatsSources')} hideLabel={t('visual.lessDetail')}>
+            <p className="text-body-sm leading-snug text-ink/80">{fullCaveat}</p>
+          </MoreDetail>
+        )}
       </div>
     </section>
   )

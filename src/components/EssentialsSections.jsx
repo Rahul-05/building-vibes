@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Baby, BookOpen, Carrot, Droplets, Footprints, Rat, ShoppingBasket, Stethoscope, TreePine, Trees, UtensilsCrossed, WashingMachine } from 'lucide-react'
 import Accordion from './Accordion.jsx'
 import { ROW_ICONS } from './toolIcons.js'
-import { BarCompare } from './VisualKit.jsx'
+import { BarCompare, EmptyPicture, IconRow, InfoHead, MoreDetail } from './VisualKit.jsx'
 import { useT } from '../i18n/index.jsx'
 
 // Chunk D2 record sections: 15-minute essentials (public point lists
@@ -15,8 +15,9 @@ import { useT } from '../i18n/index.jsx'
 
 const Note = ({ children }) => <p className="text-meta text-ink/70">{children}</p>
 
-function Gap({ children }) {
-  return <p className="rounded-[20px] bg-ink/5 p-3 text-body-sm font-semibold">{children}</p>
+function Gap({ label, caveat }) {
+  const t = useT()
+  return <EmptyPicture kind="unknown" label={label || t('info.couldNotLoad')} caveat={caveat} />
 }
 
 // Straight-line metres -> "320 m · about 4 min walk, straight line".
@@ -112,9 +113,87 @@ export function EssentialsSection({ essentials }) {
     >
       <div className="space-y-3">
         {essentials?.error ? (
-          <Gap>{t('ess.gap')}</Gap>
+          <Gap caveat={t('ess.gap')} />
         ) : (
           <>
+            <InfoHead label={t('info.nearbyCounts')} caveat={t('info.listCanMiss')}>
+              <IconRow
+                items={[
+                  { icon: ShoppingBasket, label: t('ess.grocery.label'), data: grocery },
+                  { icon: Carrot, label: t('ess.farmers.label'), data: farmers },
+                  { icon: TreePine, label: t('ess.parks.label'), data: parks },
+                  { icon: BookOpen, label: t('ess.library.label'), data: fac?.library },
+                  { icon: Stethoscope, label: t('ess.clinic.label'), data: fac?.clinic },
+                  { icon: Baby, label: t('ess.childcare.label'), data: fac?.childcare },
+                ].map(({ icon, label, data }) => ({
+                  icon,
+                  label,
+                  value: data ? t.num(data.count) : undefined,
+                  state: !data ? 'unknown' : data.count > 0 ? 'on' : 'off',
+                  detail: !data
+                    ? t('info.notChecked')
+                    : data.count === 0
+                      ? t('info.noneListed')
+                      : data.nearest?.distM != null
+                        ? t('info.minWalk', { n: Math.max(1, Math.round(data.nearest.distM / 80)) })
+                        : undefined,
+                }))}
+              />
+              <p className="mt-4 text-body-sm font-bold">{t('info.aroundBuilding')}</p>
+              <IconRow
+                className="mt-2"
+                items={[
+                  rest && {
+                    icon: UtensilsCrossed,
+                    label: t('ess.restaurants.label'),
+                    value: t.num(rest.count),
+                    state: rest.count > 0 ? 'on' : 'off',
+                    detail: rest.count === 0 ? t('info.noneListed') : undefined,
+                  },
+                  trees && {
+                    icon: Trees,
+                    label: t('ess.trees.label'),
+                    value: t.num(trees.shade),
+                    state: trees.shade > 0 ? 'on' : 'off',
+                    detail: trees.shade === 0 ? t('info.noneListed') : undefined,
+                  },
+                  rodent && {
+                    icon: Rat,
+                    label: t('ess.rat.label'),
+                    value: t.num(rodent.own.failedRat),
+                    state: rodent.own.failedRat > 0 ? 'bad' : 'off',
+                    level: 'yellow',
+                    detail: rodent.own.failedRat > 0
+                      ? `${t('info.sev.yellow')} · ${t('info.onRecord')}`
+                      : t('info.checkedNone'),
+                  },
+                  shed && {
+                    icon: Footprints,
+                    label: t('ess.shed.label'),
+                    value: shed.active ? t.num(1) : t.num(0),
+                    state: shed.active ? 'on' : 'off',
+                    detail: shed.active ? t('info.onRecord') : t('info.noneListed'),
+                  },
+                  {
+                    icon: WashingMachine,
+                    label: t('ess.laundry.label'),
+                    state: 'unknown',
+                    detail: t('info.noPublicList'),
+                  },
+                  {
+                    icon: Droplets,
+                    label: t('ess.lead.label'),
+                    state: !lead || leadMaterialKey(lead.material) === 'unknown' ? 'unknown' : 'on',
+                    detail: !lead || leadMaterialKey(lead.material) === 'unknown'
+                      ? t('info.notChecked')
+                      : leadMaterialKey(lead.material) === 'galvanized'
+                        ? t('info.sev.yellow')
+                        : t(`ess.lead.material.${leadMaterialKey(lead.material)}`),
+                  },
+                ].filter(Boolean)}
+              />
+            </InfoHead>
+            <MoreDetail showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
             <ul className="divide-y divide-dashed divide-ink/15">
               <PoiRow
                 icon={ShoppingBasket}
@@ -260,7 +339,9 @@ export function EssentialsSection({ essentials }) {
                       material:
                         leadMaterialKey(lead.material) === 'other'
                           ? t('ess.lead.material.other', { material: lead.material })
-                          : t(`ess.lead.material.${leadMaterialKey(lead.material)}`),
+                          : leadMaterialKey(lead.material) === 'galvanized'
+                        ? t('info.sev.yellow')
+                        : t(`ess.lead.material.${leadMaterialKey(lead.material)}`),
                       how:
                         leadHowKey(lead.recordType) === 'other'
                           ? t('ess.lead.how.other', { how: lead.recordType })
@@ -274,6 +355,7 @@ export function EssentialsSection({ essentials }) {
               </Row>
             </ul>
             <Note>{t('ess.sources')}</Note>
+            </MoreDetail>
           </>
         )}
       </div>
@@ -307,13 +389,9 @@ export function LanguageSection({ essentials }) {
     >
       <div className="space-y-4">
         {lang ? (
-          <div>
-            <p className="text-h3 font-bold" lang="en">
-              {t('lang.district', { district: lang.district || '', period: lang.period || '' })}
-            </p>
+          <InfoHead label={t('info.languageHelpShare')} caveat={t('info.districtEstimate')}>
             <BarCompare
-              className="mt-3"
-              rows={lang.languages.map((row) => ({
+              rows={lang.languages.slice(0, 5).map((row) => ({
                 label: row.language,
                 value: row.sharePct ?? 0,
                 display: t('lang.row', {
@@ -322,11 +400,36 @@ export function LanguageSection({ essentials }) {
                 }),
               }))}
             />
-            <p className="mt-1 text-meta font-bold text-ink/70">{t('lang.shareLabel')}</p>
-            <Note>{t('lang.note', { period: lang.period || '' })}</Note>
-          </div>
+            {lang.languages.length > 5 && (
+              <p className="mt-2 text-meta font-bold text-ink/70">
+                {t('info.moreKinds', { n: lang.languages.length - 5 })}
+              </p>
+            )}
+            <MoreDetail className="mt-2" showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
+              <p className="font-semibold" lang="en">
+                {t('lang.district', { district: lang.district || '', period: lang.period || '' })}
+              </p>
+              <p className="mt-1 text-meta font-bold text-ink/70">{t('lang.shareLabel')}</p>
+              <Note>{t('lang.note', { period: lang.period || '' })}</Note>
+              {lang.languages.length > 5 && (
+                <ul className="mt-2 space-y-1 text-body-sm">
+                  {lang.languages.slice(5).map((row) => (
+                    <li key={row.language} className="flex justify-between gap-3">
+                      <span className="min-w-0">{row.language}</span>
+                      <span className="shrink-0 font-bold">
+                        {t('lang.row', {
+                          estimate: row.estimate != null ? t.num(row.estimate) : '—',
+                          pct: row.sharePct != null ? row.sharePct : '—',
+                        })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </MoreDetail>
+          </InfoHead>
         ) : (
-          <Gap>{t('lang.gap')}</Gap>
+          <Gap label={t('info.noDataArea')} caveat={t('lang.gap')} />
         )}
 
         <div>

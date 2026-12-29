@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { BookOpen, ChevronDown } from 'lucide-react'
+import { ChevronDown, Gavel, Phone, Wrench } from 'lucide-react'
 import AiFooter, { AiDisclosure, CitationChips } from './AiFooter.jsx'
 import { ListenButton } from './VoiceButtons.jsx'
 import { fetchStory } from '../data/index.js'
 import { prefersReducedMotion } from '../lib/motion.js'
+import { IconRow, InfoHead } from './VisualKit.jsx'
 import { LANGUAGE_BY_CODE, useT } from '../i18n/index.jsx'
 
 // "This building's story": AI-written from the compact summary in the visitor's language, with a
@@ -42,19 +43,31 @@ export default function BuildingStory({ summary, fallback }) {
   }, [story.status])
 
   const text = story.status === 'fallback' ? fallback : story.text
+  const countOf = (value) => (typeof value === 'number' ? value : null)
+  const chips = [
+    { icon: Wrench, label: t('info.stillOpen'), value: countOf(summary.hpdViolations?.openTotal) },
+    { icon: Phone, label: t('info.peopleComplained'), value: countOf(summary.complaints311?.buildingComplaintsLast2Years) },
+    { icon: Gavel, label: t('info.courtCases'), value: countOf(summary.hpdHousingCourtCases?.openedLast5Years) },
+  ].filter((chip) => chip.value != null)
 
   return (
-    <section ref={root} id="story" aria-labelledby="story-heading" aria-busy={story.status === 'loading'} className="surface-flat relative p-4 sm:p-5">
-
-      <header className="relative flex items-start gap-3">
-        <span className="icon-tile h-11 w-11 rounded-[20px]">
-          <BookOpen aria-hidden size={22} strokeWidth={2} />
-        </span>
-        <div className="min-w-0">
-          <h2 id="story-heading" className="text-h2 font-bold">{t('story.heading')}</h2>
-          <p className="text-meta text-ink/70">{story.status === 'fallback' ? t('story.subFallback') : t('story.subAi')}</p>
-        </div>
-      </header>
+    <section ref={root} aria-busy={story.status === 'loading'} className="relative">
+      <InfoHead
+        label={t('info.storyCounts')}
+        caveat={story.status === 'fallback' ? t('info.simpleSummary') : t('story.subAi')}
+      >
+        {chips.length > 0 && (
+          <IconRow
+            items={chips.map((chip) => ({
+              icon: chip.icon,
+              label: chip.label,
+              value: t.num(chip.value),
+              state: chip.value > 0 ? 'on' : 'off',
+              detail: chip.value === 0 ? t('info.noneFound') : undefined,
+            }))}
+          />
+        )}
+      </InfoHead>
 
       <div className="relative mt-3" aria-live="polite">
         {story.status === 'loading' ? (

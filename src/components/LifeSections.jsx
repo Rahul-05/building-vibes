@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { AlertTriangle, Sun } from 'lucide-react'
+import { AlertTriangle, MoonStar, Sun, Thermometer, Waves, Wind } from 'lucide-react'
 import Accordion from './Accordion.jsx'
 import { ROW_ICONS } from './toolIcons.js'
-import { BarCompare, DayArc, GlanceStat, MoreDetail, ScaleMarker, StackBar } from './VisualKit.jsx'
+import { BarCompare, DayArc, EmptyPicture, InfoHead, MoreDetail, ScaleMarker, StackBar } from './VisualKit.jsx'
 import { FACINGS, PRESETS, prepareObstructions, sunWindowsForDay, windowHeightForFloor, windowPointM } from '../lib/sun.js'
 import { fetchFootprints } from '../data/footprints.js'
 import { useT } from '../i18n/index.jsx'
@@ -16,8 +16,9 @@ import { useT } from '../i18n/index.jsx'
 
 const Note = ({ children }) => <p className="text-meta text-ink/70">{children}</p>
 
-function Gap({ children }) {
-  return <p className="rounded-[20px] bg-ink/5 p-3 text-body-sm font-semibold">{children}</p>
+function Gap({ label, caveat }) {
+  const t = useT()
+  return <EmptyPicture kind="unknown" label={label || t('info.couldNotLoad')} caveat={caveat} />
 }
 
 // Minutes after midnight -> localized clock time, rounded to about a
@@ -116,9 +117,15 @@ export function SunlightSection({ place, building }) {
     >
       <div className="space-y-4">
         {!hasCoords ? (
-          <Gap>{t('sun.noCoords')}</Gap>
+          <Gap label={t('info.notAvailable')} caveat={t('sun.noCoords')} />
         ) : (
           <>
+            {state.status !== 'ready' && (
+              <InfoHead icon={Sun} label={t('info.pickFloorFacing')} caveat={t('info.example')}>
+                <DayArc sunrise={420} sunset={1080} windows={[{ start: 480, end: 720 }]} />
+                <p className="mt-2 text-meta font-bold text-ink/70">{t('info.sunBreakfast')} · {t('info.yes')}</p>
+              </InfoHead>
+            )}
             <div>
               <p className="label-soft">{t('sun.floor.label')}</p>
               <div className="mt-1 flex flex-wrap items-center gap-2" role="group" aria-label={t('sun.floor.label')}>
@@ -207,10 +214,15 @@ export function SunlightSection({ place, building }) {
                           ? row.windows.map((w) => `${clock(t, w.start)}–${clock(t, w.end)}`).join(' · ')
                           : t('sun.windows.none')}
                       </p>
-                      <p className="mt-0.5 text-meta text-ink/70">
-                        {t('sun.sunTimes', { rise: clock(t, row.sunrise), set: clock(t, row.sunset) })}
-                        {row.breakfast ? ` · ${t('sun.breakfast.yes')}` : ` · ${t('sun.breakfast.no')}`}
+                      <p className="mt-1.5 flex flex-wrap items-center gap-2">
+                        <span className="pill bg-canvas-deep px-2.5 py-0.5 text-meta font-bold">
+                          {t('info.sunBreakfast')} · {row.breakfast ? t('info.yes') : t('info.no')}
+                        </span>
+                        <span className="text-meta text-ink/70">
+                          {t('sun.sunTimes', { rise: clock(t, row.sunrise), set: clock(t, row.sunset) })}
+                        </span>
                       </p>
+                      {row.totalMinutes === 0 && <p className="mt-1 font-semibold">{t('info.noDirectSun')}</p>}
                     </li>
                   ))}
                 </ul>
@@ -219,11 +231,11 @@ export function SunlightSection({ place, building }) {
                 </p>
                 {!result.exactFound && <Note>{t('sun.noExact')}</Note>}
                 {result.dropped > 0 && <Note>{t('sun.dropped', { dropped: result.dropped })}</Note>}
-                <div className="surface-flat bg-canvas p-4">
+                <MoreDetail showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
                   <h3 className="text-h3 font-bold">{t('sun.misses.heading')}</h3>
                   <p className="mt-1 text-body-sm">{t('sun.misses.body')}</p>
-                </div>
-                <Note>{t('sun.sources')}</Note>
+                  <Note>{t('sun.sources')}</Note>
+                </MoreDetail>
               </div>
             )}
           </>
@@ -259,62 +271,80 @@ export function SleepSection({ life }) {
     >
       <div className="space-y-4">
         {life?.error ? (
-          <Gap>{t('section.error')}</Gap>
+          <Gap caveat={t('section.error')} />
         ) : !noise ? (
-          <Gap>{t('sleep.gap')}</Gap>
+          <Gap label={t('info.notAvailable')} caveat={t('sleep.gap')} />
         ) : (
           <>
-            <div>
-              <p className="text-h3 font-bold">{t(`sleep.band.${band}`)}</p>
-              <GlanceStat
-                className="mt-2"
+            {noise.total === 0 ? (
+              <EmptyPicture kind="none" value={t.num(0)} label={t('info.noNoise')} caveat={t('info.noiseCaveat')} icon={MoonStar} />
+            ) : (
+              <InfoHead
+                icon={MoonStar}
                 value={t.num(noise.total)}
-                label={t('sleep.totalLabel', { years: noise.years })}
-                caveat={noise.lastDate ? t('sleep.last', { date: t.date(noise.lastDate) }) : undefined}
-              />
-              {noise.total > 0 && (
+                label={t(`info.${band}Pattern`)}
+                caveat={t('info.noiseCaveat')}
+              >
                 <StackBar
-                  className="mt-3"
                   segments={[
-                    { value: noise.night, label: `${t('sleep.night')} · ${t.pct(noise.nightShare || 0)}`, display: t.num(noise.night), tone: 'ink', pattern: 'solid' },
-                    { value: Math.max(0, noise.total - noise.night), label: t('sleep.day'), display: t.num(Math.max(0, noise.total - noise.night)), tone: 'ink35', pattern: 'dots' },
+                    { value: noise.night, label: `${t('info.atNight')} · ${t.pct(noise.nightShare || 0)}`, display: t.num(noise.night), tone: 'ink', pattern: 'solid' },
+                    { value: Math.max(0, noise.total - noise.night), label: t('info.inDaytime'), display: t.num(Math.max(0, noise.total - noise.night)), tone: 'ink35', pattern: 'dots' },
                   ]}
                 />
-              )}
-            </div>
-            <ul className="space-y-1.5 text-body-sm font-semibold">
-              {permits && permits.activeNearby > 0 && (
-                <li>
-                  {t('sleep.permits', {
-                    permits: permits.activeNearby,
-                    buildings: permits.buildingsNearby,
-                    radius: permits.radiusM,
-                  })}
-                  {permits.workTypes.length > 0 && (
-                    <span lang="en" className="text-ink/70"> ({permits.workTypes.join(', ')})</span>
-                  )}
-                </li>
-              )}
-              {permits && permits.activeNearby === 0 && (
-                <li>{t('sleep.permits.none', { radius: permits.radiusM })}</li>
-              )}
-              {permits && permits.ownActive > 0 && (
-                <li>{t('sleep.permits.own', { permits: permits.ownActive })}</li>
-              )}
-            </ul>
-            {noise.byType.length > 0 && (
-              <div>
-                <h3 className="label-soft">{t('sleep.topTypes')}</h3>
-                <BarCompare
-                  className="mt-2"
-                  rows={noise.byType.slice(0, 5).map((row) => ({
-                    label: row.descriptor ? `${row.type} · ${row.descriptor}` : row.type,
-                    value: row.count,
-                    display: t.num(row.count),
-                  }))}
-                />
-              </div>
+                <p className="mt-2 flex flex-wrap gap-x-4 text-meta font-bold text-ink/70">
+                  <span className="inline-flex items-center gap-1"><MoonStar aria-hidden size={16} strokeWidth={2} /> {t('info.atNight')}</span>
+                  <span className="inline-flex items-center gap-1"><Sun aria-hidden size={16} strokeWidth={2} /> {t('info.inDaytime')}</span>
+                  {noise.lastDate && <span>{t('info.latest', { date: t.date(noise.lastDate) })}</span>}
+                </p>
+                {noise.byType.length > 0 && (
+                  <BarCompare
+                    className="mt-4"
+                    rows={noise.byType.slice(0, 3).map((row) => ({
+                      label: row.descriptor ? `${row.type} · ${row.descriptor}` : row.type,
+                      value: row.count,
+                      display: t.num(row.count),
+                    }))}
+                  />
+                )}
+                {noise.byType.length > 3 && (
+                  <p className="mt-2 text-meta font-bold text-ink/70">{t('info.moreKinds', { n: noise.byType.length - 3 })}</p>
+                )}
+              </InfoHead>
             )}
+            <MoreDetail showLabel={t('visual.moreDetail')} hideLabel={t('visual.lessDetail')}>
+              <p className="font-semibold">{t(`sleep.band.${band}`)}</p>
+              <p className="mt-1 text-body-sm text-ink/80">{t('sleep.totalLabel', { years: noise.years })}</p>
+              <ul className="mt-2 space-y-1.5 text-body-sm font-semibold">
+                {permits && permits.activeNearby > 0 && (
+                  <li>
+                    {t('sleep.permits', {
+                      permits: permits.activeNearby,
+                      buildings: permits.buildingsNearby,
+                      radius: permits.radiusM,
+                    })}
+                    {permits.workTypes.length > 0 && (
+                      <span lang="en" className="text-ink/70"> ({permits.workTypes.join(', ')})</span>
+                    )}
+                  </li>
+                )}
+                {permits && permits.activeNearby === 0 && (
+                  <li>{t('sleep.permits.none', { radius: permits.radiusM })}</li>
+                )}
+                {permits && permits.ownActive > 0 && (
+                  <li>{t('sleep.permits.own', { permits: permits.ownActive })}</li>
+                )}
+              </ul>
+              {noise.byType.length > 3 && (
+                <ul className="mt-3 space-y-1 text-body-sm">
+                  {noise.byType.slice(3).map((row) => (
+                    <li key={`${row.type}-${row.descriptor || ''}`} className="flex justify-between gap-3">
+                      <span className="min-w-0">{row.descriptor ? `${row.type} · ${row.descriptor}` : row.type}</span>
+                      <span className="shrink-0 font-bold">{t.num(row.count)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </MoreDetail>
             <MoreDetail showLabel={t('sleep.read.heading')} hideLabel={t('visual.lessDetail')}>
               <p className="text-body-sm text-ink/80">{t('sleep.read.body')}</p>
             </MoreDetail>
@@ -327,13 +357,20 @@ export function SleepSection({ life }) {
 }
 
 const bandWord = (t, value) =>
-  value == null ? null : value >= 4 ? t('climate.band.higher') : value === 3 ? t('climate.band.middle') : t('climate.band.lower')
+  value == null ? null : value >= 4 ? t('info.higher') : value === 3 ? t('info.middle') : t('info.lower')
 
-function ClimateCard({ heading, children }) {
+function ClimateCard({ heading, icon: Icon, children }) {
   return (
     <div className="surface-flat bg-paper p-4">
-      <h3 className="label-soft">{heading}</h3>
-      <div className="mt-1 space-y-1.5 text-body-sm">{children}</div>
+      <h3 className="flex items-center gap-2 text-h3 font-bold">
+        {Icon && (
+          <span className="icon-tile h-11 w-11 rounded-[20px]">
+            <Icon aria-hidden size={22} strokeWidth={2} />
+          </span>
+        )}
+        <span className="min-w-0">{heading}</span>
+      </h3>
+      <div className="mt-3 space-y-1.5 text-body-sm">{children}</div>
     </div>
   )
 }
@@ -362,10 +399,10 @@ export function ClimateSection({ life }) {
     >
       <div className="space-y-3">
         {life?.error ? (
-          <Gap>{t('section.error')}</Gap>
+          <Gap caveat={t('section.error')} />
         ) : (
           <>
-            <ClimateCard heading={t('climate.heat.heading')}>
+            <ClimateCard heading={t('info.heatRisk')} icon={Thermometer}>
               {heat ? (
                 <>
                   <p className="text-h3 font-bold">
@@ -383,12 +420,12 @@ export function ClimateSection({ life }) {
                   </MoreDetail>
                 </>
               ) : (
-                <p>{t('climate.heat.gap')}</p>
+                <EmptyPicture kind="unknown" label={t('info.noDataArea')} caveat={t('climate.heat.gap')} />
               )}
               <Note>{t('climate.heat.source')}</Note>
             </ClimateCard>
 
-            <ClimateCard heading={t('climate.flood.heading')}>
+            <ClimateCard heading={t('info.floodRisk')} icon={Waves}>
               {flood ? (
                 <>
                   {flood.composite != null && (
@@ -429,12 +466,12 @@ export function ClimateSection({ life }) {
                   </MoreDetail>
                 </>
               ) : (
-                <p>{t('climate.flood.gap')}</p>
+                <EmptyPicture kind="unknown" label={t('info.noDataArea')} caveat={t('climate.flood.gap')} />
               )}
               <Note>{t('climate.flood.source')}</Note>
             </ClimateCard>
 
-            <ClimateCard heading={t('climate.air.heading')}>
+            <ClimateCard heading={t('info.airHere')} icon={Wind}>
               {air ? (
                 <>
                   {air.pm25 != null && (
@@ -442,8 +479,8 @@ export function ClimateSection({ life }) {
                       <p className="font-bold">{t('climate.air.pm25Label')} — {vsCity(air.pm25, air.cityPm25)}</p>
                       <BarCompare
                         rows={[
-                          { label: t('climate.air.here'), value: air.pm25, display: oneDecimal(air.pm25), tone: 'windowlight' },
-                          { label: t('climate.air.city'), value: air.cityPm25 ?? 0, display: oneDecimal(air.cityPm25), tone: 'ink35' },
+                          { label: t('info.here'), value: air.pm25, display: oneDecimal(air.pm25), tone: 'windowlight' },
+                          { label: t('info.cityAverage'), value: air.cityPm25 ?? 0, display: oneDecimal(air.cityPm25), tone: 'ink35' },
                         ]}
                       />
                     </>
@@ -453,8 +490,8 @@ export function ClimateSection({ life }) {
                       <p className="mt-3 font-bold">{t('climate.air.no2Label')} — {vsCity(air.no2, air.cityNo2)}</p>
                       <BarCompare
                         rows={[
-                          { label: t('climate.air.here'), value: air.no2, display: oneDecimal(air.no2), tone: 'windowlight' },
-                          { label: t('climate.air.city'), value: air.cityNo2 ?? 0, display: oneDecimal(air.cityNo2), tone: 'ink35' },
+                          { label: t('info.here'), value: air.no2, display: oneDecimal(air.no2), tone: 'ink' },
+                          { label: t('info.cityAverage'), value: air.cityNo2 ?? 0, display: oneDecimal(air.cityNo2), tone: 'ink35' },
                         ]}
                       />
                     </>
@@ -464,7 +501,7 @@ export function ClimateSection({ life }) {
                   </MoreDetail>
                 </>
               ) : (
-                <p>{t('climate.air.gap')}</p>
+                <EmptyPicture kind="unknown" label={t('info.noDataArea')} caveat={t('climate.air.gap')} />
               )}
               <Note>{t('climate.air.source')}</Note>
             </ClimateCard>
