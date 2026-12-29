@@ -869,7 +869,7 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
           <div className="flex items-start gap-3">
             <h1 className="min-w-0 flex-1 text-h1 font-extrabold tracking-tight sm:text-6xl">
               {words.map(({ text, cls, spaced }, i) => (
-                <span key={i} className={`inline-block ${spaced ? 'me-[0.25em]' : cls ? 'mx-[0.08em]' : ''} ${cls ? `rounded-[0.4em] border-2 border-ink/15 px-[0.2em] shadow-pop-sm ${cls} ${i % 2 ? 'rotate-2' : '-rotate-2'}` : ''}`}>
+                <span key={i} className={`inline-block ${spaced ? 'me-[0.25em]' : cls ? 'mx-[0.08em]' : ''} ${cls ? `rounded-[0.4em] px-[0.2em] ${cls}` : ''}`}>
                   {text}
                 </span>
               ))}

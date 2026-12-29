@@ -81,7 +81,7 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
 
       {groups.map((group) => (
         <div key={group.id} className="mt-6">
-          <h3 className="text-micro font-bold uppercase tracking-widest text-ink/70">{group.label}</h3>
+          <h3 className="ps-1 text-meta font-extrabold uppercase tracking-widest text-ink/70">{group.label}</h3>
           <ul className="mt-3 grid gap-3 sm:grid-cols-2">
             {group.rows.map((row) => {
               const Icon = row.icon
@@ -94,7 +94,7 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
                     aria-pressed={row.arm != null ? selected : undefined}
                     className={`surface-flat press flex h-full min-h-12 w-full items-center gap-3 p-4 text-start hover:border-ink/50 ${selected ? 'border-sky-deep bg-sky/12' : ''}`}
                   >
-                    <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink ${row.tile}`}>
+                    <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-ink/12 ${row.tile}`}>
                       <Icon aria-hidden size={22} strokeWidth={2.5} />
                     </span>
                     <span className="min-w-0 flex-1">
