@@ -332,6 +332,11 @@
   }
 }
 
+/* Print masthead: paper only, never on screen. */
+.print-masthead {
+  display: none;
+}
+
 /* Print: record, letters, questions on paper. Chrome, backdrop, and
    brand texture go; accordions expand; flat borders; print masthead. */
 @media print {
