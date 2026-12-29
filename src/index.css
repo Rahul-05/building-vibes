@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
-/* Skyline Civic theme (Dec 16, 2026) — see DESIGN.md. shadcn-style semantic
-   tokens (21st.dev architecture, patterns reimplemented, no copied code) +
-   Duolingo ledge geometry. Color = one meaning each; outside its role = bug.
+/* Stoop Sheet theme (Dec 29, 2026) — see DESIGN.md. GOV.UK civic spine +
+   Duolingo ledge-on-pressables-only + Transit glanceable rows + Apple
+   grouped lists. Evidence is flat; only pressables have a ledge.
+   Color = one meaning each; outside its role = bug.
    Contrast: ink/cream 11.9:1, ink/paper 12.8:1, ink/sunny 8.2:1,
    paper/sky-deep 4.56:1, ink/70 on cream 4.86:1. */
 @theme {
@@ -102,15 +103,42 @@
 @layer components {
   /* Surface hierarchy (replaces one-size .pop in migrated surfaces).
      Spacing is a 4pt scale: 4/8/12/16/24/32/48. Card padding 20 mobile / 24 sm. */
+  /* Answer sheet: the one loud surface. Flat — loudness comes from size,
+     tint, and position, not shadow. */
   .surface-hero {
-    @apply rounded-3xl border-2 border-ink/12 shadow-pop;
+    @apply rounded-3xl border-2 border-ink/12;
   }
   .surface-card {
-    @apply rounded-[20px] border-2 border-ink/12 bg-paper shadow-pop-sm;
+    @apply rounded-2xl border border-ink/12 bg-paper;
   }
-  /* Evidence layer: flat, quiet, no shadow. */
+  /* Evidence layer: flat, quiet, hairline. */
   .surface-flat {
-    @apply rounded-2xl border-2 border-ink/8 bg-paper;
+    @apply rounded-2xl border border-ink/12 bg-paper;
+  }
+  /* Grouped evidence: one paper group, hairline-divided rows (Apple inset
+     grouped list). Rows are accordion headers; separators inset past tile. */
+  .group-card {
+    @apply overflow-hidden rounded-2xl border border-ink/12 bg-paper;
+  }
+  .group-card > section + section {
+    border-top: 1px solid rgb(38 50 75 / 0.10);
+  }
+  .group-card > section {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  /* Embedded block inside an accordion row: flatten its own card + heading
+     (the row header already names it). */
+  .row-body > section {
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+  }
+  .row-body > section > h2,
+  .row-body > section > header {
+    display: none;
   }
   .btn-primary {
     @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-sunny-edge/40 bg-sunny px-4 py-2 text-start font-display font-extrabold text-ink shadow-ledge;
@@ -124,10 +152,10 @@
   }
   /* Legacy aliases, now identical to the new surfaces. */
   .pop {
-    @apply rounded-3xl border-2 border-ink/12 shadow-pop;
+    @apply rounded-3xl border-2 border-ink/12;
   }
   .pop-sm {
-    @apply rounded-2xl border-2 border-ink/12 shadow-pop-sm;
+    @apply rounded-2xl border border-ink/12;
   }
   /* Badge pattern: a text line with a pill beside it is a .badge-row, which wraps only BETWEEN
      its children; the .pill itself never breaks or shrinks, so on a narrow screen it drops whole
@@ -181,7 +209,7 @@
   /* Accordion bodies stay in the DOM (find-in-page, print); expansion animates
      only the chevron + a short fade so layout never jumps twice. */
   .accordion-body {
-    animation: accordion-in 200ms ease-out;
+    animation: accordion-in 160ms ease-out;
   }
   /* Story map (chunk 4): MapLibre's own CSS ships in the lazy chunk; these
      overrides keep its controls inside the design system — 44px touch

@@ -94,7 +94,7 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
         </p>
         <AiDisclosure className="mt-2" />
         {onFeeCheck && mentionsFee(text) && (
-          <p className="surface-flat mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 bg-sunny/40 p-3 text-body-sm font-medium">
+          <p className="surface-flat mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 bg-tangerine/15 p-3 text-body-sm font-medium">
             <ReceiptText aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
             <span className="min-w-0 flex-1">{t('fare.listingHint')}</span>
             <button type="button" onClick={onFeeCheck} className="min-h-11 font-bold underline decoration-2 underline-offset-4">

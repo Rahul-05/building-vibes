@@ -82,7 +82,7 @@ export function ModePicker({ label, modes, mode, onMode, labelFor, bodyFor, clas
             role="radio"
             aria-checked={mode === id}
             onClick={() => onMode(id)}
-            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'border-2 border-ink/15 bg-sunny shadow-pop-sm' : 'bg-cream hover:border-ink/50'}`}
+            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'border-2 border-sky-deep bg-sky/12' : 'bg-cream hover:border-ink/50'}`}
           >
             <Icon aria-hidden size={24} strokeWidth={2.5} />
             <span className="mt-2 block font-display text-h3 font-extrabold leading-tight">{labelFor(id)}</span>

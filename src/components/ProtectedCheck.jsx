@@ -181,7 +181,7 @@ function Question({ step, steps, answers, set, go }) {
                         <label
                           key={b}
                           className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-2 px-3 py-2 font-bold ${
-                            answers.bedrooms === b ? 'border-2 border-ink/15 bg-sunny shadow-pop-sm' : 'bg-paper'
+                            answers.bedrooms === b ? 'border-2 border-sky-deep bg-sky/12' : 'bg-paper'
                           }`}
                         >
                           <input
@@ -299,7 +299,7 @@ function Outcome({ result, answers, onRenewal, onHistory, onRestart, onEdit }) {
             return (
               <li
                 key={id}
-                className={`surface-flat flex items-start gap-3 p-3 ${matched ? 'border-2 border-ink/15 bg-sunny/40' : 'bg-cream'}`}
+                className={`surface-flat flex items-start gap-3 p-3 ${matched ? 'border-2 border-ink/15 bg-tangerine/15' : 'bg-cream'}`}
               >
                 <span aria-hidden className={`mt-1 h-4 w-4 shrink-0 rounded-md border-2 border-ink ${matched ? 'bg-sunny' : 'bg-paper'}`} />
                 <p className="min-w-0 flex-1">

@@ -479,7 +479,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
                   type="button"
                   onClick={() => select(b)}
                   aria-pressed={b.fid === selectedFid}
-                  className={`surface-flat press flex min-h-12 w-full items-center gap-3 p-3 text-start ${b.fid === selectedFid ? 'border-ink bg-sunny/40' : ''}`}
+                  className={`surface-flat press flex min-h-12 w-full items-center gap-3 p-3 text-start ${b.fid === selectedFid ? 'border-sky-deep bg-sky/12' : ''}`}
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-display font-bold">

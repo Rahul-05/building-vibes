@@ -178,7 +178,7 @@ function Question({ step, steps, answers, set, go }) {
                         <label
                           key={b}
                           className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-2 px-3 py-2 font-bold ${
-                            answers.bedrooms === b ? 'border-2 border-ink/15 bg-sunny shadow-pop-sm' : 'bg-paper'
+                            answers.bedrooms === b ? 'border-2 border-sky-deep bg-sky/12' : 'bg-paper'
                           }`}
                         >
                           <input

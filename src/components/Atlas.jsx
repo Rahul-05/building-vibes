@@ -92,7 +92,7 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
                     type="button"
                     onClick={row.onClick}
                     aria-pressed={row.arm != null ? selected : undefined}
-                    className={`surface-flat press flex h-full min-h-12 w-full items-center gap-3 p-4 text-start hover:border-ink/50 ${selected ? 'border-ink bg-sunny/40 shadow-pop-sm' : ''}`}
+                    className={`surface-flat press flex h-full min-h-12 w-full items-center gap-3 p-4 text-start hover:border-ink/50 ${selected ? 'border-sky-deep bg-sky/12' : ''}`}
                   >
                     <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink ${row.tile}`}>
                       <Icon aria-hidden size={22} strokeWidth={2.5} />

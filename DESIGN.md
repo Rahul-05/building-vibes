@@ -29,24 +29,66 @@ Hard rules that shape everything:
   the landing atlas, grouped by renter journey. Long pages collapse behind
   honest headers (count + severity + caveat), never behind mystery meat.
 
-## Theme: Skyline Civic (Dec 16, 2026 redesign)
+## Theme: Stoop Sheet (Dec 29, 2026 revamp)
 
-One coherent system, borrowed in structure, ours in values: **shadcn-style
-semantic tokens** (the architecture 21st.dev themes/components are built on —
-patterns reimplemented cleanly, no copied code, per-item licensing unclear),
-**Duolingo geometry** (chunky rounded shapes, solid bottom-ledge shadows that
-collapse on press, flat few-shape illustration), and a NYC skyline backdrop
-instead of decorative blobs. It replaces the neo-brutalist sticker theme
-(diagonal hard shadows, thick ink borders everywhere, candy blobs) because it
-read inconsistent across surfaces. UX, flows, and color *meanings* did not
-change — only the visual theme.
+One coherent system chosen by craft fit, not popularity (research:
+`ui-revamp-research.md`, audit: `ui-revamp-audit.md` in the goal hidden
+files). Spine: **GOV.UK/NHS/USWDS civic clarity** (answer summary with jump
+links, accordion contract with Show/Hide words, summary-list facts, flat
+evidence). Hands: **Duolingo** (ledge only on pressables, colour-as-vocabulary,
+flat few-shape artwork). Eyes: **Transit/Citymapper** (glanceable rows,
+end numbers, muted map + sheet). Conscience: **JustFix** (plain language,
+print/language/mobile-only access). Furniture: **Apple grouped lists / M3
+sheets** (inset hairline groups, concentric radius). Rejected: Linear/Raycast
+density, glass/blur, swipe actions, dark SaaS, gamification anxiety.
+Skyline Civic's palette/type/contrast floors survive; its ledge-on-everything
+hierarchy does not — every card shouted, so the answer didn't.
+
+**Idea: one loud flat Answer Sheet on a quiet stoop of grouped evidence
+rows. Pressable things have a ledge; evidence is flat; numbers are
+departures; motion only explains where things went.**
 
 Semantic aliases (shadcn names, our values, in `@theme`): background=cream,
-foreground=ink, card=paper, primary=sunny/ink, secondary=paper,
-muted-foreground=ink/70 floor, accent=lilac, destructive=tomato-ink on
-tomato/15 (never a filled red button), border/input=ink at low alpha,
-ring=sky-deep. No dark mode, deliberately: severity/identity tints, print,
-and sunlight readability are all validated light-only.
+foreground=ink, card=paper, primary=sunny/ink, muted-foreground=ink/70 floor,
+destructive=tomato-ink on tomato/12 (never a filled red button),
+border/input=ink hairline, ring=sky-deep. No dark mode: severity tints,
+print, sunlight readability are validated light-only.
+
+### Collapse contract (building page core rule)
+
+- **Hero answer is the only open block.** Everything else — story, flags,
+  map, tools, evidence, vibe card, cross-sells — is a collapsed row the
+  user opens. No severity-based auto-open (supersedes Dec 16 red-open).
+- Exceptions = explicit intent only: deep link / atlas startWith / `?since=`
+  opens exactly that row; hero buttons open their target; letters/scripts
+  inside checkers never collapse.
+- Rows live in named groups (Answer · Record · Living here · Act · Share);
+  the group list IS the contents. Five wrap chips jump to groups; no
+  horizontal chip scroller, no duplicated contents rail.
+- Every collapsed row: icon tile + title + one-line caveat + severity
+  dot+word+count (or count) + **Show/Hide word** + chevron. Full caveat
+  repeats as first line inside the body. Never truncate caveats.
+- Show all / Hide all above the first group. Bodies stay in DOM (`hidden`)
+  for find-in-page; print expands all. One level only, no nested accordions.
+- Map's proper place: first row of Living here; closed = one row, opening
+  mounts the lazy canvas; hero "See in 3D" lands there and opens it.
+
+### Motion language (GSAP)
+
+Motion explains state change only; never gates reading, never splash,
+vertical scroll always wins. Transform/opacity only, except accordion
+height (one panel at a time). GSAP core is lazy/dynamic where new; no
+ScrollTrigger, no parallax, no counting numbers, no stagger on evidence.
+
+| Interaction | Spec | Reduced motion |
+|---|---|---|
+| Press (ledge collapse) | 0–80ms snap | same (feedback) |
+| Accordion open/close | 320/240ms power3.out/power2.inOut, height + inner fade | instant, opacity ≤120ms |
+| Answer reveal (once) | opacity + 6px rise, ≤400ms total | opacity only |
+| Mascot settle | 300ms soft overshoot, none on crisis | static |
+| Sheet/segment slide | 240–380ms cubic-bezier(.32,.72,0,1) | instant |
+
+Reduced-motion is checked at interaction time, not only load.
 
 ## Color: one meaning each
 
@@ -106,10 +148,9 @@ limits are unchanged by the theme redesign.
 
 ## Brand mark and building artwork
 
-- **Brand mark (no face, ever):** three chunky rounded skyline buildings in
-  one silhouette — tall center tower with a sunny lit window grid, shorter
-  side buildings, arched door cut into the center base, one round sun disc
-  behind. Flat fills from the palette, no outlines thinner than the shapes,
+- **Brand mark (no face, ever):** three chunky rounded skyline buildings on
+  two stoop steps in one silhouette — tall center tower with a sunny lit
+  window grid, shorter side buildings, arched door, round sun disc behind. Flat fills from the palette, no outlines thinner than the shapes,
   readable at 16px favicon size on a cream rounded-square tile (never
   transparent). Same geometry in masthead, favicon, and OG image.
 - **Vibe the mascot** stays, redrawn Duolingo-grade: flat vector, chunky
@@ -174,10 +215,9 @@ the ledge with `translateY` (no `translate-x` anywhere).
 Interactive minimum 44px tall; primary actions, checker choices, nav, and
 official-route rows 48px. Icon-only buttons 44×44 minimum.
 
-Motion budget: animate state change only (accordion expand 200ms, pin, tab,
-sticky-bar slide) plus the mascot's mood settle. No headline word-tumble, no
-below-fold reveal stagger. `prefers-reduced-motion` is respected everywhere,
-including smooth scroll becoming auto.
+Motion budget: the GSAP motion table in the theme section. No headline
+word-tumble, no below-fold reveal stagger. `prefers-reduced-motion` is
+respected everywhere, including smooth scroll becoming auto.
 
 ## Information hierarchy
 
@@ -191,14 +231,11 @@ Apple/Google discipline: answer first, evidence second, everything findable.
   Renewal / Moving out / Crisis & help). Roadmap rows are muted, separate,
   non-tappable, and never counted in headline numbers. Coverage claims are
   honest ("building story in all languages; checkers in English first").
-- **Results:** hero with flag counts first, failed-sources warning as a
-  severity card (never a footnote), contents index (name + count + severity
-  dot), story display-capped to one paragraph, flags, actions, then evidence
-  accordions. Accordion headers carry icon, title, count, severity dot+label,
-  and the section's one-line caveat. Red sections default open; quiet sections
-  collapse to their header. Content stays in the DOM (find-in-page works,
-  print expands all). A slim sticky bar (address + counts + Compare + Ask +
-  disclaimer affordance) replaces the floating Ask button.
+- **Results:** hero answer sheet open on top (flag counts, top flag,
+  disclaimer, actions), failed-sources warning directly under it, five group
+  chips, then grouped collapsed rows per the collapse contract above.
+  Sticky bar: Groups jump + severity counts + Ask + Compare (address only
+  where it fits, never truncated to an ellipsis on phones).
 - **Checkers:** one question at a time, progress shown, letters/scripts never
   collapsed by default, official routes as full-width 48px rows.
 

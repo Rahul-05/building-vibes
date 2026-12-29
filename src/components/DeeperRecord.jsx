@@ -109,7 +109,7 @@ function CourtBlock({ data }) {
         <>
           <p className="badge-row font-medium">
             <span>{t('deeper.court.opened', { count: t.count('case', data.recentTotal) })}</span>
-            {data.open > 0 && <Badge cls="bg-sunny/40">{t('deeper.court.pending', { n: data.open })}</Badge>}
+            {data.open > 0 && <Badge cls="bg-tangerine/15">{t('deeper.court.pending', { n: data.open })}</Badge>}
           </p>
           {data.byType.length > 0 && (
             <ul className="space-y-1 text-body-sm">
@@ -148,7 +148,7 @@ function BedbugBlock({ data }) {
         <Quiet>{t('deeper.bedbugs.none')}</Quiet>
       ) : (
         <>
-          <p className={`rounded-2xl p-3 font-bold ${f.infested ? 'bg-sunny/30' : 'bg-ink/5'}`}>
+          <p className={`rounded-2xl p-3 font-bold ${f.infested ? 'bg-tangerine/15' : 'bg-ink/5'}`}>
             {t('deeper.bedbugs.infested', { infested: f.infested, count: t.count('apartment', f.units) })}
           </p>
           <p className="text-body-sm text-ink/70">

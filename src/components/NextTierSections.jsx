@@ -93,7 +93,7 @@ export function ConstructionSection({ data, onCoach }) {
                     {p.floor && ` · ${t('construction.floor', { floor: p.floor })}`}
                   </p>
                 </div>
-                <Badge cls={p.active ? 'bg-sunny/40' : 'bg-ink/5'}>
+                <Badge cls={p.active ? 'bg-tangerine/15' : 'bg-ink/5'}>
                   {p.active ? t('construction.active') : t('construction.ended')}
                 </Badge>
               </li>
@@ -221,7 +221,7 @@ export function DistressSection({ data }) {
                           {e.balance > 0 ? ` · ${money(e.balance, t)}` : ''}
                         </p>
                       </div>
-                      <Badge cls={e.active ? 'bg-sunny/40' : 'bg-ink/5'}>
+                      <Badge cls={e.active ? 'bg-tangerine/15' : 'bg-ink/5'}>
                         {e.active ? t('distress.ecb.activeBadge') : t('distress.ecb.resolvedBadge')}
                       </Badge>
                     </li>

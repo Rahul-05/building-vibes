@@ -66,7 +66,7 @@ function ShowMore({ total, shown, showAll, onToggle }) {
 // Notes are class.<C|B|A>.note in the dictionary.
 const CLASS_INFO = {
   C: { cls: 'bg-tomato/15' },
-  B: { cls: 'bg-sunny/40' },
+  B: { cls: 'bg-tangerine/15' },
   A: { cls: 'bg-paper' },
 }
 
@@ -208,7 +208,7 @@ export function DobSection({ data }) {
                   <p lang="en" className="font-medium">{c.label}</p>
                   <p className="text-body-sm text-ink/70">{t.date(c.date)}</p>
                 </div>
-                <span className={`pill border-2 border-ink px-2.5 py-0.5 text-meta font-bold ${c.status === 'Active' ? 'bg-sunny/40' : 'bg-ink/5'}`}>
+                <span className={`pill border-2 border-ink px-2.5 py-0.5 text-meta font-bold ${c.status === 'Active' ? 'bg-tangerine/15' : 'bg-ink/5'}`}>
                   {t(`status.${c.status}`)}
                 </span>
               </li>
@@ -293,7 +293,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
                     <span className="rounded-2xl border-2 border-ink bg-tomato/15 px-3 py-1.5 text-body-sm font-bold">{t('health.lead.tested', { n: lead.open['617'] })}</span>
                   )}
                   {lead.open['616'] > 0 && (
-                    <span className="rounded-2xl border-2 border-ink bg-sunny/40 px-3 py-1.5 text-body-sm font-bold">{t('health.lead.presumed', { n: lead.open['616'] })}</span>
+                    <span className="rounded-2xl border-2 border-ink bg-tangerine/15 px-3 py-1.5 text-body-sm font-bold">{t('health.lead.presumed', { n: lead.open['616'] })}</span>
                   )}
                   {lead.open['624'] > 0 && (
                     <span className="rounded-2xl border-2 border-ink bg-paper px-3 py-1.5 text-body-sm font-bold">{t('health.lead.inconclusive', { n: lead.open['624'] })}</span>
@@ -350,7 +350,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
             <h3 className="font-display text-h3 font-bold">{t('health.city.heading')}</h3>
             <ul className="mt-3 space-y-3">
               {escalated.heatSensor && (
-                <li className="flex items-start gap-3 rounded-2xl bg-sunny/40 p-3">
+                <li className="flex items-start gap-3 rounded-2xl bg-tangerine/15 p-3">
                   <Flame aria-hidden size={18} strokeWidth={2.5} className="mt-0.5 shrink-0" />
                   <p className="min-w-0 flex-1">
                     {t(escalated.heatSensor.active ? 'health.city.sensorActive' : 'health.city.sensorPast', {
@@ -361,7 +361,7 @@ export function HealthHeatSection({ violations, complaints, healthHeat }) {
                 </li>
               )}
               {escalated.underlying && (
-                <li className="flex items-start gap-3 rounded-2xl bg-sunny/40 p-3">
+                <li className="flex items-start gap-3 rounded-2xl bg-tangerine/15 p-3">
                   <Wrench aria-hidden size={18} strokeWidth={2.5} className="mt-0.5 shrink-0" />
                   <p className="min-w-0 flex-1">
                     {t(escalated.underlying.active ? 'health.city.underlyingActive' : 'health.city.underlyingPast', {

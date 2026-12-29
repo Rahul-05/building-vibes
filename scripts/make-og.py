@@ -31,13 +31,16 @@ S, OX, OY = 5.2, 110, 140
 def box(x, y, w, h):
     return [OX + x * S, OY + y * S, OX + (x + w) * S, OY + (y + h) * S]
 
-d.ellipse(box(40, 8, 14, 14), fill=SUNNY)
-d.rounded_rectangle(box(8, 28, 18, 28), radius=int(6 * S), fill=BUBBLEGUM)
-d.rounded_rectangle(box(38, 32, 18, 24), radius=int(6 * S), fill=MINT)
-d.rounded_rectangle(box(22, 11, 20, 45), radius=int(7 * S), fill=SKY_DEEP)
-for wx, wy, c in [(27, 17, SUNNY), (33.5, 17, PAPER), (27, 25, PAPER), (33.5, 25, SUNNY), (12.5, 36, PAPER), (45.5, 40, PAPER)]:
+d.ellipse(box(41.5, 7.5, 13, 13), fill=SUNNY)
+d.rounded_rectangle(box(9, 26, 17, 24), radius=int(6 * S), fill=BUBBLEGUM)
+d.rounded_rectangle(box(38, 30, 17, 20), radius=int(6 * S), fill=MINT)
+d.rounded_rectangle(box(22, 9, 20, 41), radius=int(7 * S), fill=SKY_DEEP)
+for wx, wy, c in [(27, 15, SUNNY), (33.5, 15, PAPER), (27, 23, PAPER), (33.5, 23, SUNNY), (13, 34, PAPER), (46, 38, PAPER)]:
     d.rounded_rectangle(box(wx, wy, 4.5, 4.5), radius=int(1.6 * S), fill=c)
-d.rounded_rectangle(box(28.5, 42.5, 7, 13.5), radius=int(3.5 * S), fill=CREAM)
+d.rounded_rectangle(box(28.5, 37.5, 7, 12.5), radius=int(3.5 * S), fill=CREAM)
+# Stoop steps under the buildings.
+d.rounded_rectangle(box(14, 50, 36, 3.5), radius=int(1.75 * S), fill=(0x5A, 0x66, 0x7D))
+d.rounded_rectangle(box(10, 54.5, 44, 3.5), radius=int(1.75 * S), fill=(0x9A, 0xA5, 0xB5))
 
 def font(size, bold=True):
     name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"

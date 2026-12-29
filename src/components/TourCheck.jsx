@@ -110,7 +110,7 @@ function ModePicker({ mode, onMode }) {
             role="radio"
             aria-checked={mode === id}
             onClick={() => onMode(id)}
-            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'border-2 border-ink/15 bg-sunny shadow-pop-sm' : 'bg-cream hover:border-ink/50'}`}
+            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'border-2 border-sky-deep bg-sky/12' : 'bg-cream hover:border-ink/50'}`}
           >
             <Icon aria-hidden size={24} strokeWidth={2.5} />
             <span className="mt-2 block font-display text-h3 font-extrabold leading-tight">{t(`tour.mode.${id}`)}</span>
@@ -340,7 +340,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
               return (
                 <label
                   key={p}
-                  className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 font-bold ${active ? 'border-2 border-ink/15 bg-sunny shadow-pop-sm' : 'bg-paper'}`}
+                  className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 font-bold ${active ? 'border-2 border-sky-deep bg-sky/12' : 'bg-paper'}`}
                 >
                   <input type="checkbox" checked={active} onChange={() => togglePhoto(p)} className="h-5 w-5 shrink-0 accent-ink" />
                   <Camera aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />

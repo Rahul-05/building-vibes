@@ -192,7 +192,7 @@ function Question({ step, answers, setAnswers, go }) {
               )}
               {id === 'paste' && (
                 <div className="grid gap-3">
-                  <p className="surface-flat flex items-start gap-3 border-tangerine bg-sunny/25 p-3 font-bold">
+                  <p className="surface-flat flex items-start gap-3 border-tangerine bg-tangerine/15 p-3 font-bold">
                     {t('lease.paste.warn')}
                   </p>
                   <label className="block">

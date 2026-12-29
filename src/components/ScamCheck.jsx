@@ -106,7 +106,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
       {result && (
         <div ref={resultRef} className="space-y-6">
           <OutcomeHero
-            bg={result.level === 'red' ? 'bg-tomato/15' : result.level === 'yellow' ? 'bg-sunny/40' : 'bg-mint/50'}
+            bg={result.level === 'red' ? 'bg-tomato/15' : result.level === 'yellow' ? 'bg-tangerine/15' : 'bg-mint/50'}
             level={result.level}
             eyebrow={t('scam.outcome.eyebrow')}
             title={t(`scam.level.${result.level}`)}
