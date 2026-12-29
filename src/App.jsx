@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import {
-  ArrowLeft, Building2, CalendarClock, Check, EyeOff, FileText, Languages, Lock,
+  ArrowLeft, Building2, CalendarClock, EyeOff, FileText, Languages, Lock,
   PiggyBank, ReceiptText, Snowflake, Sparkles,
 } from 'lucide-react'
 import BrandMark from './components/BrandMark.jsx'
@@ -444,7 +444,7 @@ export default function App() {
   }
 
   // Hub menu as one segmented control: five tabs in a single capsule, the active one a
-  // sunny pill inside it. Arrow keys move between tabs (and switch to them); Home/End jump.
+  // windowlight pill inside it. Arrow keys move between tabs (and switch to them); Home/End jump.
   const tabs = [
     { id: 'story', label: t('menu.story'), icon: Building2, active: !overlayOpen, onSelect: openStory, panel: 'panel-story' },
     { id: 'fare', label: t('menu.fare'), icon: ReceiptText, active: checkingFee, onSelect: tabFeeCheck, panel: 'panel-fare' },
@@ -486,7 +486,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* Hub menu: the tools in one segmented capsule, active tool a sunny pill.
+      {/* Hub menu: the tools in one segmented capsule, active tool a windowlight pill.
           Icon above label on phones so labels wrap instead of truncating at 360px. */}
       <nav aria-label={t('menu.label')} className="no-print mx-auto w-full max-w-5xl px-2 pb-2 sm:px-6">
         <div role="tablist" aria-label={t('menu.label')} className="segmented">
@@ -810,7 +810,7 @@ function LanguageStrip({ onMoreLanguages, onPickLanguage }) {
             onClick={() => { setLanguage(code); onPickLanguage?.(code) }}
             className={`chip press ${current ? 'selected-choice' : ''}`}
           >
-            {current && <Check aria-hidden size={16} strokeWidth={3} className="shrink-0" />}{lang.native}
+            {lang.native}
           </button>
         )
       })}

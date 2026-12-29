@@ -78,7 +78,7 @@ export default function FreezeCheck({ onClose, initial }) {
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('.freeze-in', { y: 16, opacity: 0, duration: 0.35, stagger: 0.05, ease: 'power2.out', clearProps: 'transform' })
+      gsap.from('.freeze-in', { y: 6, opacity: 0, duration: 0.35, ease: 'power3.out', clearProps: 'transform' })
     }, root)
     return () => ctx.revert()
   }, [step])
@@ -120,7 +120,6 @@ export default function FreezeCheck({ onClose, initial }) {
       {step === 0 && !skipped && (
         <div className="freeze-in">
           <IntroHero
-            bg="bg-mint"
             icon={Snowflake}
             title={t('freeze.heading')}
             intro={t('freeze.intro')}
@@ -200,7 +199,6 @@ function Question({ step, answers, set, go, onSkip }) {
       <QuestionShell
         step={step}
         total={STEPS.length}
-        accent="bg-mint"
         title={t(`freeze.q.${id}`)}
         help={t(`freeze.q.${id}.help`)}
         error={error}
@@ -237,7 +235,7 @@ function Question({ step, answers, set, go, onSkip }) {
 function Outcome({ result, gap, onRestart, onEdit, onCalculator }) {
   const t = useT()
   const level = result.level
-  const heroBg = level === 'green' ? 'bg-mint/45' : level === 'yellow' ? 'bg-tangerine/15' : 'bg-tomato/12'
+  const heroBg = level === 'green' ? 'bg-sev-green-tint' : level === 'yellow' ? 'bg-sev-amber-tint' : 'bg-sev-red-tint'
   return (
     <div className="space-y-6">
       <div className="freeze-in">
@@ -296,7 +294,7 @@ function Outcome({ result, gap, onRestart, onEdit, onCalculator }) {
         <ul className="mt-4 grid gap-3">
           {result.reasons.map((r) => (
             <li key={r} className="flex items-start gap-3">
-              <Check aria-hidden size={20} strokeWidth={3} className="mt-0.5 shrink-0 text-leaf" />
+              <Check aria-hidden size={20} strokeWidth={3} className="mt-0.5 shrink-0 text-sev-green-ink" />
               <span>{t(`freeze.reason.${r}`)}</span>
             </li>
           ))}
@@ -387,11 +385,11 @@ function Calculator({ calc, setCalc, gap }) {
       </div>
       {gap != null && gap > 0 && (
         <div className="mt-5 grid grid-cols-2 gap-3">
-          <div className="surface-flat bg-mint px-3 py-4 text-center">
+          <div className="surface-flat bg-canvas px-3 py-4 text-center">
             <span className="block font-display text-h1 font-extrabold" dir="ltr">{money(t, gap)}</span>
             <span className="mt-1 block text-meta font-bold leading-tight text-ink/70">{t('freeze.calc.monthly')}</span>
           </div>
-          <div className="surface-flat bg-mint px-3 py-4 text-center">
+          <div className="surface-flat bg-canvas px-3 py-4 text-center">
             <span className="block font-display text-h1 font-extrabold" dir="ltr">{money(t, gap * 12)}</span>
             <span className="mt-1 block text-meta font-bold leading-tight text-ink/70">{t('freeze.calc.yearly')}</span>
           </div>
@@ -399,7 +397,7 @@ function Calculator({ calc, setCalc, gap }) {
       )}
       {gap != null && gap <= 0 && <p className="mt-5 font-bold">{t('freeze.calc.noGap')}</p>}
       <p className="mt-4 text-body-sm text-ink/70">
-        <span className="pill bg-sunny px-2 py-0.5 text-meta font-bold text-ink">{t('freeze.calc.estimate')}</span>{' '}
+        <span className="pill bg-canvas px-2 py-0.5 text-meta font-bold text-ink">{t('freeze.calc.estimate')}</span>{' '}
         {t('freeze.calc.context')}
       </p>
     </section>
@@ -419,7 +417,7 @@ function Checklist() {
           <li key={n} className="flex items-start gap-3">
             <span
               aria-hidden
-              className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-ink bg-sunny text-meta font-extrabold text-ink"
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-ink bg-canvas text-meta font-extrabold text-ink"
             >
               {t.num(n)}
             </span>

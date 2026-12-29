@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { CalendarClock, FileText, Footprints, History, Landmark, Phone, Scale, ShieldCheck } from 'lucide-react'
-import { FLAG_STYLES, FlagDot } from './FlagSummary.jsx'
+import { FLAG_STYLES, FlagDot, SEVERITY_BG } from './FlagSummary.jsx'
 import {
   CheckerTopBar,
   ChoiceList,
@@ -21,7 +21,6 @@ import { parseAmount } from '../lib/renewal.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 const CHOICES = {
   lease: ['stabilized', 'market', 'unsure'],
   built: ['before1974', 'mid', 'after2009', 'unsure'],
@@ -65,7 +64,7 @@ export default function ProtectedCheck({ onClose, onRenewal, onHistory, initial 
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('.protected-in', { y: 16, opacity: 0, duration: 0.35, stagger: 0.05, ease: 'power2.out', clearProps: 'transform' })
+      gsap.from('.protected-in', { y: 6, opacity: 0, duration: 0.35, ease: 'power3.out', clearProps: 'transform' })
     }, root)
     return () => ctx.revert()
   }, [step])
@@ -127,14 +126,13 @@ function Question({ step, steps, answers, set, go }) {
     <>
       {step === 0 && (
         <div className="protected-in">
-          <IntroHero bg="bg-sky/25" icon={ShieldCheck} title={t('protected.heading')} intro={t('protected.intro')} privacy={t('protected.privacy')} />
+          <IntroHero icon={ShieldCheck} title={t('protected.heading')} intro={t('protected.intro')} privacy={t('protected.privacy')} />
         </div>
       )}
       <div className="protected-in">
         <QuestionShell
           step={step}
           total={steps.length}
-          accent="bg-sky"
           title={t(`protected.q.${id}`)}
           help={t(`protected.q.${id}.help`)}
           error={error}
@@ -172,7 +170,7 @@ function Question({ step, steps, answers, set, go }) {
                     error={error}
                   />
                   <fieldset>
-                    <legend className="text-meta font-bold uppercase tracking-wide text-ink/70">
+                    <legend className="text-meta font-bold uppercase tracking-widest text-ink/70">
                       {t('renewal.amounts.bedrooms')}
                     </legend>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -180,7 +178,7 @@ function Question({ step, steps, answers, set, go }) {
                         <label
                           key={b}
                           className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-2 px-3 py-2 font-bold ${
-                            answers.bedrooms === b ? 'border-2 border-sky-deep bg-sky/12' : 'bg-paper'
+                            answers.bedrooms === b ? 'selected-choice' : 'bg-paper'
                           }`}
                         >
                           <input
@@ -226,28 +224,22 @@ function ReasonList({ reasons, vars }) {
 function Outcome({ result, answers, onRenewal, onHistory, onRestart, onEdit }) {
   const t = useT()
   const { level, mood, outcome, stabilized, goodCause, threshold, standard } = result
-  const [shownMood, setShownMood] = useState('searching')
   const vars = {
     standard: `${t.num(standard)}%`,
     threshold: threshold != null ? money(t, threshold) : '',
   }
 
-  useLayoutEffect(() => {
-    const id = setTimeout(() => setShownMood(mood), prefersReducedMotion() ? 0 : 500)
-    return () => clearTimeout(id)
-  }, [mood])
 
   return (
     <>
       <div className="protected-in">
         <OutcomeHero
-          bg={HERO_BG[level]}
+          bg={SEVERITY_BG[level]}
           level={level}
           eyebrow={t('protected.heading')}
           title={t(`protected.outcome.${outcome}`)}
           blurb={t(`protected.blurb.${outcome}`)}
           disclaimer={t('protected.disclaimer')}
-          mood={shownMood}
         />
       </div>
 
@@ -297,9 +289,9 @@ function Outcome({ result, answers, onRenewal, onHistory, onRestart, onEdit }) {
             return (
               <li
                 key={id}
-                className={`surface-flat flex items-start gap-3 p-3 ${matched ? 'border-2 border-ink/15 bg-tangerine/15' : 'bg-cream'}`}
+                className={`surface-flat flex items-start gap-3 p-3 ${matched ? 'border-2 border-ink/15 bg-sev-amber-tint' : 'bg-canvas'}`}
               >
-                <span aria-hidden className={`mt-1 h-4 w-4 shrink-0 rounded-md border-2 border-ink ${matched ? 'bg-sunny' : 'bg-paper'}`} />
+                <span aria-hidden className={`mt-1 h-4 w-4 shrink-0 rounded-md border-2 border-ink ${matched ? 'bg-ink' : 'bg-paper'}`} />
                 <p className="min-w-0 flex-1">
                   {t(`protected.exempt.${id}`, vars)}
                   {matched && <span className="block text-body-sm font-bold">{t('protected.exempt.yourAnswer')}</span>}

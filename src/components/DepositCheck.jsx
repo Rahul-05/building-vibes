@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { FileText, Footprints, Landmark, PiggyBank, Scale } from 'lucide-react'
-import { FLAG_STYLES, FlagDot } from './FlagSummary.jsx'
+import { FLAG_STYLES, FlagDot, SEVERITY_BG } from './FlagSummary.jsx'
 import {
   CheckerTopBar,
   ChoiceList,
@@ -21,7 +21,6 @@ import { assessDeposit, parseAmount, parseDate } from '../lib/deposit.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 const CHOICES = {
   stage: ['out', 'still'],
   statement: ['yes', 'no', 'unsure'],
@@ -58,7 +57,7 @@ export default function DepositCheck({ onClose, initial }) {
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('.deposit-in', { y: 16, opacity: 0, duration: 0.35, stagger: 0.05, ease: 'power2.out', clearProps: 'transform' })
+      gsap.from('.deposit-in', { y: 6, opacity: 0, duration: 0.35, ease: 'power3.out', clearProps: 'transform' })
     }, root)
     return () => ctx.revert()
   }, [step])
@@ -126,7 +125,6 @@ function Question({ step, steps, answers, set, go }) {
       {step === 0 && (
         <div className="deposit-in">
           <IntroHero
-            bg="bg-tangerine/30"
             title={t('deposit.heading')}
             intro={t('deposit.intro')}
             privacy={t('deposit.privacy')}
@@ -137,7 +135,6 @@ function Question({ step, steps, answers, set, go }) {
         <QuestionShell
           step={step}
           total={steps.length}
-          accent="bg-tangerine"
           title={t(`deposit.q.${id}`)}
           help={t(`deposit.q.${id}.help`)}
           error={error}
@@ -194,7 +191,7 @@ function Question({ step, steps, answers, set, go }) {
 
               {id === 'vacated' && (
                 <label className="block max-w-xs">
-                  <span className="text-meta font-bold uppercase tracking-wide text-ink/70">
+                  <span className="text-meta font-bold uppercase tracking-widest text-ink/70">
                     {t('deposit.q.vacated')}
                   </span>
                   <input
@@ -204,7 +201,7 @@ function Question({ step, steps, answers, set, go }) {
                     onChange={(e) => pick('vacated', e.target.value)}
                     aria-invalid={error ? true : undefined}
                     aria-describedby={error ? errorId : undefined}
-                    className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-4 text-body font-semibold"
+                    className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-canvas px-4 text-body font-semibold"
                   />
                 </label>
               )}
@@ -219,12 +216,7 @@ function Question({ step, steps, answers, set, go }) {
 function Outcome({ result, answers, onRestart, onEdit }) {
   const t = useT()
   const { level, mood, deposit, returned, shortfall, deadline, daysLeft, reasons } = result
-  const [shownMood, setShownMood] = useState('searching')
 
-  useLayoutEffect(() => {
-    const id = setTimeout(() => setShownMood(mood), prefersReducedMotion() ? 0 : 500)
-    return () => clearTimeout(id)
-  }, [mood])
 
   const bigValue =
     shortfall != null && shortfall > 0 && answers.stage !== 'still'
@@ -242,7 +234,7 @@ function Outcome({ result, answers, onRestart, onEdit }) {
     <>
       <div className="deposit-in">
         <OutcomeHero
-          bg={HERO_BG[level]}
+          bg={SEVERITY_BG[level]}
           level={level}
           eyebrow={t('deposit.heading')}
           title={t(`deposit.level.${level}`)}
@@ -250,7 +242,6 @@ function Outcome({ result, answers, onRestart, onEdit }) {
           bigValue={bigValue}
           bigLabel={bigLabel}
           disclaimer={t('deposit.disclaimer')}
-          mood={shownMood}
         />
       </div>
 

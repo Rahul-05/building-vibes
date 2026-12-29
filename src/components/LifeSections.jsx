@@ -110,7 +110,6 @@ export function SunlightSection({ place, building }) {
       icon={Sun}
       title={t('sun.title')}
       caveat={t('sun.caveat')}
-      accent="bg-paper"
       defaultOpen={false}
     >
       <div className="space-y-4">
@@ -120,7 +119,7 @@ export function SunlightSection({ place, building }) {
         ) : (
           <>
             <div>
-              <p className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('sun.floor.label')}</p>
+              <p className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('sun.floor.label')}</p>
               <div className="mt-1 flex flex-wrap items-center gap-2" role="group" aria-label={t('sun.floor.label')}>
                 {floorChips.map((f) => (
                   <button
@@ -128,7 +127,7 @@ export function SunlightSection({ place, building }) {
                     type="button"
                     aria-pressed={floor === f}
                     onClick={() => setFloor(f)}
-                    className={`chip press min-h-11 ${floor === f ? 'bg-sunny' : 'bg-paper'}`}
+                    className={`chip press min-h-11 ${floor === f ? 'selected-choice' : 'bg-paper'}`}
                   >
                     {t.num(f)}
                   </button>
@@ -145,14 +144,14 @@ export function SunlightSection({ place, building }) {
                       const n = Math.round(Number(e.target.value))
                       if (n >= 1 && n <= 120) setFloor(n)
                     }}
-                    className="surface-flat focus-shell min-h-11 w-20 bg-cream px-2 text-center text-body font-bold"
+                    className="surface-flat focus-shell min-h-11 w-20 bg-canvas px-2 text-center text-body font-bold"
                   />
                 </label>
               </div>
               {floors && <Note>{t('sun.floor.building', { floors })}</Note>}
             </div>
             <div>
-              <p className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('sun.facing.label')}</p>
+              <p className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('sun.facing.label')}</p>
               <div className="mt-1 flex flex-wrap gap-2" role="group" aria-label={t('sun.facing.label')}>
                 {FACINGS.map((f) => (
                   <button
@@ -160,7 +159,7 @@ export function SunlightSection({ place, building }) {
                     type="button"
                     aria-pressed={facing === f.id}
                     onClick={() => setFacing(f.id)}
-                    className={`chip press min-h-11 ${facing === f.id ? 'bg-sunny' : 'bg-paper'}`}
+                    className={`chip press min-h-11 ${facing === f.id ? 'selected-choice' : 'bg-paper'}`}
                   >
                     {t(`sun.face.${f.id}`)}
                   </button>
@@ -218,8 +217,8 @@ export function SunlightSection({ place, building }) {
                 </p>
                 {!result.exactFound && <Note>{t('sun.noExact')}</Note>}
                 {result.dropped > 0 && <Note>{t('sun.dropped', { dropped: result.dropped })}</Note>}
-                <div className="surface-flat bg-cream p-4">
-                  <h3 className="font-display text-h3 font-bold">{t('sun.misses.heading')}</h3>
+                <div className="surface-flat bg-canvas p-4">
+                  <h3 className="font-display text-h3 font-extrabold">{t('sun.misses.heading')}</h3>
                   <p className="mt-1 text-body-sm">{t('sun.misses.body')}</p>
                 </div>
                 <Note>{t('sun.sources')}</Note>
@@ -253,7 +252,6 @@ export function SleepSection({ life }) {
       icon={MoonStar}
       title={t('sleep.title')}
       caveat={t('sleep.caveat')}
-      accent="bg-paper"
       count={noise ? noise.total : null}
       defaultOpen={false}
     >
@@ -301,7 +299,7 @@ export function SleepSection({ life }) {
             </ul>
             {noise.byType.length > 0 && (
               <div>
-                <h3 className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('sleep.topTypes')}</h3>
+                <h3 className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('sleep.topTypes')}</h3>
                 <ul className="mt-1 divide-y-2 divide-dashed divide-ink/15">
                   {noise.byType.slice(0, 5).map((row, i) => (
                     <li key={`${row.type}-${row.descriptor}-${i}`} className="flex items-baseline justify-between gap-3 py-2">
@@ -315,8 +313,8 @@ export function SleepSection({ life }) {
                 </ul>
               </div>
             )}
-            <div className="surface-flat bg-cream p-4">
-              <h3 className="font-display text-h3 font-bold">{t('sleep.read.heading')}</h3>
+            <div className="surface-flat bg-canvas p-4">
+              <h3 className="font-display text-h3 font-extrabold">{t('sleep.read.heading')}</h3>
               <p className="mt-1 text-body-sm">{t('sleep.read.body')}</p>
             </div>
             <Note>{t('sleep.sources', { years: noise.years })}</Note>
@@ -333,7 +331,7 @@ const bandWord = (t, value) =>
 function ClimateCard({ heading, children }) {
   return (
     <div className="surface-flat bg-paper p-4">
-      <h3 className="font-display text-h3 font-bold">{heading}</h3>
+      <h3 className="font-display text-h3 font-extrabold">{heading}</h3>
       <div className="mt-1 space-y-1.5 text-body-sm">{children}</div>
     </div>
   )
@@ -359,7 +357,6 @@ export function ClimateSection({ life }) {
       icon={CloudSun}
       title={t('climate.title')}
       caveat={t('climate.caveat')}
-      accent="bg-paper"
       defaultOpen={false}
     >
       <div className="space-y-3">

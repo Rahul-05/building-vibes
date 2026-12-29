@@ -32,7 +32,7 @@ export function setAllSections(open) {
 }
 
 export default function Accordion({
-  id, icon: Icon, title, caveat, count, severity, accent = 'bg-cream',
+  id, icon: Icon, title, caveat, count, severity,
   defaultOpen = false, children,
 }) {
   const t = useT()
@@ -100,7 +100,7 @@ export default function Accordion({
           onClick={() => setOpen((o) => !o)}
           className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-start"
         >
-          <span aria-hidden className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-ink/12 ${accent}`}>
+          <span aria-hidden className="icon-tile h-10 w-10">
             <Icon size={20} strokeWidth={2.5} />
           </span>
           <span className="min-w-0 flex-1">
@@ -119,7 +119,7 @@ export default function Accordion({
             </span>
             {caveat && <span className="mt-0.5 block font-sans text-meta font-semibold leading-snug text-ink/70">{caveat}</span>}
           </span>
-          <span aria-hidden className="flex shrink-0 items-center gap-1 text-body-sm font-bold text-sky-deep">
+          <span aria-hidden className="flex shrink-0 items-center gap-1 text-body-sm font-bold text-link">
             {open ? t('results.hide') : t('results.show')}
             <ChevronDown size={18} strokeWidth={2.75} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
           </span>

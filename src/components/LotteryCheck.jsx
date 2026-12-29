@@ -5,11 +5,11 @@ import {
   CheckerTopBar, ChoiceList, EvidenceList, IntroHero, MoneyField, NextStep,
   OfficialRoutes, OutcomeHero, QuestionShell, ReceiptCard, StepNav,
 } from './CheckerKit.jsx'
+import { SEVERITY_BG } from './FlagSummary.jsx'
 import { AMI_YEAR, HOUSEHOLD_SIZES, assessLottery } from '../lib/lottery.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 const EMPTY = { household: null, income: '' }
 const STEPS = ['household', 'income']
 
@@ -38,7 +38,7 @@ export default function LotteryCheck({ onClose, initial }) {
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('.lottery-in', { y: 16, opacity: 0, duration: 0.35, stagger: 0.05, ease: 'power2.out', clearProps: 'transform' })
+      gsap.from('.lottery-in', { y: 6, opacity: 0, duration: 0.35, ease: 'power3.out', clearProps: 'transform' })
     }, root)
     return () => ctx.revert()
   }, [step])
@@ -89,7 +89,6 @@ function Question({ step, answers, setAnswers, go }) {
       {step === 0 && (
         <div className="lottery-in">
           <IntroHero
-            bg="bg-bubblegum/15"
             icon={TicketCheck}
             title={t('lottery.heading')}
             intro={t('lottery.intro', { year: String(AMI_YEAR) })}
@@ -101,7 +100,6 @@ function Question({ step, answers, setAnswers, go }) {
         <QuestionShell
           step={step}
           total={STEPS.length}
-          accent="bg-bubblegum"
           title={t(`lottery.q.${id}`)}
           help={t(`lottery.q.${id}.help`)}
           error={error}
@@ -149,7 +147,7 @@ function Outcome({ result, onRestart, onEdit }) {
     <>
       <div className="lottery-in">
         <OutcomeHero
-          bg={HERO_BG[result.level]}
+          bg={SEVERITY_BG[result.level]}
           level={result.level}
           eyebrow={t('lottery.heading')}
           title={t(`lottery.level.${result.level}`)}
@@ -180,7 +178,7 @@ function Outcome({ result, onRestart, onEdit }) {
           {result.ceilings.map((c) => (
             <li
               key={c.band}
-              className={`surface-flat px-3 py-2 font-semibold ${c.under ? 'bg-mint/30' : 'bg-paper text-ink/70'}`}
+              className={`surface-flat px-3 py-2 font-semibold ${c.under ? 'bg-canvas' : 'bg-paper text-ink/70'}`}
             >
               {t(c.under ? 'lottery.ceiling.under' : 'lottery.ceiling.over', {
                 band: c.band,
@@ -190,10 +188,10 @@ function Outcome({ result, onRestart, onEdit }) {
           ))}
         </ul>
         <p className="mt-3 text-body-sm text-ink/80">{t('lottery.ceilings.note', { year: String(AMI_YEAR) })}</p>
-        <h3 className="mt-5 font-display text-h3 font-bold">{t('lottery.units.heading', { n: result.household })}</h3>
+        <h3 className="mt-5 font-display text-h3 font-extrabold">{t('lottery.units.heading', { n: result.household })}</h3>
         <div className="mt-2 flex flex-wrap gap-2">
           {result.unitSizes.map((u) => (
-            <span key={u} className="chip bg-bubblegum/15">{t(`lottery.unit.${u}`)}</span>
+            <span key={u} className="chip bg-canvas">{t(`lottery.unit.${u}`)}</span>
           ))}
         </div>
         <p className="mt-2 text-body-sm text-ink/80">{t('lottery.units.note')}</p>

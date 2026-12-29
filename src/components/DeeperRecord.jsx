@@ -10,11 +10,11 @@ import { useT } from '../i18n/index.jsx'
 
 const money = (n, t) => `$${t.num(Math.round(n))}`
 
-function Block({ icon: Icon, title, accent, danger = false, children }) {
+function Block({ icon: Icon, title, danger = false, children }) {
   return (
-    <div className={`surface-flat p-4 ${danger ? 'border-tomato bg-tomato/15' : ''}`}>
-      <h3 className="flex items-center gap-2 font-display text-h3 font-bold leading-tight">
-        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-2xl border-[1.5px] border-ink/40 ${accent}`}>
+    <div className={`surface-flat p-4 ${danger ? 'border-sev-red bg-sev-red-tint' : ''}`}>
+      <h3 className="flex items-center gap-2 font-display text-h3 font-extrabold leading-tight">
+        <span className="icon-tile h-8 w-8">
           <Icon aria-hidden size={17} strokeWidth={2.5} />
         </span>
         <span className="min-w-0">{title}</span>
@@ -36,7 +36,7 @@ function SameLot() {
   const t = useT()
   return <Note>{t('deeper.sameLot')}</Note>
 }
-const Quiet = ({ children }) => <p className="rounded-2xl bg-ink/5 p-3 text-body-sm font-semibold text-ink/75">{children}</p>
+const Quiet = ({ children }) => <p className="rounded-2xl bg-ink/5 p-3 text-body-sm font-semibold text-ink/80">{children}</p>
 const Note = ({ children }) => <p className="text-meta text-ink/70">{children}</p>
 const Badge = ({ cls, children }) => <span className={`pill border-2 border-ink px-2.5 py-0.5 text-meta font-bold ${cls}`}>{children}</span>
 
@@ -49,15 +49,15 @@ function StatusBlock({ aep, vacate }) {
 
   const listing = hasAep ? aep.listings.find((l) => l.active) || aep.listings[0] : null
   return (
-    <Block icon={Siren} title={t('deeper.status.title')} accent="bg-tomato/15" danger={!!listing?.active || vacate?.orders?.some((o) => !o.lifted)}>
+    <Block icon={Siren} title={t('deeper.status.title')} danger={!!listing?.active || vacate?.orders?.some((o) => !o.lifted)}>
       {aep?.error && <Unavailable what="aep" />}
       {aep && !aep.error && !hasAep && <Quiet>{t('deeper.status.notOnAep')}</Quiet>}
       {listing && (
-        <div className={`rounded-2xl p-3 ${listing.active ? 'bg-tomato/15' : 'bg-ink/5'}`}>
+        <div className={`rounded-2xl p-3 ${listing.active ? 'bg-sev-red-tint' : 'bg-ink/5'}`}>
           <p className="font-bold">
             {listing.active ? t('deeper.status.aepNow') : t('deeper.status.aepWas')}
           </p>
-          <p className="text-body-sm text-ink/75">
+          <p className="text-body-sm text-ink/80">
             {[
               aepRound(listing.round, t),
               listing.active
@@ -86,7 +86,7 @@ function StatusBlock({ aep, vacate }) {
                     {o.lifted && ` · ${t('deeper.vacate.lifted', { date: t.date(o.rescindedDate) })}`}
                   </p>
                 </div>
-                <Badge cls={o.lifted ? 'bg-ink/5' : 'bg-tomato/15'}>{o.lifted ? t('deeper.vacate.badgeLifted') : t('deeper.vacate.badgeNotLifted')}</Badge>
+                <Badge cls={o.lifted ? 'bg-ink/5' : 'bg-sev-red-tint'}>{o.lifted ? t('deeper.vacate.badgeLifted') : t('deeper.vacate.badgeNotLifted')}</Badge>
               </li>
             ))}
           </ul>
@@ -100,7 +100,7 @@ function StatusBlock({ aep, vacate }) {
 function CourtBlock({ data }) {
   const t = useT()
   return (
-    <Block icon={Scale} title={t('deeper.court.title')} accent="bg-paper" danger={data?.recentHarassmentFindings > 0}>
+    <Block icon={Scale} title={t('deeper.court.title')} danger={data?.recentHarassmentFindings > 0}>
       {data?.error ? (
         <Unavailable what="court" />
       ) : !data || data.total === 0 ? (
@@ -109,7 +109,7 @@ function CourtBlock({ data }) {
         <>
           <p className="badge-row font-semibold">
             <span>{t('deeper.court.opened', { count: t.count('case', data.recentTotal) })}</span>
-            {data.open > 0 && <Badge cls="bg-tangerine/15">{t('deeper.court.pending', { n: data.open })}</Badge>}
+            {data.open > 0 && <Badge cls="bg-sev-amber-tint">{t('deeper.court.pending', { n: data.open })}</Badge>}
           </p>
           {data.byType.length > 0 && (
             <ul className="space-y-1 text-body-sm">
@@ -127,7 +127,7 @@ function CourtBlock({ data }) {
             </p>
           )}
           {data.recentHarassmentFindings > 0 && (
-            <p className="rounded-2xl bg-tomato/15 p-2 text-body-sm font-bold">{t('deeper.court.harassment', { count: t.count('case', data.recentHarassmentFindings) })}</p>
+            <p className="rounded-2xl bg-sev-red-tint p-2 text-body-sm font-bold">{t('deeper.court.harassment', { count: t.count('case', data.recentHarassmentFindings) })}</p>
           )}
           {data.scope === 'lot' && <SameLot />}
           <Note>{t('deeper.court.note', { count: t.count('case', data.total) })}</Note>
@@ -141,14 +141,14 @@ function BedbugBlock({ data }) {
   const t = useT()
   const f = data?.latest
   return (
-    <Block icon={Bug} title={t('deeper.bedbugs.title')} accent="bg-paper">
+    <Block icon={Bug} title={t('deeper.bedbugs.title')}>
       {data?.error ? (
         <Unavailable what="bedbugs" />
       ) : !f ? (
         <Quiet>{t('deeper.bedbugs.none')}</Quiet>
       ) : (
         <>
-          <p className={`rounded-2xl p-3 font-bold ${f.infested ? 'bg-tangerine/15' : 'bg-ink/5'}`}>
+          <p className={`rounded-2xl p-3 font-bold ${f.infested ? 'bg-sev-amber-tint' : 'bg-ink/5'}`}>
             {t('deeper.bedbugs.infested', { infested: f.infested, count: t.count('apartment', f.units) })}
           </p>
           <p className="text-body-sm text-ink/70">
@@ -168,7 +168,7 @@ function DeedLine({ label, deed }) {
   const t = useT()
   return (
     <div>
-      <p className="text-micro font-bold uppercase tracking-wide text-ink/70">{label}</p>
+      <p className="text-micro font-bold uppercase tracking-widest text-ink/70">{label}</p>
       <p className="badge-row font-semibold">
         <span className="whitespace-nowrap">{t.date(deed.date)}</span>
         <span aria-hidden className="text-ink/70">·</span>
@@ -208,25 +208,25 @@ function OwnershipBlock({ owner, sale }) {
   const t = useT()
   if (!owner && !sale) return null
   return (
-    <Block icon={KeyRound} title={t('deeper.owner.title')} accent="bg-paper">
+    <Block icon={KeyRound} title={t('deeper.owner.title')}>
       {owner?.error && <Unavailable what="registration" />}
       {owner && !owner.error && (
         <dl className="space-y-2">
           {owner.owners.length > 0 && (
             <div>
-              <dt className="text-micro font-bold uppercase tracking-wide text-ink/70">{t('deeper.owner.owner')}</dt>
+              <dt className="text-micro font-bold uppercase tracking-widest text-ink/70">{t('deeper.owner.owner')}</dt>
               <dd className="font-semibold wrap-anywhere">{owner.owners.join(', ')}</dd>
             </div>
           )}
           {owner.managingAgent && (
             <div>
-              <dt className="text-micro font-bold uppercase tracking-wide text-ink/70">{t('deeper.owner.agent')}</dt>
+              <dt className="text-micro font-bold uppercase tracking-widest text-ink/70">{t('deeper.owner.agent')}</dt>
               <dd className="font-semibold wrap-anywhere">{owner.managingAgent}</dd>
             </div>
           )}
           {owner.headOfficer && (
             <div>
-              <dt className="text-micro font-bold uppercase tracking-wide text-ink/70">{t('deeper.owner.headOfficer')}</dt>
+              <dt className="text-micro font-bold uppercase tracking-widest text-ink/70">{t('deeper.owner.headOfficer')}</dt>
               <dd className="font-semibold wrap-anywhere">{owner.headOfficer}</dd>
             </div>
           )}
@@ -264,7 +264,6 @@ export default function DeeperRecord({ record }) {
       icon={Layers}
       title={t('deeper.heading')}
       caveat={t('deeper.caveat')}
-      accent="bg-paper"
       severity={danger ? 'red' : notable > 0 ? 'yellow' : 'green'}
       count={notable}
       defaultOpen={false}

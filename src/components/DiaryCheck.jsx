@@ -70,7 +70,7 @@ export default function DiaryCheck({ onClose, mode: modeProp, onModeChange, init
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('.diary-in', { y: 16, opacity: 0, duration: 0.35, stagger: 0.05, ease: 'power2.out', clearProps: 'transform' })
+      gsap.from('.diary-in', { y: 6, opacity: 0, duration: 0.35, ease: 'power3.out', clearProps: 'transform' })
     }, root)
     return () => ctx.revert()
   }, [step, mode])
@@ -148,7 +148,6 @@ function Question({ mode, step, answers, set, go, onMode }) {
         <>
           <div className="diary-in">
             <IntroHero
-              bg="bg-tangerine/15"
               icon={mode === 'hp' ? Wrench : NotebookPen}
               title={t(mode === 'hp' ? 'hp.heading' : 'diary.heading')}
               intro={t(mode === 'hp' ? 'hp.intro' : 'diary.intro')}
@@ -162,7 +161,6 @@ function Question({ mode, step, answers, set, go, onMode }) {
         <QuestionShell
           step={step}
           total={STEPS[mode].length}
-          accent="bg-tangerine"
           title={t(`${mode === 'hp' ? 'hp' : 'diary'}.q.${id}`)}
           help={t(`${mode === 'hp' ? 'hp' : 'diary'}.q.${id}.help`)}
           error={error}
@@ -382,7 +380,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
     const level = diary.pattern === 'urgent' ? 'red' : diary.pattern === 'pattern' ? 'yellow' : 'green'
     hero = (
       <OutcomeHero
-        bg={level === 'red' ? 'bg-tomato/12' : level === 'yellow' ? 'bg-tangerine/15' : 'bg-mint/45'}
+        bg={level === 'red' ? 'bg-sev-red-tint' : level === 'yellow' ? 'bg-sev-amber-tint' : 'bg-sev-green-tint'}
         level={level}
         eyebrow={t('diary.mode.diary')}
         title={t(`diary.outcome.${diary.pattern}`)}
@@ -397,7 +395,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
     const level = hp.pattern === 'serious' ? 'red' : 'yellow'
     hero = (
       <OutcomeHero
-        bg={level === 'red' ? 'bg-tomato/12' : 'bg-tangerine/15'}
+        bg={level === 'red' ? 'bg-sev-red-tint' : 'bg-sev-amber-tint'}
         level={level}
         eyebrow={t('diary.mode.hp')}
         title={t(`hp.outcome.${hp.pattern}`)}

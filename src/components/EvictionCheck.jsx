@@ -8,13 +8,13 @@ import {
   CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, NextStep,
   OfficialRoutes, OutcomeHero, QuestionShell, ReceiptCard, StepNav,
 } from './CheckerKit.jsx'
+import { SEVERITY_BG } from './FlagSummary.jsx'
 import {
   MAX_PASTE_CHARS, PAPER_LEVEL, deadlinePattern, daysBetween, identifyPaper, validZip,
 } from '../lib/eviction.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 const STEPS = ['crisis', 'sender', 'ask', 'paste', 'dates', 'zip']
 const CHOICES = {
   crisis: ['lockout', 'shutoff', 'marshalSoon', 'none'],
@@ -71,7 +71,7 @@ export default function EvictionCheck({ onClose, initial }) {
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('.eviction-in', { y: 16, opacity: 0, duration: 0.35, stagger: 0.05, ease: 'power2.out', clearProps: 'transform' })
+      gsap.from('.eviction-in', { y: 6, opacity: 0, duration: 0.35, ease: 'power3.out', clearProps: 'transform' })
     }, root)
     return () => ctx.revert()
   }, [step])
@@ -100,12 +100,12 @@ export default function EvictionCheck({ onClose, initial }) {
 function DateField({ label, value, onChange }) {
   return (
     <label className="block">
-      <span className="text-meta font-bold uppercase tracking-wide text-ink/70">{label}</span>
+      <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{label}</span>
       <input
         type="date"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold"
+        className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-canvas px-3 text-body font-semibold"
       />
     </label>
   )
@@ -147,7 +147,6 @@ function Question({ step, answers, setAnswers, go }) {
       {step === 0 && (
         <div className="eviction-in">
           <IntroHero
-            bg="bg-grape/40"
             icon={FileWarning}
             title={t('eviction.heading')}
             intro={t('eviction.intro')}
@@ -164,7 +163,6 @@ function Question({ step, answers, setAnswers, go }) {
         <QuestionShell
           step={step}
           total={STEPS.length}
-          accent="bg-grape"
           title={t(`eviction.step.${id}.title`)}
           help={t(`eviction.step.${id}.help`)}
           error={error}
@@ -203,11 +201,11 @@ function Question({ step, answers, setAnswers, go }) {
               )}
               {id === 'paste' && (
                 <div className="grid gap-3">
-                  <p className="surface-flat flex items-start gap-3 border-tangerine bg-tangerine/15 p-3 font-bold">
+                  <p className="surface-flat flex items-start gap-3 border-sev-amber bg-sev-amber-tint p-3 font-bold">
                     {t('eviction.paste.warn')}
                   </p>
                   <label className="block">
-                    <span className="text-meta font-bold uppercase tracking-wide text-ink/70">
+                    <span className="text-meta font-bold uppercase tracking-widest text-ink/70">
                       {t('eviction.paste.label')}
                     </span>
                     <textarea
@@ -216,7 +214,7 @@ function Question({ step, answers, setAnswers, go }) {
                       placeholder={t('eviction.paste.placeholder')}
                       rows={8}
                       dir="auto"
-                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream p-3 text-body-sm font-semibold placeholder:text-ink/70"
+                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-canvas p-3 text-body-sm font-semibold placeholder:text-ink/70"
                     />
                   </label>
                   <div className="flex flex-wrap items-center gap-2">
@@ -250,7 +248,7 @@ function Question({ step, answers, setAnswers, go }) {
                     />
                   </div>
                   <fieldset>
-                    <legend className="text-meta font-bold uppercase tracking-wide text-ink/70">
+                    <legend className="text-meta font-bold uppercase tracking-widest text-ink/70">
                       {t('eviction.dates.tenure')}
                     </legend>
                     <div className="mt-2">
@@ -268,7 +266,7 @@ function Question({ step, answers, setAnswers, go }) {
               {id === 'zip' && (
                 <div className="grid gap-4">
                   <label className="block">
-                    <span className="text-meta font-bold uppercase tracking-wide text-ink/70">
+                    <span className="text-meta font-bold uppercase tracking-widest text-ink/70">
                       {t('eviction.zip.label')} ({t('checker.fill.optional')})
                     </span>
                     <input
@@ -280,11 +278,11 @@ function Question({ step, answers, setAnswers, go }) {
                       dir="ltr"
                       aria-invalid={error ? true : undefined}
                       aria-describedby={error ? errorId : undefined}
-                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold placeholder:text-ink/70"
+                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-canvas px-3 text-body font-semibold placeholder:text-ink/70"
                     />
                   </label>
                   <fieldset>
-                    <legend className="text-meta font-bold uppercase tracking-wide text-ink/70">
+                    <legend className="text-meta font-bold uppercase tracking-widest text-ink/70">
                       {t('eviction.zip.household')} ({t('checker.fill.optional')})
                     </legend>
                     <div className="mt-2">
@@ -315,7 +313,7 @@ export function CrisisCard({ crisis }) {
   return (
     <section
       aria-labelledby="eviction-crisis"
-      className="surface-card border-tomato bg-tomato/15 p-5 sm:p-6"
+      className="surface-card border-sev-red bg-sev-red-tint p-5 sm:p-6"
     >
       <h2 id="eviction-crisis" className="flex items-center gap-2 text-h2 font-extrabold">
         <AlertTriangle aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('eviction.crisis.heading')}
@@ -370,7 +368,7 @@ function DeadlineCard({ deadlines }) {
       ) : (
         <ul className="mt-4 grid gap-3">
           {deadlines.rows.map((row, i) => (
-            <li key={`${row.id}-${i}`} className="surface-flat bg-cream p-4">
+            <li key={`${row.id}-${i}`} className="surface-flat bg-canvas p-4">
               <p className="font-display text-h3 font-extrabold" dir="auto">
                 {t.date(row.date)}
                 <span className="ms-2 text-body-sm font-bold text-ink/70">{fromToday(row.date)}</span>
@@ -405,7 +403,7 @@ function Outcome({ result, answers, onRestart, onEdit }) {
       )}
       <div className="eviction-in">
         <OutcomeHero
-          bg={HERO_BG[level]}
+          bg={SEVERITY_BG[level]}
           level={level}
           eyebrow={t('eviction.heading')}
           title={clear
@@ -451,7 +449,7 @@ function Outcome({ result, answers, onRestart, onEdit }) {
           <p className="mt-2 text-ink/80">{t('eviction.also.note')}</p>
           <ul className="mt-4 grid gap-3">
             {also.map((m) => (
-              <li key={m.id} className="surface-flat bg-cream p-4">
+              <li key={m.id} className="surface-flat bg-canvas p-4">
                 <h3 className="font-display font-extrabold">{t(`eviction.paper.${m.id}.title`)}</h3>
                 <p className="mt-1">{t(`eviction.paper.${m.id}.is`)}</p>
                 <p className="mt-1 font-bold">{t(`eviction.paper.${m.id}.next`)}</p>
@@ -502,7 +500,7 @@ function Outcome({ result, answers, onRestart, onEdit }) {
         <p className="mt-2 text-ink/80">{t('eviction.arrears.intro')}</p>
         <ul className="mt-4 grid gap-3">
           {['oneShot', 'homebase', 'cityfheps'].map((id) => (
-            <li key={id} className="surface-flat bg-cream p-4">
+            <li key={id} className="surface-flat bg-canvas p-4">
               <h3 className="font-display font-extrabold">{t(`eviction.door.${id}.title`)}</h3>
               <p className="mt-1">{t(`eviction.door.${id}.body`)}</p>
             </li>

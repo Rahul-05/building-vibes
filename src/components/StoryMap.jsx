@@ -13,11 +13,11 @@ const StoryMapCanvas = lazy(() => import('./StoryMapCanvas.jsx'))
 function MapSkeleton({ label }) {
   return (
     <div aria-busy="true" className="surface-flat overflow-hidden">
-      <div className="flex h-80 items-end justify-center gap-2 bg-cream p-6 sm:h-96" aria-hidden>
+      <div className="flex h-80 items-end justify-center gap-2 bg-canvas p-6 sm:h-96" aria-hidden>
         {[38, 62, 100, 54, 78, 44].map((h, i) => (
           <div
             key={i}
-            className={`w-10 animate-pulse rounded-t-[6px] border-2 border-ink/25 ${i === 2 ? 'bg-sunny/70' : 'bg-ink/10'}`}
+            className={`w-10 animate-pulse rounded-t-[6px] border-2 border-ink/25 ${i === 2 ? 'bg-link/70' : 'bg-ink/10'}`}
             style={{ height: `${h}%` }}
           />
         ))}
@@ -43,7 +43,7 @@ export default function StoryMap({ place, building, open, onOpenChange, onOpenBu
   return (
     <section id="map" aria-labelledby="map-heading" className="surface-card bg-paper p-5 sm:p-6">
       <div className="flex items-start gap-3">
-        <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-bubblegum">
+        <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-canvas">
           <Box size={22} strokeWidth={2.5} />
         </span>
         <div className="min-w-0 flex-1">

@@ -65,7 +65,7 @@ export default function TourCheck({ onClose, onDeposit, initial }) {
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('.tour-in', { y: 16, opacity: 0, duration: 0.35, stagger: 0.05, ease: 'power2.out', clearProps: 'transform' })
+      gsap.from('.tour-in', { y: 6, opacity: 0, duration: 0.35, ease: 'power3.out', clearProps: 'transform' })
     }, root)
     return () => ctx.revert()
   }, [step, mode])
@@ -110,7 +110,7 @@ function ModePicker({ mode, onMode }) {
             role="radio"
             aria-checked={mode === id}
             onClick={() => onMode(id)}
-            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'border-2 border-sky-deep bg-sky/12' : 'bg-cream hover:border-ink/50'}`}
+            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'selected-choice' : 'bg-canvas hover:border-ink/50'}`}
           >
             <Icon aria-hidden size={24} strokeWidth={2.5} />
             <span className="mt-2 block font-display text-h3 font-extrabold leading-tight">{t(`tour.mode.${id}`)}</span>
@@ -125,7 +125,7 @@ function ModePicker({ mode, onMode }) {
 function TextField({ label, value, onChange, type = 'text', placeholder, inputMode }) {
   return (
     <label className="block">
-      <span className="text-meta font-bold uppercase tracking-wide text-ink/70">{label}</span>
+      <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{label}</span>
       <input
         type={type}
         dir="auto"
@@ -134,7 +134,7 @@ function TextField({ label, value, onChange, type = 'text', placeholder, inputMo
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         maxLength={140}
-        className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold placeholder:text-ink/70"
+        className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-canvas px-3 text-body font-semibold placeholder:text-ink/70"
       />
     </label>
   )
@@ -147,11 +147,11 @@ function CheckRow({ roomId, item, mark, onMark }) {
   const t = useT()
   const flagged = mark === 'flag'
   return (
-    <div className={`surface-flat p-3 ${flagged ? (item.level === 'red' ? 'border-tomato bg-tomato/15' : 'border-tangerine bg-tangerine/15') : 'bg-paper'}`}>
+    <div className={`surface-flat p-3 ${flagged ? (item.level === 'red' ? 'border-sev-red bg-sev-red-tint' : 'border-sev-amber bg-sev-amber-tint') : 'bg-paper'}`}>
       <p className="font-semibold">
         {t(`tour.item.${item.id}`)}
         {flagged && (
-          <span className="ms-2 inline-flex items-center gap-1 align-middle text-meta font-bold uppercase tracking-wide text-ink/70">
+          <span className="ms-2 inline-flex items-center gap-1 align-middle text-meta font-bold uppercase tracking-widest text-ink/70">
             <FlagDot level={item.level} /> {t(`level.${item.level}`)}
           </span>
         )}
@@ -163,7 +163,7 @@ function CheckRow({ roomId, item, mark, onMark }) {
             type="button"
             aria-pressed={mark === m}
             onClick={() => onMark(roomId, item.id, mark === m ? null : m)}
-            className={`chip press min-h-11 ${mark === m ? 'bg-sunny' : 'bg-paper'}`}
+            className={`chip press min-h-11 ${mark === m ? 'selected-choice' : 'bg-paper'}`}
           >
             {t(`tour.mark.${m}`)}
           </button>
@@ -204,7 +204,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
       {step === 0 && (
         <>
           <div className="tour-in">
-            <IntroHero bg="bg-sky/15" icon={ClipboardCheck} title={t('tour.heading')} intro={t('tour.intro')} privacy={t('tour.privacy')} />
+            <IntroHero icon={ClipboardCheck} title={t('tour.heading')} intro={t('tour.intro')} privacy={t('tour.privacy')} />
           </div>
           <ModePicker mode={mode} onMode={onMode} />
         </>
@@ -213,7 +213,6 @@ function Question({ mode, step, answers, set, go, onMode }) {
         <QuestionShell
           step={step}
           total={STEPS[mode].length}
-          accent="bg-sky"
           title={t(`tour.q.${id}`)}
           help={t(`tour.q.${id}.help`)}
           error={error}
@@ -259,7 +258,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                       type="button"
                       aria-pressed={answers.askMarks[itemId] === m}
                       onClick={() => askMark(itemId, answers.askMarks[itemId] === m ? null : m)}
-                      className={`chip press min-h-11 ${answers.askMarks[itemId] === m ? 'bg-sunny' : 'bg-paper'}`}
+                      className={`chip press min-h-11 ${answers.askMarks[itemId] === m ? 'selected-choice' : 'bg-paper'}`}
                     >
                       {t(`tour.mark.${m}`)}
                     </button>
@@ -282,7 +281,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
             {id === 'mrooms' && MOVE_ROOMS.map((roomId) => {
               const r = answers.rooms[roomId]
               return (
-                <div key={roomId} className={`surface-flat p-3 ${r.present ? 'bg-paper' : 'bg-cream'}`}>
+                <div key={roomId} className={`surface-flat p-3 ${r.present ? 'bg-paper' : 'bg-canvas'}`}>
                   <label className="flex min-h-11 cursor-pointer items-center gap-3 font-display text-h3 font-extrabold">
                     <input
                       type="checkbox"
@@ -302,21 +301,21 @@ function Question({ mode, step, answers, set, go, onMode }) {
                             role="radio"
                             aria-checked={r.condition === c}
                             onClick={() => setRoom(roomId, { condition: c })}
-                            className={`chip press min-h-11 ${r.condition === c ? 'bg-sunny' : 'bg-paper'}`}
+                            className={`chip press min-h-11 ${r.condition === c ? 'selected-choice' : 'bg-paper'}`}
                           >
                             {t(`tour.cond.${c}`)}
                           </button>
                         ))}
                       </div>
                       <label className="mt-3 block">
-                        <span className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('tour.field.note')}</span>
+                        <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('tour.field.note')}</span>
                         <input
                           dir="auto"
                           value={r.note}
                           onChange={(e) => setRoom(roomId, { note: e.target.value })}
                           placeholder={t('tour.field.notePlaceholder')}
                           maxLength={240}
-                          className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold placeholder:text-ink/70"
+                          className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-canvas px-3 text-body font-semibold placeholder:text-ink/70"
                         />
                       </label>
                     </>
@@ -340,7 +339,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
               return (
                 <label
                   key={p}
-                  className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 font-bold ${active ? 'border-2 border-sky-deep bg-sky/12' : 'bg-paper'}`}
+                  className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 font-bold ${active ? 'selected-choice' : 'bg-paper'}`}
                 >
                   <input type="checkbox" checked={active} onChange={() => togglePhoto(p)} className="h-5 w-5 shrink-0 accent-ink" />
                   <Camera aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />
@@ -351,8 +350,8 @@ function Question({ mode, step, answers, set, go, onMode }) {
             {id === 'pair' && (
               <ol className="grid gap-3">
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <li key={n} className="surface-flat flex items-start gap-3 bg-cream p-4">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-sunny font-display text-body-sm font-extrabold">
+                  <li key={n} className="surface-flat flex items-start gap-3 bg-canvas p-4">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-canvas font-display text-body-sm font-extrabold">
                       {t.num(n)}
                     </span>
                     <span className="min-w-0">{t(`tour.pair.r${n}`)}</span>
@@ -490,7 +489,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
     const level = tally.pattern === 'serious' ? 'red' : tally.pattern === 'clear' ? 'green' : 'yellow'
     hero = (
       <OutcomeHero
-        bg={level === 'red' ? 'bg-tomato/12' : level === 'green' ? 'bg-mint/45' : 'bg-tangerine/15'}
+        bg={level === 'red' ? 'bg-sev-red-tint' : level === 'green' ? 'bg-sev-green-tint' : 'bg-sev-amber-tint'}
         level={level}
         eyebrow={t('tour.mode.tour')}
         title={t(`tour.outcome.${tally.pattern}`)}
@@ -505,7 +504,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
     const level = move.pattern === 'noted' ? 'yellow' : 'green'
     hero = (
       <OutcomeHero
-        bg={level === 'green' ? 'bg-mint/45' : 'bg-tangerine/15'}
+        bg={level === 'green' ? 'bg-sev-green-tint' : 'bg-sev-amber-tint'}
         level={level}
         eyebrow={t('tour.mode.movein')}
         title={t(`tour.moutcome.${move.pattern}`)}
@@ -519,7 +518,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
   } else {
     hero = (
       <OutcomeHero
-        bg="bg-sky/15"
+        bg="bg-canvas"
         level="yellow"
         eyebrow={t('tour.mode.moveout')}
         title={t('tour.poutcome.title')}
@@ -620,8 +619,8 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode, onDeposit }) {
             <div ref={pairRef} className="print-target">
               <ol className="grid gap-3">
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <li key={n} className="surface-flat flex items-start gap-3 bg-cream p-4">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-sunny font-display text-body-sm font-extrabold">
+                  <li key={n} className="surface-flat flex items-start gap-3 bg-canvas p-4">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-canvas font-display text-body-sm font-extrabold">
                       {t.num(n)}
                     </span>
                     <span className="min-w-0">{t(`tour.pair.r${n}`)}</span>

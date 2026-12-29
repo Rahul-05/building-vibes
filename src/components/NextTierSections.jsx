@@ -28,7 +28,7 @@ function Shell({ id, icon, title, subtitle, caveat, data, isEmpty, emptyText, se
       </p>
     )
   } else if (isEmpty) {
-    body = <p className="rounded-2xl bg-mint/25 p-3 font-semibold">{emptyText}</p>
+    body = <p className="rounded-2xl bg-canvas p-3 font-semibold">{emptyText}</p>
   } else if (subtitle) {
     body = (
       <>
@@ -43,7 +43,6 @@ function Shell({ id, icon, title, subtitle, caveat, data, isEmpty, emptyText, se
       icon={icon}
       title={title}
       caveat={data?.error ? t('section.error') : isEmpty ? emptyText : caveat}
-      accent="bg-paper"
       severity={data?.error ? null : severity}
       count={data?.error ? null : count}
       defaultOpen={defaultOpen && !data?.error && !isEmpty}
@@ -85,7 +84,7 @@ export function ConstructionSection({ data, onCoach }) {
                 <div className="min-w-0">
                   <p className="font-semibold" lang="en">{p.work}</p>
                   {p.detail && p.detail !== p.work && (
-                    <p className="mt-0.5 line-clamp-2 text-body-sm text-ink/70" lang="en">{p.detail}</p>
+                    <p className="mt-0.5 text-body-sm text-ink/70" lang="en">{p.detail}</p>
                   )}
                   <p className="mt-0.5 text-body-sm text-ink/70">
                     {t('construction.issued', { date: t.date(p.issued) })}
@@ -93,7 +92,7 @@ export function ConstructionSection({ data, onCoach }) {
                     {p.floor && ` · ${t('construction.floor', { floor: p.floor })}`}
                   </p>
                 </div>
-                <Badge cls={p.active ? 'bg-tangerine/15' : 'bg-ink/5'}>
+                <Badge cls={p.active ? 'bg-sev-amber-tint' : 'bg-ink/5'}>
                   {p.active ? t('construction.active') : t('construction.ended')}
                 </Badge>
               </li>
@@ -109,8 +108,8 @@ export function ConstructionSection({ data, onCoach }) {
               {showAll ? t('section.showFewer') : t('section.showMore', { more: items.length - 6 })}
             </button>
           )}
-          <div className="surface-flat bg-cream p-4">
-            <h3 className="font-display text-h3 font-bold">{t('construction.tpp.heading')}</h3>
+          <div className="surface-flat bg-canvas p-4">
+            <h3 className="font-display text-h3 font-extrabold">{t('construction.tpp.heading')}</h3>
             <p className="mt-1 font-semibold">{t('construction.tpp.body')}</p>
             <a
               href="https://www.nyc.gov/site/buildings/tenant/tenant-protection-plan.page"
@@ -123,7 +122,7 @@ export function ConstructionSection({ data, onCoach }) {
             <Note>{t('construction.route.tpp.note')}</Note>
           </div>
           <div className="surface-flat bg-paper p-4">
-            <h3 className="font-display text-h3 font-bold">{t('construction.hours.heading')}</h3>
+            <h3 className="font-display text-h3 font-extrabold">{t('construction.hours.heading')}</h3>
             <p className="mt-1 font-semibold">{t('construction.hours.body')}</p>
             {onCoach && (
               <button
@@ -144,8 +143,8 @@ export function ConstructionSection({ data, onCoach }) {
 function FlagBlock({ title, asOf, present, children }) {
   const t = useT()
   return (
-    <div className={`surface-flat p-4 ${present ? 'border-tangerine bg-tangerine/10' : ''}`}>
-      <h3 className="font-display text-h3 font-bold leading-tight">{title}</h3>
+    <div className={`surface-flat p-4 ${present ? 'border-sev-amber bg-sev-amber-tint' : ''}`}>
+      <h3 className="font-display text-h3 font-extrabold leading-tight">{title}</h3>
       <p className="mt-0.5 text-meta font-bold text-ink/70">
         {asOf ? t('distress.asOf', { date: t.monthYear(asOf, 'long') }) : t('distress.asOfUnknown')}
       </p>
@@ -173,7 +172,7 @@ export function DistressSection({ data }) {
     >
       {ok && (
         <div className="space-y-3">
-          {data.present === 0 && <p className="rounded-2xl bg-mint/25 p-3 font-semibold">{t('distress.empty')}</p>}
+          {data.present === 0 && <p className="rounded-2xl bg-canvas p-3 font-semibold">{t('distress.empty')}</p>}
           {(!data.sources.taxLien || !data.sources.ecb || !data.sources.speculation) && (
             <Note>{t('distress.oneSource')}</Note>
           )}
@@ -214,14 +213,14 @@ export function DistressSection({ data }) {
                   {ecb.items.map((e) => (
                     <li key={e.id} className="flex items-start justify-between gap-3 py-2">
                       <div className="min-w-0">
-                        {e.description && <p className="line-clamp-2 text-body-sm font-semibold" lang="en">{e.description}</p>}
+                        {e.description && <p className="text-body-sm font-semibold" lang="en">{e.description}</p>}
                         <p className="text-body-sm text-ink/70">
                           {e.date ? t.date(e.date) : ''}
                           {e.severity ? ` · ${e.severity}` : ''}
                           {e.balance > 0 ? ` · ${money(e.balance, t)}` : ''}
                         </p>
                       </div>
-                      <Badge cls={e.active ? 'bg-tangerine/15' : 'bg-ink/5'}>
+                      <Badge cls={e.active ? 'bg-sev-amber-tint' : 'bg-ink/5'}>
                         {e.active ? t('distress.ecb.activeBadge') : t('distress.ecb.resolvedBadge')}
                       </Badge>
                     </li>
@@ -310,7 +309,7 @@ export function WhatChangedSection({ record, since, onSinceChange }) {
       <div className="space-y-4">
         <div>
           <label className="block">
-            <span className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('changed.pick')}</span>
+            <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('changed.pick')}</span>
             <input
               type="date"
               value={effective}
@@ -319,7 +318,7 @@ export function WhatChangedSection({ record, since, onSinceChange }) {
               onChange={(e) => {
                 if (isValidSince(e.target.value)) onSinceChange?.(e.target.value)
               }}
-              className="surface-flat focus-shell mt-1 block min-h-12 w-full max-w-xs bg-cream px-3 text-body font-semibold"
+              className="surface-flat focus-shell mt-1 block min-h-12 w-full max-w-xs bg-canvas px-3 text-body font-semibold"
             />
           </label>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -331,7 +330,7 @@ export function WhatChangedSection({ record, since, onSinceChange }) {
                   type="button"
                   onClick={() => onSinceChange?.(value)}
                   aria-pressed={effective === value}
-                  className={`chip press ${effective === value ? 'bg-sunny' : ''}`}
+                  className={`chip press ${effective === value ? 'selected-choice' : ''}`}
                 >
                   {t(`changed.preset${days}`)}
                 </button>
@@ -346,7 +345,7 @@ export function WhatChangedSection({ record, since, onSinceChange }) {
         </p>
         {diff.groups.filter((g) => g.items.length > 0).map((g) => (
           <div key={g.id}>
-            <h3 className="font-display text-h3 font-bold">
+            <h3 className="font-display text-h3 font-extrabold">
               {t(`changed.group.${g.id}`)} · {t.num(g.items.length)}
             </h3>
             <Note>
@@ -359,7 +358,7 @@ export function WhatChangedSection({ record, since, onSinceChange }) {
             <ul className="mt-1 divide-y-2 divide-dashed divide-ink/15">
               {g.items.slice(0, 8).map((item, i) => (
                 <li key={`${item.date}-${i}`} className="py-2">
-                  <p className="line-clamp-2 font-semibold" lang={item.kind === 'complaintType' ? undefined : 'en'}>
+                  <p className="font-semibold" lang={item.kind === 'complaintType' ? undefined : 'en'}>
                     {itemLine(item)}
                   </p>
                   <p className="text-body-sm text-ink/70">{itemMeta(item)}</p>

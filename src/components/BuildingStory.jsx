@@ -35,7 +35,7 @@ export default function BuildingStory({ summary, fallback }) {
         gsap.to('.story-dot', { y: -12, duration: 0.4, yoyo: true, repeat: -1, ease: 'power2.out', stagger: 0.12 })
         gsap.to('.story-line', { opacity: 0.35, duration: 0.8, yoyo: true, repeat: -1, ease: 'sine.inOut', stagger: 0.15 })
       } else {
-        gsap.from('.story-p', { y: 18, opacity: 0, duration: 0.55, stagger: 0.12, ease: 'back.out(1.6)' })
+        gsap.from('.story-p', { y: 6, opacity: 0, duration: 0.4, ease: 'power3.out' })
       }
     }, root)
     return () => ctx.revert()
@@ -47,7 +47,7 @@ export default function BuildingStory({ summary, fallback }) {
     <section ref={root} id="story" aria-labelledby="story-heading" aria-busy={story.status === 'loading'} className="surface-flat relative p-4 sm:p-5">
 
       <header className="relative flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border-[1.5px] border-ink/40 bg-bubblegum">
+        <span className="icon-tile h-10 w-10">
           <BookOpen aria-hidden size={22} strokeWidth={2.5} />
         </span>
         <div className="min-w-0">
@@ -60,10 +60,10 @@ export default function BuildingStory({ summary, fallback }) {
         {story.status === 'loading' ? (
           <div>
             <div className="flex items-center gap-2">
-              {['bg-bubblegum', 'bg-sunny', 'bg-sky'].map((c) => (
+              {['bg-ink', 'bg-canvas-deep', 'bg-ink/40'].map((c) => (
                 <span key={c} aria-hidden className={`story-dot h-3.5 w-3.5 rounded-full border-2 border-ink ${c}`} />
               ))}
-              <span className="ms-2 font-display font-bold">{t('story.loading')}</span>
+              <span className="ms-2 font-display font-extrabold">{t('story.loading')}</span>
             </div>
             <div aria-hidden className="mt-4 space-y-2.5">
               {['w-full', 'w-11/12', 'w-3/4'].map((w) => (

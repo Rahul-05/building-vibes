@@ -11,6 +11,7 @@ export default function LoadingView({ query }) {
   const dots = useRef(null)
 
   useEffect(() => {
+    if (prefersReducedMotion()) return undefined
     const t = setInterval(() => setI((n) => (n + 1) % MESSAGES.length), 1400)
     return () => clearInterval(t)
   }, [])
@@ -19,11 +20,11 @@ export default function LoadingView({ query }) {
     if (prefersReducedMotion()) return
     let ctx
     let cancelled = false
-    // gsap is a lazy chunk: the landing bundle does not carry it.
+    // gsap is a lazy chunk here; the mascot itself carries no GSAP.
     import('gsap').then(({ default: gsap }) => {
       if (cancelled) return
       ctx = gsap.context(() => {
-        gsap.to('.dot', { y: -18, duration: 0.4, yoyo: true, repeat: -1, ease: 'power2.out', stagger: { each: 0.12 } })
+        gsap.to('.dot', { y: -6, duration: 0.4, yoyo: true, repeat: -1, ease: 'power2.out', stagger: { each: 0.12 } })
       }, dots)
     }).catch(() => {})
     return () => { cancelled = true; ctx?.revert() }
@@ -33,11 +34,11 @@ export default function LoadingView({ query }) {
     <section className="flex flex-col items-center px-6 py-10 text-center" aria-live="polite" aria-busy="true">
       <Mascot mood="searching" className="h-40 w-40 sm:h-48 sm:w-48" title={t('mascot.searching')} />
       <div ref={dots} className="mt-4 flex gap-3" aria-hidden>
-        {['bg-bubblegum', 'bg-sunny', 'bg-sky', 'bg-mint'].map((c) => (
+        {['bg-ink', 'bg-canvas-deep', 'bg-ink/40', 'bg-canvas-deep'].map((c) => (
           <span key={c} className={`dot h-4 w-4 rounded-full border-2 border-ink ${c}`} />
         ))}
       </div>
-      <p className="mt-6 font-display text-2xl font-bold sm:text-3xl">{t(MESSAGES[i])}</p>
+      <p className="mt-6 font-display text-h2 font-extrabold sm:text-h1">{t(MESSAGES[i])}</p>
       {typeof query === 'string' && query && <p className="mt-2 max-w-full text-ink/70 wrap-anywhere">“{query}”</p>}
       {/* Skeleton preview of the record page: hero, count tiles, evidence rows. */}
       <div aria-hidden className="mt-8 w-full max-w-3xl animate-pulse space-y-4 text-start">
@@ -45,9 +46,9 @@ export default function LoadingView({ query }) {
           <div className="h-5 w-1/3 rounded-full bg-ink/10" />
           <div className="mt-3 h-8 w-2/3 rounded-full bg-ink/10" />
           <div className="mt-4 grid grid-cols-3 gap-2">
-            <div className="h-16 rounded-2xl bg-tomato/15" />
-            <div className="h-16 rounded-2xl bg-sunny/40" />
-            <div className="h-16 rounded-2xl bg-mint/50" />
+            <div className="h-16 rounded-2xl bg-ink/10" />
+            <div className="h-16 rounded-2xl bg-ink/10" />
+            <div className="h-16 rounded-2xl bg-ink/10" />
           </div>
         </div>
         {[0, 1, 2].map((i) => (

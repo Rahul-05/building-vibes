@@ -7,11 +7,11 @@ import {
   CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, NextStep,
   OfficialRoutes, OutcomeHero, QuestionShell, ReceiptCard, StepNav,
 } from './CheckerKit.jsx'
+import { SEVERITY_BG } from './FlagSummary.jsx'
 import { assessCoach, choicesFor, stepsFor } from '../lib/coach311.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 const EMPTY = {
   problem: null, detail: null, housing: null, duration: null, told: null, toldWhen: null,
   safety: null, address: '',
@@ -82,7 +82,7 @@ export default function CoachCheck({ onClose, building, initial }) {
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('.coach-in', { y: 16, opacity: 0, duration: 0.35, stagger: 0.05, ease: 'power2.out', clearProps: 'transform' })
+      gsap.from('.coach-in', { y: 6, opacity: 0, duration: 0.35, ease: 'power3.out', clearProps: 'transform' })
     }, root)
     return () => ctx.revert()
   }, [step])
@@ -148,13 +148,12 @@ function Question({ step, steps, answers, set, go, building }) {
       {step === 0 && (
         <div className="coach-in">
           <IntroHero
-            bg="bg-bubblegum/40"
             icon={Wrench}
             title={t('coach.heading')}
             intro={t('coach.intro')}
             privacy={t('coach.privacy')}
           />
-          <p className="surface-flat mt-3 flex items-start gap-3 border-tangerine p-4 font-bold" role="alert">
+          <p className="surface-flat mt-3 flex items-start gap-3 border-sev-amber p-4 font-bold" role="alert">
             <AlertTriangle aria-hidden size={22} strokeWidth={2.5} className="mt-0.5 shrink-0" />
             <span className="min-w-0">{t('coach.emergencyFirst')}</span>
           </p>
@@ -164,7 +163,6 @@ function Question({ step, steps, answers, set, go, building }) {
         <QuestionShell
           step={step}
           total={steps.length}
-          accent="bg-bubblegum"
           title={title}
           help={help}
           error={error}
@@ -186,7 +184,7 @@ function Question({ step, steps, answers, set, go, building }) {
                   </p>
                 )}
                 <label className="block">
-                  <span className="text-meta font-bold uppercase tracking-wide text-ink/70">
+                  <span className="text-meta font-bold uppercase tracking-widest text-ink/70">
                     {t('coach.building.label')} <span className="font-semibold normal-case">({t('checker.fill.optional')})</span>
                   </span>
                   <input
@@ -197,7 +195,7 @@ function Question({ step, steps, answers, set, go, building }) {
                     onChange={(e) => pick('address', e.target.value)}
                     placeholder={t('coach.building.placeholder')}
                     maxLength={160}
-                    className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold placeholder:text-ink/70"
+                    className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-canvas px-3 text-body font-semibold placeholder:text-ink/70"
                   />
                 </label>
               </div>
@@ -279,7 +277,7 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
     <>
       <div className="coach-in">
         <OutcomeHero
-          bg={HERO_BG[level]}
+          bg={SEVERITY_BG[level]}
           level={level}
           eyebrow={t('coach.heading')}
           title={t(`coach.level.${level}`)}
@@ -303,7 +301,7 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
       </div>
 
       {!emergency && (
-        <section aria-labelledby="coach-route-kind" className="coach-in surface-card bg-bubblegum/15 p-5 sm:p-6">
+        <section aria-labelledby="coach-route-kind" className="coach-in surface-card bg-canvas p-5 sm:p-6">
           <h2 id="coach-route-kind" className="text-h2 font-extrabold">{t('coach.routeKind.heading')}</h2>
           <p className="mt-2 font-semibold">{t(`coach.routeKind.${result.routeKind === 'emergency' ? 'rental' : result.routeKind}`)}</p>
         </section>
@@ -315,18 +313,18 @@ function Outcome({ result, answers, building, onRestart, onEdit }) {
         </h2>
         <p className="mt-3 font-semibold">{t(`coach.pattern.${problem}`)}</p>
         <dl className="mt-5 grid gap-3">
-          <div className="surface-flat bg-cream p-4">
-            <dt className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('coach.category.label')}</dt>
+          <div className="surface-flat bg-canvas p-4">
+            <dt className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('coach.category.label')}</dt>
             <dd className="mt-1 font-display text-h3 font-extrabold" dir="ltr" lang="en">{result.category}</dd>
             <dd className="mt-1 text-body-sm text-ink/80">{t('coach.category.note')}</dd>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="surface-flat bg-paper p-4">
-              <dt className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('coach.agency.label')}</dt>
+              <dt className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('coach.agency.label')}</dt>
               <dd className="mt-1 font-bold">{t(`coach.agency.${result.agency}`)}</dd>
             </div>
             <div className="surface-flat bg-paper p-4">
-              <dt className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('coach.clock.label')}</dt>
+              <dt className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('coach.clock.label')}</dt>
               <dd className="mt-1 font-bold">{t(`coach.clock.${result.clock}`)}</dd>
             </div>
           </div>

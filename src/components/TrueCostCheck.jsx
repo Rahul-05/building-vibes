@@ -24,7 +24,6 @@ export default function TrueCostCheck({ onClose, building, initial }) {
     <div className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-16 sm:px-6">
       <CheckerTopBar title={t('cost.heading')} onClose={onClose} />
       <IntroHero
-        bg="bg-grape/10"
         icon={Calculator}
         title={t('cost.heading')}
         intro={building?.name ? t('cost.intro.building', { name: building.name }) : t('cost.intro')}
@@ -46,7 +45,7 @@ export default function TrueCostCheck({ onClose, building, initial }) {
           ))}
           <MoneyField label={t('cost.field.feesOnce')} value={values.feesOnce} onChange={set('feesOnce')} />
           <label className="block">
-            <span className="text-meta font-bold uppercase tracking-wide text-ink/70">
+            <span className="text-meta font-bold uppercase tracking-widest text-ink/70">
               {t('cost.field.leaseMonths')}
             </span>
             <input
@@ -56,7 +55,7 @@ export default function TrueCostCheck({ onClose, building, initial }) {
               inputMode="numeric"
               value={values.leaseMonths}
               onChange={(e) => set('leaseMonths')(e.target.value)}
-              className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold"
+              className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-canvas px-3 text-body font-semibold"
             />
           </label>
         </div>
@@ -64,8 +63,8 @@ export default function TrueCostCheck({ onClose, building, initial }) {
       </section>
 
       {result ? (
-        <section className="surface-card bg-grape/10 p-5 sm:p-6" aria-live="polite">
-          <p className="text-micro font-bold uppercase tracking-widest text-ink/70">
+        <section className="surface-card bg-canvas p-5 sm:p-6" aria-live="polite">
+          <p className="text-micro font-bold uppercase tracking-widestst text-ink/70">
             {t('cost.result.eyebrow')}
           </p>
           <h2 className="mt-1 font-display text-display font-extrabold leading-tight">

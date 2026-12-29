@@ -52,13 +52,13 @@ export const BENEFIT_PROGRAMS = {
 }
 
 const PATTERN_CHIP = {
-  likely: 'bg-mint/45',
-  worth: 'bg-tangerine/15',
+  likely: 'bg-sev-green-tint',
+  worth: 'bg-sev-amber-tint',
   unlikely: 'bg-paper',
 }
 const PATTERN_DOT = {
-  likely: 'bg-leaf',
-  worth: 'bg-tangerine',
+  likely: 'bg-sev-green',
+  worth: 'bg-sev-amber',
   unlikely: 'bg-paper',
 }
 
@@ -78,7 +78,7 @@ export default function BenefitsCheck({ onClose, onFreeze, initial }) {
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('.benefits-in', { y: 16, opacity: 0, duration: 0.35, stagger: 0.05, ease: 'power2.out', clearProps: 'transform' })
+      gsap.from('.benefits-in', { y: 6, opacity: 0, duration: 0.35, ease: 'power3.out', clearProps: 'transform' })
     }, root)
     return () => ctx.revert()
   }, [step])
@@ -125,14 +125,13 @@ function Question({ step, answers, set, go }) {
     <>
       {step === 0 && (
         <div className="benefits-in">
-          <IntroHero bg="bg-bubblegum/25" icon={HandHeart} title={t('benefits.heading')} intro={t('benefits.intro')} privacy={t('benefits.privacy')} />
+          <IntroHero icon={HandHeart} title={t('benefits.heading')} intro={t('benefits.intro')} privacy={t('benefits.privacy')} />
         </div>
       )}
       <div className="benefits-in">
         <QuestionShell
           step={step}
           total={BENEFIT_STEPS.length}
-          accent="bg-bubblegum"
           title={t(`benefits.q.${id}`)}
           help={t(`benefits.q.${id}.help`)}
           error={error}
@@ -190,7 +189,7 @@ function Outcome({ result, onFreeze, onRestart, onEdit }) {
     <>
       <div className="benefits-in">
         <OutcomeHero
-          bg={crisis ? 'bg-tomato/12' : counts.likely > 0 ? 'bg-mint/45' : 'bg-tangerine/15'}
+          bg={crisis ? 'bg-sev-red-tint' : counts.likely > 0 ? 'bg-sev-green-tint' : 'bg-sev-amber-tint'}
           level={crisis ? 'red' : counts.likely > 0 ? 'green' : 'yellow'}
           eyebrow={t('benefits.heading')}
           title={t(`benefits.outcome.${outcome}`)}
@@ -217,12 +216,12 @@ function Outcome({ result, onFreeze, onRestart, onEdit }) {
                     .getElementById(`benefits-${r.id}`)
                     ?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
                 }
-                className="surface-flat press flex min-h-12 w-full items-center gap-3 bg-cream px-3 py-2 text-start"
+                className="surface-flat press flex min-h-12 w-full items-center gap-3 bg-canvas px-3 py-2 text-start"
               >
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-sunny font-display text-body-sm font-extrabold">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-canvas font-display text-body-sm font-extrabold">
                   {t.num(i + 1)}
                 </span>
-                <span className="min-w-0 flex-1 font-display font-bold">{t(`benefits.prog.${r.id}.name`)}</span>
+                <span className="min-w-0 flex-1 font-display font-extrabold">{t(`benefits.prog.${r.id}.name`)}</span>
                 <PatternChip pattern={r.pattern} />
               </button>
             </li>
@@ -300,7 +299,7 @@ function ProgramCard({ result, vars, onFreeze }) {
       className="benefits-in surface-card scroll-mt-4 bg-paper p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-bubblegum/25">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-canvas">
           <Icon aria-hidden size={22} strokeWidth={2.5} />
         </span>
         <h2 id={`benefits-${id}-heading`} className="min-w-0 flex-1 text-h2 font-extrabold">
@@ -311,7 +310,7 @@ function ProgramCard({ result, vars, onFreeze }) {
 
       <ul className="mt-4 grid gap-2">
         {reasons.map((reason) => (
-          <li key={reason} className="surface-flat bg-cream p-3 font-semibold">
+          <li key={reason} className="surface-flat bg-canvas p-3 font-semibold">
             {t(`benefits.reason.${reason}`, vars)}
           </li>
         ))}
@@ -328,7 +327,7 @@ function ProgramCard({ result, vars, onFreeze }) {
       </div>
 
       {program.status && (
-        <p className="surface-flat mt-4 bg-sky/20 p-3 font-semibold">{t(`benefits.status.${id}`)}</p>
+        <p className="surface-flat mt-4 bg-canvas p-3 font-semibold">{t(`benefits.status.${id}`)}</p>
       )}
 
       <div className="mt-5">
@@ -353,7 +352,7 @@ function ProgramCard({ result, vars, onFreeze }) {
           >
             <Landmark aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
             <span className="min-w-0 text-start">
-              <span className="block font-display font-bold">{t(`benefits.route.${id}`)}</span>
+              <span className="block font-display font-extrabold">{t(`benefits.route.${id}`)}</span>
               <span className="block text-body-sm font-semibold text-ink/80">{t(`benefits.route.${id}.note`)}</span>
             </span>
           </a>

@@ -62,7 +62,7 @@ export default function RightsCheck({ onClose, mode: modeProp, onModeChange, ini
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('.rights-in', { y: 16, opacity: 0, duration: 0.35, stagger: 0.05, ease: 'power2.out', clearProps: 'transform' })
+      gsap.from('.rights-in', { y: 6, opacity: 0, duration: 0.35, ease: 'power3.out', clearProps: 'transform' })
     }, root)
     return () => ctx.revert()
   }, [step, mode])
@@ -142,7 +142,6 @@ function Question({ mode, step, answers, set, go, onMode }) {
         <>
           <div className="rights-in">
             <IntroHero
-              bg="bg-mint/50"
               icon={mode === 'soi' ? TicketCheck : KeyRound}
               title={t(`${ns}.heading`)}
               intro={t(`${ns}.intro`)}
@@ -156,7 +155,6 @@ function Question({ mode, step, answers, set, go, onMode }) {
         <QuestionShell
           step={step}
           total={STEPS[mode].length}
-          accent="bg-mint"
           title={t(`${ns}.q.${id}`)}
           help={t(`${ns}.q.${id}.help`)}
           error={error}
@@ -383,7 +381,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
     const level = succ.pattern === 'strong' ? 'green' : succ.pattern === 'gaps' || succ.pattern === 'notRegulated' ? 'red' : 'yellow'
     hero = (
       <OutcomeHero
-        bg={level === 'green' ? 'bg-mint/45' : level === 'red' ? 'bg-tomato/12' : 'bg-tangerine/15'}
+        bg={level === 'green' ? 'bg-sev-green-tint' : level === 'red' ? 'bg-sev-red-tint' : 'bg-sev-amber-tint'}
         level={level}
         eyebrow={t('succ.mode.succession')}
         title={t(`succ.outcome.${succ.pattern}`)}
@@ -398,7 +396,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
     const level = soi.pattern === 'pattern' ? 'red' : 'yellow'
     hero = (
       <OutcomeHero
-        bg={level === 'red' ? 'bg-tomato/12' : 'bg-tangerine/15'}
+        bg={level === 'red' ? 'bg-sev-red-tint' : 'bg-sev-amber-tint'}
         level={level}
         eyebrow={t('succ.mode.soi')}
         title={t(`soi.outcome.${soi.pattern}`)}

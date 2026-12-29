@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { FileText, Footprints, Landmark, Plus, ReceiptText, Scale, Trash2 } from 'lucide-react'
-import { FLAG_STYLES, FlagDot } from './FlagSummary.jsx'
+import { FLAG_STYLES, FlagDot, SEVERITY_BG } from './FlagSummary.jsx'
 import {
   CheckerTopBar,
   ChoiceList,
@@ -21,7 +21,6 @@ import { assessFee, parseAmount } from '../lib/fare.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 const STATUS_LEVEL = { banned: 'red', unclear: 'yellow', consistent: 'green' }
 const STEPS = ['signed', 'hired', 'extra', 'paid', 'paper', 'rent']
 const CHOICES = {
@@ -61,7 +60,7 @@ export default function FeeCheck({ onClose, initial }) {
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('.fee-in', { y: 16, opacity: 0, duration: 0.35, stagger: 0.05, ease: 'power2.out', clearProps: 'transform' })
+      gsap.from('.fee-in', { y: 6, opacity: 0, duration: 0.35, ease: 'power3.out', clearProps: 'transform' })
     }, root)
     return () => ctx.revert()
   }, [step])
@@ -130,14 +129,13 @@ function Question({ step, answers, set, go }) {
     <>
       {step === 0 && (
         <div className="fee-in">
-          <IntroHero bg="bg-sunny" title={t('fare.heading')} intro={t('fare.intro')} privacy={t('fare.privacy')} />
+          <IntroHero title={t('fare.heading')} intro={t('fare.intro')} privacy={t('fare.privacy')} />
         </div>
       )}
       <div className="fee-in">
         <QuestionShell
           step={step}
           total={STEPS.length}
-          accent="bg-sunny"
           title={t(`fare.q.${id}`)}
           help={t(`fare.q.${id}.help`)}
           error={error}
@@ -168,9 +166,9 @@ function Question({ step, answers, set, go }) {
                 <div className="mt-5 space-y-3">
                   <p className="font-bold">{t('fare.charges.intro')}</p>
                   {charges.map((c, i) => (
-                    <div key={i} className="surface-flat grid grid-cols-[1fr_auto] gap-3 bg-cream p-3 sm:grid-cols-[1fr_9rem_auto]">
+                    <div key={i} className="surface-flat grid grid-cols-[1fr_auto] gap-3 bg-canvas p-3 sm:grid-cols-[1fr_9rem_auto]">
                       <label className="col-span-2 block sm:col-span-1">
-                        <span className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('fare.charges.label')}</span>
+                        <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('fare.charges.label')}</span>
                         <input
                           dir="auto"
                           value={c.label}
@@ -234,18 +232,13 @@ function Question({ step, answers, set, go }) {
 function Outcome({ result, onRestart, onEdit }) {
   const t = useT()
   const { level, mood, charges, total, yearShare, reasons, applies, hired } = result
-  const [shownMood, setShownMood] = useState('searching')
 
-  useLayoutEffect(() => {
-    const id = setTimeout(() => setShownMood(mood), prefersReducedMotion() ? 0 : 500)
-    return () => clearTimeout(id)
-  }, [mood])
 
   return (
     <>
       <div className="fee-in">
         <OutcomeHero
-          bg={HERO_BG[level]}
+          bg={SEVERITY_BG[level]}
           level={level}
           eyebrow={t('fare.heading')}
           title={t(`fare.level.${level}`)}
@@ -253,7 +246,6 @@ function Outcome({ result, onRestart, onEdit }) {
           bigValue={money(t, total)}
           bigLabel={`${t('fare.total')}${yearShare != null ? ` · ${t('fare.yearShare', { share: t.pct(yearShare) })}` : ''}`}
           disclaimer={t('fare.disclaimer')}
-          mood={shownMood}
         />
       </div>
 
@@ -311,8 +303,8 @@ function Outcome({ result, onRestart, onEdit }) {
             {charges.map((c, i) => (
               <li key={i} className="surface-flat grid overflow-hidden bg-paper sm:grid-cols-2">
                 <div className="border-b border-dashed border-ink/25 p-4 sm:border-b-0 sm:border-e">
-                  <p className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('fare.charges.youTyped')}</p>
-                  <p className="badge-row mt-1 font-display text-h3 font-bold">
+                  <p className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('fare.charges.youTyped')}</p>
+                  <p className="badge-row mt-1 font-display text-h3 font-extrabold">
                     <span className="wrap-anywhere" dir="auto">{c.label || t('fare.charges.unnamed')}</span>
                     {c.amount != null && (
                       <span className="pill bg-ink/10 px-2 py-0.5 text-body-sm" dir="ltr">{money(t, c.amount)}</span>
@@ -321,7 +313,7 @@ function Outcome({ result, onRestart, onEdit }) {
                   <p className="mt-1 text-body-sm text-ink/70">{t(`fare.kind.${c.kind}`)}</p>
                 </div>
                 <div className={`p-4 ${FLAG_STYLES[STATUS_LEVEL[c.status]].soft}`}>
-                  <p className="flex items-center gap-2 text-meta font-bold uppercase tracking-wide text-ink/70">
+                  <p className="flex items-center gap-2 text-meta font-bold uppercase tracking-widest text-ink/70">
                     <FlagDot level={STATUS_LEVEL[c.status]} /> {t(`fare.status.${c.status}`)}
                   </p>
                   <p className="mt-1 font-semibold">{t(`fare.charge.${c.note}`, { cap: 20 })}</p>

@@ -35,25 +35,6 @@
   --color-sev-green-ink: #2f6b1f; /* green-flag label text */
   --color-sev-green-tint: #e2f3d8; /* green-flag fill */
 
-  /* Legacy Stoop Sheet names remapped to Windowlight values for this
-     chunk only; chunk 3 renames every usage and deletes these aliases.
-     Identity hues already resolve to neutrals. */
-  --color-sunny: var(--color-windowlight);
-  --color-sunny-edge: var(--color-windowlight-edge);
-  --color-cream: var(--color-canvas);
-  --color-tomato: var(--color-sev-red);
-  --color-tomato-ink: var(--color-sev-red-ink);
-  --color-tangerine: var(--color-sev-amber);
-  --color-tangerine-ink: var(--color-sev-amber-ink);
-  --color-leaf: var(--color-sev-green);
-  --color-leaf-ink: var(--color-sev-green-ink);
-  --color-mint: var(--color-sev-green-tint);
-  --color-sky: var(--color-link);
-  --color-sky-deep: var(--color-link);
-  --color-grape: var(--color-canvas-deep);
-  --color-lilac: var(--color-canvas);
-  --color-bubblegum: var(--color-canvas-deep);
-
   --radius: 1rem;
   /* Type scale (Windowlight retune): Archivo 800 is wider than Nunito,
      so display steps down. Nothing below 12px; 12px is eyebrows only. */
@@ -76,8 +57,6 @@
 
   /* Stoop-step edge: solid vertical bottom edge on pressables only,
      RTL-neutral, collapses on press. Never blur, never diagonal. */
-  --shadow-pop: 0 4px 0 0 rgb(23 38 63 / 0.12);
-  --shadow-pop-sm: 0 3px 0 0 rgb(23 38 63 / 0.1);
   --shadow-ledge: 0 4px 0 0 var(--color-windowlight-edge);
   --shadow-ledge-soft: 0 4px 0 0 rgb(23 38 63 / 0.15);
 }
@@ -180,6 +159,12 @@
   /* Selected choice is not primary: canvas + 2px ink border + check. */
   .selected-choice {
     @apply border-2 border-ink bg-canvas;
+  }
+  /* Toggle chips carry the check themselves; rows/choices render a
+     Check icon beside the label instead. */
+  button.chip.selected-choice::before {
+    content: "✓";
+    font-weight: 800;
   }
   /* The one ink band per page (landing hero OR footer), window-grid
      texture, paper text, windowlight CTA. Never above evidence. */

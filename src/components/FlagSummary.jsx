@@ -5,16 +5,19 @@ import { HowItCompares } from './Context.jsx'
 import { useT } from '../i18n/index.jsx'
 
 // Labels are flags.red / flags.yellow / flags.green in the dictionary.
-// One severity dialect everywhere (Skyline Civic): red tomato/12 + tomato dot
-// + tomato-ink label; yellow tangerine/15 + tangerine dot + tangerine-ink
-// (never solid sunny — sunny is the primary action); green mint/45 + leaf dot
-// + leaf-ink. Ringed dot + word + count, never color-only.
+// One severity dialect everywhere (Windowlight): tint fill + ringed accent
+// dot + label-ink word + count, never color-only, never solid windowlight
+// for a yellow flag. This module is the ONLY severity color map; results,
+// checkers, and VibeCard import it (no copy-pasted HERO_BG maps).
 export const FLAG_STYLES = {
-  red: { bg: 'bg-tomato/12', dot: 'bg-tomato', soft: 'bg-tomato/12', text: 'text-tomato-ink' },
-  yellow: { bg: 'bg-tangerine/15', dot: 'bg-tangerine', soft: 'bg-tangerine/15', text: 'text-tangerine-ink' },
-  green: { bg: 'bg-mint/45', dot: 'bg-leaf', soft: 'bg-mint/35', text: 'text-leaf-ink' },
+  red: { bg: 'bg-sev-red-tint', dot: 'bg-sev-red', soft: 'bg-sev-red-tint', text: 'text-sev-red-ink' },
+  yellow: { bg: 'bg-sev-amber-tint', dot: 'bg-sev-amber', soft: 'bg-sev-amber-tint', text: 'text-sev-amber-ink' },
+  green: { bg: 'bg-sev-green-tint', dot: 'bg-sev-green', soft: 'bg-sev-green-tint', text: 'text-sev-green-ink' },
 }
-export const SEVERITY_BG = { red: 'bg-tomato/12', yellow: 'bg-tangerine/15', green: 'bg-mint/45' }
+export const SEVERITY_BG = { red: FLAG_STYLES.red.bg, yellow: FLAG_STYLES.yellow.bg, green: FLAG_STYLES.green.bg }
+// Mood (happy|mixed|worried) is not level (green|yellow|red) — keying a
+// level map by mood was the bug that left the results hero untinted.
+export const MOOD_BG = { happy: SEVERITY_BG.green, mixed: SEVERITY_BG.yellow, worried: SEVERITY_BG.red }
 
 export function FlagDot({ level, size = 'h-3.5 w-3.5' }) {
   return <span aria-hidden className={`inline-block shrink-0 rounded-full border-2 border-ink/70 ${size} ${FLAG_STYLES[level].dot}`} />
@@ -29,7 +32,7 @@ export function FlagTiles({ counts, compact = false }) {
     <div className="grid grid-cols-3 gap-2 sm:gap-3">
       {['red', 'yellow', 'green'].map((level) => (
         <div key={level} className={`flex min-w-0 flex-col items-center rounded-2xl border-2 border-ink/10 px-1 text-center ${compact ? 'py-2' : 'py-3'} ${FLAG_STYLES[level].bg}`}>
-          <span className={`font-display font-extrabold leading-none ${compact ? 'text-2xl' : 'text-4xl sm:text-5xl'}`}>{t.num(counts[level])}</span>
+          <span className={`num font-display font-extrabold leading-none ${compact ? 'text-h2' : 'text-display'}`}>{t.num(counts[level])}</span>
           <span className="mt-1 flex items-center gap-1 text-meta font-bold uppercase leading-tight tracking-wide">
             <FlagDot level={level} size="h-2.5 w-2.5" />
             {t(`flags.${level}`)}

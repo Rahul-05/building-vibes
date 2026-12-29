@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { CalendarClock, FileText, Footprints, History, Landmark, Scale } from 'lucide-react'
-import { FLAG_STYLES, FlagDot } from './FlagSummary.jsx'
+import { FLAG_STYLES, FlagDot, SEVERITY_BG } from './FlagSummary.jsx'
 import {
   CheckerTopBar,
   ChoiceList,
@@ -21,7 +21,6 @@ import { assessRenewal, parseAmount } from '../lib/renewal.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 const CHOICES = {
   status: ['stabilized', 'market', 'unsure'],
   start: ['window', 'before', 'after', 'unsure'],
@@ -63,7 +62,7 @@ export default function RenewalCheck({ onClose, onHistory, initial }) {
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('.renewal-in', { y: 16, opacity: 0, duration: 0.35, stagger: 0.05, ease: 'power2.out', clearProps: 'transform' })
+      gsap.from('.renewal-in', { y: 6, opacity: 0, duration: 0.35, ease: 'power3.out', clearProps: 'transform' })
     }, root)
     return () => ctx.revert()
   }, [step])
@@ -120,14 +119,13 @@ function Question({ step, steps, answers, set, go }) {
     <>
       {step === 0 && (
         <div className="renewal-in">
-          <IntroHero bg="bg-lilac" title={t('renewal.heading')} intro={t('renewal.intro')} privacy={t('renewal.privacy')} />
+          <IntroHero title={t('renewal.heading')} intro={t('renewal.intro')} privacy={t('renewal.privacy')} />
         </div>
       )}
       <div className="renewal-in">
         <QuestionShell
           step={step}
           total={steps.length}
-          accent="bg-lilac"
           title={t(`renewal.q.${id}`)}
           help={t(`renewal.q.${id}.help`)}
           error={error}
@@ -169,7 +167,7 @@ function Question({ step, steps, answers, set, go }) {
                     ))}
                   </div>
                   <fieldset>
-                    <legend className="text-meta font-bold uppercase tracking-wide text-ink/70">
+                    <legend className="text-meta font-bold uppercase tracking-widest text-ink/70">
                       {t('renewal.amounts.bedrooms')}
                     </legend>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -177,7 +175,7 @@ function Question({ step, steps, answers, set, go }) {
                         <label
                           key={b}
                           className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-2 px-3 py-2 font-bold ${
-                            answers.bedrooms === b ? 'border-2 border-sky-deep bg-sky/12' : 'bg-paper'
+                            answers.bedrooms === b ? 'selected-choice' : 'bg-paper'
                           }`}
                         >
                           <input
@@ -206,12 +204,7 @@ function Question({ step, steps, answers, set, go }) {
 function Outcome({ result, answers, onRestart, onEdit, onHistory }) {
   const t = useT()
   const { level, mood, current, next, diff, pct, capRent, excess, reasons } = result
-  const [shownMood, setShownMood] = useState('searching')
 
-  useLayoutEffect(() => {
-    const id = setTimeout(() => setShownMood(mood), prefersReducedMotion() ? 0 : 500)
-    return () => clearTimeout(id)
-  }, [mood])
 
   const bigValue =
     excess != null && excess > 0
@@ -229,7 +222,7 @@ function Outcome({ result, answers, onRestart, onEdit, onHistory }) {
     <>
       <div className="renewal-in">
         <OutcomeHero
-          bg={HERO_BG[level]}
+          bg={SEVERITY_BG[level]}
           level={level}
           eyebrow={t('renewal.heading')}
           title={t(`renewal.level.${level}`)}
@@ -237,7 +230,6 @@ function Outcome({ result, answers, onRestart, onEdit, onHistory }) {
           bigValue={bigValue}
           bigLabel={bigLabel}
           disclaimer={t('renewal.disclaimer')}
-          mood={shownMood}
         />
       </div>
 

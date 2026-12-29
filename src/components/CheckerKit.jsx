@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import { FlagDot } from './FlagSummary.jsx'
+import { APP_NAME } from '../lib/brand.js'
 import { useT } from '../i18n/index.jsx'
 
 // Shared checker furniture (chunk 5): one question per screen, honest validation,
@@ -26,7 +27,7 @@ export function CheckerTopBar({ title, onClose }) {
   const t = useT()
   return (
     <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
-      <p className="text-meta font-bold uppercase tracking-widest text-ink/70">{title}</p>
+      <p className="text-meta font-bold uppercase tracking-widestst text-ink/70">{title}</p>
       <button
         type="button"
         onClick={onClose}
@@ -57,12 +58,12 @@ export function IntroHero({ icon: Icon, title, intro, privacy }) {
   )
 }
 
-export function StepProgress({ step, total, accent = 'bg-sunny' }) {
+export function StepProgress({ step, total }) {
   const t = useT()
   const label = t('checker.step', { n: step + 1, total })
   return (
     <div>
-      <p className="text-meta font-bold uppercase tracking-widest text-ink/70">{label}</p>
+      <p className="text-meta font-bold uppercase tracking-widestst text-ink/70">{label}</p>
       <div
         role="progressbar"
         aria-label={label}
@@ -74,7 +75,7 @@ export function StepProgress({ step, total, accent = 'bg-sunny' }) {
         {Array.from({ length: total }, (_, i) => (
           <span
             key={i}
-            className={`h-2.5 flex-1 rounded-full border-2 border-ink ${i <= step ? accent : 'bg-paper'}`}
+            className={`h-2.5 flex-1 rounded-full ${i <= step ? 'bg-ink' : 'bg-canvas-deep'}`}
           />
         ))}
       </div>
@@ -94,7 +95,7 @@ export function ValidationError({ id, error, nonce = 0 }) {
       id={id}
       tabIndex={-1}
       role="alert"
-      className="mt-4 flex items-start gap-2 rounded-2xl border-2 border-tomato bg-tomato/15 p-3 font-bold text-ink"
+      className="mt-4 flex items-start gap-2 rounded-2xl border-2 border-sev-red bg-sev-red-tint p-3 font-bold text-ink"
     >
       <AlertCircle aria-hidden size={20} strokeWidth={2.5} className="mt-0.5 shrink-0" />
       <span className="min-w-0">{error}</span>
@@ -104,7 +105,7 @@ export function ValidationError({ id, error, nonce = 0 }) {
 
 // One question screen. Focus moves to the question heading when the step changes
 // (not on first mount, so opening a checker never steals focus from the tap).
-export function QuestionShell({ step, total, accent, title, help, error, errorNonce, onSubmit, children, nav }) {
+export function QuestionShell({ step, total, title, help, error, errorNonce, onSubmit, children, nav }) {
   const headingRef = useRef(null)
   const first = useRef(true)
   const errorId = useId()
@@ -124,7 +125,7 @@ export function QuestionShell({ step, total, accent, title, help, error, errorNo
         onSubmit(errorId)
       }}
     >
-      <StepProgress step={step} total={total} accent={accent} />
+      <StepProgress step={step} total={total} />
       <h2 ref={headingRef} tabIndex={-1} className="mt-4 text-h2 font-extrabold">
         {title}
       </h2>
@@ -143,7 +144,7 @@ export function ChoiceList({ name, choices, value, onChange, labelFor, errorId, 
         <label
           key={c}
           className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 font-bold ${
-            value === c ? 'border-2 border-sky-deep bg-sky/12 shadow-pop-sm' : 'bg-paper'
+            value === c ? 'selected-choice' : 'bg-paper'
           }`}
         >
           <input
@@ -155,7 +156,8 @@ export function ChoiceList({ name, choices, value, onChange, labelFor, errorId, 
             aria-describedby={error ? errorId : undefined}
             className="h-5 w-5 shrink-0 accent-ink"
           />
-          <span className="min-w-0">{labelFor(c)}</span>
+          <span className="min-w-0 flex-1">{labelFor(c)}</span>
+          {value === c && <Check aria-hidden size={20} strokeWidth={3} className="shrink-0" />}
         </label>
       ))}
     </div>
@@ -165,10 +167,10 @@ export function ChoiceList({ name, choices, value, onChange, labelFor, errorId, 
 export function MoneyField({ label, value, onChange, errorId, error, placeholder = '0' }) {
   return (
     <label className="block">
-      <span className="text-meta font-bold uppercase tracking-wide text-ink/70">{label}</span>
+      <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{label}</span>
       <span
-        className={`surface-flat focus-shell mt-1 flex min-h-12 items-center bg-cream px-3 ${
-          error ? 'border-tomato' : ''
+        className={`surface-flat focus-shell mt-1 flex min-h-12 items-center bg-canvas px-3 ${
+          error ? 'border-sev-red' : ''
         }`}
         dir="ltr"
       >
@@ -240,7 +242,7 @@ export function OutcomeHero({ bg, level, eyebrow, title, blurb, bigValue, bigLab
     <section className={`surface-hero relative p-5 sm:p-6 ${bg}`}>
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-2 text-meta font-bold uppercase tracking-widest text-ink/70">
+          <p className="flex items-center gap-2 text-meta font-bold uppercase tracking-widestst text-ink/70">
             {level && <FlagDot level={level} />}
             {eyebrow}
           </p>
@@ -285,7 +287,7 @@ export function OfficialRoutes({ heading, routes }) {
             >
               {r.icon && <r.icon aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />}
               <span className="min-w-0 flex-1">
-                <span className="block font-display font-bold">{r.label}</span>
+                <span className="block font-display font-extrabold">{r.label}</span>
                 {r.note && <span className="mt-0.5 block text-body-sm font-semibold text-ink/80">{r.note}</span>}
               </span>
               {r.external !== false && (
@@ -313,9 +315,9 @@ export function StatTile({ value, label, wide = false }) {
 export function NextStep({ n, icon: Icon, title, children }) {
   const t = useT()
   return (
-    <li className="surface-flat bg-cream p-4">
+    <li className="surface-flat bg-canvas p-4">
       <h3 className="flex items-center gap-2 text-h3 font-extrabold">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-sunny font-display text-body-sm font-extrabold text-ink">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-canvas font-display text-body-sm font-extrabold text-ink">
           {t.num(n)}
         </span>
         {Icon && <Icon aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />}
@@ -483,7 +485,7 @@ export function LetterCard({ title, note, text, filename, testId, fields = ['nam
       {note && <p className="text-body-sm font-bold text-ink/80">{note}</p>}
       {fields.length > 0 && (
         <fieldset className="no-print surface-flat mt-3 bg-paper p-3">
-          <legend className="px-1 text-meta font-bold uppercase tracking-wide text-ink/70">
+          <legend className="px-1 text-meta font-bold uppercase tracking-widest text-ink/70">
             {t('checker.fill.title')}
           </legend>
           <p className="text-body-sm text-ink/80">{t('checker.fill.intro')}</p>
@@ -492,7 +494,7 @@ export function LetterCard({ title, note, text, filename, testId, fields = ['nam
               const field = FILL_FIELDS[key]
               return (
                 <label key={key} className="block">
-                  <span className="text-meta font-bold uppercase tracking-wide text-ink/70">
+                  <span className="text-meta font-bold uppercase tracking-widest text-ink/70">
                     {t(field.labelKey)} <span className="font-semibold normal-case">({t('checker.fill.optional')})</span>
                   </span>
                   <input
@@ -502,7 +504,7 @@ export function LetterCard({ title, note, text, filename, testId, fields = ['nam
                     value={fills[key]}
                     onChange={(e) => setFills((f) => ({ ...f, [key]: e.target.value }))}
                     maxLength={120}
-                    className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold"
+                    className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-canvas px-3 text-body font-semibold"
                   />
                 </label>
               )
@@ -534,7 +536,7 @@ export function ReceiptCard({ tool, lines, filename = 'nyc-rent-hub-result.txt' 
     `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
   )
   const text = [
-    `${tool} — ${t('checker.receipt.title')}`,
+    `${APP_NAME} — ${tool} — ${t('checker.receipt.title')}`,
     `${t('checker.receipt.date')}: ${today}`,
     '',
     ...lines.map((l) => (typeof l === 'string' ? l : `${l.label}: ${l.value}`)),
@@ -551,8 +553,8 @@ export function ReceiptCard({ tool, lines, filename = 'nyc-rent-hub-result.txt' 
         <ReceiptText aria-hidden size={22} strokeWidth={2.5} className="shrink-0" />
         {t('checker.receipt.title')}
       </h2>
-      <p className="mt-1 text-meta font-bold uppercase tracking-wide text-ink/70">
-        {tool} · {today}
+      <p className="mt-1 text-meta font-bold uppercase tracking-widest text-ink/70">
+        {APP_NAME} · {tool} · {today}
       </p>
       <dl className="mt-3 divide-y divide-ink/10">
         {lines.map((l, i) =>
@@ -563,7 +565,7 @@ export function ReceiptCard({ tool, lines, filename = 'nyc-rent-hub-result.txt' 
           ) : (
             <div key={i} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2">
               <dt className="text-body-sm font-bold text-ink/70">{l.label}</dt>
-              <dd className="min-w-0 font-display font-bold wrap-anywhere">{l.value}</dd>
+              <dd className="min-w-0 font-display font-extrabold wrap-anywhere">{l.value}</dd>
             </div>
           ),
         )}

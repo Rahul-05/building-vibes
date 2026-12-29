@@ -8,14 +8,13 @@ import {
   CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, NextStep,
   OfficialRoutes, OutcomeHero, QuestionShell, ReceiptCard, StepNav,
 } from './CheckerKit.jsx'
-import { FlagDot } from './FlagSummary.jsx'
+import { FlagDot, SEVERITY_BG } from './FlagSummary.jsx'
 import {
   MAX_PASTE_CHARS, MAX_ROWS, auditHistory, normalizeRows, parsePastedRows,
 } from '../lib/history.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 const STEPS = ['source', 'rows']
 const SOURCES = ['history', 'leases', 'none']
 const blankRow = (year = '') => ({ year, legal: '', pref: '', term: null, vacancy: false })
@@ -57,7 +56,7 @@ export default function HistoryCheck({ onClose, onProtected, onRenewal, initial 
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('.history-in', { y: 16, opacity: 0, duration: 0.35, stagger: 0.05, ease: 'power2.out', clearProps: 'transform' })
+      gsap.from('.history-in', { y: 6, opacity: 0, duration: 0.35, ease: 'power3.out', clearProps: 'transform' })
     }, root)
     return () => ctx.revert()
   }, [step])
@@ -117,8 +116,6 @@ function Question({ step, answers, setAnswers, go }) {
       {step === 0 && (
         <div className="history-in">
           <IntroHero
-            bg="bg-ink"
-            dark
             icon={History}
             title={t('history.heading')}
             intro={t('history.intro')}
@@ -130,7 +127,6 @@ function Question({ step, answers, setAnswers, go }) {
         <QuestionShell
           step={step}
           total={STEPS.length}
-          accent="bg-ink"
           title={t(`history.step.${id}.title`)}
           help={t(`history.step.${id}.help`)}
           error={error}
@@ -178,13 +174,13 @@ function RowsEditor({ rows, onChange }) {
 
   return (
     <div className="grid gap-4">
-      <details className="surface-flat bg-cream p-4">
+      <details className="surface-flat bg-canvas p-4">
         <summary className="flex min-h-11 cursor-pointer items-center font-bold">
           {t('history.paste.title')}
         </summary>
         <p className="mt-2 text-body-sm text-ink/80">{t('history.paste.help')}</p>
         <label className="mt-3 block">
-          <span className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('history.paste.label')}</span>
+          <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('history.paste.label')}</span>
           <textarea
             value={paste}
             onChange={(e) => setPaste(e.target.value.slice(0, MAX_PASTE_CHARS))}
@@ -206,7 +202,7 @@ function RowsEditor({ rows, onChange }) {
 
       <ol className="grid gap-3">
         {rows.map((row, i) => (
-          <li key={i} className="surface-flat bg-cream p-4">
+          <li key={i} className="surface-flat bg-canvas p-4">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-display font-extrabold">{t('history.row.title', { n: t.num(i + 1) })}</h3>
               {rows.length > 1 && (
@@ -222,7 +218,7 @@ function RowsEditor({ rows, onChange }) {
             </div>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               <label className="block">
-                <span className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('history.row.year')}</span>
+                <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('history.row.year')}</span>
                 <input
                   inputMode="numeric"
                   value={row.year}
@@ -233,7 +229,7 @@ function RowsEditor({ rows, onChange }) {
                 />
               </label>
               <label className="block">
-                <span className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('history.row.legal')}</span>
+                <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('history.row.legal')}</span>
                 <span className="surface-flat focus-shell mt-1 flex min-h-12 items-center bg-paper px-3" dir="ltr">
                   <span aria-hidden className="font-bold text-ink/70">$</span>
                   <input
@@ -247,7 +243,7 @@ function RowsEditor({ rows, onChange }) {
                 </span>
               </label>
               <label className="block">
-                <span className="text-meta font-bold uppercase tracking-wide text-ink/70">
+                <span className="text-meta font-bold uppercase tracking-widest text-ink/70">
                   {t('history.row.pref')} ({t('checker.fill.optional')})
                 </span>
                 <span className="surface-flat focus-shell mt-1 flex min-h-12 items-center bg-paper px-3" dir="ltr">
@@ -264,14 +260,14 @@ function RowsEditor({ rows, onChange }) {
               </label>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('history.row.term')}</span>
+              <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('history.row.term')}</span>
               {[1, 2, null].map((term) => (
                 <button
                   key={String(term)}
                   type="button"
                   aria-pressed={row.term === term}
                   onClick={() => update(i, { term })}
-                  className={`chip press ${row.term === term ? 'bg-sunny' : 'bg-paper'}`}
+                  className={`chip press ${row.term === term ? 'selected-choice' : 'bg-paper'}`}
                 >
                   {t(term === null ? 'history.row.termUnsure' : `history.row.term${term}`)}
                 </button>
@@ -325,7 +321,7 @@ function TableCard({ result }) {
       <p className="mt-2 text-ink/80">{t('history.table.intro')}</p>
       <ol className="mt-4 grid gap-3">
         {result.rows.map((row) => (
-          <li key={row.year} className="surface-flat bg-cream p-4">
+          <li key={row.year} className="surface-flat bg-canvas p-4">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="font-display text-h3 font-extrabold" dir="ltr">{row.year}</span>
               <span className="font-bold">
@@ -435,7 +431,7 @@ function CrossLinks({ onProtected, onRenewal }) {
       <>
         <Icon aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />
         <span className="min-w-0 flex-1">
-          <span className="block font-display font-bold">{t(titleKey)}</span>
+          <span className="block font-display font-extrabold">{t(titleKey)}</span>
           <span className="mt-0.5 block text-body-sm font-semibold text-ink/80">{t(bodyKey)}</span>
         </span>
       </>
@@ -497,7 +493,7 @@ function Outcome({ result, onRestart, onEdit, onProtected, onRenewal }) {
     <>
       <div className="history-in">
         <OutcomeHero
-          bg={audit ? HERO_BG[audit.level] : 'bg-tangerine/15'}
+          bg={audit ? SEVERITY_BG[audit.level] : 'bg-sev-amber-tint'}
           level={audit ? audit.level : 'yellow'}
           eyebrow={t('history.heading')}
           title={title}
@@ -536,7 +532,7 @@ function Outcome({ result, onRestart, onEdit, onProtected, onRenewal }) {
           <p className="mt-2 text-ink/80">{t('history.why.intro')}</p>
           <ul className="mt-4 grid gap-3">
             {['iai', 'mci', 'dates', 'preferential', 'correction'].map((id) => (
-              <li key={id} className="surface-flat bg-cream p-4">
+              <li key={id} className="surface-flat bg-canvas p-4">
                 <h3 className="font-display font-extrabold">{t(`history.why.${id}.title`)}</h3>
                 <p className="mt-1">{t(`history.why.${id}.body`)}</p>
               </li>

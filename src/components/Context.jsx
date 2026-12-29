@@ -7,8 +7,8 @@ import { useT } from '../i18n/index.jsx'
 export function HowItCompares({ benchmark }) {
   const t = useT()
   return (
-    <div className="mt-4 rounded-2xl border-[1.5px] border-dashed border-ink/40 bg-ink/5 p-4">
-      <h3 className="flex items-center gap-2 font-display text-h3 font-bold">
+    <div className="mt-4 rounded-2xl border border-dashed border-ink/25 bg-ink/5 p-4">
+      <h3 className="flex items-center gap-2 font-display text-h3 font-extrabold">
         <BarChart3 aria-hidden size={18} strokeWidth={2.5} /> {t('bench.heading')}
       </h3>
       {benchmark.unavailable ? (
@@ -16,7 +16,7 @@ export function HowItCompares({ benchmark }) {
       ) : (
         <>
           <p className="mt-1 font-semibold">{benchmark.lines.all}</p>
-          <p className="mt-1 text-body-sm text-ink/75">{benchmark.lines.classC}</p>
+          <p className="mt-1 text-body-sm text-ink/80">{benchmark.lines.classC}</p>
           <p className="mt-2 text-meta text-ink/70">{benchmark.basis}</p>
         </>
       )}
@@ -47,7 +47,7 @@ function Sparkline({ label, color, points }) {
         <span aria-hidden className="h-1 w-4 rounded-full" style={{ background: color }} /> {label}
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-1 h-12 w-full max-w-56 overflow-visible" role="img" aria-label={t('trend.byYear', { label, values: points.map((p) => `${p.year}${p.partial ? ` ${t('trend.soFar')}` : ''} ${t.num(p.value)}`).join(', ') })}>
-        <line x1={pad} x2={W - pad} y1={H - pad} y2={H - pad} stroke="#26324b" strokeOpacity="0.15" strokeWidth="1" />
+        <line x1={pad} x2={W - pad} y1={H - pad} y2={H - pad} stroke="#17263f" strokeOpacity="0.15" strokeWidth="1" />
         <polyline points={solid} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
         <polyline points={tail} fill="none" stroke={color} strokeWidth="2" strokeDasharray="3 3" strokeLinecap="round" />
         {points.map((p, i) => (
@@ -95,16 +95,16 @@ export function TrendAndFixes({ trend, fixRate }) {
 
       {!trend.unavailable && (
         <div className="mt-4">
-          <p className="flex items-center gap-2 font-display text-h3 font-bold">
-            <span className="grid h-9 w-9 rounded-2xl border-[1.5px] border-ink/40 shrink-0 place-items-center bg-paper">
+          <p className="flex items-center gap-2 font-display text-h3 font-extrabold">
+            <span className="grid h-9 w-9 rounded-2xl border border-ink/12 shrink-0 place-items-center bg-paper">
               <Icon aria-hidden size={20} strokeWidth={2.75} />
             </span>
             <span className="min-w-0">{trend.headline}</span>
           </p>
           <p className="mt-2 text-ink/80">{trend.detail}</p>
           <div className="mt-4 grid gap-5 sm:grid-cols-2">
-            {trend.sources.violations && <Sparkline label={t('trend.violationsLabel')} color="#1cb0f6" points={trend.years.map((y) => ({ ...y, value: y.violations }))} />}
-            {trend.sources.complaints && <Sparkline label={t('trend.complaintsLabel')} color="#ff9600" points={trend.years.map((y) => ({ ...y, value: y.complaints }))} />}
+            {trend.sources.violations && <Sparkline label={t('trend.violationsLabel')} color="#0f639e" points={trend.years.map((y) => ({ ...y, value: y.violations }))} />}
+            {trend.sources.complaints && <Sparkline label={t('trend.complaintsLabel')} color="#17263f" points={trend.years.map((y) => ({ ...y, value: y.complaints }))} />}
           </div>
           {!(trend.sources.violations && trend.sources.complaints) && (
             <p className="mt-2 text-meta text-ink/70">{t('trend.oneSource', { source: t(trend.sources.violations ? 'source.complaintHistory' : 'source.violationHistory') })}</p>
@@ -114,13 +114,13 @@ export function TrendAndFixes({ trend, fixRate }) {
 
       {!fixRate.unavailable && (
         <div className="mt-6 border-t-2 border-dashed border-ink/15 pt-5">
-          <h3 className="font-display text-h3 font-bold">{t('fix.heading')}</h3>
-          <p className="mt-1 text-ink/85">{fixRate.sentence}</p>
+          <h3 className="font-display text-h3 font-extrabold">{t('fix.heading')}</h3>
+          <p className="mt-1 text-ink/80">{fixRate.sentence}</p>
           {fixRate.issued > 0 && (
             <div className="mt-3 flex flex-wrap gap-2 text-body-sm">
-              <span className="rounded-2xl border-[1.5px] border-ink/40 bg-mint/50 px-3 py-1 font-bold">{t('fix.closedPill', { pct: t.pct(Math.round(fixRate.closedShare * 100) / 100) })}</span>
-              {fixRate.medianDays !== null && <span className="rounded-2xl border-[1.5px] border-ink/40 bg-paper px-3 py-1 font-bold">{t('fix.typicalPill', { count: t.count('day', fixRate.medianDays) })}</span>}
-              {fixRate.openOverYear > 0 && <span className="rounded-2xl border-[1.5px] border-ink/40 bg-tangerine/30 px-3 py-1 font-bold">{t('fix.oldPill', { n: fixRate.openOverYear })}</span>}
+              <span className="rounded-2xl border border-ink/12 bg-canvas px-3 py-1 font-bold">{t('fix.closedPill', { pct: t.pct(Math.round(fixRate.closedShare * 100) / 100) })}</span>
+              {fixRate.medianDays !== null && <span className="rounded-2xl border border-ink/12 bg-paper px-3 py-1 font-bold">{t('fix.typicalPill', { count: t.count('day', fixRate.medianDays) })}</span>}
+              {fixRate.openOverYear > 0 && <span className="rounded-2xl border border-ink/12 bg-sev-amber-tint px-3 py-1 font-bold">{t('fix.oldPill', { n: fixRate.openOverYear })}</span>}
             </div>
           )}
           <p className="mt-3 text-meta text-ink/70">

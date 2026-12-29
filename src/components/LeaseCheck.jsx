@@ -3,7 +3,7 @@ import gsap from 'gsap'
 import {
   ClipboardList, FileSearch, FileText, Footprints, Landmark, Phone, ReceiptText,
 } from 'lucide-react'
-import { FLAG_STYLES, FlagDot } from './FlagSummary.jsx'
+import { FLAG_STYLES, FlagDot, SEVERITY_BG } from './FlagSummary.jsx'
 import {
   CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, MoneyField,
   NextStep, OfficialRoutes, OutcomeHero, QuestionShell, ReceiptCard, StepNav,
@@ -14,7 +14,6 @@ import {
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 const STEPS = ['invoice', 'broker', 'paste']
 const HIRED = ['landlord', 'me', 'unsure', 'none']
 const EMPTY = {
@@ -62,7 +61,7 @@ export default function LeaseCheck({ onClose, initial }) {
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('.lease-in', { y: 16, opacity: 0, duration: 0.35, stagger: 0.05, ease: 'power2.out', clearProps: 'transform' })
+      gsap.from('.lease-in', { y: 6, opacity: 0, duration: 0.35, ease: 'power3.out', clearProps: 'transform' })
     }, root)
     return () => ctx.revert()
   }, [step])
@@ -124,8 +123,6 @@ function Question({ step, answers, setAnswers, go }) {
       {step === 0 && (
         <div className="lease-in">
           <IntroHero
-            bg="bg-sky-deep"
-            dark
             icon={FileSearch}
             title={t('lease.heading')}
             intro={t('lease.intro')}
@@ -137,7 +134,6 @@ function Question({ step, answers, setAnswers, go }) {
         <QuestionShell
           step={step}
           total={STEPS.length}
-          accent="bg-sky-deep"
           title={t(`lease.step.${id}.title`)}
           help={t(`lease.step.${id}.help`)}
           error={error}
@@ -191,11 +187,11 @@ function Question({ step, answers, setAnswers, go }) {
               )}
               {id === 'paste' && (
                 <div className="grid gap-3">
-                  <p className="surface-flat flex items-start gap-3 border-tangerine bg-tangerine/15 p-3 font-bold">
+                  <p className="surface-flat flex items-start gap-3 border-sev-amber bg-sev-amber-tint p-3 font-bold">
                     {t('lease.paste.warn')}
                   </p>
                   <label className="block">
-                    <span className="text-meta font-bold uppercase tracking-wide text-ink/70">
+                    <span className="text-meta font-bold uppercase tracking-widest text-ink/70">
                       {t('lease.paste.label')}
                     </span>
                     <textarea
@@ -206,7 +202,7 @@ function Question({ step, answers, setAnswers, go }) {
                       placeholder={t('lease.paste.placeholder')}
                       rows={10}
                       dir="auto"
-                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream p-3 text-body-sm font-semibold placeholder:text-ink/70"
+                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-canvas p-3 text-body-sm font-semibold placeholder:text-ink/70"
                     />
                   </label>
                   <div className="flex flex-wrap items-center gap-2">
@@ -285,17 +281,12 @@ export function leaseLetterFor(t, invoice, clauses) {
 function Outcome({ result, onRestart, onEdit }) {
   const t = useT()
   const { invoice, clauses, level } = result
-  const [shownMood, setShownMood] = useState('searching')
   const mood = level === 'green' ? 'happy' : level === 'yellow' ? 'mixed' : 'worried'
   const reds = invoice.flags.filter((f) => f.level === 'red').length
     + clauses.flags.filter((f) => f.level === 'red').length
   const yellows = invoice.flags.filter((f) => f.level === 'yellow').length
     + clauses.flags.filter((f) => f.level === 'yellow').length
 
-  useLayoutEffect(() => {
-    const id = setTimeout(() => setShownMood(mood), prefersReducedMotion() ? 0 : 500)
-    return () => clearTimeout(id)
-  }, [mood])
 
   const checklist = [
     ...invoice.flags
@@ -313,7 +304,7 @@ function Outcome({ result, onRestart, onEdit }) {
     <>
       <div className="lease-in">
         <OutcomeHero
-          bg={HERO_BG[level]}
+          bg={SEVERITY_BG[level]}
           level={level}
           eyebrow={t('lease.heading')}
           title={t(`lease.outcome.${level}`)}
@@ -325,7 +316,6 @@ function Outcome({ result, onRestart, onEdit }) {
           bigValue={money(t, invoice.sum)}
           bigLabel={t('lease.invoice.sum')}
           disclaimer={t('lease.disclaimer')}
-          mood={shownMood}
         />
       </div>
 
@@ -391,7 +381,7 @@ function Outcome({ result, onRestart, onEdit }) {
                   <p className="mt-1">{t(`lease.clause.${f.id}.body`)}</p>
                   {f.snippet && (
                     <blockquote className="mt-2 rounded-2xl border-2 border-dashed border-ink/40 bg-paper p-3 text-body-sm wrap-anywhere">
-                      <span className="mb-1 block text-meta font-bold uppercase tracking-wide text-ink/70">
+                      <span className="mb-1 block text-meta font-bold uppercase tracking-widest text-ink/70">
                         {t('lease.clause.snippet')}
                       </span>
                       <span dir="auto">{f.snippet}</span>

@@ -10,8 +10,7 @@ import { useT } from '../i18n/index.jsx'
 // search above and open that section of the record; the armed row shows a
 // selected state). Groups are merged until each journey has more than one
 // tool — no singleton headings. Tile colors follow DESIGN.md identities:
-// lilac is Renewal only, sky is links/info and never a tile, sunny is the
-// broker fee / primary action. Roadmap items are plain text, visibly not
+// Tiles are neutral canvas + ink icon (Windowlight); identity is icon + words. Roadmap items are plain text, visibly not
 // tappable, and never counted. Eligibility sentences from the old entry
 // cards are preserved on the checker rows — they are triage, not decoration.
 export default function Atlas({ pending, compareCount = 0, onRecord, onListing, onCompare, onQuestions, onAsk, onMap, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach, onProtected, onLease, onEviction, onHistory, onBenefits, onBuyout, onTour, onDiary, onHp, onSuccession, onSoi, onLottery, onTrueCost, onSunlight, onEssentials, onScam, onNegotiate }) {
@@ -21,52 +20,52 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
       id: 'before',
       label: t('atlas.group.before'),
       rows: [
-        { id: 'record', arm: 'record', icon: Building2, tile: 'bg-bubblegum', title: t('atlas.record.title'), body: t('atlas.record.body'), onClick: onRecord },
-        { id: 'map', arm: 'map', icon: Box, tile: 'bg-bubblegum', title: t('atlas.map.title'), body: t('atlas.map.body'), onClick: onMap },
-        { id: 'listing', arm: 'check', icon: ClipboardList, tile: 'bg-paper', title: t('atlas.listing.title'), body: t('atlas.listing.body'), onClick: onListing },
-        { id: 'compare', arm: 'compare', icon: GitCompareArrows, tile: 'bg-paper', title: t('atlas.compare.title'), body: t('atlas.compare.body'), onClick: onCompare },
-        { id: 'questions', arm: 'questions', icon: MessageCircleQuestion, tile: 'bg-paper', title: t('atlas.questions.title'), body: t('atlas.questions.body'), onClick: onQuestions },
-        { id: 'fare', icon: ReceiptText, tile: 'bg-sunny', title: t('fare.entry.title'), body: t('fare.entry.body'), onClick: onFeeCheck },
-        { id: 'lease', icon: FileSearch, tile: 'bg-sky-deep text-cream', title: t('lease.entry.title'), body: t('lease.entry.body'), onClick: onLease },
-        { id: 'tour', icon: ClipboardCheck, tile: 'bg-sky/15', title: t('tour.entry.title'), body: t('tour.entry.body'), onClick: onTour },
-        { id: 'soi', icon: TicketCheck, tile: 'bg-mint/50', title: t('soi.entry.title'), body: t('soi.entry.body'), onClick: onSoi },
-        { id: 'lottery', icon: TicketCheck, tile: 'bg-bubblegum/15', title: t('lottery.entry.title'), body: t('lottery.entry.body'), onClick: onLottery },
-        { id: 'sunlight', arm: 'sunlight', icon: Sun, tile: 'bg-paper', title: t('sun.entry.title'), body: t('sun.entry.body'), onClick: onSunlight },
-        { id: 'essentials', arm: 'essentials', icon: Footprints, tile: 'bg-paper', title: t('ess.entry.title'), body: t('ess.entry.body'), onClick: onEssentials },
-        { id: 'truecost', icon: Calculator, tile: 'bg-grape/10', title: t('cost.entry.title'), body: t('cost.entry.body'), onClick: onTrueCost },
-        { id: 'scam', icon: ShieldAlert, tile: 'bg-sky/10', title: t('scam.entry.title'), body: t('scam.entry.body'), onClick: onScam },
+        { id: 'record', arm: 'record', icon: Building2, title: t('atlas.record.title'), body: t('atlas.record.body'), onClick: onRecord },
+        { id: 'map', arm: 'map', icon: Box, title: t('atlas.map.title'), body: t('atlas.map.body'), onClick: onMap },
+        { id: 'listing', arm: 'check', icon: ClipboardList, title: t('atlas.listing.title'), body: t('atlas.listing.body'), onClick: onListing },
+        { id: 'compare', arm: 'compare', icon: GitCompareArrows, title: t('atlas.compare.title'), body: t('atlas.compare.body'), onClick: onCompare },
+        { id: 'questions', arm: 'questions', icon: MessageCircleQuestion, title: t('atlas.questions.title'), body: t('atlas.questions.body'), onClick: onQuestions },
+        { id: 'fare', icon: ReceiptText, title: t('fare.entry.title'), body: t('fare.entry.body'), onClick: onFeeCheck },
+        { id: 'lease', icon: FileSearch, title: t('lease.entry.title'), body: t('lease.entry.body'), onClick: onLease },
+        { id: 'tour', icon: ClipboardCheck, title: t('tour.entry.title'), body: t('tour.entry.body'), onClick: onTour },
+        { id: 'soi', icon: TicketCheck, title: t('soi.entry.title'), body: t('soi.entry.body'), onClick: onSoi },
+        { id: 'lottery', icon: TicketCheck, title: t('lottery.entry.title'), body: t('lottery.entry.body'), onClick: onLottery },
+        { id: 'sunlight', arm: 'sunlight', icon: Sun, title: t('sun.entry.title'), body: t('sun.entry.body'), onClick: onSunlight },
+        { id: 'essentials', arm: 'essentials', icon: Footprints, title: t('ess.entry.title'), body: t('ess.entry.body'), onClick: onEssentials },
+        { id: 'truecost', icon: Calculator, title: t('cost.entry.title'), body: t('cost.entry.body'), onClick: onTrueCost },
+        { id: 'scam', icon: ShieldAlert, title: t('scam.entry.title'), body: t('scam.entry.body'), onClick: onScam },
       ],
     },
     {
       id: 'living',
       label: t('atlas.group.living'),
       rows: [
-        { id: 'coach', icon: Wrench, tile: 'bg-bubblegum', title: t('coach.entry.title'), body: t('coach.entry.body'), onClick: onCoach },
-        { id: 'protected', icon: ShieldCheck, tile: 'bg-sky/30', title: t('protected.entry.title'), body: t('protected.entry.body'), onClick: onProtected },
-        { id: 'history', icon: History, tile: 'bg-ink text-cream', title: t('history.entry.title'), body: t('history.entry.body'), onClick: onHistory },
-        { id: 'freeze', icon: Snowflake, tile: 'bg-mint', title: t('freeze.entry.title'), body: t('freeze.entry.body'), onClick: onFreeze },
-        { id: 'ask', arm: 'ask', icon: MessagesSquare, tile: 'bg-bubblegum', title: t('atlas.ask.title'), body: t('atlas.ask.body'), onClick: onAsk },
+        { id: 'coach', icon: Wrench, title: t('coach.entry.title'), body: t('coach.entry.body'), onClick: onCoach },
+        { id: 'protected', icon: ShieldCheck, title: t('protected.entry.title'), body: t('protected.entry.body'), onClick: onProtected },
+        { id: 'history', icon: History, title: t('history.entry.title'), body: t('history.entry.body'), onClick: onHistory },
+        { id: 'freeze', icon: Snowflake, title: t('freeze.entry.title'), body: t('freeze.entry.body'), onClick: onFreeze },
+        { id: 'ask', arm: 'ask', icon: MessagesSquare, title: t('atlas.ask.title'), body: t('atlas.ask.body'), onClick: onAsk },
       ],
     },
     {
       id: 'crisis',
       label: t('atlas.group.crisis'),
       rows: [
-        { id: 'eviction', icon: FileWarning, tile: 'bg-grape/40', title: t('eviction.entry.title'), body: t('eviction.entry.body'), onClick: onEviction },
-        { id: 'benefits', icon: HandHeart, tile: 'bg-bubblegum/25', title: t('benefits.entry.title'), body: t('benefits.entry.body'), onClick: onBenefits },
-        { id: 'diary', icon: NotebookPen, tile: 'bg-tangerine/15', title: t('diary.entry.title'), body: t('diary.entry.body'), onClick: onDiary },
-        { id: 'hp', icon: Wrench, tile: 'bg-tangerine/15', title: t('hp.entry.title'), body: t('hp.entry.body'), onClick: onHp },
+        { id: 'eviction', icon: FileWarning, title: t('eviction.entry.title'), body: t('eviction.entry.body'), onClick: onEviction },
+        { id: 'benefits', icon: HandHeart, title: t('benefits.entry.title'), body: t('benefits.entry.body'), onClick: onBenefits },
+        { id: 'diary', icon: NotebookPen, title: t('diary.entry.title'), body: t('diary.entry.body'), onClick: onDiary },
+        { id: 'hp', icon: Wrench, title: t('hp.entry.title'), body: t('hp.entry.body'), onClick: onHp },
       ],
     },
     {
       id: 'renewalMoving',
       label: t('atlas.group.renewalMoving'),
       rows: [
-        { id: 'renewal', icon: CalendarClock, tile: 'bg-lilac', title: t('renewal.entry.title'), body: t('renewal.entry.body'), onClick: onRenewal },
-        { id: 'deposit', icon: PiggyBank, tile: 'bg-tangerine/30', title: t('deposit.entry.title'), body: t('deposit.entry.body'), onClick: onDeposit },
-        { id: 'buyout', icon: HandCoins, tile: 'bg-grape/20', title: t('buyout.entry.title'), body: t('buyout.entry.body'), onClick: onBuyout },
-        { id: 'succession', icon: KeyRound, tile: 'bg-mint/50', title: t('succ.entry.title'), body: t('succ.entry.body'), onClick: onSuccession },
-        { id: 'negotiate', arm: 'negotiate', icon: HandCoins, tile: 'bg-paper', title: t('negotiate.entry.title'), body: t('negotiate.entry.body'), onClick: onNegotiate },
+        { id: 'renewal', icon: CalendarClock, title: t('renewal.entry.title'), body: t('renewal.entry.body'), onClick: onRenewal },
+        { id: 'deposit', icon: PiggyBank, title: t('deposit.entry.title'), body: t('deposit.entry.body'), onClick: onDeposit },
+        { id: 'buyout', icon: HandCoins, title: t('buyout.entry.title'), body: t('buyout.entry.body'), onClick: onBuyout },
+        { id: 'succession', icon: KeyRound, title: t('succ.entry.title'), body: t('succ.entry.body'), onClick: onSuccession },
+        { id: 'negotiate', arm: 'negotiate', icon: HandCoins, title: t('negotiate.entry.title'), body: t('negotiate.entry.body'), onClick: onNegotiate },
       ],
     },
   ]
@@ -81,7 +80,7 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
 
       {groups.map((group) => (
         <div key={group.id} className="mt-6">
-          <h3 className="ps-1 text-meta font-extrabold uppercase tracking-widest text-ink/70">{group.label}</h3>
+          <h3 className="ps-1 text-meta font-extrabold uppercase tracking-widestst text-ink/70">{group.label}</h3>
           <ul className="mt-3 grid gap-3 sm:grid-cols-2">
             {group.rows.map((row) => {
               const Icon = row.icon
@@ -92,9 +91,9 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
                     type="button"
                     onClick={row.onClick}
                     aria-pressed={row.arm != null ? selected : undefined}
-                    className={`surface-flat press flex h-full min-h-12 w-full items-center gap-3 p-4 text-start hover:border-ink/50 ${selected ? 'border-sky-deep bg-sky/12' : ''}`}
+                    className={`surface-flat press flex h-full min-h-12 w-full items-center gap-3 p-4 text-start hover:border-ink/50 ${selected ? 'selected-choice' : ''}`}
                   >
-                    <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-ink/12 ${row.tile}`}>
+                    <span className="icon-tile">
                       <Icon aria-hidden size={22} strokeWidth={2.5} />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -117,7 +116,7 @@ export default function Atlas({ pending, compareCount = 0, onRecord, onListing, 
 
       {roadmap.length > 0 && (
       <div className="mt-6">
-        <h3 className="flex items-center gap-1.5 text-micro font-bold uppercase tracking-widest text-ink/70">
+        <h3 className="flex items-center gap-1.5 text-micro font-bold uppercase tracking-widestst text-ink/70">
           <Hammer aria-hidden size={14} strokeWidth={2.5} /> {t('atlas.group.roadmap')}
         </h3>
         {/* Plain text list: no pill, no border, nothing that looks tappable. */}

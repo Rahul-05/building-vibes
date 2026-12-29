@@ -28,7 +28,7 @@ function Row({ icon: Icon, label, count, children }) {
   const t = useT()
   return (
     <li className="flex items-start gap-3 py-3">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border-[1.5px] border-ink/40 bg-paper">
+      <span className="icon-tile h-10 w-10">
         <Icon aria-hidden size={20} strokeWidth={2.5} />
       </span>
       <div className="min-w-0 flex-1">
@@ -104,7 +104,6 @@ export function EssentialsSection({ essentials }) {
       icon={Footprints}
       title={t('ess.title')}
       caveat={t('ess.caveat')}
-      accent="bg-paper"
       defaultOpen={false}
     >
       <div className="space-y-3">
@@ -301,7 +300,6 @@ export function LanguageSection({ essentials }) {
       icon={Languages}
       title={t('lang.title')}
       caveat={t('lang.caveat')}
-      accent="bg-paper"
       defaultOpen={false}
     >
       <div className="space-y-4">
@@ -331,7 +329,7 @@ export function LanguageSection({ essentials }) {
         )}
 
         <div>
-          <h3 className="font-display text-h3 font-bold">{t('lang.needs.heading')}</h3>
+          <h3 className="font-display text-h3 font-extrabold">{t('lang.needs.heading')}</h3>
           <p className="mt-0.5 text-body-sm text-ink/80">{t('lang.needs.intro')}</p>
           <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t('lang.needs.heading')}>
             {NEEDS.map((id) => (
@@ -340,14 +338,14 @@ export function LanguageSection({ essentials }) {
                 type="button"
                 aria-pressed={chosen.has(id)}
                 onClick={() => toggle(id)}
-                className={`chip press min-h-11 ${chosen.has(id) ? 'bg-sunny' : 'bg-paper'}`}
+                className={`chip press min-h-11 ${chosen.has(id) ? 'selected-choice' : 'bg-paper'}`}
               >
                 {t(`lang.need.${id}`)}
               </button>
             ))}
           </div>
           {NEEDS.filter((id) => chosen.has(id)).map((id) => (
-            <div key={id} className="surface-flat mt-3 bg-cream p-4">
+            <div key={id} className="surface-flat mt-3 bg-canvas p-4">
               <h4 className="font-bold">{t(`lang.need.${id}`)}</h4>
               <p className="mt-1 text-body-sm">{t(`lang.need.${id}.body`)}</p>
               {id === 'library' && fac?.library?.nearest && (

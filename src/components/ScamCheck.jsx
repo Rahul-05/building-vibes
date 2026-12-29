@@ -4,9 +4,10 @@ import {
   CheckerTopBar, ChoiceList, EvidenceList, IntroHero, MoneyField,
   NextStep, OfficialRoutes, OutcomeHero, ReceiptCard,
 } from './CheckerKit.jsx'
-import { FlagDot } from './FlagSummary.jsx'
+import { FlagDot, SEVERITY_BG } from './FlagSummary.jsx'
 import { MAX_SCAM_PASTE_CHARS, parseAmount, scamCheck } from '../lib/scam.js'
 import { useT } from '../i18n/index.jsx'
+import { prefersReducedMotion } from '../lib/motion.js'
 
 // Scam + broker truth check (?tool=scam): paste a listing or messages and
 // type the amounts being asked. Pattern matching and fee-cap arithmetic
@@ -44,14 +45,13 @@ export default function ScamCheck({ onClose, onLease, initial }) {
 
   const runCheck = () => {
     setChecked(true)
-    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' }))
   }
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-16 sm:px-6">
       <CheckerTopBar title={t('scam.heading')} onClose={onClose} />
       <IntroHero
-        bg="bg-sky/10"
         icon={ShieldAlert}
         title={t('scam.heading')}
         intro={t('scam.intro')}
@@ -68,7 +68,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
             placeholder={t('scam.paste.placeholder')}
             rows={7}
             dir="auto"
-            className="surface-flat focus-shell mt-3 block w-full bg-cream p-3 text-body font-semibold placeholder:text-ink/70"
+            className="surface-flat focus-shell mt-3 block w-full bg-canvas p-3 text-body font-semibold placeholder:text-ink/70"
           />
         </label>
         <p className="mt-2 text-meta text-ink/70">
@@ -87,7 +87,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
           <MoneyField label={t('lease.field.application')} value={answers.application} onChange={set('application')} />
         </div>
         <fieldset className="mt-5">
-          <legend className="font-display text-h3 font-bold">{t('scam.hired.question')}</legend>
+          <legend className="font-display text-h3 font-extrabold">{t('scam.hired.question')}</legend>
           <div className="mt-2">
             <ChoiceList
               name="scam-hired"
@@ -106,7 +106,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
       {result && (
         <div ref={resultRef} className="space-y-6">
           <OutcomeHero
-            bg={result.level === 'red' ? 'bg-tomato/15' : result.level === 'yellow' ? 'bg-tangerine/15' : 'bg-mint/50'}
+            bg={SEVERITY_BG[result.level]}
             level={result.level}
             eyebrow={t('scam.outcome.eyebrow')}
             title={t(`scam.level.${result.level}`)}
@@ -130,7 +130,7 @@ export default function ScamCheck({ onClose, onLease, initial }) {
               <h2 className="text-h2 font-extrabold">{t('scam.flags.heading')}</h2>
               <ul className="mt-3 space-y-3">
                 {result.text.flags.map((f) => (
-                  <li key={f.id} className={`surface-flat p-4 ${f.level === 'red' ? 'border-tomato bg-tomato/10' : 'border-tangerine bg-tangerine/10'}`}>
+                  <li key={f.id} className={`surface-flat p-4 ${f.level === 'red' ? 'border-sev-red bg-sev-red-tint' : 'border-sev-amber bg-sev-amber-tint'}`}>
                     <p className="flex items-start gap-2 font-bold">
                       <FlagDot level={f.level} size="mt-1 h-3.5 w-3.5" />
                       <span className="min-w-0">{t(`scam.flag.${f.id}.title`)}</span>

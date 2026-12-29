@@ -56,7 +56,7 @@ export default function BuyoutCheck({ onClose, initial }) {
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('.buyout-in', { y: 16, opacity: 0, duration: 0.35, stagger: 0.05, ease: 'power2.out', clearProps: 'transform' })
+      gsap.from('.buyout-in', { y: 6, opacity: 0, duration: 0.35, ease: 'power3.out', clearProps: 'transform' })
     }, root)
     return () => ctx.revert()
   }, [step, mode])
@@ -101,7 +101,7 @@ function ModePicker({ mode, onMode }) {
             role="radio"
             aria-checked={mode === id}
             onClick={() => onMode(id)}
-            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'border-2 border-sky-deep bg-sky/12' : 'bg-cream hover:border-ink/50'}`}
+            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'selected-choice' : 'bg-canvas hover:border-ink/50'}`}
           >
             <Icon aria-hidden size={24} strokeWidth={2.5} />
             <span className="mt-2 block font-display text-h3 font-extrabold leading-tight">{t(`buyout.mode.${id}`)}</span>
@@ -116,14 +116,14 @@ function ModePicker({ mode, onMode }) {
 function DateField({ label, value, onChange, errorId, error }) {
   return (
     <label className="block">
-      <span className="text-meta font-bold uppercase tracking-wide text-ink/70">{label}</span>
+      <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{label}</span>
       <input
         type="date"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className={`surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold ${error ? 'border-tomato' : ''}`}
+        className={`surface-flat focus-shell mt-1 block min-h-12 w-full bg-canvas px-3 text-body font-semibold ${error ? 'border-sev-red' : ''}`}
       />
     </label>
   )
@@ -133,7 +133,7 @@ function CountField({ label, value, onChange }) {
   const t = useT()
   return (
     <fieldset>
-      <legend className="text-meta font-bold uppercase tracking-wide text-ink/70">{label}</legend>
+      <legend className="text-meta font-bold uppercase tracking-widest text-ink/70">{label}</legend>
       <div className="mt-1 flex flex-wrap gap-2">
         {['1', '2', '3', '4'].map((n) => (
           <button
@@ -141,7 +141,7 @@ function CountField({ label, value, onChange }) {
             type="button"
             aria-pressed={value === n}
             onClick={() => onChange(n)}
-            className={`chip press min-h-12 px-4 ${value === n ? 'bg-sunny' : 'bg-paper'}`}
+            className={`chip press min-h-12 px-4 ${value === n ? 'selected-choice' : 'bg-paper'}`}
           >
             {t.num(Number(n))}
           </button>
@@ -186,7 +186,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
       {step === 0 && (
         <>
           <div className="buyout-in">
-            <IntroHero bg="bg-grape/20" icon={HandCoins} title={t('buyout.heading')} intro={t('buyout.intro')} privacy={t('buyout.privacy')} />
+            <IntroHero icon={HandCoins} title={t('buyout.heading')} intro={t('buyout.intro')} privacy={t('buyout.privacy')} />
           </div>
           <ModePicker mode={mode} onMode={onMode} />
         </>
@@ -195,7 +195,6 @@ function Question({ mode, step, answers, set, go, onMode }) {
         <QuestionShell
           step={step}
           total={STEPS[mode].length}
-          accent="bg-grape"
           title={t(`buyout.q.${id}`)}
           help={t(`buyout.q.${id}.help`)}
           error={error}
@@ -223,7 +222,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
               {id === 'stay' && (
                 <>
                   <label className="block">
-                    <span className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('buyout.field.years')}</span>
+                    <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('buyout.field.years')}</span>
                     <input
                       inputMode="decimal"
                       value={answers.years}
@@ -232,10 +231,10 @@ function Question({ mode, step, answers, set, go, onMode }) {
                       maxLength={4}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={error ? errorId : undefined}
-                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold placeholder:text-ink/70"
+                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-canvas px-3 text-body font-semibold placeholder:text-ink/70"
                     />
                   </label>
-                  <p className="font-display font-bold">{t('buyout.q.regulated')}</p>
+                  <p className="font-display font-extrabold">{t('buyout.q.regulated')}</p>
                   <p className="-mt-2 text-body-sm text-ink/80">{t('buyout.q.regulated.help')}</p>
                   <ChoiceList name="regulated" choices={REGULATED} value={answers.regulated} onChange={(c) => { setError(null); set('regulated', c) }} labelFor={(c) => t(`buyout.a.regulated.${c}`)} errorId={errorId} error={error} />
                 </>
@@ -247,7 +246,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                     return (
                       <label
                         key={flag}
-                        className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 font-bold ${active ? 'border-2 border-sky-deep bg-sky/12' : 'bg-paper'}`}
+                        className={`surface-flat focus-shell press flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 font-bold ${active ? 'selected-choice' : 'bg-paper'}`}
                       >
                         <input type="checkbox" checked={active} onChange={() => toggleFlag(flag)} className="h-5 w-5 shrink-0 accent-ink" />
                         <span className="min-w-0">{t(`buyout.a.flags.${flag}`)}</span>
@@ -268,7 +267,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                     <MoneyField label={t('buyout.field.rent')} value={answers.rent} onChange={(v) => set('rent', v)} errorId={errorId} error={error} />
                     <MoneyField label={t('buyout.field.charged')} value={answers.charged} onChange={(v) => set('charged', v)} />
                   </div>
-                  <p className="font-display font-bold">{t('buyout.q.regulated')}</p>
+                  <p className="font-display font-extrabold">{t('buyout.q.regulated')}</p>
                   <ChoiceList name="regulated" choices={REGULATED} value={answers.regulated} onChange={(c) => { setError(null); set('regulated', c) }} labelFor={(c) => t(`buyout.a.regulated.${c}`)} errorId={errorId} error={error} />
                 </>
               )}
@@ -280,7 +279,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                   </div>
                   <DateField label={t('buyout.field.extraDate')} value={answers.extraDate} onChange={(v) => set('extraDate', v)} />
                   <label className="block">
-                    <span className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('buyout.field.months')}</span>
+                    <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('buyout.field.months')}</span>
                     <input
                       inputMode="numeric"
                       value={answers.months}
@@ -289,7 +288,7 @@ function Question({ mode, step, answers, set, go, onMode }) {
                       maxLength={3}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={error ? errorId : undefined}
-                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold placeholder:text-ink/70"
+                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-canvas px-3 text-body font-semibold placeholder:text-ink/70"
                     />
                   </label>
                 </>
@@ -301,19 +300,19 @@ function Question({ mode, step, answers, set, go, onMode }) {
                     <MoneyField label={t('buyout.field.subCharged')} value={answers.subCharged} onChange={(v) => set('subCharged', v)} />
                   </div>
                   <label className="block">
-                    <span className="text-meta font-bold uppercase tracking-wide text-ink/70">{t('buyout.field.priorMonths')}</span>
+                    <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('buyout.field.priorMonths')}</span>
                     <input
                       inputMode="numeric"
                       value={answers.priorMonths}
                       onChange={(e) => set('priorMonths', e.target.value)}
                       placeholder="0"
                       maxLength={3}
-                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold placeholder:text-ink/70"
+                      className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-canvas px-3 text-body font-semibold placeholder:text-ink/70"
                     />
                   </label>
-                  <p className="font-display font-bold">{t('buyout.q.furnished')}</p>
+                  <p className="font-display font-extrabold">{t('buyout.q.furnished')}</p>
                   <ChoiceList name="furnished" choices={['yes', 'no']} value={answers.furnished} onChange={(c) => set('furnished', c)} labelFor={(c) => t(`buyout.a.furnished.${c}`)} />
-                  <p className="font-display font-bold">{t('buyout.q.regulated')}</p>
+                  <p className="font-display font-extrabold">{t('buyout.q.regulated')}</p>
                   <ChoiceList name="regulated" choices={REGULATED} value={answers.regulated} onChange={(c) => { setError(null); set('regulated', c) }} labelFor={(c) => t(`buyout.a.regulated.${c}`)} errorId={errorId} error={error} />
                 </>
               )}
@@ -383,7 +382,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
     const level = buyout.pattern === 'pressure' || buyout.pattern === 'small' ? 'red' : buyout.pattern === 'covers' ? 'green' : 'yellow'
     hero = (
       <OutcomeHero
-        bg={level === 'red' ? 'bg-tomato/12' : level === 'green' ? 'bg-mint/45' : 'bg-tangerine/15'}
+        bg={level === 'red' ? 'bg-sev-red-tint' : level === 'green' ? 'bg-sev-green-tint' : 'bg-sev-amber-tint'}
         level={level}
         eyebrow={t('buyout.mode.buyout')}
         title={t(`buyout.outcome.${buyout.pattern}`)}
@@ -410,7 +409,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
     const level = room.pattern === 'overcrowd' || room.pattern === 'overCap' ? 'red' : room.pattern === 'withinCap' ? 'green' : 'yellow'
     hero = (
       <OutcomeHero
-        bg={level === 'red' ? 'bg-tomato/12' : level === 'green' ? 'bg-mint/45' : 'bg-tangerine/15'}
+        bg={level === 'red' ? 'bg-sev-red-tint' : level === 'green' ? 'bg-sev-green-tint' : 'bg-sev-amber-tint'}
         level={level}
         eyebrow={t('buyout.mode.roommate')}
         title={t(`buyout.room.outcome.${room.pattern}`)}
@@ -431,7 +430,7 @@ function Outcome({ mode, answers, onRestart, onEdit, onMode }) {
     const level = sub.pattern === 'overTwo' || sub.pattern === 'overCap' ? 'red' : sub.pattern === 'tight' ? 'yellow' : 'green'
     hero = (
       <OutcomeHero
-        bg={level === 'red' ? 'bg-tomato/12' : level === 'green' ? 'bg-mint/45' : 'bg-tangerine/15'}
+        bg={level === 'red' ? 'bg-sev-red-tint' : level === 'green' ? 'bg-sev-green-tint' : 'bg-sev-amber-tint'}
         level={level}
         eyebrow={t('buyout.mode.sublet')}
         title={t(`buyout.sub.outcome.${sub.pattern}`)}

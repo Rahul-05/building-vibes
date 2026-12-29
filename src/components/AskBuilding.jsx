@@ -77,7 +77,7 @@ export default function AskBuilding({ summary, mood }) {
   useLayoutEffect(() => {
     if (prefersReducedMotion() || !exchange) return
     const ctx = gsap.context(() => {
-      gsap.fromTo('.answer-bubble', { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(2)', transformOrigin: t.dir === 'rtl' ? '100% 50%' : '0% 50%' })
+      gsap.fromTo('.answer-bubble', { y: 6, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'power3.out' })
       if (asking) {
         gsap.fromTo('.asked-bubble', { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: 'power3.out' })
         gsap.to('.typing-dot', { y: -6, duration: 0.35, yoyo: true, repeat: -1, ease: 'power2.out', stagger: 0.12 })
@@ -98,7 +98,7 @@ export default function AskBuilding({ summary, mood }) {
         </div>
         <div className="min-w-0 flex-1 space-y-3 pb-2" aria-live="polite">
           {exchange && (
-            <p dir="auto" className="asked-bubble ms-auto w-fit max-w-[90%] rounded-2xl rounded-ee-md border-2 border-ink/15 bg-sunny px-4 py-2 font-semibold wrap-anywhere">
+            <p dir="auto" className="asked-bubble ms-auto w-fit max-w-[90%] rounded-2xl rounded-ee-md border-2 border-ink/15 bg-canvas px-4 py-2 font-semibold wrap-anywhere">
               {exchange.q}
             </p>
           )}
@@ -107,7 +107,7 @@ export default function AskBuilding({ summary, mood }) {
             <span aria-hidden className="absolute -start-[9px] bottom-5 h-4 w-4 rotate-45 border-b-[2.5px] border-l-[2.5px] border-ink bg-paper rtl:-rotate-45 rtl:border-l-0 rtl:border-r-[2.5px]" />
             {asking && !answer ? (
               <span className="flex items-center gap-1.5 py-1" aria-label={t('ask.thinking')}>
-                {['bg-bubblegum', 'bg-sunny', 'bg-sky'].map((c) => (
+                {['bg-ink', 'bg-canvas-deep', 'bg-ink/40'].map((c) => (
                   <span key={c} aria-hidden className={`typing-dot h-3 w-3 rounded-full border-2 border-ink ${c}`} />
                 ))}
               </span>
@@ -179,7 +179,7 @@ export default function AskBuilding({ summary, mood }) {
           disabled={asking}
           placeholder={t('ask.placeholder')}
           autoComplete="off"
-          className="min-w-0 flex-1 rounded-2xl border-[1.5px] border-ink/40 bg-paper px-4 py-3 font-semibold placeholder:text-ink/70 focus:outline-none disabled:opacity-60"
+          className="min-w-0 flex-1 rounded-2xl border-2 border-ink/15 bg-paper px-4 py-3 font-semibold placeholder:text-ink/70 focus:outline-none disabled:opacity-60"
         />
         <MicButton
           disabled={asking}
@@ -207,7 +207,7 @@ export default function AskBuilding({ summary, mood }) {
             type="button"
             disabled={asking || coolingDown}
             onClick={() => ask(t(key))}
-            className="min-h-11 rounded-full border-2 border-ink bg-paper px-3 py-1 text-sm font-semibold hover:bg-sunny disabled:opacity-50 disabled:hover:bg-paper"
+            className="min-h-11 rounded-full border-2 border-ink bg-paper px-3 py-1 text-body-sm font-semibold hover:bg-canvas disabled:opacity-50 disabled:hover:bg-paper"
           >
             {t(key)}
           </button>

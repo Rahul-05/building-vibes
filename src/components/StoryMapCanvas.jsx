@@ -27,19 +27,19 @@ import { useT } from '../i18n/index.jsx'
 setWorkerUrl(workerUrl)
 setWorkerCount(2) // cap worker memory on cheap phones; one small GeoJSON source
 
-// Clay palette (DESIGN.md-adjacent, map-only): warm matte neighbors, the
-// searched building in gentle amber, a tapped neighbor in story bubblegum
-// tint. No severity paint on homes, ever — risk lives in the record, not
-// on the map.
+// Clay palette (Windowlight, map-only): canvas-family ground, warm stone
+// neighbors, exact building link blue, selected ink, floor band ink.
+// Windowlight leaves the map — it is not an action there. No severity
+// paint on homes, ever — risk lives in the record, not on the map.
 const CLAY = {
-  ground: '#e6f0e0',
+  ground: '#e9ede2',
   neighbor: ['interpolate', ['linear'], ['get', 'heightM'],
-    0, '#eef2e6', 30, '#dde6d2', 100, '#c3d2b2', 300, '#a3ba8c'],
-  exact: '#ffc800',
-  selected: '#ffb3df',
-  outline: 'rgba(38,50,75,0.30)',
-  halo: '#ffc800',
-  floor: '#ff86d0',
+    0, '#efe9dc', 30, '#e3dac8', 100, '#cfc2a8', 300, '#b3a284'],
+  exact: '#0f639e',
+  selected: '#17263f',
+  outline: 'rgba(23,38,63,0.30)',
+  halo: '#0f639e',
+  floor: '#17263f',
 }
 
 const ft = (m) => `${Math.round(m / 0.3048).toLocaleString('en-US')} ft`
@@ -124,7 +124,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
       map.easeTo({
         center: building.centroid,
         zoom: Math.max(map.getZoom(), 16.6),
-        duration: reduceMotion ? 0 : 700,
+        duration: prefersReducedMotion() ? 0 : 700,
         padding: { bottom: 150 },
       })
     }
@@ -298,7 +298,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
     if (!map || view === 'list') return
     const apply = () => {
       map.setPaintProperty('buildings-3d', 'fill-extrusion-height', view === '2d' ? 0 : ['get', 'heightM'])
-      map.easeTo({ pitch: view === '2d' ? 0 : 50, duration: reduceMotion ? 0 : 600 })
+      map.easeTo({ pitch: view === '2d' ? 0 : 50, duration: prefersReducedMotion() ? 0 : 600 })
       map.resize()
     }
     if (map.isStyleLoaded()) apply()
@@ -328,7 +328,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
   const resetView = () => {
     mapRef.current?.easeTo({
       center, zoom: 16.6, pitch: view === '2d' ? 0 : 50, bearing: 0,
-      duration: reduceMotion ? 0 : 700,
+      duration: prefersReducedMotion() ? 0 : 700,
     })
     if (data?.exact) select(data.exact)
   }
@@ -337,9 +337,9 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
   if (status === 'loading') {
     return (
       <div aria-busy="true" className="surface-flat overflow-hidden">
-        <div className="flex h-80 items-end justify-center gap-2 bg-cream p-6 sm:h-96" aria-hidden>
+        <div className="flex h-80 items-end justify-center gap-2 bg-canvas p-6 sm:h-96" aria-hidden>
           {[38, 62, 100, 54, 78, 44].map((h, i) => (
-            <div key={i} className={`w-10 animate-pulse rounded-t-[6px] border-2 border-ink/25 ${i === 2 ? 'bg-sunny/70' : 'bg-ink/10'}`} style={{ height: `${h}%` }} />
+            <div key={i} className={`w-10 animate-pulse rounded-t-[6px] border-2 border-ink/25 ${i === 2 ? 'bg-link/70' : 'bg-ink/10'}`} style={{ height: `${h}%` }} />
           ))}
         </div>
         <p className="p-4 text-body-sm font-bold" role="status">{t('map.loading')}</p>
@@ -378,7 +378,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
               aria-pressed={view === id}
               disabled={webglFail && id !== 'list'}
               onClick={() => setView(id)}
-              className={`flex min-h-11 items-center gap-1.5 rounded-full px-4 font-display text-body-sm font-bold disabled:opacity-50 ${view === id ? 'bg-sunny shadow-pop-sm' : ''}`}
+              className={`flex min-h-11 items-center gap-1.5 rounded-full px-4 font-display text-body-sm font-extrabold disabled:opacity-50 ${view === id ? 'bg-windowlight shadow-ledge' : ''}`}
             >
               {Icon && <Icon aria-hidden size={16} strokeWidth={2.5} />}
               {label}
@@ -394,7 +394,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
       </div>
 
       {webglFail && (
-        <p className="surface-flat mt-3 border-tangerine p-4 font-semibold" role="alert">{t('map.webglFail')}</p>
+        <p className="surface-flat mt-3 border-sev-amber p-4 font-semibold" role="alert">{t('map.webglFail')}</p>
       )}
       {!data.exact && (
         <p className="surface-flat mt-3 p-4 text-body-sm font-semibold" role="note">{t('map.noShape')}</p>
@@ -415,7 +415,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
           ref={containerRef}
           role="region"
           aria-label={`${t('map.heading')} — ${place.name}. ${t('map.hint')}`}
-          className={`story-map h-[26rem] w-full overflow-hidden rounded-[20px] border-2 border-ink/15 sm:h-[30rem] ${view === 'list' ? 'hidden' : ''}`}
+          className={`story-map h-[26rem] w-full overflow-hidden rounded-2xl border-2 border-ink/15 sm:h-[30rem] ${view === 'list' ? 'hidden' : ''}`}
         />
         {view !== 'list' && selected && (
           <div className="surface-card absolute inset-x-3 bottom-3 max-h-[62%] overflow-y-auto bg-paper p-4">
@@ -479,10 +479,10 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
                   type="button"
                   onClick={() => select(b)}
                   aria-pressed={b.fid === selectedFid}
-                  className={`surface-flat press flex min-h-12 w-full items-center gap-3 p-3 text-start ${b.fid === selectedFid ? 'border-sky-deep bg-sky/12' : ''}`}
+                  className={`surface-flat press flex min-h-12 w-full items-center gap-3 p-3 text-start ${b.fid === selectedFid ? 'selected-choice' : ''}`}
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-display font-bold">
+                    <span className="block font-display font-extrabold wrap-anywhere">
                       {b.isExact ? place.name : b.name || (b.bin ? `BIN ${b.bin}` : t('map.noIdentity'))}
                     </span>
                     <span className="block text-meta text-ink/70">
@@ -518,7 +518,7 @@ function SheetBody({ t, place, selected, selectedName, selectedPlace, selectedFl
       <div className="flex flex-wrap items-center gap-2">
         <p className="min-w-0 font-display text-h3 font-extrabold leading-tight">{selectedName}</p>
         {selected.isExact && (
-          <span className="rounded-full border-2 border-ink bg-sunny px-2.5 py-0.5 text-meta font-bold">{t('map.yours')}</span>
+          <span className="rounded-full border-2 border-ink bg-link px-2.5 text-paper py-0.5 text-meta font-bold">{t('map.yours')}</span>
         )}
       </div>
       {selected.isExact && <p className="mt-1 text-body-sm text-ink/80">{t('map.thisIsYours')}</p>}
@@ -553,7 +553,7 @@ function SheetBody({ t, place, selected, selectedName, selectedPlace, selectedFl
                 id={`map-floor-${selected.fid}`}
                 value={floor ?? ''}
                 onChange={(e) => setFloor(e.target.value ? Number(e.target.value) : null)}
-                className="mt-1 min-h-12 w-full rounded-2xl border-2 border-ink bg-paper px-3 font-display font-bold"
+                className="mt-1 min-h-12 w-full rounded-2xl border-2 border-ink bg-paper px-3 font-display font-extrabold"
               >
                 <option value="">{t('map.floorNone')}</option>
                 {Array.from({ length: selectedFloors }, (_, i) => i + 1).map((f) => (

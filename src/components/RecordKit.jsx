@@ -9,7 +9,7 @@ import { TextActions } from './CheckerKit.jsx'
 export function TextField({ label, value, onChange, type = 'text', placeholder, inputMode, maxLength = 140 }) {
   return (
     <label className="block">
-      <span className="text-meta font-bold uppercase tracking-wide text-ink/70">{label}</span>
+      <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{label}</span>
       <input
         type={type}
         dir="auto"
@@ -18,7 +18,7 @@ export function TextField({ label, value, onChange, type = 'text', placeholder, 
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         maxLength={maxLength}
-        className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-cream px-3 text-body font-semibold placeholder:text-ink/70"
+        className="surface-flat focus-shell mt-1 block min-h-12 w-full bg-canvas px-3 text-body font-semibold placeholder:text-ink/70"
       />
     </label>
   )
@@ -27,7 +27,7 @@ export function TextField({ label, value, onChange, type = 'text', placeholder, 
 export function TextArea({ label, value, onChange, placeholder, rows = 3 }) {
   return (
     <label className="block">
-      <span className="text-meta font-bold uppercase tracking-wide text-ink/70">{label}</span>
+      <span className="text-meta font-bold uppercase tracking-widest text-ink/70">{label}</span>
       <textarea
         dir="auto"
         value={value}
@@ -35,7 +35,7 @@ export function TextArea({ label, value, onChange, placeholder, rows = 3 }) {
         placeholder={placeholder}
         maxLength={600}
         rows={rows}
-        className="surface-flat focus-shell mt-1 block w-full bg-cream px-3 py-2 text-body font-semibold placeholder:text-ink/70"
+        className="surface-flat focus-shell mt-1 block w-full bg-canvas px-3 py-2 text-body font-semibold placeholder:text-ink/70"
       />
     </label>
   )
@@ -51,7 +51,7 @@ export function ChipGroup({ label, options, value, onChange, labelFor, multi = f
   return (
     <div>
       {label && (
-        <p className="text-meta font-bold uppercase tracking-wide text-ink/70">{label}</p>
+        <p className="text-meta font-bold uppercase tracking-widest text-ink/70">{label}</p>
       )}
       <div className="mt-1 flex flex-wrap gap-2" role="group" aria-label={label}>
         {options.map((id) => (
@@ -60,7 +60,7 @@ export function ChipGroup({ label, options, value, onChange, labelFor, multi = f
             type="button"
             aria-pressed={active(id)}
             onClick={() => toggle(id)}
-            className={`chip press min-h-11 ${active(id) ? 'bg-sunny' : 'bg-paper'}`}
+            className={`chip press min-h-11 ${active(id) ? 'selected-choice' : 'bg-paper'}`}
           >
             {labelFor(id)}
           </button>
@@ -82,7 +82,7 @@ export function ModePicker({ label, modes, mode, onMode, labelFor, bodyFor, clas
             role="radio"
             aria-checked={mode === id}
             onClick={() => onMode(id)}
-            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'border-2 border-sky-deep bg-sky/12' : 'bg-cream hover:border-ink/50'}`}
+            className={`surface-flat press min-h-12 p-4 text-start ${mode === id ? 'selected-choice' : 'bg-canvas hover:border-ink/50'}`}
           >
             <Icon aria-hidden size={24} strokeWidth={2.5} />
             <span className="mt-2 block font-display text-h3 font-extrabold leading-tight">{labelFor(id)}</span>

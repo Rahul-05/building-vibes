@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import Disclaimer from './Disclaimer.jsx'
-import FlagSummary, { FlagDot, FlagTiles } from './FlagSummary.jsx'
+import FlagSummary, { FlagDot, FlagTiles, MOOD_BG } from './FlagSummary.jsx'
 import Questions from './Questions.jsx'
 import VibeCard from './VibeCard.jsx'
 import BuildingStory from './BuildingStory.jsx'
@@ -31,7 +31,6 @@ import { useT } from '../i18n/index.jsx'
 
 // Hero tint by mood, ink text throughout. Severity colors stay on the flag
 // tiles/dots; the hero itself never paints a verdict.
-const HERO_BG = { green: 'bg-mint/45', yellow: 'bg-tangerine/15', red: 'bg-tomato/12' }
 // Sources whose failure we call out (source.<key> in the dictionary).
 const SOURCES = ['violations', 'complaints311', 'dob', 'evictions', 'aep', 'vacateOrders', 'litigations', 'bedbugs', 'building', 'violationHistory', 'complaintHistory', 'healthHeat', 'construction', 'distress', 'life', 'essentials', 'future']
 
@@ -100,23 +99,23 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
   // (living there — the record above is exactly what it acts on). Fixed, not
   // rotating — the same building must not offer a different tool tomorrow.
   // Freeze/renewal/deposit live in the capsule and atlas.
-  const secondTool = onCoach && { id: 'coach', icon: Wrench, tile: 'bg-bubblegum', title: t('coach.entry.title'), body: t('coach.entry.body'), onClick: onCoach }
-  const thirdTool = onProtected && { id: 'protected', icon: ShieldCheck, tile: 'bg-sky/30', title: t('protected.entry.title'), body: t('protected.entry.body'), onClick: onProtected }
+  const secondTool = onCoach && { id: 'coach', icon: Wrench, title: t('coach.entry.title'), body: t('coach.entry.body'), onClick: onCoach }
+  const thirdTool = onProtected && { id: 'protected', icon: ShieldCheck, title: t('protected.entry.title'), body: t('protected.entry.body'), onClick: onProtected }
 
   return (
     <div ref={root} className="mx-auto w-full max-w-3xl space-y-5 px-4 pb-16 sm:px-6">
 
       {/* Answer-first hero: address, mood, flag counts, top flag, actions. */}
-      <section ref={heroRef} className={`hero surface-hero relative p-5 sm:p-6 ${HERO_BG[mood]}`}>
+      <section ref={heroRef} className={`hero surface-hero relative p-5 sm:p-6 ${MOOD_BG[mood]}`}>
         <div className="relative flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-micro font-bold uppercase tracking-widest text-ink/70">{place.borough}</p>
+            <p className="text-micro font-bold uppercase tracking-widestst text-ink/70">{place.borough}</p>
             <h1 className="mt-1 break-words text-h1 font-extrabold sm:text-display">{place.name}</h1>
             {insights.factsLine && <p className="mt-1 font-bold text-ink/80">{insights.factsLine}</p>}
           </div>
         </div>
         <div className="relative mt-2">
-          <p className="font-display text-h2 font-bold">{moodLabel(mood, t)}</p>
+          <p className="font-display text-h2 font-extrabold">{moodLabel(mood, t)}</p>
           <p className="mt-1 text-body-sm text-ink/80">{moodBlurb(mood, t)}</p>
         </div>
         <div className="relative mt-4">
@@ -137,7 +136,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
                 onClick={() => compare.onToggle(record)}
                 disabled={!compare.pinned && compare.full}
                 aria-pressed={compare.pinned}
-                className={`${compare.pinned ? 'btn-secondary bg-sunny' : 'btn-primary'} press disabled:cursor-not-allowed disabled:opacity-60`}
+                className={`${compare.pinned ? 'btn-secondary selected-choice' : 'btn-primary'} press disabled:cursor-not-allowed disabled:opacity-60`}
               >
                 {compare.pinned ? <Check aria-hidden size={18} strokeWidth={3} className="shrink-0" /> : <GitCompareArrows aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />}
                 {compare.pinned ? t('results.pinned') : compare.full ? t('results.trayFull', { max: 3 }) : t('results.compareThis')}
@@ -165,7 +164,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
       </section>
 
       {failed.length > 0 && (
-        <p className="surface-flat flex items-start gap-3 border-tangerine p-4 font-semibold" role="alert">
+        <p className="surface-flat flex items-start gap-3 border-sev-amber p-4 font-semibold" role="alert">
           <AlertTriangle aria-hidden size={22} strokeWidth={2.5} className="mt-0.5 shrink-0" />
           <span className="min-w-0">{t('results.failedSources', { sources: failed.map((k) => t(`source.${k}`)).join(', ') })}</span>
         </p>
@@ -188,17 +187,17 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
             </button>
           ))}
           <span className="ms-auto flex gap-1">
-            <button type="button" onClick={() => setAllSections(true)} className="min-h-11 rounded-full px-2 text-body-sm font-bold text-sky-deep">{t('results.showAll')}</button>
-            <button type="button" onClick={() => setAllSections(false)} className="min-h-11 rounded-full px-2 text-body-sm font-bold text-sky-deep">{t('results.hideAll')}</button>
+            <button type="button" onClick={() => setAllSections(true)} className="min-h-11 rounded-full px-2 text-body-sm font-bold text-link">{t('results.showAll')}</button>
+            <button type="button" onClick={() => setAllSections(false)} className="min-h-11 rounded-full px-2 text-body-sm font-bold text-link">{t('results.hideAll')}</button>
           </span>
         </div>
       </nav>
 
       <Group id="group-answer" title={t('results.group.answer')}>
-        <Accordion id="story" icon={BookOpenText} title={t('story.heading')} caveat={t('story.caveat')} accent="bg-bubblegum/25">
+        <Accordion id="story" icon={BookOpenText} title={t('story.heading')} caveat={t('story.caveat')}>
           <BuildingStory summary={summary} fallback={fallbackStory} />
         </Accordion>
-        <Accordion id="flags" icon={Flag} title={t('flags.heading')} caveat={t('flags.caveat')} count={flags.length} severity={counts.red ? 'red' : counts.yellow ? 'yellow' : 'green'} accent="bg-sunny/30">
+        <Accordion id="flags" icon={Flag} title={t('flags.heading')} caveat={t('flags.caveat')} count={flags.length} severity={counts.red ? 'red' : counts.yellow ? 'yellow' : 'green'}>
           <FlagSummary flags={flags} counts={counts} benchmark={insights.benchmark} basis={scoringBasis(record, t)} />
         </Accordion>
       </Group>
@@ -212,7 +211,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
         <EvictionsSection data={record.evictions} />
         <DeeperRecord record={record} />
         <DistressSection data={record.distress} />
-        <Accordion id="trend" icon={TrendingUp} title={t('trend.heading')} caveat={t('trend.caveat')} accent="bg-sky/15">
+        <Accordion id="trend" icon={TrendingUp} title={t('trend.heading')} caveat={t('trend.caveat')}>
           <TrendAndFixes trend={insights.trend} fixRate={insights.fixRate} />
         </Accordion>
         <WhatChangedSection record={record} since={since} onSinceChange={onSinceChange} />
@@ -220,7 +219,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
       </Group>
 
       <Group id="group-living" title={t('results.group.living')}>
-        <Accordion id="map" icon={Box} title={t('map.heading')} caveat={t('map.caveat')} accent="bg-bubblegum/25" defaultOpen={startWith === 'map'}>
+        <Accordion id="map" icon={Box} title={t('map.heading')} caveat={t('map.caveat')} defaultOpen={startWith === 'map'}>
           <StoryMap
             place={place}
             building={record.building && !record.building.error ? record.building : null}
@@ -237,32 +236,32 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
       </Group>
 
       <Group id="group-act" title={t('results.group.act')}>
-        <Accordion id="questions" icon={ClipboardList} title={t('q.heading')} caveat={t('q.caveat')} count={questions.length} accent="bg-mint/40">
+        <Accordion id="questions" icon={ClipboardList} title={t('q.heading')} caveat={t('q.caveat')} count={questions.length}>
           <Questions questions={questions} placeName={place.name} />
         </Accordion>
-        <Accordion id="check-listing" icon={ReceiptText} title={t('check.heading')} caveat={t('check.caveat')} accent="bg-sunny/30">
+        <Accordion id="check-listing" icon={ReceiptText} title={t('check.heading')} caveat={t('check.caveat')}>
           <ListingCheck summary={summary} mood={mood} onFeeCheck={onFeeCheck} />
         </Accordion>
-        <Accordion id="ask" icon={MessagesSquare} title={t('ask.heading')} caveat={t('ask.caveat')} accent="bg-bubblegum/25">
+        <Accordion id="ask" icon={MessagesSquare} title={t('ask.heading')} caveat={t('ask.caveat')}>
           <AskBuilding summary={summary} mood={mood} />
         </Accordion>
         <NegotiateSection record={record} />
       </Group>
 
       <Group id="group-share" title={t('results.group.share')}>
-        <Accordion id="vibecard" icon={Heart} title={t('vibecard.heading')} caveat={t('vibecard.caveat')} accent="bg-bubblegum/25">
+        <Accordion id="vibecard" icon={Heart} title={t('vibecard.heading')} caveat={t('vibecard.caveat')}>
           <VibeCard place={place} mood={mood} counts={counts} />
         </Accordion>
-        <Accordion id="next-tools" icon={ArrowRight} title={t('results.group.share')} caveat={t('next.caveat')} accent="bg-sky/15">
+        <Accordion id="next-tools" icon={ArrowRight} title={t('results.group.share')} caveat={t('next.caveat')}>
           <div className="divide-y divide-ink/10">
             {[
-              onFeeCheck && { icon: ReceiptText, tile: 'bg-sunny', title: t('fare.results.title'), body: t('fare.results.body'), onClick: onFeeCheck },
-              onTrueCost && { icon: Calculator, tile: 'bg-grape/15', title: t('cost.results.title'), body: t('cost.results.body'), onClick: onTrueCost },
-              onScam && { icon: ShieldAlert, tile: 'bg-sky/15', title: t('scam.results.title'), body: t('scam.results.body'), onClick: onScam },
+              onFeeCheck && { icon: ReceiptText, title: t('fare.results.title'), body: t('fare.results.body'), onClick: onFeeCheck },
+              onTrueCost && { icon: Calculator, title: t('cost.results.title'), body: t('cost.results.body'), onClick: onTrueCost },
+              onScam && { icon: ShieldAlert, title: t('scam.results.title'), body: t('scam.results.body'), onClick: onScam },
               secondTool, thirdTool,
             ].filter(Boolean).map((tool) => (
               <button key={tool.title} type="button" onClick={tool.onClick} className="flex min-h-16 w-full items-center gap-3 py-3 text-start">
-                <span aria-hidden className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-ink/12 ${tool.tile}`}>
+                <span aria-hidden className="icon-tile">
                   <tool.icon size={22} strokeWidth={2.5} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -290,7 +289,7 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
 function Group({ id, title, children }) {
   return (
     <section id={id} aria-label={title}>
-      <h2 className="mb-2 ps-1 text-meta font-extrabold uppercase tracking-widest text-ink/70">{title}</h2>
+      <h2 className="mb-2 ps-1 text-meta font-extrabold uppercase tracking-widestst text-ink/70">{title}</h2>
       <div className="group-card">{children}</div>
     </section>
   )
@@ -355,10 +354,10 @@ function StickyBar({ heroRef, place, counts, compare, record, hasTray }) {
           </p>
         )}
         <div className="surface-card flex items-center gap-1.5 bg-paper p-1.5 ps-3">
-          <button type="button" onClick={() => document.getElementById('groups')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-2 font-display text-body-sm font-bold">
+          <button type="button" onClick={() => document.getElementById('groups')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-2 font-display text-body-sm font-extrabold">
             <ListTree aria-hidden size={18} strokeWidth={2.5} /> {t('results.groups')}
           </button>
-          <span className="hidden min-w-0 flex-1 truncate font-display text-body-sm font-extrabold sm:block">{place.name}</span>
+          <span className="hidden min-w-0 flex-1 font-display text-body-sm font-extrabold leading-tight wrap-anywhere sm:block">{place.name}</span>
           <span className="flex-1 sm:hidden" />
           <span className="flex shrink-0 items-center gap-1.5 text-meta font-bold" role="img" aria-label={`${t('flags.red')} ${counts.red}, ${t('flags.yellow')} ${counts.yellow}, ${t('flags.green')} ${counts.green}`}>
             {['red', 'yellow', 'green'].map((level) => (
@@ -385,7 +384,7 @@ function StickyBar({ heroRef, place, counts, compare, record, hasTray }) {
               disabled={!compare.pinned && compare.full}
               aria-pressed={compare.pinned}
               aria-label={compare.pinned ? t('results.pinned') : compare.full ? t('results.trayFull', { max: 3 }) : t('results.compareThis')}
-              className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-ink px-3 font-display text-body-sm font-bold disabled:opacity-60 ${compare.pinned ? 'bg-sunny' : 'bg-paper'}`}
+              className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-ink px-3 font-display text-body-sm font-extrabold disabled:opacity-60 ${compare.pinned ? 'bg-canvas' : 'bg-paper'}`}
             >
               {compare.pinned ? <Check aria-hidden size={16} strokeWidth={3} /> : <GitCompareArrows aria-hidden size={16} strokeWidth={2.5} />}
               {t('results.compareShort')}
@@ -394,7 +393,7 @@ function StickyBar({ heroRef, place, counts, compare, record, hasTray }) {
           <button
             type="button"
             onClick={openAsk}
-            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-ink bg-bubblegum px-3 font-display text-body-sm font-bold"
+            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-ink bg-paper px-3 font-display text-body-sm font-extrabold"
           >
             <MessagesSquare aria-hidden size={16} strokeWidth={2.5} />
             {t('ask.submit')}

@@ -7,6 +7,7 @@ import { TREND_ICONS } from './Context.jsx'
 import { moodLabel, scoreRecord } from '../lib/scoring.js'
 import { computeInsights, ratePhrase } from '../lib/insights.js'
 import { useT } from '../i18n/index.jsx'
+import { prefersReducedMotion } from '../lib/motion.js'
 
 // Phase 4 compare mode. The tray lives in App state only (no storage). The comparison is a
 // plain side by side table: no winner, no ranking, the visitor reads the numbers.
@@ -40,7 +41,7 @@ function useVisualViewport() {
 // each add so the box clears; a failed add keeps the typed text.
 function CompareAdd({ count, adding, onAdd, dropUp, listMaxHeight }) {
   const t = useT()
-  if (count >= MAX_PINNED) return <p className="text-sm font-semibold text-ink/70">{t('compare.trayFull', { max: MAX_PINNED })}</p>
+  if (count >= MAX_PINNED) return <p className="text-body-sm font-semibold text-ink/70">{t('compare.trayFull', { max: MAX_PINNED })}</p>
   const loading = adding?.status === 'loading'
   return (
     <div className="min-w-0">
@@ -54,7 +55,7 @@ function CompareAdd({ count, adding, onAdd, dropUp, listMaxHeight }) {
         placeholder={count === 1 ? t('compare.addSecond') : t('compare.addAnother')}
         submitLabel={t('compare.add')}
       />
-      <p aria-live="polite" className={`px-2 text-sm font-semibold empty:hidden ${adding?.status === 'error' ? 'mt-2 text-ink' : 'mt-2 text-ink/70'}`}>
+      <p aria-live="polite" className={`px-2 text-body-sm font-semibold empty:hidden ${adding?.status === 'error' ? 'mt-2 text-ink' : 'mt-2 text-ink/70'}`}>
         {loading && t('compare.lookingUp', { label: adding.label })}
         {adding?.status === 'error' && adding.message}
       </p>
@@ -100,8 +101,8 @@ export function CompareTray({ tray, adding, onAdd, onRemove, onClear, onView }) 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <ul className="flex min-w-0 flex-1 flex-wrap gap-2">
             {tray.map(({ bbl, record }) => (
-              <li key={bbl} className="flex min-h-11 min-w-0 max-w-full items-center gap-1 rounded-full border-2 border-ink bg-paper ps-3 pe-0.5 text-body-sm font-bold">
-                <span className="truncate">{record.place.name}</span>
+              <li key={bbl} className="flex min-h-11 min-w-0 max-w-full items-center gap-1 rounded-2xl border-2 border-ink bg-paper ps-3 pe-0.5 text-body-sm font-bold">
+                <span className="wrap-anywhere">{record.place.name}</span>
                 <button type="button" onClick={() => onRemove(bbl)} aria-label={t('compare.remove', { name: record.place.name })} className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-ink/10">
                   <X aria-hidden size={14} strokeWidth={3} />
                 </button>
@@ -254,7 +255,7 @@ function Head({ entry, onRemove }) {
     <div className="flex items-start gap-2">
       <div className="min-w-0 flex-1 text-start">
         <p className="font-display text-h3 font-extrabold leading-tight wrap-anywhere">{record.place.name}</p>
-        <p className="text-meta font-bold uppercase tracking-wide text-ink/70">{record.place.borough}</p>
+        <p className="text-meta font-bold uppercase tracking-widest text-ink/70">{record.place.borough}</p>
         <p className="text-body-sm font-semibold">{moodLabel(scored.mood, t)}</p>
       </div>
       <button type="button" onClick={() => onRemove(record.place.bbl)} aria-label={t('compare.remove', { name: record.place.name })} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-ink bg-paper hover:bg-ink/10">
@@ -272,7 +273,7 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
     [tray, t],
   )
   const focusAdd = () => {
-    addRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    addRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' })
     addRef.current?.querySelector('input')?.focus()
   }
 
@@ -304,7 +305,7 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
       ) : (
         <>
           {entries.length >= 3 && (
-            <p className="text-meta font-bold uppercase tracking-wide text-ink/70 sm:hidden">{t('compare.scrollHint')}</p>
+            <p className="text-meta font-bold uppercase tracking-widest text-ink/70 sm:hidden">{t('compare.scrollHint')}</p>
           )}
           {/* Row-wise A|B (and C) at every width: one table, sticky row labels
               and building header, horizontal scroll only when a third building
@@ -326,7 +327,7 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
                 <tr>
                   <th
                     scope="col"
-                    className="sticky start-0 top-0 z-30 border-e border-ink/15 bg-cream p-3 text-start align-bottom text-meta uppercase tracking-wide text-ink/70 sm:p-4"
+                    className="sticky start-0 top-0 z-30 border-e border-ink/15 bg-canvas p-3 text-start align-bottom text-meta uppercase tracking-widest text-ink/70 sm:p-4"
                   >
                     {t('compare.building')}
                   </th>
@@ -342,7 +343,7 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
                   <tr key={row.key} className="border-t border-dashed border-ink/15">
                     <th
                       scope="row"
-                      className="sticky start-0 z-10 border-e border-ink/15 bg-cream p-3 text-start align-top text-meta font-bold uppercase tracking-wide text-ink/80 sm:p-4 sm:text-body-sm sm:normal-case sm:tracking-normal"
+                      className="sticky start-0 z-10 border-e border-ink/15 bg-canvas p-3 text-start align-top text-meta font-bold uppercase tracking-widest text-ink/80 sm:p-4 sm:text-body-sm sm:normal-case sm:tracking-normal"
                     >
                       {t(`compare.row.${row.key}`)}
                     </th>

@@ -25,7 +25,6 @@ function Shell({ id, icon, title, caveat, severity, count, defaultOpen, children
       icon={icon}
       title={title}
       caveat={caveat}
-      accent="bg-paper"
       severity={severity}
       count={count}
       defaultOpen={defaultOpen}
@@ -82,18 +81,18 @@ export function FutureSection({ record }) {
           <p className="text-body-sm text-ink/80">{t('future.intro')}</p>
 
           <div>
-            <h3 className="font-display text-h3 font-bold">{t('future.signals.heading')}</h3>
+            <h3 className="font-display text-h3 font-extrabold">{t('future.signals.heading')}</h3>
             {signals.length ? (
               <ul className="mt-2 space-y-2">
                 {signals.map((s, i) => (
-                  <li key={`${s.id}-${i}`} className="surface-flat flex items-start gap-2.5 border-tangerine bg-tangerine/10 p-3">
+                  <li key={`${s.id}-${i}`} className="surface-flat flex items-start gap-2.5 border-sev-amber bg-sev-amber-tint p-3">
                     <FlagDot level="yellow" size="mt-1 h-3.5 w-3.5" />
                     <span className="min-w-0 font-semibold">{t(`future.signal.${s.id}`, signalVars(t, s))}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 rounded-2xl bg-mint/25 p-3 font-semibold">{t('future.signals.none')}</p>
+              <p className="mt-2 rounded-2xl bg-canvas p-3 font-semibold">{t('future.signals.none')}</p>
             )}
             {checked.length > 0 && (
               <Note>
@@ -105,7 +104,7 @@ export function FutureSection({ record }) {
           </div>
 
           <div className="surface-flat bg-paper p-4">
-            <h3 className="flex items-center gap-2 font-display text-h3 font-bold">
+            <h3 className="flex items-center gap-2 font-display text-h3 font-extrabold">
               <Landmark aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />
               {t('future.acris.heading')}
             </h3>
@@ -154,7 +153,7 @@ export function FutureSection({ record }) {
           </div>
 
           <div className="surface-flat bg-paper p-4">
-            <h3 className="font-display text-h3 font-bold">{t('future.benefit.heading')}</h3>
+            <h3 className="font-display text-h3 font-extrabold">{t('future.benefit.heading')}</h3>
             {data.exemption421a || data.abatements?.length ? (
               <ul className="mt-1 space-y-1.5">
                 {data.exemption421a && (
@@ -184,7 +183,7 @@ export function FutureSection({ record }) {
           </div>
 
           <div className="surface-flat bg-paper p-4">
-            <h3 className="flex items-center gap-2 font-display text-h3 font-bold">
+            <h3 className="flex items-center gap-2 font-display text-h3 font-extrabold">
               <Zap aria-hidden size={20} strokeWidth={2.5} className="shrink-0" />
               {t('future.ll97.heading')}
             </h3>
@@ -312,7 +311,7 @@ export function NegotiateSection({ record }) {
         <Note>{t('negotiate.fields.help')}</Note>
 
         {(math.increase || math.compMedian) && (
-          <div className="surface-flat bg-cream p-4" aria-live="polite">
+          <div className="surface-flat bg-canvas p-4" aria-live="polite">
             {math.increase && (
               <p className="font-semibold">
                 {t('negotiate.math.increase', {
@@ -335,7 +334,7 @@ export function NegotiateSection({ record }) {
         )}
 
         <div>
-          <h3 className="font-display text-h3 font-bold">{t('negotiate.asks.heading')}</h3>
+          <h3 className="font-display text-h3 font-extrabold">{t('negotiate.asks.heading')}</h3>
           {asks.length ? (
             <ul className="mt-2 space-y-2">
               {asks.map((a) => (
@@ -351,7 +350,7 @@ export function NegotiateSection({ record }) {
         </div>
 
         <div>
-          <h3 className="font-display text-h3 font-bold">{t('negotiate.letter.heading')}</h3>
+          <h3 className="font-display text-h3 font-extrabold">{t('negotiate.letter.heading')}</h3>
           <LetterCard
             title={t('negotiate.letter.heading')}
             note={t('negotiate.letter.note')}
