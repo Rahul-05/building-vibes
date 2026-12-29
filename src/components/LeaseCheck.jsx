@@ -3,7 +3,6 @@ import gsap from 'gsap'
 import {
   ClipboardList, FileSearch, FileText, Footprints, Landmark, Phone, ReceiptText,
 } from 'lucide-react'
-import Confetti from './Confetti.jsx'
 import { FLAG_STYLES, FlagDot } from './FlagSummary.jsx'
 import {
   CheckerTopBar, ChoiceList, EvidenceList, IntroHero, LetterCard, MoneyField,
@@ -312,7 +311,6 @@ function Outcome({ result, onRestart, onEdit }) {
 
   return (
     <>
-      {level === 'green' && shownMood === 'happy' && <Confetti />}
       <div className="lease-in">
         <OutcomeHero
           bg={HERO_BG[level]}

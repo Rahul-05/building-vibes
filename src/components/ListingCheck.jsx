@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ClipboardList, ReceiptText, Search, X } from 'lucide-react'
-import Mascot from './Mascot.jsx'
 import Disclaimer from './Disclaimer.jsx'
 import AiFooter, { AiDisclosure } from './AiFooter.jsx'
 import { checkListing } from '../data/index.js'
@@ -130,7 +129,6 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
 
         {result.status === 'notListing' && (
           <div className="check-in surface-flat flex items-center gap-3 p-4">
-            <Mascot mood="mixed" className="h-20 w-20 shrink-0" title={t('mascot.puzzled')} />
             <div className="min-w-0">
               <p className="font-display text-lg font-bold leading-tight">{t('check.notListingTitle')}</p>
               <p className="mt-1 text-body-sm text-ink/80">{t('check.notListingBody')}</p>
@@ -155,7 +153,6 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
           <div className="space-y-3">
             {result.pairs.length === 0 && (
               <div className="check-in surface-flat flex items-center gap-3 p-4">
-                <Mascot mood={mood} className="h-16 w-16 shrink-0" title={t('mascot.vibe')} />
                 <p className="min-w-0 font-semibold">{t('check.noClaims')}</p>
               </div>
             )}

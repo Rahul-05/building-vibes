@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { CalendarClock, FileText, Footprints, History, Landmark, Phone, Scale, ShieldCheck } from 'lucide-react'
-import Confetti from './Confetti.jsx'
 import { FLAG_STYLES, FlagDot } from './FlagSummary.jsx'
 import {
   CheckerTopBar,
@@ -240,7 +239,6 @@ function Outcome({ result, answers, onRenewal, onHistory, onRestart, onEdit }) {
 
   return (
     <>
-      {level === 'green' && shownMood === 'happy' && <Confetti />}
       <div className="protected-in">
         <OutcomeHero
           bg={HERO_BG[level]}

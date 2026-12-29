@@ -1,7 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import Mascot from './Mascot.jsx'
-import Confetti from './Confetti.jsx'
 import Disclaimer from './Disclaimer.jsx'
 import FlagSummary, { FlagDot, FlagTiles } from './FlagSummary.jsx'
 import Questions from './Questions.jsx'
@@ -59,15 +57,12 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
   const fallbackStory = useMemo(() => templateStory(summary, t, insights, record), [summary, t, insights, record])
   const root = useRef(null)
   const heroRef = useRef(null)
-  // Mascot arrives "searching", then settles into its computed mood.
-  const [shownMood, setShownMood] = useState('searching')
   const [mapOpen, setMapOpen] = useState(startWith === 'map')
   useEffect(() => {
     const onExpand = (e) => { if (e.detail === 'map') setMapOpen(true) }
     window.addEventListener('hub:expand-section', onExpand)
     return () => window.removeEventListener('hub:expand-section', onExpand)
   }, [])
-  const celebrate = mood === 'happy' && counts.red === 0 && counts.yellow === 0 && shownMood === 'happy'
 
   const failed = SOURCES.filter((k) => record[k]?.error)
   const { place } = record
@@ -75,15 +70,11 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
 
   useLayoutEffect(() => {
     const reduce = prefersReducedMotion()
-    const timer = setTimeout(() => setShownMood(mood), reduce ? 0 : 650)
-    if (reduce) return () => clearTimeout(timer)
+    if (reduce) return undefined
     const ctx = gsap.context(() => {
-      gsap.from('.hero', { y: 24, opacity: 0, duration: 0.5, ease: 'power3.out', clearProps: 'transform' })
+      gsap.from('.hero', { y: 6, opacity: 0, duration: 0.4, ease: 'power3.out', clearProps: 'transform' })
     }, root)
-    return () => {
-      clearTimeout(timer)
-      ctx.revert()
-    }
+    return () => ctx.revert()
   }, [mood])
 
   // Arriving from the landing atlas or a deep link: scroll to the chosen
@@ -114,17 +105,10 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
 
   return (
     <div ref={root} className="mx-auto w-full max-w-3xl space-y-5 px-4 pb-16 sm:px-6">
-      {celebrate && <Confetti />}
 
       {/* Answer-first hero: address, mood, flag counts, top flag, actions. */}
       <section ref={heroRef} className={`hero surface-hero relative p-5 sm:p-6 ${HERO_BG[mood]}`}>
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
-          <div className="absolute -end-16 -top-16 h-48 w-48 rounded-full border-2 border-ink/15 bg-paper/30" />
-        </div>
         <div className="relative flex items-start gap-3">
-          <div className="shrink-0 overflow-visible py-1">
-            <Mascot mood={shownMood} className="h-20 w-20 sm:h-36 sm:w-36" title={t('mascot.mood', { label: moodLabel(mood, t) })} />
-          </div>
           <div className="min-w-0 flex-1">
             <p className="text-micro font-bold uppercase tracking-widest text-ink/70">{place.borough}</p>
             <h1 className="mt-1 break-words text-h1 font-extrabold sm:text-display">{place.name}</h1>

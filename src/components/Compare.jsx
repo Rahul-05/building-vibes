@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, GitCompareArrows, Minus, X } from 'lucide-react'
-import Mascot from './Mascot.jsx'
 import AddressSearch from './AddressSearch.jsx'
 import Disclaimer from './Disclaimer.jsx'
 import { FlagDot } from './FlagSummary.jsx'
@@ -253,7 +252,6 @@ function Head({ entry, onRemove }) {
   const { record, scored } = entry
   return (
     <div className="flex items-start gap-2">
-      <Mascot mood={scored.mood} className="hidden h-12 w-12 shrink-0 min-[420px]:block" title={t('mascot.mood', { label: moodLabel(scored.mood, t) })} />
       <div className="min-w-0 flex-1 text-start">
         <p className="font-display text-h3 font-extrabold leading-tight wrap-anywhere">{record.place.name}</p>
         <p className="text-meta font-bold uppercase tracking-wide text-ink/70">{record.place.borough}</p>

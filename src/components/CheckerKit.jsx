@@ -13,7 +13,6 @@ import {
   Share2,
   X,
 } from 'lucide-react'
-import Mascot from './Mascot.jsx'
 import { FlagDot } from './FlagSummary.jsx'
 import { useT } from '../i18n/index.jsx'
 
@@ -39,18 +38,18 @@ export function CheckerTopBar({ title, onClose }) {
   )
 }
 
-export function IntroHero({ bg, dark = false, icon: Icon, title, intro, privacy }) {
-  const t = useT()
+export function IntroHero({ icon: Icon, title, intro, privacy }) {
   return (
-    <section className={`surface-hero relative p-5 sm:p-6 ${bg} ${dark ? 'text-cream' : ''}`}>
+    <section className="surface-hero bg-paper p-5 sm:p-6">
       <div className="flex items-start gap-4">
-        <Mascot mood="happy" className="h-20 w-20 shrink-0 sm:h-28 sm:w-28" title={t('mascot.vibe')} />
+        {Icon && (
+          <span className="icon-tile h-12 w-12">
+            <Icon aria-hidden size={24} strokeWidth={2.5} />
+          </span>
+        )}
         <div className="min-w-0">
-          <h1 className="flex items-start gap-2 text-h1 font-extrabold">
-            {Icon && <Icon aria-hidden size={30} strokeWidth={2.5} className="mt-1 shrink-0" />}
-            <span className="min-w-0">{title}</span>
-          </h1>
-          <p className={`mt-2 text-body-sm ${dark ? 'text-cream/90' : 'text-ink/80'}`}>{intro}</p>
+          <h1 className="text-h1 font-extrabold">{title}</h1>
+          <p className="mt-2 text-body-sm text-ink/80">{intro}</p>
           <p className="mt-2 text-body-sm font-bold">{privacy}</p>
         </div>
       </div>
@@ -231,7 +230,7 @@ export function DisclaimerChip({ text }) {
 
 // The one outcome hero per checker: pattern language first, the big number or
 // dollars beside it, disclaimer attached. Never a verdict.
-export function OutcomeHero({ bg, level, eyebrow, title, blurb, bigValue, bigLabel, disclaimer, mood }) {
+export function OutcomeHero({ bg, level, eyebrow, title, blurb, bigValue, bigLabel, disclaimer }) {
   const t = useT()
   const headingRef = useRef(null)
   useEffect(() => {
@@ -240,13 +239,6 @@ export function OutcomeHero({ bg, level, eyebrow, title, blurb, bigValue, bigLab
   return (
     <section className={`surface-hero relative p-5 sm:p-6 ${bg}`}>
       <div className="flex items-start gap-4">
-        {mood && (
-          <Mascot
-            mood={mood}
-            className="hidden h-24 w-24 shrink-0 min-[420px]:block sm:h-32 sm:w-32"
-            title={t('mascot.mood', { label: title })}
-          />
-        )}
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 text-meta font-bold uppercase tracking-widest text-ink/70">
             {level && <FlagDot level={level} />}

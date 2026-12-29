@@ -89,7 +89,7 @@ export default function AddressSearch({
     <form onSubmit={submit} role="search" className="relative z-50 w-full">
       <label htmlFor={`${listId}-input`} className="sr-only">{t('search.label')}</label>
       <div className={`surface-card focus-shell flex items-center gap-2 bg-paper ${compact ? 'p-1.5 ps-4' : 'p-2 ps-4 sm:p-2.5 sm:ps-5'}`}>
-        <MapPin aria-hidden className="shrink-0 text-bubblegum" size={compact ? 20 : 26} strokeWidth={2.5} />
+        <MapPin aria-hidden className="shrink-0 text-ink" size={compact ? 20 : 26} strokeWidth={2.5} />
         <input
           id={`${listId}-input`}
           type="text"
@@ -106,7 +106,7 @@ export default function AddressSearch({
           aria-expanded={showList}
           aria-controls={listId}
           aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-          className={`min-w-0 flex-1 bg-transparent font-semibold placeholder:text-ink/70 focus:outline-none ${compact ? 'text-base' : 'text-base sm:text-xl'}`}
+          className={`min-w-0 flex-1 bg-transparent font-semibold placeholder:text-ink/70 focus:outline-none text-body`}
         />
         {!compact && (
           <MicButton disabled={disabled} onTranscript={(transcript) => setText(transcript)} />
@@ -114,7 +114,7 @@ export default function AddressSearch({
         <button
           type="submit"
           disabled={disabled}
-          className={`press flex shrink-0 items-center gap-2 rounded-2xl border-2 border-ink/15 bg-ink font-display font-bold text-cream shadow-pop-sm hover:bg-bubblegum hover:text-ink disabled:opacity-50 ${compact ? 'min-h-12 px-3 py-2 text-body-sm' : 'max-w-[9rem] px-3.5 py-3 text-center text-base leading-tight sm:max-w-none sm:whitespace-nowrap sm:px-6 sm:text-lg'}`}
+          className={`press flex shrink-0 items-center gap-2 rounded-2xl border-2 border-windowlight-edge/40 bg-windowlight font-display font-extrabold text-ink shadow-ledge disabled:opacity-50 ${compact ? 'min-h-12 px-3 py-2 text-body-sm' : 'max-w-[9rem] px-3.5 py-3 text-center text-body-sm leading-tight sm:max-w-none sm:whitespace-nowrap sm:px-6 sm:text-body'}`}
         >
           <Search aria-hidden size={compact ? 16 : 20} strokeWidth={3} className="shrink-0" />
           <span className={compact ? 'sr-only sm:not-sr-only' : ''}>{submitLabel ?? t('search.submit')}</span>
@@ -127,7 +127,7 @@ export default function AddressSearch({
           id={listId}
           role="listbox"
           style={listMaxHeight ? { maxHeight: listMaxHeight } : undefined}
-          className={`absolute inset-x-2 z-[60] max-h-80 overflow-y-auto overscroll-contain rounded-2xl ${dropUp ? 'bottom-full mb-2' : 'top-full mt-2'} border-2 border-ink/15 bg-paper text-start shadow-pop-sm`}
+          className={`absolute inset-x-2 z-[60] max-h-80 overflow-y-auto overscroll-contain rounded-2xl ${dropUp ? 'bottom-full mb-2' : 'top-full mt-2'} border-2 border-ink/15 bg-paper text-start`}
         >
           {suggestions.map((s, i) => (
             <li
@@ -137,7 +137,7 @@ export default function AddressSearch({
               aria-selected={i === active}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => choose(s)}
-              className={`flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 ${i === active ? 'bg-sunny' : 'hover:bg-sky/10'}`}
+              className={`flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 ${i === active ? 'bg-canvas font-bold' : 'hover:bg-canvas'}`}
             >
               <MapPin aria-hidden size={16} className="shrink-0" />
               <span className="min-w-0 font-semibold">{s.name}</span>

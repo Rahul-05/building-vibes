@@ -69,7 +69,7 @@ export function MicButton({ onTranscript, disabled = false, className = '' }) {
         aria-pressed={listening}
         aria-label={listening ? t('ai.voiceListening') : t('ai.voiceInput')}
         title={listening ? t('ai.voiceListening') : t('ai.voiceInput')}
-        className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-ink disabled:opacity-50 ${listening ? 'bg-bubblegum' : 'bg-paper hover:bg-sunny'}`}
+        className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-ink disabled:opacity-50 ${listening ? 'bg-canvas' : 'bg-paper hover:bg-canvas'}`}
       >
         <Mic aria-hidden size={20} strokeWidth={2.5} />
       </button>
@@ -88,7 +88,7 @@ export function VoiceNote({ className = '' }) {
   const t = useT()
   const supported = useVoiceInputSupported()
   if (!supported) return null
-  return <p className={`text-body-sm text-ink/70 ${className}`}>{t('ai.voiceNote')}</p>
+  return <p className={`text-body-sm opacity-80 ${className}`}>{t('ai.voiceNote')}</p>
 }
 
 function voiceFor(lang) {

@@ -1,11 +1,9 @@
-import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import {
-  ArrowLeft, Building2, CalendarClock, EyeOff, FileText, Languages, Lock,
+  ArrowLeft, Building2, CalendarClock, Check, EyeOff, FileText, Languages, Lock,
   PiggyBank, ReceiptText, Snowflake, Sparkles,
 } from 'lucide-react'
-import Backdrop from './components/Backdrop.jsx'
 import BrandMark from './components/BrandMark.jsx'
-import Mascot from './components/Mascot.jsx'
 import AddressSearch from './components/AddressSearch.jsx'
 import LoadingView from './components/LoadingView.jsx'
 import StateMessage from './components/StateMessage.jsx'
@@ -472,9 +470,9 @@ export default function App() {
     // Bottom padding clears the compare tray (it publishes its height) and the sticky results bar.
     // dir and lang follow the chosen language; RTL layouts lean on logical (start/end) classes.
     <div dir={t.dir} lang={t.code} className="relative min-h-dvh" style={{ paddingBottom: 'calc(var(--tray-space, 0px) + var(--sticky-space, 0px))' }}>
-      <Backdrop />
+      <div className="print-masthead"><BrandMark className="h-8 w-8" /> {APP_NAME} · {new Date().toLocaleDateString()}</div>
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-1.5 sm:gap-3 sm:px-6 sm:py-4">
-        <button type="button" onClick={reset} className="press flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl border-2 border-ink bg-paper px-3 py-1.5 font-display text-base font-extrabold sm:text-lg">
+        <button type="button" onClick={reset} className="press flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl border-2 border-ink bg-paper px-3 py-1.5 font-display text-h3 font-extrabold tracking-[-0.02em] text-ink">
           <BrandMark className="h-7 w-7" />
           {APP_NAME}
         </button>
@@ -750,8 +748,14 @@ export default function App() {
         </div>
       </main>
 
-      <footer className="px-4 pb-8 text-center text-meta text-ink/70">
-        {t('app.footer')}
+      <footer className="window-grid flex flex-col items-center gap-2 px-4 pb-8 pt-6 text-center text-meta text-ink/70">
+        <BrandMark className="h-8 w-8" />
+        <p className="font-display text-body-sm font-extrabold text-ink">{APP_NAME}</p>
+        <p>{t('app.footer')}</p>
+        <div aria-hidden className="mt-1 flex flex-col items-center gap-1">
+          <div className="h-1 w-24 rounded-full bg-ink/10" />
+          <div className="h-1 w-32 rounded-full bg-ink/10" />
+        </div>
       </footer>
       {!overlayOpen && tray.length > 0 && (
         <Suspense fallback={null}>
@@ -762,18 +766,10 @@ export default function App() {
   )
 }
 
-// "[What’s] the vibe of your next [building?]": bracketed words get the sticker highlight,
-// at most two. Languages written without spaces keep their pieces touching.
-const HIGHLIGHTS = ['bg-sunny', 'bg-bubblegum']
-function headlineWords(text) {
-  const words = []
-  let marked = 0
-  for (const m of text.matchAll(/\[([^\]]+)\]|[^\s[]+/g)) {
-    const spaced = /\s/.test(text[m.index + m[0].length] || ' ')
-    const cls = m[1] && marked < HIGHLIGHTS.length ? HIGHLIGHTS[marked++] : null
-    words.push({ text: m[1] ?? m[0], cls, spaced })
-  }
-  return words
+// Headline brackets in the dictionary marked sticker highlights; Windowlight
+// type does the shouting, so brackets are stripped and words set plain.
+function headlineText(text) {
+  return text.replace(/[\[\]]/g, '')
 }
 
 function TrustStrip() {
@@ -784,7 +780,7 @@ function TrustStrip() {
     { icon: FileText, label: t('trust.publicRecords') },
   ]
   return (
-    <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-body-sm font-bold">
+    <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-body-sm font-bold text-paper">
       {items.map(({ icon: Icon, label }) => (
         <li key={label} className="flex items-center gap-1.5">
           <Icon aria-hidden size={16} strokeWidth={2.5} className="shrink-0" /> {label}
@@ -800,7 +796,7 @@ function LanguageStrip({ onMoreLanguages, onPickLanguage }) {
   const t = useT()
   const { language, setLanguage } = useI18n()
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-2">
+    <div className="mt-3 flex flex-wrap items-center gap-2 text-paper">
       <Languages aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
       {NYC_POPULAR.slice(0, 5).map((code) => {
         const lang = LANGUAGE_BY_CODE[code]
@@ -812,9 +808,9 @@ function LanguageStrip({ onMoreLanguages, onPickLanguage }) {
             lang={code}
             aria-current={current ? 'true' : undefined}
             onClick={() => { setLanguage(code); onPickLanguage?.(code) }}
-            className={`chip press ${current ? 'bg-sunny' : ''}`}
+            className={`chip press ${current ? 'selected-choice' : ''}`}
           >
-            {lang.native}
+            {current && <Check aria-hidden size={16} strokeWidth={3} className="shrink-0" />}{lang.native}
           </button>
         )
       })}
@@ -840,82 +836,58 @@ function Landing({ onSearch, onFeeCheck, onFreeze, onRenewal, onDeposit, onCoach
     searchRef.current?.querySelector('input')?.focus({ preventScroll: true })
   }
 
-  useLayoutEffect(() => {
-    if (prefersReducedMotion()) return
-    let ctx
-    let cancelled = false
-    import('gsap').then(({ default: gsap }) => {
-      if (cancelled) return
-      ctx = gsap.context(() => {
-        gsap.from('.mascot-in', { scale: 0.98, opacity: 0, duration: 0.8, ease: 'power1.out' })
-      }, root)
-    }).catch(() => {})
-    return () => { cancelled = true; ctx?.revert() }
-  }, [])
-
-  const words = headlineWords(t('landing.headline'))
+  const headline = headlineText(t('landing.headline'))
 
   return (
     <section ref={root} className="mx-auto w-full max-w-5xl px-4 pb-12 pt-1 sm:px-6 md:pt-8">
       {notice && (
-        <p className="surface-flat mb-4 flex items-start gap-3 border-tangerine p-4 font-semibold" role="alert">
+        <p className="surface-flat mb-4 flex items-start gap-3 border-sev-amber p-4 font-semibold" role="alert">
           {notice}
         </p>
       )}
-      <div className="grid items-center gap-6 md:grid-cols-[1.4fr_1fr]">
-        <div>
-          {/* Headline row: mascot small at the inline end on phones, never stacked
-              above the search. Search stays above the fold at 360×640. */}
-          <div className="flex items-start gap-3">
-            <h1 className="min-w-0 flex-1 text-h1 font-extrabold tracking-tight sm:text-6xl">
-              {words.map(({ text, cls, spaced }, i) => (
-                <span key={i} className={`inline-block ${spaced ? 'me-[0.25em]' : cls ? 'mx-[0.08em]' : ''} ${cls ? `rounded-[0.4em] px-[0.2em] ${cls}` : ''}`}>
-                  {text}
-                </span>
-              ))}
-            </h1>
-            <div className="mascot-in shrink-0 md:hidden">
-              <Mascot mood="happy" className="h-16 w-16" title={t('mascot.happy')} />
-            </div>
-          </div>
-          <p className="mt-2 max-w-lg text-body-sm text-ink/80 sm:text-body">
+      {/* The one ink band on the page: window-grid texture, paper type,
+          search above the fold at 360x640, one windowlight action. */}
+      <div className="ink-band grid items-center gap-6 rounded-3xl p-5 sm:p-8 md:grid-cols-[1.4fr_1fr]">
+        <div className="min-w-0">
+          <h1 className="text-display font-extrabold">{headline}</h1>
+          <p className="mt-2 max-w-lg text-body-sm text-canvas sm:text-body">
             {t('landing.intro')}
           </p>
-          <div ref={searchRef} className="relative z-50 mt-3">
+          <div ref={searchRef} className="relative z-50 mt-4">
             <AddressSearch onSearch={go} />
           </div>
           <TrustStrip />
           {pending && (
-            <p className="mt-3 max-w-lg text-body-sm font-bold" aria-live="polite">
+            <p className="mt-3 max-w-lg text-body-sm font-bold text-paper" aria-live="polite">
               {pending === 'check' ? t('landing.listingNote') : pending === 'compare' ? t('landing.compareNote') : t('landing.pickAddress')}
             </p>
           )}
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="flex items-center gap-1 text-body-sm font-bold"><Sparkles aria-hidden size={16} /> {t('landing.try')}</span>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="flex items-center gap-1 text-body-sm font-bold text-paper"><Sparkles aria-hidden size={16} /> {t('landing.try')}</span>
             {EXAMPLES.map((ex) => (
-              <button key={ex} type="button" dir="ltr" onClick={() => go(ex)} className="chip press whitespace-nowrap font-semibold hover:bg-sunny">
+              <button key={ex} type="button" dir="ltr" onClick={() => go(ex)} className="chip press whitespace-nowrap font-semibold hover:bg-canvas">
                 {ex}
               </button>
             ))}
             <a
               href={`?b=${DEMO_BUILDING.bbl}&bin=${DEMO_BUILDING.bin}`}
               onClick={(e) => { e.preventDefault(); onSearch(DEMO_BUILDING) }}
-              className="chip press bg-sunny"
+              className="chip press font-bold hover:bg-canvas"
             >
               {t('landing.demo')}
             </a>
             <a
               href={`?b=${DEMO_BUILDING.bbl}&bin=${DEMO_BUILDING.bin}&tool=map`}
               onClick={(e) => { e.preventDefault(); onSearch(DEMO_BUILDING, { startWith: 'map' }) }}
-              className="chip press bg-bubblegum font-bold"
+              className="chip press font-bold hover:bg-canvas"
             >
               {t('landing.demo3d')}
             </a>
           </div>
           <LanguageStrip onMoreLanguages={onMoreLanguages} onPickLanguage={onPickLanguage} />
         </div>
-        <div className="mascot-in hidden justify-center overflow-visible py-4 md:flex">
-          <Mascot mood="happy" className="h-80 w-80" title={t('mascot.happy')} />
+        <div aria-hidden className="hidden justify-center md:flex">
+          <BrandMark className="h-56 w-56" />
         </div>
       </div>
 

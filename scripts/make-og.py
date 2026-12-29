@@ -1,68 +1,110 @@
 #!/usr/bin/env python3
-"""Generate public/og.png (1200x630) with Pillow only — no new JS deps.
+"""Generate public/og.png + PWA icons with Pillow only — no new JS deps.
 
-Draws the skyline brand mark (same shapes/colors as public/favicon.svg, no face)
-on cream with the hub name and one honest line. Re-run after copy changes:
+Draws the Stoop mark (Windowlight geometry, same shapes/colors as
+public/favicon.svg and BrandMark.jsx, no face) on the ink band with the
+window-grid texture. Wordmark in Archivo 800, body in Inter, fetched
+from Google Fonts into .brand-scratch/ when available; falls back to
+DejaVu Sans offline (note it in the commit if that happens).
     python3 scripts/make-og.py
 """
+import re
+import urllib.request
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-INK = (0x26, 0x32, 0x4B)
-CREAM = (0xEF, 0xF6, 0xEC)
-SUNNY = (0xFF, 0xC8, 0x00)
-BUBBLEGUM = (0xFF, 0x86, 0xD0)
-MINT = (0x8F, 0xDC, 0x5A)
+SCRATCH = ROOT / ".brand-scratch"
+INK = (0x17, 0x26, 0x3F)
+CANVAS = (0xF2, 0xF4, 0xEE)
+WINDOWLIGHT = (0xFF, 0xCE, 0x1F)
+WINDOWLIGHT_EDGE = (0xD9, 0xA8, 0x00)
 PAPER = (0xFF, 0xFF, 0xFF)
-SKY_DEEP = (0x14, 0x79, 0xC9)
 
-W, H = 1200, 630
-img = Image.new("RGB", (W, H), CREAM)
-d = ImageDraw.Draw(img)
 
-# White card with soft ledge, echoing .surface-hero.
-d.rounded_rectangle([56, 64, W - 64, H - 48], radius=36, fill=(0xD8, 0xE2, 0xD2))
-d.rounded_rectangle([56, 56, W - 64, H - 56], radius=36, fill=PAPER)
+def fetch_fonts():
+    """Archivo 800 + Inter 400 TTFs from Google Fonts; None if offline."""
+    SCRATCH.mkdir(exist_ok=True)
+    out = {}
+    for family, weight, name in [("Archivo", 800, "Archivo-800.ttf"), ("Inter", 400, "Inter-400.ttf")]:
+        path = SCRATCH / name
+        if not path.exists():
+            try:
+                req = urllib.request.Request(
+                    f"https://fonts.googleapis.com/css2?family={family}:wght@{weight}&display=swap",
+                    headers={"User-Agent": "Mozilla/5.0"},
+                )
+                css = urllib.request.urlopen(req, timeout=15).read().decode()
+                url = re.search(r"https://[^)]+\.ttf", css).group(0)
+                urllib.request.urlretrieve(url, path)
+            except Exception as e:  # offline: caller falls back to DejaVu
+                print(f"font fetch failed for {family}: {e}")
+                return None
+        out[family] = path
+    return out
 
-# Skyline mark, scaled from the 64x64 favicon geometry.
-S, OX, OY = 5.2, 110, 140
-def box(x, y, w, h):
-    return [OX + x * S, OY + y * S, OX + (x + w) * S, OY + (y + h) * S]
 
-d.ellipse(box(41.5, 7.5, 13, 13), fill=SUNNY)
-d.rounded_rectangle(box(9, 26, 17, 24), radius=int(6 * S), fill=BUBBLEGUM)
-d.rounded_rectangle(box(38, 30, 17, 20), radius=int(6 * S), fill=MINT)
-d.rounded_rectangle(box(22, 9, 20, 41), radius=int(7 * S), fill=SKY_DEEP)
-for wx, wy, c in [(27, 15, SUNNY), (33.5, 15, PAPER), (27, 23, PAPER), (33.5, 23, SUNNY), (13, 34, PAPER), (46, 38, PAPER)]:
-    d.rounded_rectangle(box(wx, wy, 4.5, 4.5), radius=int(1.6 * S), fill=c)
-d.rounded_rectangle(box(28.5, 37.5, 7, 12.5), radius=int(3.5 * S), fill=CREAM)
-# Stoop steps under the buildings.
-d.rounded_rectangle(box(14, 50, 36, 3.5), radius=int(1.75 * S), fill=(0x5A, 0x66, 0x7D))
-d.rounded_rectangle(box(10, 54.5, 44, 3.5), radius=int(1.75 * S), fill=(0x9A, 0xA5, 0xB5))
+FONTS = fetch_fonts()
 
-def font(size, bold=True):
-    name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
+
+def font(size, display=True):
+    if FONTS:
+        return ImageFont.truetype(str(FONTS["Archivo" if display else "Inter"]), size)
+    name = "DejaVuSans-Bold.ttf" if display else "DejaVuSans.ttf"
     return ImageFont.truetype(f"/usr/share/fonts/truetype/dejavu/{name}", size)
 
-TX = 470
-d.text((TX, 150), "NYC Rent Hub", font=font(78), fill=INK)
-lines = [
-    "Check a building, a broker fee,",
-    "a rent freeze, a renewal,",
-    "a deposit — in 41 languages.",
-]
-y = 272
-for line in lines:
-    d.text((TX, y), line, font=font(39, bold=False), fill=INK)
-    y += 56
-pill = "No login · Nothing stored"
-pw = d.textlength(pill, font=font(32)) + 64
-d.rounded_rectangle([TX, y + 24, TX + pw, y + 98], radius=37, fill=(0xD9, 0xA4, 0x00))
-d.rounded_rectangle([TX, y + 18, TX + pw, y + 92], radius=37, fill=SUNNY)
-d.text((TX + 32, y + 34), pill, font=font(32), fill=INK)
 
+def draw_mark(d, ox, oy, s):
+    """Stoop mark in a 64x64 box at (ox, oy), scale s. Same geometry as
+    BrandMark.jsx: windowlight tile r14, ink facade x18-46 y10-48 top
+    r6, lit window 8x8 at (34,18), canvas arch x26-38 y32-48, steps."""
+    def box(x, y, w, h):
+        return [round(ox + x * s), round(oy + y * s), round(ox + (x + w) * s), round(oy + (y + h) * s)]
+    d.rounded_rectangle(box(0, 0, 64, 64), radius=int(14 * s), fill=WINDOWLIGHT)
+    # facade: rounded top, square bottom (overdraw the bottom corners)
+    d.rounded_rectangle(box(18, 10, 28, 38), radius=int(6 * s), fill=INK)
+    d.rectangle(box(18, 42, 28, 6), fill=INK)
+    d.rounded_rectangle(box(34, 18, 8, 8), radius=max(1, int(2 * s)), fill=WINDOWLIGHT)
+    # arch door: semicircle top + rect
+    d.pieslice(box(26, 32, 12, 12), start=180, end=360, fill=CANVAS)
+    d.rectangle(box(26, 38, 12, 10), fill=CANVAS)
+    d.rounded_rectangle(box(14, 48, 36, 4), radius=max(1, int(1.9 * s)), fill=INK)
+    d.rounded_rectangle(box(10, 54, 44, 4), radius=max(1, int(1.9 * s)), fill=INK)
+
+
+# --- OG image: ink band, window grid, mark, wordmark, one honest line ---
+W, H = 1200, 630
+img = Image.new("RGB", (W, H), INK)
+d = ImageDraw.Draw(img, "RGBA")
+for gy in range(24, H, 48):
+    for gx in range(24, W, 48):
+        d.rounded_rectangle([gx, gy, gx + 12, gy + 12], radius=4, fill=(255, 255, 255, 20))
+d.rounded_rectangle([24 + 48 * 21, 24 + 48 * 2, 36 + 48 * 21, 36 + 48 * 2], radius=4, fill=WINDOWLIGHT)
+draw_mark(d, 96, 150, 5.2)
+TX = 500
+d.text((TX, 150), "NYC Rent Hub", font=font(76), fill=PAPER)
+lines = ["One lit window, one clear next step.", "Check a building, a broker fee, a rent", "freeze, a renewal — in 41 languages."]
+y = 262
+for line in lines:
+    d.text((TX, y), line, font=font(37, display=False), fill=CANVAS)
+    y += 54
+pill = "No login · Nothing stored"
+pw = d.textlength(pill, font=font(31)) + 64
+d.rounded_rectangle([TX, y + 30, TX + pw, y + 104], radius=37, fill=WINDOWLIGHT_EDGE)
+d.rounded_rectangle([TX, y + 24, TX + pw, y + 98], radius=37, fill=WINDOWLIGHT)
+d.text((TX + 32, y + 40), pill, font=font(31), fill=INK)
 out = ROOT / "public" / "og.png"
 img.save(out, optimize=True)
-print(out, img.size, out.stat().st_size, "bytes")
+print(out, img.size, out.stat().st_size, "bytes", "Archivo" if FONTS else "DejaVu fallback")
+
+# --- PWA / touch icons: same mark, maskable gets safe-zone padding ---
+for name, size, pad_frac in [("icon-192.png", 192, 0), ("icon-512.png", 512, 0),
+                             ("icon-maskable-512.png", 512, 0.1), ("apple-touch-icon.png", 180, 0)]:
+    icon = Image.new("RGB", (size, size), WINDOWLIGHT)
+    dd = ImageDraw.Draw(icon)
+    pad = int(size * pad_frac)
+    draw_mark(dd, pad, pad, (size - 2 * pad) / 64)
+    p = ROOT / "public" / name
+    icon.save(p, optimize=True)
+    print(p, icon.size, p.stat().st_size, "bytes")
