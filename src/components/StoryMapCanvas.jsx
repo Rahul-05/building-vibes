@@ -964,7 +964,7 @@ function SheetBody({ t, place, selected, selectedName, selectedPlace, selectedFl
                 id={`map-floor-${selected.fid}`}
                 value={floor ?? ''}
                 onChange={(e) => setFloor(e.target.value ? Number(e.target.value) : null)}
-                className="mt-1 min-h-12 w-full rounded-2xl border-2 border-ink bg-paper px-3 font-display font-extrabold"
+                className="mt-1 min-h-12 w-full rounded-2xl border-2 border-ink bg-paper px-3 font-display font-extrabold text-ink"
               >
                 <option value="">{t('map.floorNone')}</option>
                 {Array.from({ length: selectedFloors }, (_, i) => i + 1).map((f) => (

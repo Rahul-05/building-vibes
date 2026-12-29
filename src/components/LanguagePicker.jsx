@@ -117,7 +117,7 @@ export default function LanguagePicker({ openRequest = 0, onPick } = {}) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('lang.search')}
               autoComplete="off"
-              className="min-h-11 min-w-0 flex-1 bg-transparent font-semibold placeholder:text-ink/70 focus:outline-none"
+              className="min-h-11 min-w-0 flex-1 bg-transparent font-semibold text-ink placeholder:text-ink/70 focus:outline-none"
             />
           </label>
           <div className="mt-2 max-h-[min(60dvh,26rem)] overflow-y-auto overscroll-contain">

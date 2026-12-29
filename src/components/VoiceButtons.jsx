@@ -69,7 +69,7 @@ export function MicButton({ onTranscript, disabled = false, className = '' }) {
         aria-pressed={listening}
         aria-label={listening ? t('ai.voiceListening') : t('ai.voiceInput')}
         title={listening ? t('ai.voiceListening') : t('ai.voiceInput')}
-        className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-ink disabled:opacity-50 ${listening ? 'bg-canvas' : 'bg-paper hover:bg-canvas'}`}
+        className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-ink text-ink disabled:opacity-50 ${listening ? 'bg-canvas' : 'bg-paper hover:bg-canvas'}`}
       >
         <Mic aria-hidden size={20} strokeWidth={2.5} />
       </button>
@@ -83,12 +83,15 @@ export function MicButton({ onTranscript, disabled = false, className = '' }) {
   )
 }
 
-// Honest short line shown wherever a mic appears.
+// Honest one-line note shown wherever a mic appears: browser speech
+// service may send audio to Google/Apple, we never store it. Meta size
+// so it stays one quiet line under search, not a text wall; color
+// inherits the surface behind it (paper on the ink hero, ink on canvas).
 export function VoiceNote({ className = '' }) {
   const t = useT()
   const supported = useVoiceInputSupported()
   if (!supported) return null
-  return <p className={`text-body-sm opacity-80 ${className}`}>{t('ai.voiceNote')}</p>
+  return <p className={`text-meta font-semibold leading-snug opacity-80 ${className}`}>{t('ai.voiceNote')}</p>
 }
 
 function voiceFor(lang) {

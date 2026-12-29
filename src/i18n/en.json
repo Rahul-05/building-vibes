@@ -48,7 +48,7 @@
   "ai.stopListening": "Stop",
   "ai.voiceInput": "Speak instead of typing",
   "ai.voiceListening": "Listening… tap again to stop",
-  "ai.voiceNote": "Voice uses your browser speech service, so your audio may go to its maker, like Google or Apple. We never store it.",
+  "ai.voiceNote": "Browser voice may send audio to Google or Apple. We never store it.",
   "ai.voiceFailed": "Voice did not work here. Typing still works.",
   "ask.cooldown": "Please wait a few seconds, then ask again.",
   "mood.happy.label": "Mostly green flags",

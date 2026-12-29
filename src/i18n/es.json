@@ -47,7 +47,7 @@
   "ai.stopListening": "Parar",
   "ai.voiceInput": "Hablar en vez de escribir",
   "ai.voiceListening": "Escuchando… toque otra vez para parar",
-  "ai.voiceNote": "La voz usa el servicio de voz de su navegador, así que su audio puede ir a su fabricante, como Google o Apple. Nunca lo guardamos.",
+  "ai.voiceNote": "La voz del navegador puede enviar audio a Google o Apple. Nunca lo guardamos.",
   "ai.voiceFailed": "La voz no funcionó aquí. Escribir sigue funcionando.",
   "ask.cooldown": "Espere unos segundos y pregunte otra vez.",
   "mood.happy.label": "Principalmente señales positivas",

@@ -111,17 +111,20 @@
   .num {
     font-variant-numeric: tabular-nums;
   }
+  /* Light surfaces always reset text to ink: the ink band sets text-paper,
+     and a paper card/menu/input inside it must never inherit paper text or
+     icons (invisible mic + white-on-white suggestions, Dec 29 screenshot). */
   .surface-hero {
-    @apply rounded-3xl border-2 border-ink/12;
+    @apply rounded-3xl border-2 border-ink/12 text-ink;
   }
   .surface-card {
-    @apply rounded-2xl border border-ink/12 bg-paper;
+    @apply rounded-2xl border border-ink/12 bg-paper text-ink;
   }
   .surface-flat {
-    @apply rounded-2xl border border-ink/12 bg-paper;
+    @apply rounded-2xl border border-ink/12 bg-paper text-ink;
   }
   .group-card {
-    @apply overflow-hidden rounded-2xl border border-ink/12 bg-paper;
+    @apply overflow-hidden rounded-2xl border border-ink/12 bg-paper text-ink;
   }
   .group-card > section + section {
     border-top: 1px solid rgb(23 38 63 / 0.1);

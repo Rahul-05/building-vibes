@@ -179,7 +179,7 @@ export default function AskBuilding({ summary, mood }) {
           disabled={asking}
           placeholder={t('ask.placeholder')}
           autoComplete="off"
-          className="min-w-0 flex-1 rounded-2xl border-2 border-ink/15 bg-paper px-4 py-3 font-semibold placeholder:text-ink/70 focus:outline-none disabled:opacity-60"
+          className="min-w-0 flex-1 rounded-2xl border-2 border-ink/15 bg-paper px-4 py-3 font-semibold text-ink placeholder:text-ink/70 focus:outline-none disabled:opacity-60"
         />
         <MicButton
           disabled={asking}

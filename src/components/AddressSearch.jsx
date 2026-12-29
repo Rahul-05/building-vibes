@@ -88,7 +88,7 @@ export default function AddressSearch({
   return (
     <form onSubmit={submit} role="search" className="relative z-50 w-full">
       <label htmlFor={`${listId}-input`} className="sr-only">{t('search.label')}</label>
-      <div className={`surface-card focus-shell flex items-center gap-2 bg-paper ${compact ? 'p-1.5 ps-4' : 'p-2 ps-4 sm:p-2.5 sm:ps-5'}`}>
+      <div className={`surface-card focus-shell flex items-center gap-2 bg-paper text-ink ${compact ? 'p-1.5 ps-4' : 'p-2 ps-4 sm:p-2.5 sm:ps-5'}`}>
         <MapPin aria-hidden className="shrink-0 text-ink" size={compact ? 20 : 26} strokeWidth={2.5} />
         <input
           id={`${listId}-input`}
@@ -106,7 +106,7 @@ export default function AddressSearch({
           aria-expanded={showList}
           aria-controls={listId}
           aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-          className={`min-w-0 flex-1 bg-transparent font-semibold placeholder:text-ink/70 focus:outline-none text-body`}
+          className="min-w-0 flex-1 bg-transparent font-semibold text-ink placeholder:text-ink/70 focus:outline-none text-body"
         />
         {!compact && (
           <MicButton disabled={disabled} onTranscript={(transcript) => setText(transcript)} />
@@ -127,7 +127,7 @@ export default function AddressSearch({
           id={listId}
           role="listbox"
           style={listMaxHeight ? { maxHeight: listMaxHeight } : undefined}
-          className={`absolute inset-x-2 z-[60] max-h-80 overflow-y-auto overscroll-contain rounded-2xl ${dropUp ? 'bottom-full mb-2' : 'top-full mt-2'} border-2 border-ink/15 bg-paper text-start`}
+          className={`absolute inset-x-2 z-[60] max-h-80 overflow-y-auto overscroll-contain rounded-2xl ${dropUp ? 'bottom-full mb-2' : 'top-full mt-2'} border-2 border-ink/15 bg-paper text-start text-ink`}
         >
           {suggestions.map((s, i) => (
             <li
@@ -139,9 +139,9 @@ export default function AddressSearch({
               onClick={() => choose(s)}
               className={`flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 ${i === active ? 'bg-canvas font-bold' : 'hover:bg-canvas'}`}
             >
-              <MapPin aria-hidden size={16} className="shrink-0" />
-              <span className="min-w-0 font-semibold">{s.name}</span>
-              <span className="ms-auto shrink-0 text-meta text-ink/70">{s.borough}</span>
+              <MapPin aria-hidden size={16} strokeWidth={2.5} className="shrink-0 text-ink" />
+              <span className="min-w-0 flex-1 font-semibold leading-snug text-ink wrap-anywhere">{s.name}</span>
+              <span className="ms-auto shrink-0 text-meta font-semibold text-ink/70">{s.borough}</span>
             </li>
           ))}
         </ul>
