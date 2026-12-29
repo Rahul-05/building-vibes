@@ -256,21 +256,34 @@ washes, zero image weight for texture.
   by posture/tilt, never hue. Empty states and help moments only; fade
   200ms in, otherwise static. If a screen needs trust, the answer sheet
   does it, not the mascot.
-- **3D map clay (Streets 3D, Dec 29, 2026):** OpenFreeMap positron
-  basemap fetch-and-mutated to the Hub palette — canvas ground, white
-  roads with warm stone casing, muted park/water cartography, ink labels
-  with paper halo, neighbors warm stone (OSM context extrusions citywide,
-  never tappable, never labeled with facts), exact building link blue,
-  selected ink, floor band ink, outline ink/30. Authoritative NYC
+- **3D map clay (Streets 3D, Dec 29, 2026; experience fix same day):**
+  OpenFreeMap positron basemap fetch-and-mutated to the Hub palette —
+  canvas ground, white roads with warm stone casing, muted park/water
+  cartography, soft ink labels with paper halo (no shield/sprite icons),
+  neighbors compressed light stone `#f6f1e4 → #d6c5a4` by height (OSM
+  context extrusions one step paler, citywide, never tappable, never
+  labeled with facts), exact building link blue with paper-white +
+  link outline, **selected link-tint `#8fc0dc` + 3px ink outline**
+  (never an ink fill), floor band translucent ink (0.38), footprint
+  outline ink/18. Light is part of the palette: extrusion light
+  intensity 0.12, vertical gradient off, light sky/fog — the darkest
+  wall stays warm stone, never near-black. Authoritative NYC
   footprints (BIN/BBL) are the tappable identity layer in a 400 m box
-  that refetches on pan; no double-draw inside the box. Windowlight
-  leaves the map — it is not an action there. Clay model (no basemap) is
+  that refetches on pan; no double-draw inside the box. Open, the map
+  is full-bleed (`min(80dvh, 900px)`, edge-to-edge on phone) with
+  sheet-aware camera padding at pitch 45 and zoom by building height;
+  exactly four large plain-word controls (Close map, Full screen,
+  3D·2D·List, +/−/My building), and a bottom sheet that peeks with
+  name + ≤3 glanceable stats + one next tap, rest behind More.
+  Windowlight's one appearance in the map region is the Full screen
+  pill (demoted to paper when a neighbor's Open action is primary);
+  it is never paint on the map itself. Clay model (no basemap) is
   the fallback when OpenFreeMap is down and the Data-Saver start.
   Attribution (OpenFreeMap © OpenMapTiles / OpenStreetMap + NYC Open
   Data) stays visible on the map; privacy copy states the viewed area
   goes to OpenFreeMap + NYC Open Data and nothing is stored by us.
-  Skeleton colors match loaded colors; loading skeletons are neutral,
-  never severity tints.
+  Skeleton is the identical full-bleed box in canvas colors; loading
+  skeletons are neutral, never severity tints.
 
 
 ## Visual-first addendum (Dec 29, 2026): the building is the chart

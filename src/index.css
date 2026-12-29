@@ -223,39 +223,72 @@
   .accordion-body {
     animation: accordion-in 160ms ease-out;
   }
-  .story-map .maplibregl-ctrl-group {
-    border: 2px solid rgb(23 38 63 / 0.15);
-    border-radius: 16px;
-    box-shadow: 0 3px 0 0 rgb(23 38 63 / 0.15);
-    overflow: hidden;
+  /* 3D map experience (Dec 29, 2026 fix): the open map breaks out of
+     the 768px results column to full viewport width and most of the
+     viewport height — edge-to-edge on phone, no wasted sides on
+     desktop. Skeleton / loading / error states use the identical box
+     so nothing jumps. Ancestors clip by default (group card, accordion
+     body); while the map is open they must let the breakout through. */
+  .group-card:has(.map-bleed),
+  .row-body:has(.map-bleed) {
+    overflow: visible;
   }
-  .story-map .maplibregl-ctrl-group button {
-    width: 44px;
-    height: 44px;
+  .map-bleed {
+    /* --vw is the scrollbar-exact viewport width, published by
+       StoryMap while open; 100dvw alone would sit ~7px off on desktop. */
+    width: var(--vw, 100dvw);
+    margin-inline: calc(50% - var(--vw, 100dvw) / 2);
+    scroll-margin-top: 0;
   }
+  .story-map-box {
+    height: min(80dvh, 900px);
+    min-height: 560px;
+    background: var(--color-canvas);
+  }
+  @media (min-width: 640px) {
+    .story-map-box {
+      height: min(84dvh, 920px);
+    }
+  }
+  .story-map {
+    background: var(--color-canvas);
+  }
+  /* On-map pills that must clear the bottom sheet: --sheet-h is the
+     measured sheet height, published by StoryMapCanvas. */
+  .map-above-sheet {
+    bottom: calc(var(--sheet-h, 196px) + 10px);
+  }
+  @media (min-width: 640px) {
+    /* Sheet is a bottom-left card on sm+; the right cluster is free. */
+    .map-cluster {
+      bottom: 1rem;
+    }
+  }
+  /* Stock MapLibre chrome is hidden: our labeled plain-word pills
+     drive the same machinery (fullscreen control button is clicked
+     programmatically; attribution is our always-visible pill). */
+  .story-map .maplibregl-ctrl-fullscreen,
   .story-map .maplibregl-ctrl-attrib {
-    font-size: 12px;
-    background: rgba(255, 255, 255, 0.92);
-    max-width: min(78vw, 340px);
+    display: none;
   }
-  /* Keyboard focus must be visible on the canvas and map controls
+  /* Keyboard focus must be visible on the canvas
      (accessibility-audit: focus appearance, link-blue ring). */
-  .story-map .maplibregl-canvas:focus-visible,
-  .story-map .maplibregl-ctrl-group button:focus-visible,
-  .story-map .maplibregl-ctrl-attrib a:focus-visible {
+  .story-map .maplibregl-canvas:focus-visible {
     outline: 3px solid var(--color-link);
-    outline-offset: 2px;
+    outline-offset: -3px;
   }
-  /* Fullscreen wraps map + bottom sheet; the map fills the screen. */
+  /* Fullscreen wraps map + sheet + controls; the map fills the screen. */
   .story-map-wrap:fullscreen,
   .story-map-wrap.maplibregl-pseudo-fullscreen {
     background: var(--color-canvas);
     height: 100%;
+    width: 100%;
+    margin-inline: 0;
   }
-  .story-map-wrap:fullscreen .story-map,
-  .story-map-wrap.maplibregl-pseudo-fullscreen .story-map {
+  .story-map-wrap:fullscreen .story-map-box,
+  .story-map-wrap.maplibregl-pseudo-fullscreen .story-map-box {
     height: 100%;
-    border-radius: 0;
+    min-height: 0;
   }
   .story-map .maplibregl-cooperative-gesture-screen {
     font-size: 15px;
@@ -268,6 +301,7 @@
     color: var(--color-ink);
     border-color: var(--color-ink);
     background: rgba(255, 255, 255, 0.9);
+    margin: 0 12px 12px 0;
   }
   @keyframes accordion-in {
     from { opacity: 0; }

@@ -2,26 +2,33 @@
 // NYC Building Footprints. Loaded only on the visitor's tap (see
 // StoryMap.jsx). Nothing here is in the main bundle.
 //
-// "Streets 3D" (Dec 29, 2026, spec: map-3d-research.md Phase 1): the
-// OpenFreeMap positron style is fetched and mutated to the Hub clay /
-// Windowlight palette (canvas ground, stone neighbors, exact building
-// link blue, selected/floor ink, windowlight never on the map), streets /
-// labels / water / parks kept, OSM render_height context extrusions
-// citywide, and the authoritative NYC footprints (BIN/BBL identity) in a
-// 400 m box on top, refetched as the visitor pans. No key, no signup, no
-// Google tiles. If OpenFreeMap is unreachable (style fetch fails/times
-// out, or tiles error before any tile loads) we fall back to the plain
-// clay model — never a dead grey box. Privacy, stated in copy: opening
-// the map sends the viewed area to OpenFreeMap + NYC Open Data; nothing
-// is stored by us, no geolocation anywhere.
+// "Streets 3D" (Dec 29, 2026) + experience fix (same day, diagnosis:
+// ui-visual-map-diagnosis.md): full-bleed tall map, light clay (low
+// extrusion light, no vertical gradient, compressed stone ramp,
+// selected = link tint + ink outline, translucent floor band), calm
+// labels (no black shield/sprite icons), sheet-aware camera at pitch
+// 45 with zoom by building height, exactly four large plain-word
+// controls (Close map · Full screen · 3D·2D·List · +/−/My building),
+// and a bottom sheet that peeks with one answer first — name, three
+// glanceable stats, one next tap — with the rest behind More.
+// OpenFreeMap positron is fetched and mutated to the Hub palette (free,
+// no key); authoritative NYC footprints (BIN/BBL) are the tappable
+// identity layer in a 400 m box that refetches on pan; OSM context
+// extrusions are never tappable. Clay fallback when OpenFreeMap is
+// down / Data Saver; 2D, List, reduced-motion and WebGL fallbacks keep
+// the same answers. Privacy, stated in copy: opening the map sends the
+// viewed area to OpenFreeMap + NYC Open Data; nothing is stored by us,
+// no geolocation anywhere.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  AttributionControl, FullscreenControl, Map as MapLibreMap, NavigationControl,
-  ScaleControl, setWorkerCount, setWorkerUrl,
+  FullscreenControl, Map as MapLibreMap, ScaleControl, setWorkerCount, setWorkerUrl,
 } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { ArrowRight, ChevronDown, ChevronUp, List, LocateFixed, Map as MapIcon } from 'lucide-react'
+import {
+  ArrowRight, Calendar, ChevronDown, ChevronUp, Layers, List, LocateFixed,
+  Map as MapIcon, Maximize, Minimize, Navigation, Ruler, X,
+} from 'lucide-react'
 import { buildingsToGeoJson, distanceM, fetchFootprints, floorBand } from '../data/footprints.js'
 import { fetchPlaceByBbl } from '../data/pluto.js'
 import { prefersReducedMotion } from '../lib/motion.js'
@@ -34,56 +41,71 @@ const BASEMAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron'
 const STYLE_TIMEOUT_MS = 4000
 const REFETCH_AFTER_M = 250 // pan this far from the last footprint fetch
 const NYC_BOUNDS = [[-74.32, 40.44], [-73.64, 40.96]]
+const PITCH_3D = 45 // more roofs + streets + labels, fewer shaded walls
 
-// Clay palette (Windowlight, map-only): canvas ground, warm stone
-// neighbors, exact building link blue (exact token #0F639E), selected
-// ink, floor band ink. Windowlight leaves the map — it is not an action
-// there. No severity paint on homes, ever. Park/water tints are muted
-// cartography in the canvas family, not severity hues.
+// Clay palette (Windowlight, map-only, light by construction): canvas
+// ground, compressed warm-stone neighbors, exact building link blue
+// (exact token #0F639E), selected link tint + ink outline (never an
+// ink fill — that reads as a black building), floor band translucent
+// ink. With light intensity 0.12 and no vertical gradient, the darkest
+// possible wall is ~0.88 × paint: warm stone, never near-black.
+// Windowlight is not paint on the map; its one appearance in the map
+// region is the Full screen pill (the one clear next tap). Park/water
+// tints are muted cartography in the canvas family, not severity hues.
 const CLAY = {
   ground: '#f2f4ee', // canvas token
   groundDeep: '#e9ede2',
   park: '#dde8d2',
   wood: '#d3e0c8',
-  water: '#b9d2e0',
+  water: '#c3d9e6',
   waterway: '#9dbfd2',
   waterLabel: '#35607e',
   road: '#ffffff',
-  roadCasing: '#d8d2c2',
+  roadCasing: '#ddd6c4',
   roadSubtle: '#e3e0d4',
   rail: '#c9c4b4',
   boundary: 'rgba(23,38,63,0.35)',
   neighbor: ['interpolate', ['linear'], ['get', 'heightM'],
-    0, '#efe9dc', 30, '#e3dac8', 100, '#cfc2a8', 300, '#b3a284'],
+    0, '#f6f1e4', 30, '#eee5d2', 100, '#e3d6bc', 300, '#d6c5a4'],
+  // Context one step paler so tappable identity buildings read first.
   contextNeighbor: ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6],
-    0, '#efe9dc', 30, '#e3dac8', 100, '#cfc2a8', 300, '#b3a284'],
+    0, '#f8f3e8', 30, '#f2ead9', 100, '#e9dec9', 300, '#ded0b4'],
   exact: '#0f639e',
-  selected: '#17263f',
-  outline: 'rgba(23,38,63,0.30)',
+  selectedTint: '#8fc0dc',
+  ink: '#17263f',
+  outline: 'rgba(23,38,63,0.18)',
   halo: '#0f639e',
-  floor: '#17263f',
-  label: '#17263f',
-  labelHalo: 'rgba(255,255,255,0.88)',
+  label: '#33475f',
+  labelHalo: 'rgba(255,255,255,0.92)',
 }
 
 const SKY = {
-  'sky-color': '#d7e6ee',
+  'sky-color': '#dcebf2',
   'horizon-color': '#f2f4ee',
-  'fog-color': '#e9ede2',
+  'fog-color': '#eef1e8',
   'sky-horizon-blend': 0.6,
   'horizon-fog-blend': 0.5,
-  'fog-ground-blend': 0.5,
-  'atmosphere-blend': 0.4,
+  'fog-ground-blend': 0.3,
+  'atmosphere-blend': 0.25,
 }
 
 // Identity extrusions sit 0.4 m proud so a context (OSM) duplicate that
 // straddles the identity box edge is swallowed instead of z-fighting.
 // Visual only; heights in the sheet come from the record, not the mesh.
 const IDENTITY_HEIGHT = ['+', ['get', 'heightM'], 0.4]
+// Context ramps in late so mid-zoom stays a calm street map.
 const CONTEXT_HEIGHT = ['interpolate', ['linear'], ['zoom'],
-  14.5, 0, 15.5, ['coalesce', ['get', 'render_height'], 6]]
+  15, 0, 15.8, ['coalesce', ['get', 'render_height'], 6]]
 
 const ft = (m) => `${Math.round(m / 0.3048).toLocaleString('en-US')} ft`
+const isWide = () => typeof window !== 'undefined' && window.innerWidth >= 640
+
+// Zoom by building height: whole building + its street + cross streets
+// in frame, neighbors filling the rest. Wide screens see more, +0.3.
+function framingZoom(heightM) {
+  const base = heightM > 120 ? 15.4 : heightM > 60 ? 15.9 : heightM > 25 ? 16.4 : 16.9
+  return base + (isWide() ? 0.3 : 0)
+}
 
 // Identity box as a GeoJSON polygon, for the context layer's `within`
 // filter (no double-draw where identity buildings stand). Slightly
@@ -120,13 +142,16 @@ function identitySources(data, placeName) {
   }
 }
 
+const SELECTED = ['boolean', ['feature-state', 'selected'], false]
+const IS_EXACT = ['==', ['get', 'exact'], 1]
+
 function identityLayers(flat) {
   return [
     {
       id: 'halo', type: 'circle', source: 'halo',
       paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 26, 17, 90, 18.5, 160],
-        'circle-color': CLAY.halo, 'circle-opacity': 0.35, 'circle-blur': 1,
+        'circle-color': CLAY.halo, 'circle-opacity': 0.25, 'circle-blur': 1,
       },
     },
     {
@@ -134,38 +159,47 @@ function identityLayers(flat) {
       // tap target when extrusion height is 0.
       id: 'buildings-flat', type: 'fill', source: 'buildings',
       paint: {
-        'fill-color': ['case',
-          ['boolean', ['feature-state', 'selected'], false], CLAY.selected,
-          ['==', ['get', 'exact'], 1], CLAY.exact,
-          CLAY.neighbor],
-        'fill-opacity': 0.55,
+        'fill-color': ['case', SELECTED, CLAY.selectedTint, IS_EXACT, CLAY.exact, CLAY.neighbor],
+        'fill-opacity': ['case', SELECTED, 0.85, IS_EXACT, 0.9, 0.35],
       },
     },
     {
       id: 'buildings-3d', type: 'fill-extrusion', source: 'buildings',
       paint: {
-        'fill-extrusion-color': ['case',
-          ['boolean', ['feature-state', 'selected'], false], CLAY.selected,
-          ['==', ['get', 'exact'], 1], CLAY.exact,
-          CLAY.neighbor],
+        'fill-extrusion-color': ['case', SELECTED, CLAY.selectedTint, IS_EXACT, CLAY.exact, CLAY.neighbor],
         'fill-extrusion-height': flat ? 0 : IDENTITY_HEIGHT,
         'fill-extrusion-base': 0,
         'fill-extrusion-opacity': 0.96,
-        'fill-extrusion-vertical-gradient': true,
+        'fill-extrusion-vertical-gradient': false,
+      },
+    },
+    {
+      // Paper-white underlay so exact (link outline) and selected (ink
+      // outline) pop from stone at any zoom.
+      id: 'buildings-outline-halo', type: 'line', source: 'buildings',
+      paint: {
+        'line-color': '#ffffff',
+        'line-opacity': 0.9,
+        'line-width': ['case', SELECTED, 5.5, IS_EXACT, 2.5, 0],
       },
     },
     {
       id: 'buildings-outline', type: 'line', source: 'buildings',
-      paint: { 'line-color': CLAY.outline, 'line-width': 1 },
+      paint: {
+        'line-color': ['case', SELECTED, CLAY.ink, IS_EXACT, CLAY.exact, CLAY.outline],
+        'line-width': ['case', SELECTED, 3, IS_EXACT, 1.25, 0.75],
+      },
     },
     {
-      // Schematic floor band: translucent, never a dot on a window.
+      // Schematic floor band: translucent, never a solid slab, never a
+      // dot on a window.
       id: 'floor-band', type: 'fill-extrusion', source: 'floorBand',
       paint: {
-        'fill-extrusion-color': CLAY.floor,
+        'fill-extrusion-color': CLAY.ink,
         'fill-extrusion-height': ['get', 'top'],
         'fill-extrusion-base': ['get', 'base'],
-        'fill-extrusion-opacity': 0.55,
+        'fill-extrusion-opacity': 0.38,
+        'fill-extrusion-vertical-gradient': false,
       },
     },
   ]
@@ -177,7 +211,7 @@ function contextLayer(flat, fetchCenter) {
     type: 'fill-extrusion',
     source: 'openmaptiles',
     'source-layer': 'building',
-    minzoom: 14.5,
+    minzoom: 15,
     filter: ['all',
       ['!=', ['get', 'hide_3d'], true],
       ['!', ['within', boxPolygon(fetchCenter)]],
@@ -186,8 +220,8 @@ function contextLayer(flat, fetchCenter) {
       'fill-extrusion-color': CLAY.contextNeighbor,
       'fill-extrusion-height': flat ? 0 : CONTEXT_HEIGHT,
       'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-      'fill-extrusion-opacity': 1,
-      'fill-extrusion-vertical-gradient': true,
+      'fill-extrusion-opacity': 0.94,
+      'fill-extrusion-vertical-gradient': false,
     },
   }
 }
@@ -198,11 +232,20 @@ function clayStyle(data, placeName, flat) {
     version: 8,
     sources: identitySources(data, placeName),
     layers: [
-      { id: 'ground', type: 'background', paint: { 'background-color': CLAY.groundDeep } },
+      { id: 'ground', type: 'background', paint: { 'background-color': CLAY.ground } },
       ...identityLayers(flat),
     ],
     sky: SKY,
   }
+}
+
+// Street names one step larger so they survive at building scale.
+function bumpTextSize(size) {
+  if (typeof size === 'number') return size + 1
+  if (Array.isArray(size) && size[0] === 'interpolate') {
+    return size.map((v, i) => (i >= 4 && i % 2 === 0 && typeof v === 'number' ? v + 1 : v))
+  }
+  return size
 }
 
 // Fetch-and-mutate the positron style defensively by layer type /
@@ -227,6 +270,20 @@ function streetsStyle(raw, data, placeName, flat, fetchCenter) {
     if (layer.type === 'symbol' && (sl === 'poi' || sl === 'housenumber')) continue
     const paint = { ...(layer.paint || {}) }
     const layout = { ...(layer.layout || {}) }
+    if (layer.type === 'symbol') {
+      // Calm labels: no black shield/airport/place sprite glyphs. Pure
+      // icon layers go entirely; icon+text layers keep their words.
+      if (sl === 'aerodrome_label') continue
+      if (layout['icon-image']) {
+        if (!layout['text-field']) continue
+        delete layout['icon-image']
+      }
+    }
+    const out = { ...layer, paint, layout }
+    // Building scale doesn't need boundaries or rail lines.
+    if (sl === 'boundary' || /rail/.test(layer.id)) {
+      out.maxzoom = Math.min(layer.maxzoom ?? 15, 15)
+    }
     if (layer.type === 'background') {
       paint['background-color'] = CLAY.ground
     } else if (layer.type === 'fill') {
@@ -251,12 +308,15 @@ function streetsStyle(raw, data, placeName, flat, fetchCenter) {
       if ('text-color' in paint || layout['text-field']) {
         paint['text-color'] = isWater ? CLAY.waterLabel : CLAY.label
         paint['text-halo-color'] = CLAY.labelHalo
-        paint['text-halo-width'] = 1.2
+        paint['text-halo-width'] = 1.4
+      }
+      if (sl === 'transportation_name' && layout['text-size'] != null) {
+        layout['text-size'] = bumpTextSize(layout['text-size'])
       }
       // Labels stay readable tilted; collision still culls density.
       layout['text-pitch-alignment'] = 'viewport'
     }
-    layers.push({ ...layer, paint, layout })
+    layers.push(out)
   }
   // Identity + context below the first symbol layer so street/place
   // labels draw over roofs; the exact-building label goes on top.
@@ -264,11 +324,11 @@ function streetsStyle(raw, data, placeName, flat, fetchCenter) {
   const insertAt = firstSymbol === -1 ? layers.length : firstSymbol
   layers.splice(insertAt, 0, contextLayer(flat, fetchCenter), ...identityLayers(flat))
   layers.push({
-    id: 'exact-label', type: 'symbol', source: 'exactLabel', minzoom: 15.5,
+    id: 'exact-label', type: 'symbol', source: 'exactLabel', minzoom: 15,
     layout: {
       'text-field': ['get', 'name'],
       'text-font': ['Noto Sans Bold'],
-      'text-size': 13,
+      'text-size': 14,
       'text-max-width': 12,
       'text-offset': [0, -1.4],
       'text-anchor': 'bottom',
@@ -278,8 +338,8 @@ function streetsStyle(raw, data, placeName, flat, fetchCenter) {
     },
     paint: {
       'text-color': CLAY.exact,
-      'text-halo-color': 'rgba(255,255,255,0.92)',
-      'text-halo-width': 1.6,
+      'text-halo-color': CLAY.labelHalo,
+      'text-halo-width': 2,
     },
   })
   return {
@@ -306,7 +366,10 @@ async function fetchBasemapStyleText() {
   }
 }
 
-export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuilding }) {
+const pillClass = 'press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 px-4 py-1.5 text-center font-display text-body-sm font-extrabold leading-tight text-ink'
+const paperPill = `${pillClass} border-ink bg-paper shadow-ledge-soft`
+
+export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuilding, onClose }) {
   const t = useT()
   const reduceMotion = useMemo(() => prefersReducedMotion(), [])
   const dataSaver = useMemo(
@@ -322,16 +385,25 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
   const [selectedFid, setSelectedFid] = useState(null)
   const [selectedPlace, setSelectedPlace] = useState(null)
   const [floor, setFloor] = useState(null) // in-memory only; never URL, never storage
-  const [sheetOpen, setSheetOpen] = useState(true)
+  const [snap, setSnap] = useState('peek') // peek | half | full
+  const [listExpanded, setListExpanded] = useState(false)
   // Streets basemap: on unless Data Saver (clay-first + explicit
-  // "Load streets" tap). basemapNote = streets wanted but unavailable.
+  // "Load street names" tap). basemapNote = streets wanted but unavailable.
   const [streetsWanted, setStreetsWanted] = useState(!dataSaver)
   const [basemapNote, setBasemapNote] = useState(false)
+  const [noShapeDismissed, setNoShapeDismissed] = useState(false)
   const [loadingHere, setLoadingHere] = useState(false)
   const [mapEpoch, setMapEpoch] = useState(0) // recreate map (streets on/off)
   const [styleReady, setStyleReady] = useState(0)
+  const [tilesReady, setTilesReady] = useState(false)
+  const [hintSeen, setHintSeen] = useState(false)
+  const [movedAway, setMovedAway] = useState(false)
+  const [rotated, setRotated] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [attributionOpen, setAttributionOpen] = useState(false)
   const containerRef = useRef(null)
   const wrapRef = useRef(null)
+  const sheetRef = useRef(null)
   const mapRef = useRef(null)
   const identityCache = useRef(new Map())
   const selectedRef = useRef(null)
@@ -344,15 +416,36 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
   const refetchRef = useRef({ controller: null, timer: null })
   const viewRef = useRef(view)
   const appliedViewRef = useRef(null)
+  const sheetHRef = useRef(196)
+  const snapRef = useRef(snap)
+  const dragRef = useRef(null)
   viewRef.current = view
   dataRef.current = data
   selectedFidRef.current = selectedFid
+  snapRef.current = snap
 
   const buildings = data?.buildings || []
   const byFid = useMemo(() => new Map(buildings.map((b) => [b.fid, b])), [buildings])
   const selected = selectedFid ? byFid.get(selectedFid) || null : null
   selectedRef.current = selected
   const selectedFloors = selected?.isExact ? exactFloors : selectedPlace?.numFloors ?? null
+  const canOpenSelected = Boolean(selected && !selected.isExact && selected.bbl && onOpenBuilding)
+
+  // Sheet-aware camera padding: the building sits in the visible area
+  // above the sheet (phone) or right of the sheet card (wide desktop),
+  // never behind the sheet or the control pills.
+  const cameraPadding = useCallback(() => {
+    const w = containerRef.current?.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : 390)
+    const h = containerRef.current?.clientHeight || 640
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+      return { top: 76, bottom: 24, left: Math.min(424, w * 0.45), right: 24 }
+    }
+    // Cap so a full-height sheet never asks for more padding than the
+    // canvas has (MapLibre would clamp the center somewhere odd).
+    return { top: 76, bottom: Math.min(sheetHRef.current + 24, h * 0.55), left: 24, right: 24 }
+  }, [])
+
+  const moveDuration = () => (prefersReducedMotion() ? 0 : 700)
 
   // ---- initial data -------------------------------------------------------
   useEffect(() => {
@@ -417,7 +510,8 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
     if (!building) return
     setSelectedFid(building.fid)
     setFloor(null)
-    setSheetOpen(true)
+    setSnap('peek') // one answer first, every time
+    setListExpanded(false)
     if (building.isExact) {
       setSelectedPlace(null)
     } else if (building.bbl) {
@@ -440,12 +534,12 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
     if (fly && map) {
       map.easeTo({
         center: building.centroid,
-        zoom: Math.max(map.getZoom(), 16.6),
+        zoom: Math.max(map.getZoom(), framingZoom(building.heightM)),
         duration: prefersReducedMotion() ? 0 : 700,
-        padding: { bottom: 150 },
+        padding: cameraPadding(),
       })
     }
-  }, [])
+  }, [cameraPadding])
 
   // ---- map lifecycle ------------------------------------------------------
   const ready = status === 'ready'
@@ -468,8 +562,9 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
     let tileErrors = 0
     let fellBack = false
     const flat = viewRef.current === '2d'
+    const exactHeight = dataRef.current?.exact?.heightM ?? 30
     const camera = cameraRef.current || {
-      center, zoom: 16.6, pitch: flat ? 0 : 52, bearing: 0,
+      center, zoom: framingZoom(exactHeight), pitch: flat ? 0 : PITCH_3D, bearing: 0,
     }
 
     const build = async () => {
@@ -495,7 +590,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
           container: containerRef.current,
           style,
           ...camera,
-          maxPitch: 62,
+          maxPitch: 55,
           minZoom: 11,
           maxZoom: 18.5,
           ...(inBounds ? { maxBounds: NYC_BOUNDS } : {}),
@@ -505,20 +600,15 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
           // two fingers move/tilt the map. Tap still selects. In
           // fullscreen, FullscreenControl disables this automatically.
           cooperativeGestures: true,
-          attributionControl: false, // our own, visible, below
-          pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
-          canvasContextAttributes: { antialias: false },
+          attributionControl: false, // our own always-visible pill
+          pixelRatio: Math.min(window.devicePixelRatio || 1, isWide() ? 2 : 1.5),
+          canvasContextAttributes: { antialias: isWide() },
           fadeDuration: reduceMotion ? 0 : 300,
           reduceMotion,
           locale: {
             'CooperativeGesturesHandler.MobileHelpText': t('map.hint'),
             'CooperativeGesturesHandler.WindowsHelpText': t('map.hintDesktop'),
             'CooperativeGesturesHandler.MacHelpText': t('map.hintDesktop'),
-            'NavigationControl.ZoomIn': t('map.zoomIn'),
-            'NavigationControl.ZoomOut': t('map.zoomOut'),
-            'NavigationControl.ResetBearing': t('map.resetBearing'),
-            'FullscreenControl.Enter': t('map.fullscreen'),
-            'FullscreenControl.Exit': t('map.exitFullscreen'),
           },
         })
       } catch {
@@ -528,32 +618,35 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
       }
       mapRef.current = map
       appliedViewRef.current = viewRef.current
-      map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right')
-      // Fullscreen wraps the sheet too; cooperative gestures turn off
-      // inside fullscreen (one finger pans), restored on exit.
+      // Fullscreen wraps sheet + controls too; cooperative gestures turn
+      // off inside fullscreen (one finger pans), restored on exit. The
+      // stock icon button is hidden in CSS — our labeled "Full screen"
+      // pill clicks it, keeping MapLibre's machinery (incl. the iOS
+      // pseudo-fullscreen fallback).
       map.addControl(
         new FullscreenControl({ container: wrapRef.current || undefined }),
         'top-right',
       )
-      // Attribution stays visible (not compact, not under the sheet):
-      // OpenFreeMap/OpenMapTiles/OpenStreetMap come from the TileJSON,
-      // merged with the NYC Open Data line.
-      map.addControl(new AttributionControl({
-        compact: false,
-        customAttribution: 'NYC Open Data (Building Footprints) · MapLibre',
-      }), 'top-left')
-      map.addControl(new ScaleControl({ unit: 'imperial' }), 'top-left')
+      if (isWide()) map.addControl(new ScaleControl({ unit: 'imperial' }), 'bottom-right')
+      // Sheet-aware framing from the first frame.
+      map.jumpTo({ ...camera, padding: cameraPadding() })
 
       map.on('load', () => {
         try {
           map.setSky(SKY)
-          map.setLight({ anchor: 'viewport', intensity: 0.4 })
+          // Light touch only: darkest wall ≈ 0.88 × paint, never black.
+          map.setLight({ anchor: 'viewport', intensity: 0.12 })
         } catch { /* sky/light are garnish; never break the map */ }
         setStyleReady((n) => n + 1)
+        if (!streets) setTilesReady(true)
       })
+      map.once('idle', () => setTilesReady(true))
       if (streets) {
         map.on('sourcedata', (e) => {
-          if (e.sourceId === 'openmaptiles' && e.tile) tileLoaded = true
+          if (e.sourceId === 'openmaptiles' && e.tile) {
+            tileLoaded = true
+            setTilesReady(true)
+          }
         })
         map.on('error', (e) => {
           const fromTiles = e.sourceId === 'openmaptiles'
@@ -569,6 +662,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
               center: map.getCenter().toArray(), zoom: map.getZoom(),
               pitch: map.getPitch(), bearing: map.getBearing(),
             }
+            setTilesReady(false)
             setBasemapNote(true)
             setStreetsWanted(false)
             setMapEpoch((n) => n + 1)
@@ -576,13 +670,14 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
         })
       }
       map.on('click', (e) => {
-        // 24 px tap tolerance; smallest footprint wins (a small building
+        // 32 px tap target; smallest footprint wins (a small building
         // in front of a tower is the one being tapped). Context (OSM)
         // buildings are never tappable — identity comes from NYC
-        // footprints only.
+        // footprints only. Empty tap collapses the sheet to peek,
+        // never deselects into a dead end.
         const box = [
-          [e.point.x - 12, e.point.y - 12],
-          [e.point.x + 12, e.point.y + 12],
+          [e.point.x - 16, e.point.y - 16],
+          [e.point.x + 16, e.point.y + 16],
         ]
         const hits = map.queryRenderedFeatures(box, { layers: ['buildings-3d', 'buildings-flat'] })
         const candidates = [...new Map(hits.map((h) => [h.properties.fid, h])).keys()]
@@ -590,14 +685,29 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
           .filter(Boolean)
           .sort((a, b) => a.area - b.area)
         if (candidates[0]) selectRef.current(candidates[0])
+        else setSnap('peek')
       })
-      map.on('mouseenter', 'buildings-3d', () => { map.getCanvas().style.cursor = 'pointer' })
-      map.on('mouseleave', 'buildings-3d', () => { map.getCanvas().style.cursor = '' })
+      for (const layerId of ['buildings-3d', 'buildings-flat']) {
+        map.on('mouseenter', layerId, () => { map.getCanvas().style.cursor = 'pointer' })
+        map.on('mouseleave', layerId, () => { map.getCanvas().style.cursor = '' })
+      }
+      map.on('movestart', (e) => {
+        if (e.originalEvent) setHintSeen(true)
+      })
       map.on('moveend', () => {
         const c = map.getCenter().toArray()
         cameraRef.current = {
           center: c, zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(),
         }
+        const homeZoom = framingZoom(dataRef.current?.exact?.heightM ?? 30)
+        const homePitch = viewRef.current === '2d' ? 0 : PITCH_3D
+        setRotated(Math.abs(map.getBearing()) > 5)
+        setMovedAway(
+          distanceM(c, center) > 150
+          || Math.abs(map.getZoom() - homeZoom) > 0.45
+          || Math.abs(map.getPitch() - homePitch) > 10
+          || Math.abs(map.getBearing()) > 5,
+        )
         if (map.getZoom() < 13.5) return // city view: no identity fetch
         if (distanceM(c, fetchCenterRef.current) <= REFETCH_AFTER_M) return
         clearTimeout(refetchRef.current.timer)
@@ -681,13 +791,17 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
       }
       if (appliedViewRef.current !== view) {
         appliedViewRef.current = view
-        map.easeTo({ pitch: flat ? 0 : 52, duration: prefersReducedMotion() ? 0 : 600 })
+        map.easeTo({
+          pitch: flat ? 0 : PITCH_3D,
+          duration: prefersReducedMotion() ? 0 : 600,
+          padding: cameraPadding(),
+        })
       }
       map.resize()
     }
     if (map.isStyleLoaded()) apply()
     else map.once('load', apply)
-  }, [view, styleReady])
+  }, [view, styleReady, cameraPadding])
 
   // Floor band follows picker + selection.
   useEffect(() => {
@@ -709,12 +823,93 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
     else map.once('load', apply)
   }, [floor, selected, selectedFloors, ready, styleReady])
 
-  const resetView = () => {
-    mapRef.current?.easeTo({
-      center, zoom: 16.6, pitch: view === '2d' ? 0 : 52, bearing: 0,
-      duration: prefersReducedMotion() ? 0 : 700,
+  // Publish the measured sheet height so on-map pills clear it, and
+  // keep camera padding honest.
+  useEffect(() => {
+    const sheet = sheetRef.current
+    const wrap = wrapRef.current
+    if (!sheet || !wrap || view === 'list') return
+    const publish = () => {
+      const h = sheet.offsetHeight || 196
+      sheetHRef.current = h
+      wrap.style.setProperty('--sheet-h', `${h}px`)
+    }
+    publish()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(publish)
+    observer.observe(sheet)
+    return () => observer.disconnect()
+  }, [view, selectedFid, snap, status])
+
+  // Sheet expands: re-frame so the selected building is not covered.
+  const prevSnap = useRef('peek')
+  useEffect(() => {
+    const was = prevSnap.current
+    prevSnap.current = snap
+    const map = mapRef.current
+    if (!map || view === 'list' || snap === 'peek' || was === snap) return
+    const order = { peek: 0, half: 1, full: 2 }
+    if (order[snap] < order[was]) return
+    const target = selectedRef.current
+    if (!target) return
+    // Wait a frame so the sheet height (and padding) is the new one.
+    const id = requestAnimationFrame(() => {
+      map.easeTo({
+        center: target.centroid,
+        duration: prefersReducedMotion() ? 0 : 500,
+        padding: cameraPadding(),
+      })
     })
+    return () => cancelAnimationFrame(id)
+  }, [snap, view, cameraPadding])
+
+  // Esc closes the map (focus returns via onClose). In fullscreen, Esc
+  // exits fullscreen first — the browser owns that press.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      if (document.fullscreenElement) return
+      if (wrapRef.current?.classList.contains('maplibregl-pseudo-fullscreen')) return
+      onClose?.()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  // Fullscreen state + resize + sharper pixels inside fullscreen.
+  useEffect(() => {
+    const sync = () => {
+      const fs = Boolean(document.fullscreenElement)
+        || Boolean(wrapRef.current?.classList.contains('maplibregl-pseudo-fullscreen'))
+      setIsFullscreen(fs)
+      const map = mapRef.current
+      if (map) {
+        try {
+          map.setPixelRatio(Math.min(window.devicePixelRatio || 1, fs || isWide() ? 2 : 1.5))
+        } catch { /* pixel ratio is garnish */ }
+        requestAnimationFrame(() => map.resize())
+      }
+    }
+    document.addEventListener('fullscreenchange', sync)
+    const onViewport = () => mapRef.current?.resize()
+    window.visualViewport?.addEventListener('resize', onViewport)
+    return () => {
+      document.removeEventListener('fullscreenchange', sync)
+      window.visualViewport?.removeEventListener('resize', onViewport)
+    }
+  }, [])
+
+  const goHome = () => {
+    setSnap('peek')
     if (data?.exact) select(data.exact)
+    mapRef.current?.easeTo({
+      center,
+      zoom: framingZoom(data?.exact?.heightM ?? 30),
+      pitch: view === '2d' ? 0 : PITCH_3D,
+      bearing: 0,
+      duration: moveDuration(),
+      padding: cameraPadding(),
+    })
   }
 
   const loadStreets = () => {
@@ -725,32 +920,87 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
         pitch: map.getPitch(), bearing: map.getBearing(),
       }
     }
+    setTilesReady(false)
     setBasemapNote(false)
     setStreetsWanted(true)
     setMapEpoch((n) => n + 1)
   }
 
+  const toggleFullscreen = () => {
+    // Drive MapLibre's hidden stock button: same machinery, plain words.
+    wrapRef.current?.querySelector('.maplibregl-ctrl-fullscreen button')?.click()
+    requestAnimationFrame(() => {
+      const fs = Boolean(document.fullscreenElement)
+        || Boolean(wrapRef.current?.classList.contains('maplibregl-pseudo-fullscreen'))
+      setIsFullscreen(fs)
+      mapRef.current?.resize()
+    })
+  }
+
+  // Sheet drag: down goes to peek, never away; up opens further.
+  const onSheetPointerDown = (e) => {
+    dragRef.current = { y: e.clientY, snap: snapRef.current, moved: false }
+  }
+  const onSheetPointerMove = (e) => {
+    const drag = dragRef.current
+    if (drag && Math.abs(e.clientY - drag.y) > 8) drag.moved = true
+  }
+  const onSheetPointerUp = (e) => {
+    const drag = dragRef.current
+    dragRef.current = null
+    if (!drag || !drag.moved) return
+    const dy = e.clientY - drag.y
+    const order = ['peek', 'half', 'full']
+    const i = order.indexOf(drag.snap)
+    if (dy < -56) setSnap(order[Math.min(i + 1, 2)])
+    else if (dy > 56) setSnap(order[Math.max(i - 1, 0)])
+    // Swallow the click that follows a real drag.
+    dragRef.current = { suppressClick: true }
+    setTimeout(() => { dragRef.current = null }, 50)
+  }
+  const sheetClickGuard = () => {
+    if (dragRef.current?.suppressClick) {
+      dragRef.current = null
+      return true
+    }
+    return false
+  }
+
   // ---- render -------------------------------------------------------------
+  const closePill = (
+    <button type="button" onClick={() => onClose?.()} className={`${paperPill} absolute start-3 top-3 z-20`}>
+      <X aria-hidden size={20} strokeWidth={2.5} /> {t('map.closeMap')}
+    </button>
+  )
+
   if (status === 'loading') {
     return (
-      <div aria-busy="true" className="surface-flat overflow-hidden">
-        <div className="flex h-80 items-end justify-center gap-2 bg-canvas p-6 sm:h-96" aria-hidden>
+      <div aria-busy="true" className="map-bleed no-print relative">
+        {closePill}
+        <div className="story-map-box relative flex items-end justify-center gap-2 overflow-hidden p-6" aria-hidden>
           {[38, 62, 100, 54, 78, 44].map((h, i) => (
             <div key={i} className={`w-10 animate-pulse rounded-t-[6px] border-2 border-ink/25 ${i === 2 ? 'bg-link/70' : 'bg-ink/10'}`} style={{ height: `${h}%` }} />
           ))}
+          <p className="absolute inset-x-0 top-16 mx-auto w-fit rounded-full border-2 border-ink/15 bg-paper px-4 py-2 text-body-sm font-bold text-ink shadow-ledge-soft" role="status">
+            {t('map.loadingStreets')}
+          </p>
         </div>
-        <p className="p-4 text-body-sm font-bold" role="status">{t('map.loading')}</p>
       </div>
     )
   }
   if (status === 'dataFail') {
     return (
-      <div className="surface-flat p-4" role="alert">
-        <p className="font-semibold">{t('map.dataFail')}</p>
-        <button type="button" onClick={() => setAttempt((n) => n + 1)} className="btn-secondary press mt-3">
-          {t('app.tryAgain')}
-        </button>
-        <p className="mt-3 text-meta text-ink/70">{t('map.attribution')}</p>
+      <div className="map-bleed no-print relative">
+        {closePill}
+        <div className="story-map-box flex items-center justify-center p-4 pt-20">
+          <div className="surface-card max-w-md p-5" role="alert">
+            <p className="font-semibold">{t('map.dataFail')}</p>
+            <button type="button" onClick={() => setAttempt((n) => n + 1)} className="btn-secondary press mt-3">
+              {t('app.tryAgain')}
+            </button>
+            <p className="mt-3 text-meta text-ink/70">{t('map.attribution')}</p>
+          </div>
+        </div>
       </div>
     )
   }
@@ -763,11 +1013,94 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
     { id: '2d', label: t('map.view2d') },
     { id: 'list', label: t('map.viewList'), icon: List },
   ]
+  // One windowlight thing in the map region: Full screen, until a
+  // neighbor's "Open this building" becomes the one next tap.
+  const fullscreenYellow = !isFullscreen && !canOpenSelected
+
+  const sheetProps = {
+    t, place, selected, selectedName, selectedPlace, selectedFloors,
+    floor, setFloor, onOpenBuilding,
+    data, buildingsCount: buildings.length,
+    streetsWanted, basemapNote,
+    onSeeMyFloor: () => (view === 'list' ? setListExpanded(true) : setSnap('half')),
+  }
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label={t('map.heading')} className="flex rounded-full border-2 border-ink bg-paper p-1">
+      <div ref={wrapRef} className="story-map-wrap map-bleed relative no-print">
+        {/* Map stays mounted under the list so the GL context survives
+            view switches; it is freed on unmount. */}
+        <div
+          ref={containerRef}
+          role="region"
+          aria-label={`${t('map.heading')} — ${place.name}. ${t('map.hint')}`}
+          className={`story-map story-map-box w-full overflow-hidden ${view === 'list' ? 'hidden' : ''}`}
+        />
+
+        {view === 'list' && (
+          <div className="story-map-box overflow-y-auto">
+            <div className="mx-auto w-full max-w-3xl px-4 pb-6 pt-36 sm:pt-20">
+              <h3 className="text-h3 font-extrabold">{t('map.listHeading')}</h3>
+              <p className="mt-1 text-body-sm text-ink/70">{t('map.listNote')}</p>
+              {webglFail && (
+                <p className="surface-flat mt-3 border-sev-amber p-4 font-semibold" role="alert">{t('map.webglFail')}</p>
+              )}
+              {selected && (
+                <div className="surface-card mt-3 p-4">
+                  <SheetBody {...sheetProps} expanded={listExpanded} />
+                  <button
+                    type="button"
+                    onClick={() => setListExpanded((v) => !v)}
+                    aria-expanded={listExpanded}
+                    className="mt-2 inline-flex min-h-12 items-center gap-1 px-2 font-display font-extrabold text-link"
+                  >
+                    {listExpanded ? t('map.less') : t('map.more')}
+                    {listExpanded
+                      ? <ChevronUp aria-hidden size={18} strokeWidth={2.5} />
+                      : <ChevronDown aria-hidden size={18} strokeWidth={2.5} />}
+                  </button>
+                </div>
+              )}
+              {buildings.length > 100 && (
+                <p className="mt-2 text-meta text-ink/70">
+                  {t('map.capped', { shown: t.num(100), total: t.num(buildings.length) })}
+                </p>
+              )}
+              <ul className="mt-3 space-y-2">
+                {buildings.slice(0, 100).map((b) => (
+                  <li key={b.fid}>
+                    <button
+                      type="button"
+                      onClick={() => select(b)}
+                      aria-pressed={b.fid === selectedFid}
+                      className={`surface-flat press flex min-h-12 w-full items-center gap-3 p-3 text-start ${b.fid === selectedFid ? 'selected-choice' : ''}`}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-display font-extrabold wrap-anywhere">
+                          {b.isExact ? place.name : b.name || (b.bin ? `BIN ${b.bin}` : t('map.noIdentity'))}
+                        </span>
+                        <span className="block text-meta text-ink/70">
+                          {b.isExact ? t('map.yours') : t('map.away', { meters: t.num(Math.round(b.distanceM)) })}
+                          {' · '}{t('map.height', { height: ft(b.heightM) })}
+                        </span>
+                      </span>
+                      <ArrowRight aria-hidden size={18} strokeWidth={2.5} className="shrink-0 rtl:-scale-x-100" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-meta text-ink/70">{t('map.attribution')}</p>
+            </div>
+          </div>
+        )}
+
+        {/* The four controls. Nothing else competes. */}
+        {closePill}
+        <div
+          role="group"
+          aria-label={t('map.heading')}
+          className="absolute start-3 top-[4.25rem] z-20 flex rounded-full border-2 border-ink bg-paper p-1 shadow-ledge-soft sm:start-1/2 sm:top-3 sm:-translate-x-1/2"
+        >
           {viewButtons.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -775,7 +1108,7 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
               aria-pressed={view === id}
               disabled={webglFail && id !== 'list'}
               onClick={() => setView(id)}
-              className={`flex min-h-11 items-center gap-1.5 rounded-full px-4 font-display text-body-sm font-extrabold disabled:opacity-50 ${view === id ? 'bg-windowlight shadow-ledge' : ''}`}
+              className={`flex min-h-12 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 font-display text-body-sm font-extrabold disabled:opacity-50 sm:px-4 ${view === id ? 'bg-ink text-paper' : 'text-ink'}`}
             >
               {Icon && <Icon aria-hidden size={16} strokeWidth={2.5} />}
               {label}
@@ -783,170 +1116,283 @@ export default function StoryMapCanvas({ place, center, exactFloors, onOpenBuild
           ))}
         </div>
         {view !== 'list' && !webglFail && (
-          <button type="button" onClick={resetView} className="chip press">
-            <LocateFixed aria-hidden size={16} strokeWidth={2.5} /> {t('map.resetView')}
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            aria-pressed={isFullscreen}
+            className={`${pillClass} absolute end-3 top-3 z-20 ${fullscreenYellow
+              ? 'border-windowlight-edge/40 bg-windowlight shadow-ledge'
+              : 'border-ink bg-paper shadow-ledge-soft'}`}
+          >
+            {isFullscreen
+              ? <Minimize aria-hidden size={20} strokeWidth={2.5} />
+              : <Maximize aria-hidden size={20} strokeWidth={2.5} />}
+            {isFullscreen ? t('map.exitFullscreen') : t('map.fullscreen')}
           </button>
         )}
-        {!streetsWanted && view !== 'list' && !webglFail && (
-          <button type="button" onClick={loadStreets} className="chip press">
-            <MapIcon aria-hidden size={16} strokeWidth={2.5} /> {t('map.loadStreets')}
-          </button>
-        )}
-        <span className="text-meta font-bold text-ink/70">{t('map.nearbyCount', { count: t.num(data.total) })}</span>
-        {loadingHere && (
-          <span className="text-meta font-bold text-ink/70" role="status">{t('map.loadingHere')}</span>
-        )}
-      </div>
 
-      {webglFail && (
-        <p className="surface-flat mt-3 border-sev-amber p-4 font-semibold" role="alert">{t('map.webglFail')}</p>
-      )}
-      {basemapNote && !webglFail && (
-        <p className="surface-flat mt-3 p-4 text-body-sm font-semibold" role="note">{t('map.streetsFail')}</p>
-      )}
-      {!data.exact && (
-        <p className="surface-flat mt-3 p-4 text-body-sm font-semibold" role="note">{t('map.noShape')}</p>
-      )}
-      {dataSaver && !streetsWanted && view !== 'list' && !webglFail && (
-        <p className="mt-2 text-meta text-ink/70">{t('map.dataSaver')}</p>
-      )}
-      {data.dropped > 0 && (
-        <p className="mt-2 text-meta text-ink/70">
-          {t('map.capped', { shown: t.num(buildings.length), total: t.num(data.total) })}
-        </p>
-      )}
-
-      <div ref={wrapRef} className="story-map-wrap relative mt-3">
-        {/* Map stays mounted under the list so the GL context survives
-            view switches; it is freed on unmount. */}
-        <div
-          ref={containerRef}
-          role="region"
-          aria-label={`${t('map.heading')} — ${place.name}. ${t('map.hint')}`}
-          className={`story-map h-[26rem] w-full overflow-hidden rounded-2xl border-2 border-ink/15 sm:h-[30rem] ${view === 'list' ? 'hidden' : ''}`}
-        />
-        {view !== 'list' && selected && (
-          <div className="surface-card absolute inset-x-3 bottom-3 max-h-[62%] overflow-y-auto bg-paper p-4">
-            <button
-              type="button"
-              onClick={() => setSheetOpen((v) => !v)}
-              aria-expanded={sheetOpen}
-              aria-label={sheetOpen ? t('map.less') : t('map.more')}
-              className="mx-auto flex min-h-11 w-full items-center justify-center"
-            >
-              <span aria-hidden className="h-1.5 w-12 rounded-full bg-ink/30" />
-              {sheetOpen
-                ? <ChevronDown aria-hidden size={18} strokeWidth={2.5} className="ms-2" />
-                : <ChevronUp aria-hidden size={18} strokeWidth={2.5} className="ms-2" />}
-            </button>
-            <SheetBody
-              t={t}
-              place={place}
-              selected={selected}
-              selectedName={selectedName}
-              selectedPlace={selectedPlace}
-              selectedFloors={selectedFloors}
-              floor={floor}
-              setFloor={setFloor}
-              expanded={sheetOpen}
-              onOpenBuilding={onOpenBuilding}
-            />
-          </div>
-        )}
-      </div>
-
-      {view === 'list' && (
-        <div className="mt-3">
-          <h3 className="text-h3 font-extrabold">{t('map.listHeading')}</h3>
-          <p className="mt-1 text-body-sm text-ink/70">{t('map.listNote')}</p>
-          {selected && (
-            <div className="surface-flat mt-3 p-4">
-              <SheetBody
-                t={t}
-                place={place}
-                selected={selected}
-                selectedName={selectedName}
-                selectedPlace={selectedPlace}
-                selectedFloors={selectedFloors}
-                floor={floor}
-                setFloor={setFloor}
-                expanded
-                onOpenBuilding={onOpenBuilding}
-              />
+        {view !== 'list' && !webglFail && (
+          <>
+            {/* Notes + street-names pill, plain words, dismissible. */}
+            <div className="absolute start-3 top-[8.25rem] z-20 flex max-w-[min(92vw,26rem)] flex-col items-start gap-2 sm:top-[4.5rem]">
+              {!streetsWanted && (
+                <button type="button" onClick={loadStreets} className={paperPill}>
+                  <MapIcon aria-hidden size={18} strokeWidth={2.5} /> {t('map.loadStreets')}
+                </button>
+              )}
+              {basemapNote && (
+                <p className="flex items-start gap-2 rounded-2xl border-2 border-ink/15 bg-paper p-3 text-body-sm font-semibold shadow-ledge-soft" role="note">
+                  <span className="min-w-0">{t('map.streetsFail')}</span>
+                  <button
+                    type="button"
+                    onClick={() => setBasemapNote(false)}
+                    aria-label={t('map.dismiss')}
+                    className="grid h-12 w-12 shrink-0 place-items-center rounded-full"
+                  >
+                    <X aria-hidden size={18} strokeWidth={2.5} />
+                  </button>
+                </p>
+              )}
+              {!data.exact && !noShapeDismissed && (
+                <p className="flex items-start gap-2 rounded-2xl border-2 border-ink/15 bg-paper p-3 text-body-sm font-semibold shadow-ledge-soft" role="note">
+                  <span className="min-w-0">{t('map.noShape')}</span>
+                  <button
+                    type="button"
+                    onClick={() => setNoShapeDismissed(true)}
+                    aria-label={t('map.dismiss')}
+                    className="grid h-12 w-12 shrink-0 place-items-center rounded-full"
+                  >
+                    <X aria-hidden size={18} strokeWidth={2.5} />
+                  </button>
+                </p>
+              )}
+              {loadingHere && (
+                <span className="rounded-full border-2 border-ink/15 bg-paper px-3 py-1.5 text-meta font-bold shadow-ledge-soft" role="status">
+                  {t('map.loadingHere')}
+                </span>
+              )}
             </div>
-          )}
-          {buildings.length > 100 && (
-            <p className="mt-2 text-meta text-ink/70">
-              {t('map.capped', { shown: t.num(100), total: t.num(buildings.length) })}
-            </p>
-          )}
-          <ul className="mt-3 max-h-96 space-y-2 overflow-y-auto pe-1">
-            {buildings.slice(0, 100).map((b) => (
-              <li key={b.fid}>
+
+            {!tilesReady && (
+              <p
+                className="absolute inset-x-0 top-36 z-[15] mx-auto w-fit max-w-[86vw] rounded-full border-2 border-ink/15 bg-paper px-4 py-2 text-center text-body-sm font-bold shadow-ledge-soft sm:top-20"
+                role="status"
+              >
+                {t('map.loadingStreets')}
+              </p>
+            )}
+            {tilesReady && !hintSeen && !isFullscreen && (
+              <p className="absolute inset-x-0 top-36 z-[15] mx-auto w-fit max-w-[86vw] rounded-full border-2 border-ink/15 bg-paper/95 px-4 py-2 text-center text-body-sm font-bold shadow-ledge-soft sm:top-20">
+                {typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+                  ? t('map.hintShort')
+                  : t('map.hintDesktop')}
+              </p>
+            )}
+
+            {/* Zoom cluster + way home, above the sheet. */}
+            <div className="map-above-sheet map-cluster absolute end-3 z-20 flex flex-col items-end gap-2">
+              {movedAway && (
+                <button type="button" onClick={goHome} className={paperPill}>
+                  <LocateFixed aria-hidden size={18} strokeWidth={2.5} /> {t('map.myBuilding')}
+                </button>
+              )}
+              {rotated && (
                 <button
                   type="button"
-                  onClick={() => select(b)}
-                  aria-pressed={b.fid === selectedFid}
-                  className={`surface-flat press flex min-h-12 w-full items-center gap-3 p-3 text-start ${b.fid === selectedFid ? 'selected-choice' : ''}`}
+                  onClick={() => mapRef.current?.easeTo({
+                    bearing: 0, pitch: view === '2d' ? 0 : PITCH_3D,
+                    duration: moveDuration(), padding: cameraPadding(),
+                  })}
+                  className={paperPill}
                 >
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-display font-extrabold wrap-anywhere">
-                      {b.isExact ? place.name : b.name || (b.bin ? `BIN ${b.bin}` : t('map.noIdentity'))}
-                    </span>
-                    <span className="block text-meta text-ink/70">
-                      {b.isExact ? t('map.yours') : t('map.away', { meters: t.num(Math.round(b.distanceM)) })}
-                      {' · '}{t('map.height', { height: ft(b.heightM) })}
-                    </span>
-                  </span>
-                  <ArrowRight aria-hidden size={18} strokeWidth={2.5} className="shrink-0 rtl:-scale-x-100" />
+                  <Navigation aria-hidden size={18} strokeWidth={2.5} /> {t('map.north')}
                 </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+              )}
+              <div className="overflow-hidden rounded-2xl border-2 border-ink bg-paper shadow-ledge-soft">
+                <button
+                  type="button"
+                  aria-label={t('map.zoomIn')}
+                  onClick={() => mapRef.current?.zoomIn({ duration: prefersReducedMotion() ? 0 : 300 })}
+                  className="grid h-12 w-12 place-items-center font-display text-h2 font-extrabold leading-none"
+                >
+                  +
+                </button>
+                <button
+                  type="button"
+                  aria-label={t('map.zoomOut')}
+                  onClick={() => mapRef.current?.zoomOut({ duration: prefersReducedMotion() ? 0 : 300 })}
+                  className="grid h-12 w-12 place-items-center border-t-2 border-ink/15 font-display text-h2 font-extrabold leading-none"
+                >
+                  −
+                </button>
+              </div>
+            </div>
+
+            {/* Attribution: always visible, expands on tap. */}
+            <div className="map-above-sheet absolute start-3 z-20">
+              {attributionOpen && (
+                <div className="mb-2 max-h-[40dvh] w-[min(86vw,24rem)] overflow-y-auto rounded-2xl border-2 border-ink/15 bg-paper p-3 text-meta leading-relaxed shadow-ledge-soft">
+                  <p>{t('map.attribution')}</p>
+                  <p className="mt-1">{t('map.privacy')}</p>
+                  {streetsWanted && !basemapNote && <p className="mt-1">{t('map.contextNote')}</p>}
+                  <p className="mt-1 font-bold">{t('map.nearbyCount', { count: t.num(data.total) })}</p>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setAttributionOpen((v) => !v)}
+                aria-expanded={attributionOpen}
+                className="press inline-flex min-h-12 max-w-[72vw] items-center rounded-full border-2 border-ink/15 bg-paper/95 px-3 py-1 text-start text-micro font-semibold leading-tight text-ink shadow-ledge-soft"
+              >
+                © OpenFreeMap © OpenMapTiles © OpenStreetMap · NYC Open Data
+              </button>
+            </div>
+
+            {/* Bottom sheet: peek = one answer first. */}
+            {selected && (
+              <div
+                ref={sheetRef}
+                className={`absolute inset-x-0 bottom-0 z-30 overflow-y-auto rounded-t-3xl border-t-2 border-ink/15 bg-paper pb-[env(safe-area-inset-bottom)] text-ink transition-[height] duration-300 motion-reduce:transition-none sm:inset-x-auto sm:bottom-4 sm:start-4 sm:w-96 sm:rounded-3xl sm:border-2 ${
+                  snap === 'half' ? 'h-[45dvh]' : snap === 'full' ? 'h-[72dvh]' : 'max-h-[56dvh]'
+                }`}
+              >
+                <div
+                  className="flex touch-none items-center px-2"
+                  onPointerDown={onSheetPointerDown}
+                  onPointerMove={onSheetPointerMove}
+                  onPointerUp={onSheetPointerUp}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={snap !== 'peek'}
+                    aria-label={snap === 'peek' ? t('map.more') : t('map.less')}
+                    onClick={() => {
+                      if (sheetClickGuard()) return
+                      setSnap((s) => (s === 'peek' ? 'half' : s === 'full' ? 'half' : 'peek'))
+                    }}
+                    className="flex min-h-12 flex-1 items-center justify-center gap-2"
+                  >
+                    <span aria-hidden className="h-1.5 w-12 rounded-full bg-ink/30" />
+                    {snap === 'peek'
+                      ? <ChevronUp aria-hidden size={18} strokeWidth={2.5} />
+                      : <ChevronDown aria-hidden size={18} strokeWidth={2.5} />}
+                  </button>
+                  <button
+                    type="button"
+                    aria-expanded={snap !== 'peek'}
+                    onClick={() => {
+                      if (sheetClickGuard()) return
+                      setSnap((s) => (s === 'peek' ? 'half' : 'peek'))
+                    }}
+                    className="inline-flex min-h-12 items-center px-3 font-display font-extrabold text-link"
+                  >
+                    {snap === 'peek' ? t('map.more') : t('map.less')}
+                  </button>
+                </div>
+                <div className="px-4 pb-4 sm:px-5">
+                  <SheetBody {...sheetProps} expanded={snap !== 'peek'} />
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
 
       <p aria-live="polite" className="sr-only">
         {selected ? t('map.selected', { name: selectedName }) : ''}
       </p>
-      {view !== 'list' && <p className="mt-2 text-meta text-ink/70">{t('map.hint')}</p>}
-      {view !== 'list' && streetsWanted && !basemapNote && (
-        <p className="mt-1 text-meta text-ink/70">{t('map.contextNote')}</p>
-      )}
-      <p className="mt-1 text-meta text-ink/70">{t('map.privacy')}</p>
-      <p className="mt-1 text-meta text-ink/70">{t('map.attribution')}</p>
+      {/* One line under the map: privacy (attribution lives on the map). */}
+      <p className="mt-2 text-meta text-ink/70">
+        {t('map.privacy')}
+        {dataSaver && !streetsWanted && view !== 'list' && !webglFail ? ` ${t('map.dataSaver')}` : ''}
+      </p>
     </div>
   )
 }
 
-// Bottom-sheet summary: identity first, facts second, floor band honesty
-// always attached to the picker. Also rendered above the list so the list
-// fallback carries the same information (never map-only).
-function SheetBody({ t, place, selected, selectedName, selectedPlace, selectedFloors, floor, setFloor, expanded, onOpenBuilding }) {
+// Sheet content: peek = name + three glanceable stats (big number +
+// icon + short label) + one next tap. Expanded = everything else that
+// used to cover the map on first open. Also rendered above the list so
+// the fallback carries the same answers, in the same order.
+function SheetBody({
+  t, place, selected, selectedName, selectedPlace, selectedFloors,
+  floor, setFloor, expanded, onOpenBuilding, onSeeMyFloor,
+  data, buildingsCount, streetsWanted, basemapNote,
+}) {
   const canOpen = !selected.isExact && selected.bbl && onOpenBuilding
+  const stats = [
+    {
+      icon: Layers,
+      value: selectedFloors ? t.num(selectedFloors) : '—',
+      label: t('map.statFloors'),
+    },
+    { icon: Ruler, value: ft(selected.heightM), label: t('map.statTall') },
+    selected.yearBuilt
+      ? { icon: Calendar, value: t.num(selected.yearBuilt), label: t('map.statBuilt') }
+      : !selected.isExact
+        ? {
+            icon: Navigation,
+            value: `${t.num(Math.round(selected.distanceM))} m`,
+            label: t('map.statAway'),
+          }
+        : { icon: Calendar, value: '—', label: t('map.statBuilt') },
+  ]
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        <p className="min-w-0 font-display text-h3 font-extrabold leading-tight">{selectedName}</p>
+        <h3 className="min-w-0 font-display text-h3 font-extrabold leading-tight wrap-anywhere">
+          {selectedName}
+        </h3>
         {selected.isExact && (
-          <span className="rounded-full border-2 border-ink bg-link px-2.5 text-paper py-0.5 text-meta font-bold">{t('map.yours')}</span>
+          <span className="rounded-full border-2 border-ink bg-link px-2.5 py-0.5 text-meta font-bold text-paper">
+            {t('map.yours')}
+          </span>
         )}
       </div>
-      {selected.isExact && <p className="mt-1 text-body-sm text-ink/80">{t('map.thisIsYours')}</p>}
-      {!selected.isExact && selectedPlace === undefined && (
-        <p className="mt-1 text-body-sm text-ink/70" role="status">{t('map.loading')}</p>
-      )}
-      {!selected.isExact && selectedPlace === null && selected.bbl && !selected.name && (
-        <p className="mt-1 text-body-sm text-ink/70">{t('map.noAddress')}</p>
-      )}
-      {!selected.bin && <p className="mt-1 text-body-sm text-ink/70">{t('map.noIdentity')}</p>}
-      {(selected.bin || selected.bbl) && (
-        <p className="mt-1 text-meta text-ink/70" dir="ltr">
-          {t('map.binBbl', { bin: selected.bin || '—', bbl: selected.bbl || '—' })}
-        </p>
-      )}
+
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {stats.map(({ icon: Icon, value, label }) => (
+          <div key={label} className="min-w-0">
+            <span className="num block font-display text-h2 font-extrabold leading-none wrap-anywhere">
+              {value}
+            </span>
+            <span className="mt-1 flex items-center gap-1 text-meta font-bold text-ink/70">
+              <Icon aria-hidden size={15} strokeWidth={2.5} className="shrink-0" />
+              <span className="min-w-0">{label}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {canOpen ? (
+        <button
+          type="button"
+          onClick={() => onOpenBuilding(selectedPlace?.bbl === selected.bbl ? selectedPlace : { bbl: selected.bbl, bin: selected.bin })}
+          className="btn-primary press mt-3 w-full"
+        >
+          {t('map.openThis')} <ArrowRight aria-hidden size={18} strokeWidth={2.5} className="rtl:-scale-x-100" />
+        </button>
+      ) : selected.isExact ? (
+        <button type="button" onClick={onSeeMyFloor} className="btn-secondary press mt-3 w-full sm:w-auto">
+          <Layers aria-hidden size={18} strokeWidth={2.5} /> {t('map.seeMyFloor')}
+        </button>
+      ) : null}
+
       {expanded && (
-        <>
+        <div className="mt-3 border-t border-ink/12 pt-3">
+          {selected.isExact && <p className="text-body-sm text-ink/80">{t('map.thisIsYours')}</p>}
+          {!selected.isExact && selectedPlace === undefined && (
+            <p className="text-body-sm text-ink/70" role="status">{t('map.loading')}</p>
+          )}
+          {!selected.isExact && selectedPlace === null && selected.bbl && !selected.name && (
+            <p className="text-body-sm text-ink/70">{t('map.noAddress')}</p>
+          )}
+          {!selected.bin && <p className="text-body-sm text-ink/70">{t('map.noIdentity')}</p>}
+          {(selected.bin || selected.bbl) && (
+            <p className="mt-1 text-meta text-ink/70" dir="ltr">
+              {t('map.binBbl', { bin: selected.bin || '—', bbl: selected.bbl || '—' })}
+            </p>
+          )}
           <p className="mt-2 text-body-sm">
             {t('map.height', { height: ft(selected.heightM) })}
             {selected.yearBuilt ? ` · ${t('facts.built', { year: t.num(selected.yearBuilt) })}` : ''}
@@ -980,16 +1426,18 @@ function SheetBody({ t, place, selected, selectedName, selectedPlace, selectedFl
           ) : (
             <p className="mt-2 text-meta text-ink/70">{t('map.floorUnknown')}</p>
           )}
-        </>
-      )}
-      {canOpen && (
-        <button
-          type="button"
-          onClick={() => onOpenBuilding(selectedPlace?.bbl === selected.bbl ? selectedPlace : { bbl: selected.bbl, bin: selected.bin })}
-          className="btn-primary press mt-3 w-full sm:w-auto"
-        >
-          {t('map.openStory')} <ArrowRight aria-hidden size={18} strokeWidth={2.5} className="rtl:-scale-x-100" />
-        </button>
+          <p className="mt-3 text-meta text-ink/70">
+            {t('map.nearbyCount', { count: t.num(data.total) })}
+            {data.dropped > 0
+              ? ` · ${t('map.capped', { shown: t.num(buildingsCount), total: t.num(data.total) })}`
+              : ''}
+          </p>
+          {streetsWanted && !basemapNote && (
+            <p className="mt-1 text-meta text-ink/70">{t('map.contextNote')}</p>
+          )}
+          <p className="mt-1 text-meta text-ink/70">{t('map.privacy')}</p>
+          <p className="mt-1 text-meta text-ink/70">{t('map.attribution')}</p>
+        </div>
       )}
     </div>
   )

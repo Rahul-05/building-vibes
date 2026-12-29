@@ -1,19 +1,27 @@
-import { Suspense, lazy, useState } from 'react'
-import { Box, X } from 'lucide-react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
+import { Box } from 'lucide-react'
+import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-// Story map shell (chunk 4). This file is in the main bundle and stays tiny:
-// heading, honest copy, and the tap target. MapLibre + footprints code live
-// in StoryMapCanvas, dynamically imported ONLY when the visitor taps
-// "Show the 3D map" (or the hero's "See in 3D") — never on results load,
-// never on scroll. Coordinates come from the searched building only; there
-// is no geolocation prompt anywhere in this feature.
+// Story map shell. This file is in the main bundle and stays tiny: the
+// tap target and honest copy. MapLibre + footprints code live in
+// StoryMapCanvas, dynamically imported ONLY when the visitor taps
+// "Show the 3D map" (or the hero's "See in 3D") — never on results
+// load, never on scroll. Coordinates come from the searched building
+// only; there is no geolocation prompt anywhere in this feature.
+//
+// The accordion row header is the title (no duplicated header here).
+// Open, the map breaks out of the results column full-bleed and tall
+// (.map-bleed / .story-map-box in index.css); the skeleton uses the
+// identical box so nothing jumps. Closing (Close map pill, Esc, or
+// collapsing the row) unmounts the canvas — GL context freed — and
+// returns scroll + focus to the row.
 const StoryMapCanvas = lazy(() => import('./StoryMapCanvas.jsx'))
 
 function MapSkeleton({ label }) {
   return (
-    <div aria-busy="true" className="surface-flat overflow-hidden">
-      <div className="flex h-80 items-end justify-center gap-2 bg-canvas p-6 sm:h-96" aria-hidden>
+    <div aria-busy="true" className="map-bleed no-print">
+      <div className="story-map-box relative flex items-end justify-center gap-2 overflow-hidden p-6" aria-hidden>
         {[38, 62, 100, 54, 78, 44].map((h, i) => (
           <div
             key={i}
@@ -21,8 +29,10 @@ function MapSkeleton({ label }) {
             style={{ height: `${h}%` }}
           />
         ))}
+        <p className="absolute inset-x-0 top-16 mx-auto w-fit rounded-full border-2 border-ink/15 bg-paper px-4 py-2 text-body-sm font-bold text-ink shadow-ledge-soft">
+          {label}
+        </p>
       </div>
-      <p className="p-4 text-body-sm font-bold" role="status">{label}</p>
     </div>
   )
 }
@@ -39,47 +49,102 @@ export default function StoryMap({ place, building, open, onOpenChange, onOpenBu
   const lng = place.lng ?? building?.lng
   const lat = place.lat ?? building?.lat
   const hasCoords = Number.isFinite(lng) && Number.isFinite(lat)
+  const sectionRef = useRef(null)
+  const wasOpen = useRef(false)
+
+  // Forgiving close: unmount the map, land back on the row with focus.
+  const closeMap = useCallback(() => {
+    setOpen(false)
+    requestAnimationFrame(() => {
+      const rowButton = document.querySelector('#map-heading button')
+      rowButton?.focus({ preventScroll: true })
+      document.getElementById('map')?.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'start',
+      })
+    })
+  }, [setOpen])
+
+  // Opening fills the screen: scroll the map's top to the viewport top
+  // (once immediately, once after the accordion height animation).
+  useEffect(() => {
+    if (!isOpen || !hasCoords) {
+      wasOpen.current = false
+      return
+    }
+    if (wasOpen.current) return
+    wasOpen.current = true
+    const scroll = () => sectionRef.current
+      ?.querySelector('.map-bleed')
+      ?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
+    const timers = [setTimeout(scroll, 60), setTimeout(scroll, 420)]
+    return () => timers.forEach(clearTimeout)
+  }, [isOpen, hasCoords])
+
+  // Collapsing the accordion row closes the map too (frees the GL
+  // context; no render work while hidden). Focus stays on the row
+  // button the visitor just tapped, so no focus/scroll work here.
+  // Only after the row has been seen expanded, so a hero/deep-link
+  // open that lands before the row expands is not closed by mistake.
+  useEffect(() => {
+    if (!isOpen) return
+    const rowButton = document.querySelector('#map-heading button')
+    if (!rowButton || typeof MutationObserver === 'undefined') return
+    let sawExpanded = rowButton.getAttribute('aria-expanded') === 'true'
+    const observer = new MutationObserver(() => {
+      const expanded = rowButton.getAttribute('aria-expanded') === 'true'
+      if (expanded) sawExpanded = true
+      else if (sawExpanded) setOpen(false)
+    })
+    observer.observe(rowButton, { attributes: true, attributeFilter: ['aria-expanded'] })
+    return () => observer.disconnect()
+  }, [isOpen, setOpen])
+
+  // Publish the scrollbar-exact viewport width for the full-bleed box.
+  useEffect(() => {
+    if (!isOpen) return
+    const publish = () => document.documentElement.style
+      .setProperty('--vw', `${document.documentElement.clientWidth}px`)
+    publish()
+    window.addEventListener('resize', publish)
+    return () => window.removeEventListener('resize', publish)
+  }, [isOpen])
+
+  if (!hasCoords) {
+    return (
+      <section ref={sectionRef} aria-label={t('map.heading')}>
+        <p className="surface-flat p-4 text-body-sm font-semibold" role="note">{t('map.noCoords')}</p>
+      </section>
+    )
+  }
+
+  if (!isOpen) {
+    return (
+      <section ref={sectionRef} aria-label={t('map.heading')} className="no-print">
+        {/* Text equivalent: the map is never the only way to know this. */}
+        <p className="text-body-sm text-ink/80">{t('map.body')}</p>
+        <p className="mt-1 text-body-sm font-bold">
+          {place.name}{place.borough ? ` · ${place.borough}` : ''}
+        </p>
+        <button type="button" onClick={() => setOpen(true)} className="btn-primary press mt-3 w-full sm:w-auto">
+          <Box aria-hidden size={20} strokeWidth={2.5} /> {t('map.open')}
+        </button>
+        <p className="mt-2 text-meta text-ink/70">{t('map.privacy')}</p>
+      </section>
+    )
+  }
 
   return (
-    <section id="map" aria-labelledby="map-heading" className="surface-card bg-paper p-5 sm:p-6">
-      <div className="flex items-start gap-3">
-        <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-canvas">
-          <Box size={22} strokeWidth={2.5} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 id="map-heading" className="text-h2 font-extrabold">{t('map.heading')}</h2>
-          <p className="mt-1 text-body-sm text-ink/80">{t('map.body')}</p>
-          {/* Text equivalent: the map is never the only way to know this. */}
-          <p className="mt-1 text-body-sm font-bold">{place.name}{place.borough ? ` · ${place.borough}` : ''}</p>
-        </div>
-        {isOpen && hasCoords && (
-          <button type="button" onClick={() => setOpen(false)} className="btn-secondary press no-print shrink-0 px-3">
-            <X aria-hidden size={18} strokeWidth={2.5} /> {t('map.close')}
-          </button>
-        )}
-      </div>
-
-      {!hasCoords ? (
-        <p className="surface-flat mt-4 p-4 text-body-sm font-semibold" role="note">{t('map.noCoords')}</p>
-      ) : !isOpen ? (
-        <div className="no-print mt-4">
-          <button type="button" onClick={() => setOpen(true)} className="btn-primary press w-full sm:w-auto">
-            <Box aria-hidden size={20} strokeWidth={2.5} /> {t('map.open')}
-          </button>
-          <p className="mt-2 text-meta text-ink/70">{t('map.privacy')}</p>
-        </div>
-      ) : (
-        <div className="no-print mt-4">
-          <Suspense fallback={<MapSkeleton label={t('map.loading')} />}>
-            <StoryMapCanvas
-              place={place}
-              center={[lng, lat]}
-              exactFloors={building?.numFloors ?? place.numFloors ?? null}
-              onOpenBuilding={onOpenBuilding}
-            />
-          </Suspense>
-        </div>
-      )}
+    <section ref={sectionRef} aria-label={t('map.heading')}>
+      <Suspense fallback={<MapSkeleton label={t('map.loadingStreets')} />}>
+        <StoryMapCanvas
+          place={place}
+          center={[lng, lat]}
+          exactFloors={building?.numFloors ?? place.numFloors ?? null}
+          onOpenBuilding={onOpenBuilding}
+          onClose={closeMap}
+        />
+      </Suspense>
     </section>
   )
 }
