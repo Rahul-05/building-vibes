@@ -23,6 +23,7 @@ import {
   StatTile,
   StepNav,
 } from './CheckerKit.jsx'
+import { GlanceStat, Pictogram, RentLines } from './VisualKit.jsx'
 import { assessFreeze, parseAmount } from '../lib/freeze.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
@@ -124,6 +125,13 @@ export default function FreezeCheck({ onClose, initial }) {
             title={t('freeze.heading')}
             intro={t('freeze.intro')}
             privacy={t('freeze.privacy')}
+            visual={
+              <RentLines
+                flatLabel={t('freeze.lines.flat')}
+                risingLabel={t('freeze.lines.rising')}
+                gapLabel={t('freeze.lines.gap')}
+              />
+            }
           />
         </div>
       )}
@@ -248,6 +256,13 @@ function Outcome({ result, gap, onRestart, onEdit, onCalculator }) {
           bigValue={gap != null && gap > 0 ? money(t, gap) : null}
           bigLabel={gap != null && gap > 0 ? `${t('freeze.calc.monthly')} · ${t('freeze.calc.estimate')}` : null}
           disclaimer={t('freeze.disclaimer')}
+          visual={
+            <RentLines
+              flatLabel={t('freeze.lines.flat')}
+              risingLabel={t('freeze.lines.rising')}
+              gapLabel={t('freeze.lines.gap')}
+            />
+          }
         />
       </div>
 
@@ -347,6 +362,16 @@ function StatsStrip() {
       <h2 className="flex items-center gap-2 text-h2 font-extrabold">
         <Snowflake aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('freeze.stats.heading')}
       </h2>
+      {/* Denominator-10 pictogram: 67,132 / 158,214 = 42.4% ≈ 4 of 10.
+          Exact numbers stay as text right beside it. */}
+      <div className="mt-5">
+        <GlanceStat
+          value="42.4%"
+          label={t('freeze.pictogram.label')}
+          caveat={t('freeze.pictogram.exact', { receiving: t.num(67132), eligible: t.num(158214) })}
+          pictogram={{ filled: 4, total: 10 }}
+        />
+      </div>
       <div className="mt-5 grid grid-cols-2 gap-3">
         {STATS.map((s) => (
           <StatTile key={s.label} value={s.kind === 'text' ? s.value : t.num(s.value)} label={t(s.label)} />

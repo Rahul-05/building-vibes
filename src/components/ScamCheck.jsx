@@ -5,6 +5,7 @@ import {
   NextStep, OfficialRoutes, OutcomeHero, ReceiptCard,
 } from './CheckerKit.jsx'
 import { FlagDot, SEVERITY_BG } from './FlagSummary.jsx'
+import { BarCompare, GlanceStat, StackBar } from './VisualKit.jsx'
 import { MAX_SCAM_PASTE_CHARS, parseAmount, scamCheck } from '../lib/scam.js'
 import { useT } from '../i18n/index.jsx'
 import { prefersReducedMotion } from '../lib/motion.js'
@@ -123,6 +124,37 @@ export default function ScamCheck({ onClose, onLease, initial }) {
             }
             disclaimer={t('scam.disclaimer')}
             mood={result.level === 'green' ? 'happy' : result.level === 'red' ? 'worried' : 'mixed'}
+            visual={(() => {
+              const all = [...result.text.flags, ...result.invoice.flags]
+              const reds = all.filter((f) => f.level === 'red').length
+              const yellows = all.filter((f) => f.level === 'yellow').length
+              return (
+                <>
+                  <GlanceStat value={t.num(reds + yellows)} label={t('scam.summary.patterns')} />
+                  {(reds > 0 || yellows > 0) && (
+                    <StackBar
+                      className="mt-3"
+                      segments={[
+                        { value: reds, label: t('flags.red'), display: t.num(reds), tone: 'sevRed', pattern: 'solid' },
+                        { value: yellows, label: t('flags.yellow'), display: t.num(yellows), tone: 'sevAmber', pattern: 'hatch' },
+                      ]}
+                    />
+                  )}
+                  {result.price && (
+                    <>
+                      <p className="mt-4 font-bold">{t('scam.summary.price')}</p>
+                      <BarCompare
+                        className="mt-2"
+                        rows={[
+                          { label: t('scam.summary.asking'), value: result.price.rent, display: money(t, result.price.rent), tone: 'windowlight' },
+                          { label: t('scam.summary.typical'), value: result.price.areaRent, display: money(t, result.price.areaRent), tone: 'ink35' },
+                        ]}
+                      />
+                    </>
+                  )}
+                </>
+              )
+            })()}
           />
 
           {result.text.flags.length > 0 && (

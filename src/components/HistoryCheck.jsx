@@ -13,6 +13,7 @@ import {
   MAX_PASTE_CHARS, MAX_ROWS, auditHistory, normalizeRows, parsePastedRows,
 } from '../lib/history.js'
 import { prefersReducedMotion } from '../lib/motion.js'
+import { StepChart } from './VisualKit.jsx'
 import { useT } from '../i18n/index.jsx'
 
 const STEPS = ['source', 'rows']
@@ -319,6 +320,36 @@ function TableCard({ result }) {
         <History aria-hidden strokeWidth={2.75} className="shrink-0" /> {t('history.table.heading')}
       </h2>
       <p className="mt-2 text-ink/80">{t('history.table.intro')}</p>
+      {/* Step chart first: your rent vs the guideline path (compounded
+          highest candidate order). Exact numbers stay in the rows. */}
+      <StepChart
+        className="mt-4"
+        rentLabel={t('history.chart.rent')}
+        guidelineLabel={t('history.chart.guideline')}
+        ariaLabel={t('history.chart.aria')}
+        points={(() => {
+          let guide = result.rows[0]?.legal ?? null
+          return result.rows.map((row, i) => {
+            if (i > 0 && guide != null) {
+              guide = row.guidelineMax != null ? guide * (1 + row.guidelineMax / 100) : null
+            }
+            const worst = row.flags.some((f) => f.level === 'red')
+              ? 'red'
+              : row.flags.some((f) => f.level === 'yellow')
+                ? 'yellow'
+                : row.legalPct != null
+                  ? 'green'
+                  : null
+            return {
+              label: String(row.year),
+              rent: row.legal,
+              guideline: guide,
+              level: worst,
+              flagLabel: worst === 'red' && row.legalPct != null ? pctText(t, row.legalPct) : undefined,
+            }
+          })
+        })()}
+      />
       <ol className="mt-4 grid gap-3">
         {result.rows.map((row) => (
           <li key={row.year} className="surface-flat bg-canvas p-4">

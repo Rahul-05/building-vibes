@@ -17,6 +17,7 @@ import {
   StatTile,
   StepNav,
 } from './CheckerKit.jsx'
+import { ScaleMarker } from './VisualKit.jsx'
 import { assessRenewal, parseAmount } from '../lib/renewal.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
@@ -119,7 +120,22 @@ function Question({ step, steps, answers, set, go }) {
     <>
       {step === 0 && (
         <div className="renewal-in">
-          <IntroHero title={t('renewal.heading')} intro={t('renewal.intro')} privacy={t('renewal.privacy')} />
+          <IntroHero
+            title={t('renewal.heading')}
+            intro={t('renewal.intro')}
+            privacy={t('renewal.privacy')}
+            visual={
+              <ScaleMarker
+                value={0}
+                min={0}
+                max={10}
+                ticks={[
+                  { value: 0, label: t('renewal.gauge.stabilized') },
+                  { value: 8.38, label: t('renewal.gauge.market') },
+                ]}
+              />
+            }
+          />
         </div>
       )}
       <div className="renewal-in">
@@ -230,6 +246,24 @@ function Outcome({ result, answers, onRestart, onEdit, onHistory }) {
           bigValue={bigValue}
           bigLabel={bigLabel}
           disclaimer={t('renewal.disclaimer')}
+          visual={
+            pct != null ? (
+              <>
+                <p className="text-meta font-bold uppercase tracking-widest text-ink/70">{t('renewal.gauge.yours')}</p>
+                <ScaleMarker
+                  value={pct}
+                  min={0}
+                  max={10}
+                  valueLabel={pctText(t, pct)}
+                  tone={pct > 8.38 ? 'sevAmber' : 'ink'}
+                  ticks={[
+                    { value: 0, label: t('renewal.gauge.stabilized') },
+                    { value: 8.38, label: t('renewal.gauge.market') },
+                  ]}
+                />
+              </>
+            ) : null
+          }
         />
       </div>
 

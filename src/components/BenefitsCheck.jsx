@@ -14,12 +14,14 @@ import {
   ReceiptCard,
   StepNav,
 } from './CheckerKit.jsx'
+import { MoreDetail, StackBar } from './VisualKit.jsx'
 import { BENEFIT_STEPS, assessBenefits } from '../lib/benefits.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
 
-// One question per screen over shared answers; results are ranked program
-// cards, never collapsed, each with its pattern, what it pays, a document
+// One question per screen over shared answers; results lead with the top
+// program card open (the one yellow route), the rest collapsed rows.
+// Each card has its pattern, what it pays, a document
 // checklist, and the official route. Deterministic (src/lib/benefits.js);
 // answers stay in state, never stored or in a URL, and immigration status is
 // never asked. onFreeze: open the Freeze tool (App). initial: SSR check.
@@ -176,6 +178,7 @@ function PatternChip({ pattern }) {
 
 function Outcome({ result, onFreeze, onRestart, onEdit }) {
   const t = useT()
+  const [openId, setOpenId] = useState(null)
   const { crisis, counts, results, limits } = result
   const outcome = crisis ? 'crisis' : counts.likely > 0 ? 'likely' : 'worth'
   const vars = {
@@ -200,8 +203,21 @@ function Outcome({ result, onFreeze, onRestart, onEdit }) {
           })}
           disclaimer={t('benefits.disclaimer')}
           mood={crisis ? 'worried' : counts.likely > 0 ? 'happy' : 'mixed'}
+          visual={
+            <StackBar
+              segments={[
+                { value: counts.likely, label: t('benefits.summary.likely'), display: t.num(counts.likely), tone: 'sevGreen', pattern: 'solid' },
+                { value: counts.worth, label: t('benefits.summary.worth'), display: t.num(counts.worth), tone: 'sevAmber', pattern: 'hatch' },
+                { value: counts.unlikely, label: t('benefits.summary.unlikely'), display: t.num(counts.unlikely), tone: 'ink35', pattern: 'dots' },
+              ]}
+            />
+          }
         />
       </div>
+
+      {/* Top program first, open, with the one yellow route. */}
+      <p className="benefits-in text-meta font-bold uppercase tracking-widest text-ink/70">{t('benefits.topFirst')}</p>
+      <ProgramCard result={top} vars={vars} onFreeze={onFreeze} primary />
 
       <section aria-labelledby="benefits-ranked" className="benefits-in surface-card bg-paper p-5 sm:p-6">
         <h2 id="benefits-ranked" className="text-h2 font-extrabold">{t('benefits.ranked.heading')}</h2>
@@ -211,11 +227,14 @@ function Outcome({ result, onFreeze, onRestart, onEdit }) {
             <li key={r.id}>
               <button
                 type="button"
-                onClick={() =>
-                  document
-                    .getElementById(`benefits-${r.id}`)
-                    ?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
-                }
+                onClick={() => {
+                  setOpenId(r.id)
+                  requestAnimationFrame(() =>
+                    document
+                      .getElementById(`benefits-${r.id}`)
+                      ?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' }),
+                  )
+                }}
                 className="surface-flat press flex min-h-12 w-full items-center gap-3 bg-canvas px-3 py-2 text-start"
               >
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-canvas font-display text-body-sm font-extrabold">
@@ -232,6 +251,7 @@ function Outcome({ result, onFreeze, onRestart, onEdit }) {
       <div className="benefits-in">
         <OfficialRoutes
           heading={t('checker.official')}
+          primaryFirst={false}
           routes={[
             {
               id: 'access',
@@ -266,9 +286,18 @@ function Outcome({ result, onFreeze, onRestart, onEdit }) {
         />
       </div>
 
-      {results.map((r) => (
-        <ProgramCard key={r.id} result={r} vars={vars} onFreeze={onFreeze} />
-      ))}
+      {results
+        .filter((r) => r.id !== top.id)
+        .map((r) => (
+          <ProgramCard
+            key={r.id}
+            result={r}
+            vars={vars}
+            onFreeze={onFreeze}
+            open={openId === r.id}
+            onToggle={() => setOpenId(openId === r.id ? null : r.id)}
+          />
+        ))}
 
       <div className="benefits-in flex flex-wrap items-center gap-2">
         <button type="button" onClick={onEdit} className="btn-secondary press">
@@ -287,26 +316,13 @@ function Outcome({ result, onFreeze, onRestart, onEdit }) {
   )
 }
 
-function ProgramCard({ result, vars, onFreeze }) {
+function ProgramCard({ result, vars, onFreeze, primary = false, open = false, onToggle }) {
   const t = useT()
   const { id, pattern, reasons } = result
   const program = BENEFIT_PROGRAMS[id]
   const Icon = program.icon
-  return (
-    <section
-      id={`benefits-${id}`}
-      aria-labelledby={`benefits-${id}-heading`}
-      className="benefits-in surface-card scroll-mt-4 bg-paper p-5 sm:p-6"
-    >
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-canvas">
-          <Icon aria-hidden size={22} strokeWidth={2.5} />
-        </span>
-        <h2 id={`benefits-${id}-heading`} className="min-w-0 flex-1 text-h2 font-extrabold">
-          {t(`benefits.prog.${id}.name`)}
-        </h2>
-        <PatternChip pattern={pattern} />
-      </div>
+  const body = (
+    <>
 
       <ul className="mt-4 grid gap-2">
         {reasons.map((reason) => (
@@ -333,12 +349,12 @@ function ProgramCard({ result, vars, onFreeze }) {
       <div className="mt-5">
         {id === 'freeze' ? (
           onFreeze ? (
-            <button type="button" onClick={onFreeze} className="btn-primary press">
+            <button type="button" onClick={onFreeze} className={`${primary ? 'btn-primary' : 'btn-secondary'} press`}>
               <Snowflake aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
               {t('benefits.route.freeze')}
             </button>
           ) : (
-            <a href="?tool=freeze" className="btn-primary press inline-flex">
+            <a href="?tool=freeze" className={`${primary ? 'btn-primary' : 'btn-secondary'} press inline-flex`}>
               <Snowflake aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
               {t('benefits.route.freeze')}
             </a>
@@ -348,7 +364,7 @@ function ProgramCard({ result, vars, onFreeze }) {
             href={program.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-primary press w-full justify-start"
+            className={`${primary ? 'btn-primary' : 'btn-secondary'} press w-full justify-start`}
           >
             <Landmark aria-hidden size={18} strokeWidth={2.5} className="shrink-0" />
             <span className="min-w-0 text-start">
@@ -358,6 +374,36 @@ function ProgramCard({ result, vars, onFreeze }) {
           </a>
         )}
       </div>
+    </>
+  )
+  return (
+    <section
+      id={`benefits-${id}`}
+      aria-labelledby={`benefits-${id}-heading`}
+      className="benefits-in surface-card scroll-mt-4 bg-paper p-5 sm:p-6"
+    >
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-canvas">
+          <Icon aria-hidden size={22} strokeWidth={2.5} />
+        </span>
+        <h2 id={`benefits-${id}-heading`} className="min-w-0 flex-1 text-h2 font-extrabold">
+          {t(`benefits.prog.${id}.name`)}
+        </h2>
+        <PatternChip pattern={pattern} />
+      </div>
+      {primary ? (
+        body
+      ) : (
+        <MoreDetail
+          className="mt-2"
+          showLabel={t('visual.moreDetail')}
+          hideLabel={t('visual.lessDetail')}
+          defaultOpen={open}
+          key={String(open)}
+        >
+          {body}
+        </MoreDetail>
+      )}
     </section>
   )
 }

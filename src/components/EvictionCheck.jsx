@@ -13,6 +13,7 @@ import {
   MAX_PASTE_CHARS, PAPER_LEVEL, deadlinePattern, daysBetween, identifyPaper, validZip,
 } from '../lib/eviction.js'
 import { prefersReducedMotion } from '../lib/motion.js'
+import { GlanceStat } from './VisualKit.jsx'
 import { useT } from '../i18n/index.jsx'
 
 const STEPS = ['crisis', 'sender', 'ask', 'paste', 'dates', 'zip']
@@ -412,6 +413,15 @@ function Outcome({ result, answers, onRestart, onEdit }) {
           blurb={t(clear ? 'eviction.blurb.clear' : 'eviction.blurb.unclear')}
           disclaimer={t('eviction.disclaimer')}
           mood={level === 'red' ? 'worried' : 'mixed'}
+          visual={
+            <div className="flex flex-wrap gap-x-8 gap-y-3">
+              <GlanceStat value={t(`eviction.paper.${type}.title`)} label={t('eviction.summary.paper')} size="card" />
+              <GlanceStat
+                value={firstDate ? t.date(firstDate) : '—'}
+                label={firstDate ? t('eviction.summary.deadline') : t('eviction.summary.noDate')}
+              />
+            </div>
+          }
         />
       </div>
 

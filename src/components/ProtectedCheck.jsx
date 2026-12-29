@@ -16,6 +16,7 @@ import {
   ReceiptCard,
   StepNav,
 } from './CheckerKit.jsx'
+import { TwoPath } from './VisualKit.jsx'
 import { assessProtected, stepsFor } from '../lib/protected.js'
 import { parseAmount } from '../lib/renewal.js'
 import { prefersReducedMotion } from '../lib/motion.js'
@@ -126,7 +127,20 @@ function Question({ step, steps, answers, set, go }) {
     <>
       {step === 0 && (
         <div className="protected-in">
-          <IntroHero icon={ShieldCheck} title={t('protected.heading')} intro={t('protected.intro')} privacy={t('protected.privacy')} />
+          <IntroHero
+            icon={ShieldCheck}
+            title={t('protected.heading')}
+            intro={t('protected.intro')}
+            privacy={t('protected.privacy')}
+            visual={
+              <TwoPath
+                paths={[
+                  { icon: ShieldCheck, title: t('protected.stab.heading'), pattern: t('protected.stab.pattern.strong') },
+                  { icon: Scale, title: t('protected.gc.heading'), pattern: t('protected.gc.pattern.covered') },
+                ]}
+              />
+            }
+          />
         </div>
       )}
       <div className="protected-in">
@@ -240,6 +254,38 @@ function Outcome({ result, answers, onRenewal, onHistory, onRestart, onEdit }) {
           title={t(`protected.outcome.${outcome}`)}
           blurb={t(`protected.blurb.${outcome}`)}
           disclaimer={t('protected.disclaimer')}
+          visual={
+            <TwoPath
+              paths={[
+                {
+                  icon: ShieldCheck,
+                  title: t('protected.stab.heading'),
+                  pattern: t(`protected.stab.pattern.${stabilized.pattern}`),
+                  active: stabilized.pattern === 'strong' || stabilized.pattern === 'possible',
+                  statusLabel: t(
+                    stabilized.pattern === 'strong'
+                      ? 'protected.path.matches'
+                      : stabilized.pattern === 'weak'
+                        ? 'protected.path.away'
+                        : 'protected.path.unclear',
+                  ),
+                },
+                {
+                  icon: Scale,
+                  title: t('protected.gc.heading'),
+                  pattern: t(`protected.gc.pattern.${goodCause.pattern}`),
+                  active: goodCause.pattern === 'covered',
+                  statusLabel: t(
+                    goodCause.pattern === 'covered'
+                      ? 'protected.path.matches'
+                      : goodCause.pattern === 'exempt'
+                        ? 'protected.path.away'
+                        : 'protected.path.unclear',
+                  ),
+                },
+              ]}
+            />
+          }
         />
       </div>
 

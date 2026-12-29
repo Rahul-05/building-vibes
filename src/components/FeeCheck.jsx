@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { FileText, Footprints, Landmark, Plus, ReceiptText, Scale, Trash2 } from 'lucide-react'
+import { Building2, FileText, Footprints, KeyRound, Landmark, Plus, ReceiptText, Scale, Trash2, User } from 'lucide-react'
 import { FLAG_STYLES, FlagDot, SEVERITY_BG } from './FlagSummary.jsx'
 import {
   CheckerTopBar,
@@ -17,6 +17,7 @@ import {
   ReceiptCard,
   StepNav,
 } from './CheckerKit.jsx'
+import { FlowDiagram } from './VisualKit.jsx'
 import { assessFee, parseAmount } from '../lib/fare.js'
 import { prefersReducedMotion } from '../lib/motion.js'
 import { useT } from '../i18n/index.jsx'
@@ -87,6 +88,21 @@ export default function FeeCheck({ onClose, initial }) {
   )
 }
 
+// Who hired the broker decides who pays — drawn, not just said.
+function WhoPays({ hired }) {
+  const t = useT()
+  const payer = hired === 'me' ? 'you' : hired === 'landlord' ? 'landlord' : null
+  return (
+    <FlowDiagram
+      nodes={[
+        { icon: Building2, label: t('fare.flow.landlord'), active: payer === 'landlord', activeLabel: t('fare.flow.pays') },
+        { icon: KeyRound, label: t('fare.flow.broker'), arrowLabel: t('fare.flow.hires') },
+        { icon: User, label: t('fare.flow.you'), arrowLabel: t('fare.flow.shows'), active: payer === 'you', activeLabel: t('fare.flow.pays') },
+      ]}
+    />
+  )
+}
+
 function Question({ step, answers, set, go }) {
   const t = useT()
   const id = STEPS[step]
@@ -129,7 +145,7 @@ function Question({ step, answers, set, go }) {
     <>
       {step === 0 && (
         <div className="fee-in">
-          <IntroHero title={t('fare.heading')} intro={t('fare.intro')} privacy={t('fare.privacy')} />
+          <IntroHero title={t('fare.heading')} intro={t('fare.intro')} privacy={t('fare.privacy')} visual={<WhoPays />} />
         </div>
       )}
       <div className="fee-in">
@@ -246,6 +262,7 @@ function Outcome({ result, onRestart, onEdit }) {
           bigValue={money(t, total)}
           bigLabel={`${t('fare.total')}${yearShare != null ? ` · ${t('fare.yearShare', { share: t.pct(yearShare) })}` : ''}`}
           disclaimer={t('fare.disclaimer')}
+          visual={<WhoPays hired={hired} />}
         />
       </div>
 

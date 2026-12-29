@@ -73,8 +73,8 @@ export function GlanceStat({ value, label, caveat, visual, pictogram, bar, size 
         <span className={`num block font-display font-extrabold leading-none ${size === 'hero' ? 'text-display' : 'text-h1'}`} dir="auto">
           {value}
         </span>
-        <span className="mt-1 block text-body-sm font-semibold leading-snug">{label}</span>
-        {caveat && <span className="mt-0.5 block text-body-sm leading-snug text-ink/70">{caveat}</span>}
+        <span className="mt-1.5 block text-body-sm font-semibold leading-snug text-ink/80">{label}</span>
+        {caveat && <span className="mt-0.5 block text-meta leading-snug text-ink/70">{caveat}</span>}
       </div>
     </div>
   )
@@ -148,14 +148,14 @@ export function StackBar({ segments, legend = true, ariaLabel, className = '' })
       {legend && (
         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
           {segments.map((s) => (
-            <li key={s.label} className="flex min-w-0 items-center gap-1.5 text-body-sm font-semibold">
+            <li key={s.label} className="flex min-w-0 items-center gap-1.5 text-body-sm font-semibold text-ink/80">
               <span
                 aria-hidden
                 className={`h-3.5 w-3.5 shrink-0 rounded-full border-2 border-ink/70 ${TONES[s.tone] || TONES.ink}`}
                 style={patternStyle(s.pattern)}
               />
               <span className="min-w-0 leading-tight wrap-anywhere">
-                {s.label} · <span className="num font-display font-extrabold">{s.display ?? s.value}</span>
+                {s.label} · <span className="num font-display font-extrabold text-ink">{s.display ?? s.value}</span>
               </span>
             </li>
           ))}
@@ -177,11 +177,11 @@ export function StackBar({ segments, legend = true, ariaLabel, className = '' })
 export function BarCompare({ rows, max, className = '' }) {
   const scale = (max ?? Math.max(0, ...rows.map((r) => r.value))) * 1.05
   return (
-    <ul className={`min-w-0 space-y-3 ${className}`}>
+    <ul className={`min-w-0 space-y-4 ${className}`}>
       {rows.map((r) => (
         <li key={r.label} className="min-w-0">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-            <span className="min-w-0 text-body-sm font-semibold leading-snug wrap-anywhere">{r.label}</span>
+            <span className="min-w-0 text-body-sm font-semibold leading-snug text-ink/80 wrap-anywhere">{r.label}</span>
             <span className="num shrink-0 font-display text-h3 font-extrabold leading-tight" dir="auto">{r.display}</span>
           </div>
           <div className="mt-1">
@@ -215,8 +215,8 @@ export function Timeline({ events, className = '' }) {
             }`}
           />
           <p className="font-display text-h3 font-extrabold leading-tight" dir="auto">{e.date}</p>
-          <p className="mt-0.5 min-w-0 font-semibold leading-snug wrap-anywhere">{e.label}</p>
-          {e.detail && <p className="mt-0.5 min-w-0 text-body-sm leading-snug text-ink/70 wrap-anywhere">{e.detail}</p>}
+          <p className="mt-0.5 min-w-0 font-semibold leading-snug text-ink/80 wrap-anywhere">{e.label}</p>
+          {e.detail && <p className="mt-0.5 min-w-0 text-meta leading-snug text-ink/70 wrap-anywhere">{e.detail}</p>}
         </li>
       ))}
     </ol>
@@ -236,12 +236,12 @@ export function MoreDetail({ showLabel, hideLabel, children, defaultOpen = false
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex min-h-11 items-center gap-1 text-body-sm font-bold underline decoration-2 underline-offset-4"
+        className="inline-flex min-h-11 items-center gap-1 text-body-sm font-bold text-ink/80 underline decoration-2 underline-offset-4"
       >
         {open ? hideLabel : showLabel}
         <ChevronDown aria-hidden size={16} strokeWidth={2.75} className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      <div hidden={!open} className="accordion-body mt-2">{children}</div>
+      <div hidden={!open} className="accordion-body mt-3 text-body-sm text-ink/80">{children}</div>
     </div>
   )
 }
@@ -271,20 +271,20 @@ export function ScaleMarker({ value, min = 0, max, ticks = [], valueLabel, tone 
         />
         {valueLabel && (
           <span
-            className="num absolute top-0 -translate-x-1/2 whitespace-nowrap font-display text-h3 font-extrabold leading-none"
-            style={{ left: `clamp(2rem, ${pos(value)}, calc(100% - 2rem))` }}
+            className="num absolute top-0 max-w-28 -translate-x-1/2 text-center font-display text-h3 font-extrabold leading-none wrap-anywhere"
+            style={{ left: `clamp(3.5rem, ${pos(value)}, calc(100% - 3.5rem))` }}
           >
             {valueLabel}
           </span>
         )}
       </div>
       {ticks.length > 0 && (
-        <div className="relative h-6 text-meta font-bold text-ink/70">
+        <div className="relative h-9 text-meta font-bold text-ink/70">
           {ticks.map((t) => (
             <span
               key={t.label}
-              className="absolute -translate-x-1/2 whitespace-nowrap leading-tight"
-              style={{ left: `clamp(1.75rem, ${pos(t.value)}, calc(100% - 1.75rem))` }}
+              className="absolute max-w-28 -translate-x-1/2 text-center leading-tight wrap-anywhere"
+              style={{ left: `clamp(3.5rem, ${pos(t.value)}, calc(100% - 3.5rem))` }}
             >
               {t.label}
             </span>

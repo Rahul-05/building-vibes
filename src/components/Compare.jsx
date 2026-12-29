@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, GitCompareArrows, Minus, X } from 'lucide-react'
+import { ArrowLeft, ChevronDown, GitCompareArrows, Minus, X } from 'lucide-react'
 import AddressSearch from './AddressSearch.jsx'
 import Disclaimer from './Disclaimer.jsx'
-import { FlagDot } from './FlagSummary.jsx'
+import BuildingScene from './BuildingScene.jsx'
+import { FlagDot, SeverityStack } from './FlagSummary.jsx'
+import { BarCompare, StackBar } from './VisualKit.jsx'
 import { TREND_ICONS } from './Context.jsx'
 import { moodLabel, scoreRecord } from '../lib/scoring.js'
 import { computeInsights, ratePhrase } from '../lib/insights.js'
@@ -146,33 +148,38 @@ const year = (iso) => (iso ? iso.slice(0, 4) : '')
 const ROWS = [
   {
     key: 'flags',
-    cell: ({ scored }, t) => (
-      <span className="flex flex-wrap gap-x-3 gap-y-1">
-        {['red', 'yellow', 'green'].map((l) => (
-          <span key={l} className="inline-flex items-center gap-1 whitespace-nowrap font-bold">
-            <FlagDot level={l} /> {t.num(scored.counts[l])} {t(`level.${l}`)}
-          </span>
-        ))}
-      </span>
-    ),
+    primary: true,
+    cell: ({ scored }) => <SeverityStack counts={scored.counts} />,
   },
   { key: 'facts', cell: ({ insights }, t) => insights.factsLine || t('compare.notInPluto') },
   {
     key: 'open',
-    cell: ({ record, insights }, t) => {
+    primary: true,
+    cell: ({ record, insights }, t, entries) => {
       const v = record.violations
       if (!v || v.error) return t('compare.na')
+      const max = Math.max(1, ...entries.map((e) => e.record.violations?.openTotal || 0))
       const rate = insights.units && v.openTotal ? ratePhrase(v.openTotal, insights.units, t) : ''
       const text = t('compare.openCell', { open: v.openTotal, c: v.openByClass.C })
-      return rate ? t('rate.with', { text, rate }) : text
+      return (
+        <>
+          <BarCompare rows={[{ label: text, value: v.openTotal, display: t.num(v.openTotal), max }]} max={max} />
+          {rate && <span className="mt-1 block text-meta text-ink/70">{rate}</span>}
+        </>
+      )
     },
   },
   {
     key: 'perApt',
+    primary: true,
     cell: ({ record, insights }, t) => {
       const v = record.violations
       if (!v || v.error) return t('compare.na')
-      return insights.units ? t.num(Math.round((v.openTotal / insights.units) * 100) / 100) : t('compare.noUnitCount')
+      return insights.units ? (
+        <span className="num font-display text-h2 font-extrabold">{t.num(Math.round((v.openTotal / insights.units) * 100) / 100)}</span>
+      ) : (
+        t('compare.noUnitCount')
+      )
     },
   },
   { key: 'compares', cell: ({ insights }) => insights.benchmark.unavailable || insights.benchmark.lines.all },
@@ -194,15 +201,31 @@ const ROWS = [
   },
   {
     key: 'fix',
+    primary: true,
     cell: ({ insights }, t) => {
       const f = insights.fixRate
       if (f.unavailable) return t('compare.na')
       if (!f.issued) return t('compare.fixNone')
-      return [
-        t('compare.fixClosed', { pct: t.pct(Math.round(f.closedShare * 100) / 100), total: f.issued }),
-        f.medianDays !== null && t('compare.fixTypical', { count: t.count('day', f.medianDays) }),
-        f.openOverYear > 0 && t('compare.fixOld', { n: f.openOverYear }),
-      ].filter(Boolean).join(' · ')
+      return (
+        <>
+          <span className="num font-display text-h2 font-extrabold">
+            {t.pct(Math.round(f.closedShare * 100) / 100)}
+          </span>
+          <StackBar
+            className="mt-2"
+            segments={[
+              { value: f.closed, label: t('fix.closedLabel'), display: t.num(f.closed), tone: 'ink', pattern: 'solid' },
+              { value: f.issued - f.closed, label: t('fix.openLabel'), display: t.num(f.issued - f.closed), tone: 'sevAmber', pattern: 'hatch' },
+            ]}
+          />
+          <span className="mt-1 block text-meta text-ink/70">
+            {[
+              f.medianDays !== null && t('compare.fixTypical', { count: t.count('day', f.medianDays) }),
+              f.openOverYear > 0 && t('compare.fixOld', { n: f.openOverYear }),
+            ].filter(Boolean).join(' · ')}
+          </span>
+        </>
+      )
     },
   },
   {
@@ -233,11 +256,23 @@ const ROWS = [
   },
   {
     key: 'bedbugs',
+    primary: true,
     cell: ({ record }, t) => {
       const b = record.bedbugs
       if (!b || b.error) return t('compare.na')
       if (!b.latest) return t('compare.bedbugsNone')
-      return t('compare.bedbugsCell', { infested: b.latest.infested, count: t.count('apartment', b.latest.units), year: year(b.latest.periodEnd) })
+      const text = t('compare.bedbugsCell', { infested: b.latest.infested, count: t.count('apartment', b.latest.units), year: year(b.latest.periodEnd) })
+      if (!b.latest.units) return text
+      return (
+        <>
+          <StackBar
+            segments={[
+              { value: b.latest.infested, label: text, display: t.num(b.latest.infested), tone: 'sevAmber', pattern: 'hatch' },
+              { value: Math.max(0, b.latest.units - b.latest.infested), label: t.count('apartment', b.latest.units), display: t.num(b.latest.units), tone: 'ink35', pattern: 'dots' },
+            ]}
+          />
+        </>
+      )
     },
   },
   {
@@ -265,6 +300,15 @@ function Head({ entry, onRemove }) {
   const { record, scored } = entry
   return (
     <div className="flex items-start gap-2">
+      <BuildingScene
+        variant="auto"
+        floors={record.building?.numFloors}
+        units={record.building?.unitsRes}
+        buildingClass={record.building?.buildingClass}
+        seed={record.place.bin || record.place.bbl}
+        lit={1}
+        className="hidden w-14 shrink-0 sm:block"
+      />
       <div className="min-w-0 flex-1 text-start">
         <p className="font-display text-h3 font-extrabold leading-tight wrap-anywhere">{record.place.name}</p>
         <p className="text-meta font-bold uppercase tracking-widest text-ink/70">{record.place.borough}</p>
@@ -279,6 +323,7 @@ function Head({ entry, onRemove }) {
 
 export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
   const t = useT()
+  const [moreFacts, setMoreFacts] = useState(false)
   const addRef = useRef(null)
   const entries = useMemo(
     () => tray.map(({ record }) => ({ record, scored: scoreRecord(record, t), insights: computeInsights(record, t) })),
@@ -352,7 +397,7 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
               </thead>
               <tbody>
                 {ROWS.map((row) => (
-                  <tr key={row.key} className="border-t border-dashed border-ink/15">
+                  <tr key={row.key} hidden={!row.primary && !moreFacts} className={`${row.primary ? '' : 'sliced'} border-t border-dashed border-ink/15`}>
                     <th
                       scope="row"
                       className="sticky start-0 z-10 border-e border-ink/15 bg-canvas p-3 text-start align-top text-meta font-bold uppercase tracking-widest text-ink/80 sm:p-4 sm:text-body-sm sm:normal-case sm:tracking-normal"
@@ -361,7 +406,7 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
                     </th>
                     {entries.map((e) => (
                       <td key={e.record.place.bbl} className="bg-paper p-3 align-top wrap-anywhere sm:p-4">
-                        {row.cell(e, t)}
+                        {row.cell(e, t, entries)}
                       </td>
                     ))}
                   </tr>
@@ -369,6 +414,15 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
               </tbody>
             </table>
           </div>
+          <button
+            type="button"
+            aria-expanded={moreFacts}
+            onClick={() => setMoreFacts((v) => !v)}
+            className="inline-flex min-h-11 items-center gap-1 text-body-sm font-bold underline decoration-2 underline-offset-4"
+          >
+            {moreFacts ? t('compare.fewerFacts') : t('compare.moreFacts')}
+            <ChevronDown aria-hidden size={16} strokeWidth={2.75} className={`shrink-0 transition-transform ${moreFacts ? 'rotate-180' : ''}`} />
+          </button>
           {entries.length === 1 && (
             <section className="surface-flat flex flex-wrap items-center gap-3 bg-paper p-4">
               <p className="min-w-0 flex-1 font-semibold">{t('compare.onlyOne')}</p>

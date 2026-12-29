@@ -63,16 +63,16 @@ export function IntroHero({ icon: Icon, title, intro, privacy, visual, steps = t
         )}
         <div className="min-w-0">
           <h1 className="text-h1 font-extrabold">{title}</h1>
-          <p className="mt-2 text-body font-semibold">{intro}</p>
+          <p className="mt-2 text-body font-semibold text-ink/80">{intro}</p>
         </div>
       </div>
-      {visual && <div className="mt-4">{visual}</div>}
+      {visual && <div className="mt-5">{visual}</div>}
       {steps && (
         <ol className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2" aria-label={t('checker.steps.label')}>
           {strip.map((s, i) => (
             <li key={s.label} className="flex items-center gap-2">
               {i > 0 && <ArrowRight aria-hidden size={16} strokeWidth={2.5} className="shrink-0 text-ink/70 rtl:-scale-x-100" />}
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-canvas px-2.5 py-1 text-body-sm font-bold">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-canvas px-2.5 py-1 text-body-sm font-semibold text-ink/80">
                 <s.icon aria-hidden size={16} strokeWidth={2.5} className="shrink-0" />
                 {s.label}
               </span>
@@ -81,7 +81,7 @@ export function IntroHero({ icon: Icon, title, intro, privacy, visual, steps = t
         </ol>
       )}
       {privacy && (
-        <p className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full border-2 border-ink bg-canvas px-3 py-1.5 text-body-sm font-bold">
+        <p className="mt-4 inline-flex max-w-full items-center gap-2 rounded-full border-2 border-ink bg-canvas px-3 py-1.5 text-body-sm font-semibold text-ink/80">
           <Lock aria-hidden size={16} strokeWidth={2.5} className="shrink-0" />
           <span className="min-w-0">{privacy}</span>
         </p>
@@ -289,7 +289,7 @@ export function OutcomeHero({ bg, level, eyebrow, title, blurb, bigValue, bigLab
               {bigLabel && <span className="mt-1 block text-body-sm font-bold text-ink/80">{bigLabel}</span>}
             </p>
           )}
-          {visual && <div className="mt-4 rounded-2xl bg-paper p-4">{visual}</div>}
+          {visual && <div className="mt-5 rounded-2xl bg-paper p-4 sm:p-5">{visual}</div>}
           {blurb && <p className="mt-3 text-ink/80">{blurb}</p>}
           {disclaimer && (
             <div className="mt-4">

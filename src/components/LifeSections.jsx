@@ -331,7 +331,7 @@ const bandWord = (t, value) =>
 function ClimateCard({ heading, children }) {
   return (
     <div className="surface-flat bg-paper p-4">
-      <h3 className="font-display text-h3 font-extrabold">{heading}</h3>
+      <h3 className="text-meta font-bold uppercase tracking-widest text-ink/70">{heading}</h3>
       <div className="mt-1 space-y-1.5 text-body-sm">{children}</div>
     </div>
   )

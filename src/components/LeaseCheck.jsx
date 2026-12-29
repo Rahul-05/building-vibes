@@ -12,6 +12,7 @@ import {
   INVOICE_FIELDS, MAX_PASTE_CHARS, auditInvoice, flagClauses, overallLevel, parseAmount,
 } from '../lib/lease.js'
 import { prefersReducedMotion } from '../lib/motion.js'
+import { GlanceStat, StackBar } from './VisualKit.jsx'
 import { useT } from '../i18n/index.jsx'
 
 const STEPS = ['invoice', 'broker', 'paste']
@@ -316,6 +317,23 @@ function Outcome({ result, onRestart, onEdit }) {
           bigValue={money(t, invoice.sum)}
           bigLabel={t('lease.invoice.sum')}
           disclaimer={t('lease.disclaimer')}
+          visual={
+            <>
+              <div className="flex flex-wrap gap-x-8 gap-y-3">
+                <GlanceStat value={t.num(reds)} label={t('lease.summary.reds')} />
+                <GlanceStat value={t.num(yellows)} label={t('lease.summary.yellows')} />
+              </div>
+              {(reds > 0 || yellows > 0) && (
+                <StackBar
+                  className="mt-3"
+                  segments={[
+                    { value: reds, label: t('lease.summary.reds'), display: t.num(reds), tone: 'sevRed', pattern: 'solid' },
+                    { value: yellows, label: t('lease.summary.yellows'), display: t.num(yellows), tone: 'sevAmber', pattern: 'hatch' },
+                  ]}
+                />
+              )}
+            </>
+          }
         />
       </div>
 
