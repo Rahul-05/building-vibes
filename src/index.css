@@ -64,6 +64,23 @@
 }
 
 @layer base {
+  /* Motion tokens (anti-slop pass, Dec 29 2026): one duration/easing
+     scale so everything moves like one product. Pattern vocabulary from
+     transitions.dev (tokens) + amicro (timing budget: one-shots <300ms,
+     exits shorter than entries, transform/opacity only) — reimplemented
+     in plain CSS, no library installed. Reduced motion zeroes these via
+     the global block at the bottom. */
+  :root {
+    --motion-press: 75ms;
+    --motion-fast: 120ms;
+    --motion-pop: 160ms;
+    --motion-base: 200ms;
+    --motion-slide: 240ms;
+    --motion-slow: 280ms;
+    --motion-sheet: 300ms;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-slide: cubic-bezier(0.32, 0.72, 0, 1);
+  }
   html {
     -webkit-tap-highlight-color: transparent;
   }
@@ -169,22 +186,44 @@
      The ledge lives here and nowhere else. */
   .btn-primary {
     @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-[18px] border border-windowlight-edge/40 bg-windowlight px-4 py-2 text-start font-display font-extrabold text-ink shadow-ledge;
+    transition: transform var(--motion-press) var(--ease-out),
+      box-shadow var(--motion-press) var(--ease-out),
+      background-color var(--motion-pop) var(--ease-out);
+  }
+  /* Stoop-step collapse: the button steps down onto its ledge. */
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 0 var(--color-windowlight-edge);
   }
   .btn-secondary {
     @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-[18px] border border-ink/12 bg-paper px-4 py-2 text-start font-sans text-body-sm font-bold text-ink;
+    transition: transform var(--motion-press) var(--ease-out),
+      background-color var(--motion-pop) var(--ease-out),
+      border-color var(--motion-pop) var(--ease-out);
+  }
+  .btn-secondary:active:not(:disabled) {
+    transform: translateY(2px);
   }
   .chip {
     @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border border-ink/12 bg-paper px-4 py-2 text-body-sm font-semibold text-ink;
+    transition: transform var(--motion-press) var(--ease-out),
+      background-color var(--motion-pop) var(--ease-out),
+      box-shadow var(--motion-pop) var(--ease-out);
+  }
+  .chip:active:not(:disabled) {
+    transform: translateY(1px);
   }
   /* Tool identity: 48px warm-sand tile, 24px stroke-2 ink icon, no
      border, never hue, never a building (casual audit 2.1). */
   .icon-tile {
     @apply grid h-12 w-12 shrink-0 place-items-center rounded-[18px] bg-canvas-deep text-ink;
   }
-  /* Selected choice is not primary: canvas + 2px ink border + check.
-     The one place a hard border earns its keep (plus focus). */
+  /* Selected choice is not primary: canvas + ink ring + check. The ring
+     is an inset shadow over the existing 1px border, so selecting never
+     shifts the text (border-2 used to reflow every choice). */
   .selected-choice {
-    @apply border-2 border-ink bg-canvas;
+    @apply bg-canvas;
+    box-shadow: inset 0 0 0 2px var(--color-ink);
   }
   button.chip.selected-choice::before {
     content: "\2713";
@@ -196,12 +235,37 @@
     @apply rounded-[28px] bg-canvas-deep text-ink shadow-soft;
   }
   .segmented {
-    @apply flex rounded-3xl bg-canvas-deep/70 p-1;
+    @apply relative flex rounded-3xl bg-canvas-deep/70 p-1;
+  }
+  /* One windowlight pill slides under the tabs (equal flex-1 tabs, so
+     translateX(i * 100%) lands exactly). It fades out — in place — when
+     a non-capsule tool is open, instead of vanishing. */
+  .segment-indicator {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    inset-inline-start: 4px;
+    width: calc((100% - 8px) / 5);
+    border-radius: 20px;
+    background: var(--color-windowlight);
+    transform: translateX(calc(var(--seg-i, 0) * 100%));
+    transition: transform var(--motion-slide) var(--ease-slide),
+      opacity var(--motion-pop) var(--ease-out);
+    pointer-events: none;
+  }
+  [dir="rtl"] .segment-indicator {
+    transform: translateX(calc(var(--seg-i, 0) * -100%));
   }
   .segment {
-    @apply flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[20px] px-0.5 py-1.5 text-center text-meta font-semibold leading-[1.15] text-ink/70 transition-colors sm:flex-row sm:gap-1.5 sm:px-2 sm:text-body-sm;
+    @apply relative z-[1] flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[20px] px-0.5 py-1.5 text-center text-meta font-semibold leading-[1.15] text-ink/70 sm:flex-row sm:gap-1.5 sm:px-2 sm:text-body-sm;
     overflow-wrap: anywhere;
     hyphens: auto;
+    transition: transform var(--motion-press) var(--ease-out),
+      background-color var(--motion-pop) var(--ease-out),
+      color var(--motion-pop) var(--ease-out);
+  }
+  .segment:active {
+    transform: translateY(1px);
   }
   .segment:focus-visible {
     outline-offset: -3px;
@@ -214,22 +278,135 @@
     @apply bg-paper/60 text-ink;
   }
   .segment-active {
-    @apply bg-windowlight font-bold text-ink;
+    @apply font-bold text-ink;
   }
   .segment-active:hover {
-    @apply bg-windowlight;
+    background: transparent;
   }
   .pill {
     @apply inline-flex shrink-0 items-center whitespace-nowrap rounded-full;
   }
   .press {
-    @apply transition-transform duration-75 active:translate-y-[2px];
+    transition: transform var(--motion-press) var(--ease-out),
+      box-shadow var(--motion-press) var(--ease-out),
+      background-color var(--motion-pop) var(--ease-out),
+      border-color var(--motion-pop) var(--ease-out);
   }
-  @media (prefers-reduced-motion: reduce) {
-    .press { transform: none !important; }
+  .press:active:not(:disabled) {
+    transform: translateY(2px);
+  }
+  /* Full-width rows: a 1px settle + background, not a 2px lurch. */
+  .press-soft {
+    transition: transform var(--motion-press) var(--ease-out),
+      background-color var(--motion-pop) var(--ease-out);
+  }
+  .press-soft:active:not(:disabled) {
+    transform: translateY(1px);
   }
   .accordion-body {
-    animation: accordion-in 160ms ease-out;
+    animation: accordion-in var(--motion-pop) var(--ease-out);
+  }
+  /* MoreDetail speaks the accordion dialect cheaply: grid rows 0fr->1fr
+     + fade, 200ms, no GSAP (audit #3, uiarc/beui calm accordion). */
+  .more-detail {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows var(--motion-base) var(--ease-out),
+      opacity var(--motion-pop) var(--ease-out);
+  }
+  .more-detail-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .more-detail > div {
+    overflow: hidden;
+    min-height: 0;
+  }
+  /* Popovers grow from the thing tapped: fade + 4px toward the input
+     (audit #4, transitions.dev origin-aware open). -up for dropUp. */
+  .popover-in {
+    animation: popover-in 140ms var(--ease-out);
+  }
+  .popover-in-up {
+    animation: popover-in-up 140ms var(--ease-out);
+  }
+  /* Success check pops in place; the words carry the meaning
+     (transitions.dev success check, uiarc action swap). No shake,
+     no confetti — audit rejected both. */
+  .check-pop {
+    animation: check-pop var(--motion-pop) var(--ease-out);
+  }
+  /* Checker steps get direction (audit #2, transitions.dev side-by-side
+     + bencho step player): forward arrives from the inline end, back
+     from the inline start; RTL flips. Outcome is calmer + slower. */
+  .step-in-fwd { animation: step-in-fwd var(--motion-base) var(--ease-out); }
+  .step-in-back { animation: step-in-back var(--motion-base) var(--ease-out); }
+  .outcome-in { animation: outcome-in var(--motion-slow) var(--ease-out); }
+  .fade-in { animation: accordion-in var(--motion-pop) var(--ease-out); }
+  /* Label swap without layout jump (transitions.dev text states). */
+  .label-swap { animation: accordion-in var(--motion-fast) var(--ease-out); }
+  /* Labelled thinking dots (libraries.dev Thinking Orbs + amicro pulse
+     dots, reimplemented): three warm dots beside a plain-words label,
+     never a bare spinner. One loader dialect everywhere. */
+  .thinking-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .thinking-dots > span {
+    animation: thinking-dot 900ms var(--ease-out) infinite;
+  }
+  .thinking-dots > span:nth-child(2) { animation-delay: 120ms; }
+  .thinking-dots > span:nth-child(3) { animation-delay: 240ms; }
+  /* Anti-flash: a skeleton that arrives in <150ms never shows. */
+  .skeleton-delayed {
+    animation: skeleton-in var(--motion-pop) var(--ease-out) 150ms backwards;
+  }
+  /* Map sheet snap: interpolate-size lets peek (auto height) tween to
+     half/full in Chromium instead of snapping; elsewhere it snaps
+     gracefully. Drag-follow is transform-only (audit #7). */
+  .sheet-snap {
+    interpolate-size: allow-keywords;
+    transition: height var(--motion-sheet) var(--ease-slide),
+      transform var(--motion-sheet) var(--ease-slide);
+  }
+  .sheet-dragging {
+    transition: none;
+  }
+  @keyframes popover-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes popover-in-up {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes check-pop {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes step-in-fwd {
+    from { opacity: 0; transform: translateX(8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes step-in-back {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  [dir="rtl"] .step-in-fwd { animation-name: step-in-back; }
+  [dir="rtl"] .step-in-back { animation-name: step-in-fwd; }
+  @keyframes outcome-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes thinking-dot {
+    0%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-5px); }
+  }
+  @keyframes skeleton-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
   /* 3D map experience (Dec 29, 2026 fix): the open map breaks out of
      the 768px results column to full viewport width and most of the
@@ -320,15 +497,30 @@
     to { opacity: 1; transform: translateY(0); }
   }
   .mascot-in {
-    animation: mascot-in 200ms ease-out;
+    animation: mascot-in var(--motion-base) var(--ease-out);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    /* Without this, infinite loaders (animate-pulse skeletons, thinking
+       dots) became 0.01ms infinite loops instead of static blocks. */
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* Press stays as feedback (DESIGN.md motion table): a 1px snap with
+     no travel time, ledge still collapses so the tap reads. */
+  .press:active:not(:disabled),
+  .btn-primary:active:not(:disabled),
+  .btn-secondary:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .chip:active:not(:disabled),
+  .segment:active,
+  .press-soft:active:not(:disabled) {
+    transform: none;
   }
 }
 
@@ -368,6 +560,13 @@
   .accordion-body[hidden],
   #freeze-reference[hidden] {
     display: block !important;
+  }
+  .more-detail {
+    grid-template-rows: 1fr !important;
+    opacity: 1 !important;
+  }
+  .more-detail[hidden] {
+    display: grid !important;
   }
   .sliced[hidden] {
     display: list-item !important;

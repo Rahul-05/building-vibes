@@ -187,14 +187,32 @@ celebration, no logo animation, no breathing/pulse/float loops.
 
 | Interaction | Spec | Reduced motion |
 |---|---|---|
-| Press (stoop-step edge collapse) | 0–80ms snap | same (feedback) |
-| Accordion open/close | 320/240ms power3.out/power2.inOut, height + inner fade | instant, opacity ≤120ms |
+| Press (stoop-step edge collapse) | 75ms, button steps 2px onto its ledge (ledge 3px→1px) | 1px snap, no travel (feedback) |
+| Accordion open/close | 320/240ms power3.out/power2.inOut, height + inner fade; MoreDetail same dialect via grid-rows 200ms | instant |
+| Checker step | 200ms fade + 8px from inline-end (forward) / inline-start (back); progress segments fill 200ms; outcome calmer 280ms fade + 6px | instant |
 | Answer reveal (once) | opacity + 6px rise, ≤400ms total | opacity only |
 | Mascot appearance (empty/help only) | 200ms fade/slide, static otherwise | static |
-| Sheet/segment slide | 240–380ms cubic-bezier(.32,.72,0,1) | instant |
+| Sheet/segment slide | segment pill 240ms, sheet 300ms, cubic-bezier(.32,.72,0,1); tab switch scrolls instantly, pill is the motion | instant |
+| Popover (suggestions, language, map pills) | 140ms fade + 4px toward the input | instant |
+| Copy/share action swap | check pops 160ms in place, label swaps, width reserved, announced | instant swap |
+| Loading | labelled thinking dots (plain words beside them, never a bare spinner) + shape-matched static skeleton, anti-flash 150ms; one motion at a time | static dots/skeleton, label stays |
 
 Reduced-motion is checked at interaction time, not only load — including
-smooth scroll, loading-message rotation, and map camera moves.
+smooth scroll, loading-message rotation, and map camera moves. The global
+CSS kill-switch also pins `animation-iteration-count: 1`, so infinite
+loaders become static blocks, never 0.01ms loops.
+
+Anti-slop pass (Dec 29, 2026): motion tokens live in `index.css`
+(`--motion-press/fast/pop/base/slide/slow/sheet`, `--ease-out`,
+`--ease-slide`) — pattern vocabulary reimplemented from transitions.dev
+(tokens, success check, text swap), beui/amicro (sliding pill, timing
+budget), uiarc (action swap, calm accordion), dissolve (morph button
+idle→working→done), libraries.dev/amicro (labelled thinking dots),
+beautifului (labelled loading), mcpcn (quick-reply chips — already the
+chip dialect). No library installed: shadcn/Motion/WebGL would fight
+Windowlight/GSAP and tax a cheap phone. Explicitly not adopted: error
+shake, confetti, counting numbers, stagger on evidence, shaders/ASCII/
+gooey/magnetic/tilt/marquee, sounds, hover-only reveals.
 
 ## Logo: the Stoop mark
 
@@ -260,8 +278,8 @@ Rules that make it a brand, not a palette:
   name (`.icon-tile`); identity is icon + words, never hue — in the atlas,
   checker intros, progress segments, results rows, and cross-sells alike.
   Progress segments are ink on canvas-deep; the current segment is ink.
-- Selected choice ≠ primary: canvas fill + 2px ink border + check
-  (`.selected-choice`).
+- Selected choice ≠ primary: canvas fill + 2px ink inset ring + check
+  (`.selected-choice`; inset shadow, so selecting never shifts text).
 - Focus: 3px link-blue outline + 2px offset — visible on canvas, paper,
   and windowlight; never yellow focus.
 - Severity dialect, one structure everywhere (results, every checker
@@ -548,7 +566,7 @@ chip/pill full. Soft and consistent — no one-offs.
 
 Elevation: ledge (`0 3px 0 #D9A800`) under the primary yellow button
 only; cards get `--shadow-soft`; everything else flat. Press = 2px
-translateY (reduced-motion: bg only).
+translateY + ledge collapse to 1px (reduced-motion: 1px snap).
 
 - `.surface-hero` — radius 28, 1px `ink/8`, paper, soft shadow.
   `.hero-warm` — canvas-deep landing hero, radius 28, soft shadow.
@@ -558,9 +576,10 @@ translateY (reduced-motion: bg only).
 - `.btn-primary` windowlight, ledge, Archivo 800; `.btn-secondary`
   paper 1px `ink/12`, Inter 700, flat; radius 18.
 - `.chip` full radius, 1px `ink/12`, paper, Inter 600, no shadow.
-  Selected chip = canvas-deep + 2px ink border + check, never yellow.
-- `.segmented` capsule on canvas-deep/70, radius 24, no border; active
-  segment windowlight pill, Inter 700, no shadow; icon 20 + label.
+  Selected chip = canvas + 2px ink inset ring + check, never yellow.
+- `.segmented` capsule on canvas-deep/70, radius 24, no border; one
+  windowlight pill slides under the active segment (240ms, fades out
+  in place for non-capsule tools), Inter 700, no shadow; icon 20 + label.
 - `.icon-tile` 48px, radius 18, canvas-deep, no border, 24px stroke-2
   icon (crisis 52/26, rows 44/22, featured 56/28).
 
