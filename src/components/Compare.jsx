@@ -69,6 +69,14 @@ export function CompareTray({ tray, adding, onAdd, onRemove, onClear, onView }) 
   const t = useT()
   const ref = useRef(null)
   const [height, setHeight] = useState(0)
+  // Inline confirm (bencho pattern): Clear becomes "Remove all? Yes /
+  // Keep" in the same spot — no scary modal, no accidental wipe.
+  const [confirmingClear, setConfirmingClear] = useState(false)
+  useEffect(() => {
+    if (!confirmingClear) return undefined
+    const timer = setTimeout(() => setConfirmingClear(false), 4000)
+    return () => clearTimeout(timer)
+  }, [confirmingClear])
   const vp = useVisualViewport()
 
   useEffect(() => {
@@ -121,9 +129,29 @@ export function CompareTray({ tray, adding, onAdd, onRemove, onClear, onView }) 
               actions taller instead of spilling off a 360px tray. Zero
               truncated text. */}
           <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-            <button type="button" onClick={onClear} className="press min-h-11 min-w-0 px-2 text-body-sm font-bold underline decoration-1 underline-offset-4">
-              <span className="leading-tight wrap-anywhere">{t('compare.clear')}</span>
-            </button>
+            {confirmingClear ? (
+              <span className="fade-in flex min-w-0 flex-wrap items-center gap-1">
+                <span className="text-body-sm font-bold">{t('compare.clearAsk')}</span>
+                <button
+                  type="button"
+                  onClick={() => { setConfirmingClear(false); onClear() }}
+                  className="press min-h-11 rounded-full bg-canvas-deep px-3 text-body-sm font-bold"
+                >
+                  {t('compare.clearYes')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmingClear(false)}
+                  className="press min-h-11 px-2 text-body-sm font-bold underline decoration-1 underline-offset-4"
+                >
+                  {t('compare.clearKeep')}
+                </button>
+              </span>
+            ) : (
+              <button type="button" onClick={() => setConfirmingClear(true)} className="press min-h-11 min-w-0 px-2 text-body-sm font-bold underline decoration-1 underline-offset-4">
+                <span className="leading-tight wrap-anywhere">{t('compare.clear')}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onView}

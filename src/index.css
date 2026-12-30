@@ -228,6 +228,7 @@
   button.chip.selected-choice::before {
     content: "\2713";
     font-weight: 700;
+    animation: check-pop var(--motion-pop) var(--ease-out);
   }
   /* Warm light hero: canvas-deep field, ink only as type. Zero ink
      bands in the product. */
