@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { ArrowRight, Check, Copy, Droplets, ExternalLink, Flame, Hammer, HardHat, Landmark, Receipt, Signpost, TrendingUp, Wrench, Zap } from 'lucide-react'
+import { ArrowRight, Check, Copy, Droplets, ExternalLink, Flame, Hammer, HardHat, Landmark, LoaderCircle, Receipt, Signpost, TrendingUp, Wrench, Zap } from 'lucide-react'
 import Accordion from './Accordion.jsx'
 import { ROW_ICONS } from './toolIcons.js'
 import { plainComplaintType } from '../lib/plainLanguage.js'
 import { daysAgoIso, isValidSince, whatChanged } from '../lib/changed.js'
 import { BarCompare, EmptyPicture, GlanceStat, IconRow, InfoHead, MoreDetail, StackBar } from './VisualKit.jsx'
 import { useT } from '../i18n/index.jsx'
+import { useActionSwap } from '../lib/actionSwap.js'
 
 // Chunk 8b record sections: construction permits with the tenant protection
 // plan honesty note, distress flags with staleness labels, and what changed
@@ -356,22 +357,18 @@ const PRESETS = [30, 90, 180, 365]
 
 export function WhatChangedSection({ record, since, onSinceChange }) {
   const t = useT()
-  const [copied, setCopied] = useState(false)
+  const [copyPhase, runCopy] = useActionSwap(2000)
   const effective = isValidSince(since) ? since : daysAgoIso(90)
   const diff = useMemo(() => whatChanged(record, effective), [record, effective])
   const today = new Date().toISOString().slice(0, 10)
   const groupCount = (id) => diff.groups.find((g) => g.id === id)?.items.length || 0
   const otherCount = diff.total - groupCount('violations') - groupCount('complaints311')
 
-  const copyLink = async () => {
-    try {
+  const copyLink = () =>
+    runCopy(async () => {
+      // Clipboard blocked -> failed phase; the link is in the address bar.
       await navigator.clipboard.writeText(window.location.href)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // Clipboard blocked: the link is in the address bar to copy by hand.
-    }
-  }
+    })
 
   const itemLine = (item) => {
     if (item.kind === 'violation') return `${t('changed.classLine', { cls: item.cls })} · ${item.label}`
@@ -479,10 +476,22 @@ export function WhatChangedSection({ record, since, onSinceChange }) {
         </MoreDetail>
         )}
         <div className="no-print flex flex-wrap items-center gap-2">
-          <button type="button" onClick={copyLink} className="chip press">
-            {copied ? <Check aria-hidden size={16} strokeWidth={2} /> : <Copy aria-hidden size={16} strokeWidth={2} />}
-            {copied ? t('changed.copied') : t('changed.copy')}
+          <button type="button" onClick={copyLink} aria-busy={copyPhase === 'working'} className="chip">
+            {copyPhase === 'working' ? (
+              <LoaderCircle aria-hidden size={16} strokeWidth={2} className="animate-spin" />
+            ) : copyPhase === 'done' ? (
+              <Check aria-hidden size={16} strokeWidth={2} className="check-pop" />
+            ) : (
+              <Copy aria-hidden size={16} strokeWidth={2} />
+            )}
+            <span className="grid text-start">
+              <span aria-hidden={copyPhase === 'done'} className={`col-start-1 row-start-1 ${copyPhase === 'done' ? 'opacity-0' : ''}`}>{t('changed.copy')}</span>
+              <span aria-hidden={copyPhase !== 'done'} className={`col-start-1 row-start-1 ${copyPhase === 'done' ? '' : 'opacity-0'}`}>{t('changed.copied')}</span>
+            </span>
           </button>
+          <span aria-live="polite" className="sr-only">
+            {copyPhase === 'done' ? t('changed.copied') : copyPhase === 'failed' ? t('checker.copyFailed') : ''}
+          </span>
           <Note>{t('changed.bookmarkNote')}</Note>
         </div>
       </div>

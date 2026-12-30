@@ -1,10 +1,10 @@
-import { useState } from 'react'
-import { Bug, Building2, Check, Copy, DoorClosed, KeyRound, Scale, Siren, Wrench } from 'lucide-react'
+import { Bug, Building2, Check, Copy, DoorClosed, KeyRound, LoaderCircle, Scale, Siren, Wrench } from 'lucide-react'
 import Accordion from './Accordion.jsx'
 import { ROW_ICONS } from './toolIcons.js'
 import { BarCompare, EmptyPicture, FlowDiagram, GlanceStat, IconRow, InfoHead, MoreDetail, Pictogram, StackBar } from './VisualKit.jsx'
 import { aepRound, bedbugFilingIsRecent } from '../lib/scoring.js'
 import { useT } from '../i18n/index.jsx'
+import { useActionSwap } from '../lib/actionSwap.js'
 
 // "Deeper record": AEP + vacate orders, HPD court cases, bedbug filings,
 // owner and last sale. Four mini-infographics (casual chunk 2), one per
@@ -280,26 +280,36 @@ function DeedLine({ label, deed }) {
 
 function CopyOwner({ owner }) {
   const t = useT()
-  const [copied, setCopied] = useState(false)
-  const copy = async () => {
-    const lines = [
-      owner.owners.length > 0 && `${t('deeper.owner.owner')}: ${owner.owners.join(', ')}`,
-      owner.managingAgent && `${t('deeper.owner.agent')}: ${owner.managingAgent}`,
-      owner.headOfficer && `${t('deeper.owner.headOfficer')}: ${owner.headOfficer}`,
-    ].filter(Boolean)
-    try {
+  const [phase, run] = useActionSwap(2000)
+  const copy = () =>
+    run(async () => {
+      const lines = [
+        owner.owners.length > 0 && `${t('deeper.owner.owner')}: ${owner.owners.join(', ')}`,
+        owner.managingAgent && `${t('deeper.owner.agent')}: ${owner.managingAgent}`,
+        owner.headOfficer && `${t('deeper.owner.headOfficer')}: ${owner.headOfficer}`,
+      ].filter(Boolean)
+      // Clipboard blocked -> failed phase; details stay on screen to copy by hand.
       await navigator.clipboard.writeText(lines.join('\n'))
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // Clipboard blocked: the details are on screen to copy by hand.
-    }
-  }
+    })
   return (
-    <button type="button" onClick={copy} className="chip press no-print">
-      {copied ? <Check aria-hidden size={16} strokeWidth={2} /> : <Copy aria-hidden size={16} strokeWidth={2} />}
-      {copied ? t('deeper.owner.copied') : t('deeper.owner.copy')}
-    </button>
+    <>
+      <button type="button" onClick={copy} aria-busy={phase === 'working'} className="chip no-print">
+        {phase === 'working' ? (
+          <LoaderCircle aria-hidden size={16} strokeWidth={2} className="animate-spin" />
+        ) : phase === 'done' ? (
+          <Check aria-hidden size={16} strokeWidth={2} className="check-pop" />
+        ) : (
+          <Copy aria-hidden size={16} strokeWidth={2} />
+        )}
+        <span className="grid text-start">
+          <span aria-hidden={phase === 'done'} className={`col-start-1 row-start-1 ${phase === 'done' ? 'opacity-0' : ''}`}>{t('deeper.owner.copy')}</span>
+          <span aria-hidden={phase !== 'done'} className={`col-start-1 row-start-1 ${phase === 'done' ? '' : 'opacity-0'}`}>{t('deeper.owner.copied')}</span>
+        </span>
+      </button>
+      <span aria-live="polite" className="sr-only">
+        {phase === 'done' ? t('deeper.owner.copied') : phase === 'failed' ? t('checker.copyFailed') : ''}
+      </span>
+    </>
   )
 }
 

@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { AlertCircle, ArrowLeft, ArrowRight, Check, Copy, Download, ExternalLink, ListChecks, Lock, Route, Printer, ReceiptText, Scale, Share2, X } from 'lucide-react'
+import { AlertCircle, ArrowLeft, ArrowRight, Check, Copy, Download, ExternalLink, ListChecks, LoaderCircle, Lock, Route, Printer, ReceiptText, Scale, Share2, X } from 'lucide-react'
 import { FlagDot } from './FlagSummary.jsx'
 import { MoreDetail } from './VisualKit.jsx'
 import { APP_NAME } from '../lib/brand.js'
+import { useActionSwap } from '../lib/actionSwap.js'
 import { useT } from '../i18n/index.jsx'
 
 // Shared checker furniture (chunk 5): one question per screen, honest validation,
@@ -423,43 +424,69 @@ function downloadText(filename, text) {
 export function TextActions({ text, title, filename, copyLabel, printLabel, printRef, showDownload = true }) {
   const t = useT()
   const [feedback, setFeedback] = useState(null)
+  const [copyPhase, runCopy] = useActionSwap()
+  const [sharePhase, runShare] = useActionSwap()
   const timer = useRef(null)
+  useEffect(() => () => clearTimeout(timer.current), [])
   const say = (msg) => {
     setFeedback(msg)
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setFeedback(null), 3000)
   }
-  const copy = async (doneLabel) => {
-    try {
-      await navigator.clipboard.writeText(text)
-      say(doneLabel || t('checker.copied'))
-      return true
-    } catch {
-      say(t('checker.copyFailed'))
-      return false
-    }
+  const copyText = async () => {
+    await navigator.clipboard.writeText(text)
   }
-  const share = async () => {
-    if (navigator.share) {
+  const copy = () =>
+    runCopy(async () => {
       try {
-        await navigator.share({ title, text })
-        return
-      } catch (err) {
-        if (err?.name === 'AbortError') return
+        await copyText()
+        say(t('checker.copied'))
+      } catch {
+        say(t('checker.copyFailed'))
+        return false
       }
-    }
-    await copy(t('checker.sharedCopied'))
-  }
+    })
+  const share = () =>
+    runShare(async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text })
+          say(t('checker.sharedCopied'))
+          return
+        } catch (err) {
+          if (err?.name === 'AbortError') return 'idle'
+        }
+      }
+      try {
+        await copyText()
+        say(t('checker.sharedCopied'))
+      } catch {
+        say(t('checker.copyFailed'))
+        return false
+      }
+    })
+  // Both labels stacked in one grid cell: the button keeps the wider
+  // width, so the action row never shifts when the swap lands.
+  const swapLabel = (phase, idle, done) => (
+    <span className="grid text-start">
+      <span aria-hidden={phase === 'done'} className={`col-start-1 row-start-1 ${phase === 'done' ? 'opacity-0' : ''}`}>{idle}</span>
+      <span aria-hidden={phase !== 'done'} className={`col-start-1 row-start-1 ${phase === 'done' ? '' : 'opacity-0'}`}>{done}</span>
+    </span>
+  )
+  const swapIcon = (phase, IdleIcon) =>
+    phase === 'working' ? (
+      <LoaderCircle aria-hidden size={18} strokeWidth={2} className="shrink-0 animate-spin" />
+    ) : phase === 'done' ? (
+      <Check aria-hidden size={18} strokeWidth={2} className="check-pop shrink-0" />
+    ) : (
+      <IdleIcon aria-hidden size={18} strokeWidth={2} className="shrink-0" />
+    )
   return (
     <div className="no-print mt-3">
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => copy()} className="btn-primary press">
-          {feedback === t('checker.copied') ? (
-            <Check aria-hidden size={18} strokeWidth={2} className="shrink-0" />
-          ) : (
-            <Copy aria-hidden size={18} strokeWidth={2} className="shrink-0" />
-          )}
-          {copyLabel || t('checker.copy')}
+        <button type="button" onClick={copy} aria-busy={copyPhase === 'working'} className="btn-primary">
+          {swapIcon(copyPhase, Copy)}
+          {swapLabel(copyPhase, copyLabel || t('checker.copy'), t('checker.copied'))}
         </button>
         <button type="button" onClick={() => printTarget(printRef?.current)} className="btn-secondary press">
           <Printer aria-hidden size={18} strokeWidth={2} className="shrink-0" /> {printLabel || t('checker.print')}
@@ -469,11 +496,13 @@ export function TextActions({ text, title, filename, copyLabel, printLabel, prin
             <Download aria-hidden size={18} strokeWidth={2} className="shrink-0" /> {t('checker.download')}
           </button>
         )}
-        <button type="button" onClick={share} className="btn-secondary press">
-          <Share2 aria-hidden size={18} strokeWidth={2} className="shrink-0" /> {t('checker.share')}
+        <button type="button" onClick={share} aria-busy={sharePhase === 'working'} className="btn-secondary">
+          {swapIcon(sharePhase, Share2)}
+          {swapLabel(sharePhase, t('checker.share'), t('checker.copied'))}
         </button>
       </div>
-      <p aria-live="polite" className="mt-2 text-body-sm font-bold text-ink/80 empty:hidden">
+      {/* Reserved height: feedback never pushes the letter below it. */}
+      <p aria-live="polite" className="mt-2 min-h-6 text-body-sm font-bold text-ink/80">
         {feedback}
       </p>
     </div>
