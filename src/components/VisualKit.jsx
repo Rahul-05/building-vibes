@@ -12,7 +12,7 @@
 // StackBar segments carry pattern fills and a dot+word+count legend;
 // SeverityStack (FlagSummary.jsx) is the severity dialect form.
 //
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, ChevronDown } from 'lucide-react'
 
 // Motion: none inside the kit. Widths are final on first paint, so
@@ -230,18 +230,38 @@ export function Timeline({ events, className = '' }) {
 // Letters/scripts never go inside this — they stay fully visible.
 export function MoreDetail({ showLabel, hideLabel, children, defaultOpen = false, className = '' }) {
   const [open, setOpen] = useState(defaultOpen)
+  // Rendered-but-collapsed only while animating: hidden returns after the
+  // close finishes, so find-in-page and print keep their old behaviour.
+  const [rendered, setRendered] = useState(defaultOpen)
+  const timer = useRef(null)
+  const wantOpen = useRef(defaultOpen)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const toggle = () => {
+    clearTimeout(timer.current)
+    wantOpen.current = !open
+    if (open) {
+      setOpen(false)
+      timer.current = setTimeout(() => { if (!wantOpen.current) setRendered(false) }, 220)
+    } else {
+      setRendered(true)
+      // Next frame, so the grid-rows transition has a start value.
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (wantOpen.current) setOpen(true) }))
+    }
+  }
   return (
     <div className={className}>
       <button
         type="button"
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        className="inline-flex min-h-11 items-center gap-1 text-body-sm font-bold text-ink/80 underline decoration-1 underline-offset-4"
+        onClick={toggle}
+        className="press-soft inline-flex min-h-11 items-center gap-1 text-body-sm font-bold text-ink/80 underline decoration-1 underline-offset-4"
       >
         {open ? hideLabel : showLabel}
-        <ChevronDown aria-hidden size={16} strokeWidth={2} className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown aria-hidden size={16} strokeWidth={2} className={`shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
-      <div hidden={!open} className="accordion-body mt-3 text-body-sm text-ink/80">{children}</div>
+      <div hidden={!rendered} className={`more-detail ${open ? 'more-detail-open' : ''}`}>
+        <div className="pt-3 text-body-sm text-ink/80">{children}</div>
+      </div>
     </div>
   )
 }

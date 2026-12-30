@@ -45,13 +45,22 @@ export default function Accordion({
   const t = useT()
   const [open, setOpen] = useState(defaultOpen)
   const bodyRef = useRef(null)
-  const animating = useRef(false)
+  const tweenRef = useRef(null)
+  const gsapRef = useRef(null)
+  const instantRef = useRef(false)
+  const openRef = useRef(defaultOpen)
+  openRef.current = open
   const bodyId = `${id}-body`
   const headingId = `${id}-heading`
 
   useEffect(() => {
     const onExpand = (e) => { if (e.detail === id) setOpen(true) }
-    const onAll = (e) => setOpen(!!e.detail)
+    // Expand/collapse-all is instant: ~25 simultaneous height tweens is
+    // the jank, not the feature.
+    const onAll = (e) => {
+      if (!!e.detail !== openRef.current) instantRef.current = true
+      setOpen(!!e.detail)
+    }
     window.addEventListener(EXPAND_EVENT, onExpand)
     window.addEventListener(ALL_EVENT, onAll)
     return () => {
@@ -60,9 +69,12 @@ export default function Accordion({
     }
   }, [id])
 
-  // GSAP height animation on user toggle / expand events. The body is
-  // unhidden first, measured, then tweened; on close it hides at the end.
+  // GSAP height animation on user toggle / expand events. A rapid second
+  // tap kills the running tween and reverses from the current height —
+  // no snapped state for a stale onComplete to undo. Expand-all and
+  // reduced motion apply instantly.
   const firstRender = useRef(true)
+  useEffect(() => () => tweenRef.current?.kill(), [])
   useEffect(() => {
     const el = bodyRef.current
     if (!el) return
@@ -71,29 +83,47 @@ export default function Accordion({
       el.hidden = !open
       return
     }
-    if (prefersReducedMotion() || animating.current) {
+    const settle = () => {
+      tweenRef.current?.kill()
+      tweenRef.current = null
       el.hidden = !open
       el.style.height = ''
+      el.style.opacity = ''
+    }
+    if (instantRef.current) {
+      instantRef.current = false
+      settle()
+      return
+    }
+    if (prefersReducedMotion()) {
+      settle()
       return
     }
     let cancelled = false
-    animating.current = true
-    import('gsap').then(({ default: gsap }) => {
+    const run = (gsap) => {
       if (cancelled) return
-      if (open) {
-        el.hidden = false
-        const target = el.scrollHeight
-        gsap.fromTo(el, { height: 0, opacity: 0.4 }, {
-          height: target, opacity: 1, duration: 0.32, ease: 'power3.out',
-          onComplete: () => { el.style.height = ''; el.style.opacity = ''; animating.current = false },
-        })
-      } else {
-        gsap.to(el, {
-          height: 0, opacity: 0.4, duration: 0.24, ease: 'power2.inOut',
-          onComplete: () => { el.hidden = true; el.style.height = ''; el.style.opacity = ''; animating.current = false },
-        })
+      gsapRef.current = gsap
+      tweenRef.current?.kill()
+      const startH = el.hidden ? 0 : el.getBoundingClientRect().height
+      const startO = el.hidden ? 0.4 : Number(getComputedStyle(el).opacity) || 1
+      el.hidden = false
+      const done = () => {
+        tweenRef.current = null
+        el.style.height = ''
+        el.style.opacity = ''
+        if (!open) el.hidden = true
       }
-    }).catch(() => { el.hidden = !open; animating.current = false })
+      tweenRef.current = gsap.fromTo(el, { height: startH, opacity: startO }, {
+        height: open ? el.scrollHeight : 0,
+        opacity: open ? 1 : 0.4,
+        duration: open ? 0.32 : 0.24,
+        ease: open ? 'power3.out' : 'power2.inOut',
+        overwrite: true,
+        onComplete: done,
+      })
+    }
+    if (gsapRef.current) run(gsapRef.current)
+    else import('gsap').then(({ default: gsap }) => run(gsap)).catch(settle)
     return () => { cancelled = true }
   }, [open])
 
@@ -105,7 +135,7 @@ export default function Accordion({
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={() => setOpen((o) => !o)}
-          className="flex min-h-[76px] w-full items-center gap-3 px-4 py-4 text-start"
+          className="press-soft flex min-h-[76px] w-full items-center gap-3 px-4 py-4 text-start hover:bg-canvas/60 active:bg-canvas"
         >
           <IconTile icon={Icon} size="row" />
           <span className="min-w-0 flex-1">

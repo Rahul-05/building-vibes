@@ -92,7 +92,7 @@ export function StepProgress({ step, total }) {
         {Array.from({ length: total }, (_, i) => (
           <span
             key={i}
-            className={`h-2.5 flex-1 rounded-full ${i <= step ? 'bg-ink' : 'bg-canvas-deep'}`}
+            className={`h-2.5 flex-1 rounded-full transition-colors duration-200 ${i <= step ? 'bg-ink' : 'bg-canvas-deep'}`}
           />
         ))}
       </div>
@@ -112,7 +112,7 @@ export function ValidationError({ id, error, nonce = 0 }) {
       id={id}
       tabIndex={-1}
       role="alert"
-      className="mt-4 flex items-start gap-2 rounded-[20px] bg-sev-red-tint p-3 font-bold text-ink"
+      className="fade-in mt-4 flex items-start gap-2 rounded-[20px] bg-sev-red-tint p-3 font-bold text-ink"
     >
       <AlertCircle aria-hidden size={20} strokeWidth={2} className="mt-0.5 shrink-0" />
       <span className="min-w-0">{error}</span>
@@ -125,8 +125,14 @@ export function ValidationError({ id, error, nonce = 0 }) {
 export function QuestionShell({ step, total, title, help, error, errorNonce, onSubmit, children, nav }) {
   const headingRef = useRef(null)
   const first = useRef(true)
+  const prevStep = useRef(step)
   const errorId = useId()
+  // Direction says where you went: forward arrives from the inline end,
+  // back from the inline start (CSS flips both for RTL). First mount is
+  // still — opening a checker is not a step.
+  const direction = step === prevStep.current ? null : step > prevStep.current ? 'step-in-fwd' : 'step-in-back'
   useEffect(() => {
+    prevStep.current = step
     if (first.current) {
       first.current = false
       return
@@ -143,12 +149,14 @@ export function QuestionShell({ step, total, title, help, error, errorNonce, onS
       }}
     >
       <StepProgress step={step} total={total} />
-      <h2 ref={headingRef} tabIndex={-1} className="mt-4 text-h2 font-bold">
-        {title}
-      </h2>
-      {help && <p className="mt-2 text-ink/80">{help}</p>}
-      <div className="mt-5">{typeof children === 'function' ? children(errorId) : children}</div>
-      <ValidationError id={errorId} error={error} nonce={errorNonce} />
+      <div key={step} className={direction || undefined}>
+        <h2 ref={headingRef} tabIndex={-1} className="mt-4 text-h2 font-bold">
+          {title}
+        </h2>
+        {help && <p className="mt-2 text-ink/80">{help}</p>}
+        <div className="mt-5">{typeof children === 'function' ? children(errorId) : children}</div>
+        <ValidationError id={errorId} error={error} nonce={errorNonce} />
+      </div>
       {nav}
     </form>
   )
@@ -174,7 +182,14 @@ export function ChoiceList({ name, choices, value, onChange, labelFor, errorId, 
             className="h-5 w-5 shrink-0 accent-ink"
           />
           <span className="min-w-0 flex-1">{labelFor(c)}</span>
-          {value === c && <Check aria-hidden size={20} strokeWidth={2} className="shrink-0" />}
+          {/* Reserved slot: the check fades/pops in place, text never shifts. */}
+          <span aria-hidden className="grid w-5 shrink-0 place-items-center">
+            <Check
+              size={20}
+              strokeWidth={2}
+              className={`transition-[opacity,transform] duration-150 ${value === c ? 'scale-100 opacity-100' : 'scale-[0.6] opacity-0'}`}
+            />
+          </span>
         </label>
       ))}
     </div>
@@ -269,7 +284,7 @@ export function OutcomeHero({ bg, level, eyebrow, title, blurb, bigValue, bigLab
     headingRef.current?.focus()
   }, [])
   return (
-    <section className="surface-hero relative bg-paper p-6">
+    <section className="outcome-in surface-hero relative bg-paper p-6">
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
           <p className={`inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1 text-meta font-semibold text-ink/80 ${bg || 'bg-canvas-deep'}`}>
