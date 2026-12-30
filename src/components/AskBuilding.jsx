@@ -80,7 +80,6 @@ export default function AskBuilding({ summary, mood }) {
       gsap.fromTo('.answer-bubble', { y: 6, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'power3.out' })
       if (asking) {
         gsap.fromTo('.asked-bubble', { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: 'power3.out' })
-        gsap.to('.typing-dot', { y: -6, duration: 0.35, yoyo: true, repeat: -1, ease: 'power2.out', stagger: 0.12 })
       }
     }, root)
     return () => ctx.revert()
@@ -104,10 +103,13 @@ export default function AskBuilding({ summary, mood }) {
             {/* Speech bubble tail, pointing at the mascot (mirrored for right to left). */}
             <span aria-hidden className="absolute -start-[9px] bottom-5 h-4 w-4 rotate-45 border-b-[2.5px] border-l-[2.5px] border-ink bg-paper rtl:-rotate-45 rtl:border-l-0 rtl:border-r-[2.5px]" />
             {asking && !answer ? (
-              <span className="flex items-center gap-1.5 py-1" aria-label={t('ask.thinking')}>
-                {['bg-ink', 'bg-canvas-deep', 'bg-ink/40'].map((c) => (
-                  <span key={c} aria-hidden className={`typing-dot h-3 w-3 rounded-full ring-1 ring-ink/25 ${c}`} />
-                ))}
+              <span className="flex items-center gap-3 py-1" role="status">
+                <span aria-hidden className="thinking-dots">
+                  <span className="h-3 w-3 rounded-full bg-ink ring-1 ring-ink/25" />
+                  <span className="h-3 w-3 rounded-full bg-canvas-deep ring-1 ring-ink/25" />
+                  <span className="h-3 w-3 rounded-full bg-ink/40 ring-1 ring-ink/25" />
+                </span>
+                <span className="font-bold">{t('ask.thinking')}…</span>
               </span>
             ) : (
               <>

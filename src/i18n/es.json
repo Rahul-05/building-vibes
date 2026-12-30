@@ -30,6 +30,7 @@
   "search.label": "Dirección de NYC",
   "search.placeholder": "Escribe cualquier dirección de NYC…",
   "search.submit": "Revisar vibes",
+  "search.searching": "Buscando direcciones…",
   "loading.1": "Buscando el edificio en el mapa…",
   "loading.2": "Llamando a la puerta de HPD…",
   "loading.3": "Leyendo las llamadas al 311…",

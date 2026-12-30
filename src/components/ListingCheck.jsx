@@ -52,8 +52,7 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
   useLayoutEffect(() => {
     if (prefersReducedMotion() || result.status === 'idle') return
     const ctx = gsap.context(() => {
-      if (checking) gsap.to('.check-dot', { y: -8, duration: 0.35, yoyo: true, repeat: -1, ease: 'power2.out', stagger: 0.12 })
-      else gsap.from('.check-in', { y: 6, opacity: 0, duration: 0.35, ease: 'power3.out' })
+      if (!checking) gsap.from('.check-in', { y: 6, opacity: 0, duration: 0.35, ease: 'power3.out' })
     }, root)
     return () => ctx.revert()
   }, [result.status, checking])
@@ -125,11 +124,13 @@ export default function ListingCheck({ summary, mood, onFeeCheck }) {
 
       <div className="mt-4" aria-live="polite" aria-busy={checking}>
         {result.status === 'checking' && (
-          <div className="flex items-center gap-2">
-            {['bg-ink', 'bg-canvas-deep', 'bg-ink/40'].map((c) => (
-              <span key={c} aria-hidden className={`check-dot h-3.5 w-3.5 rounded-full ring-1 ring-ink/25 ${c}`} />
-            ))}
-            <span className="ms-2 font-bold">{t('check.checking')}</span>
+          <div className="flex items-center gap-3" role="status">
+            <span aria-hidden className="thinking-dots">
+              <span className="h-3.5 w-3.5 rounded-full bg-ink ring-1 ring-ink/25" />
+              <span className="h-3.5 w-3.5 rounded-full bg-canvas-deep ring-1 ring-ink/25" />
+              <span className="h-3.5 w-3.5 rounded-full bg-ink/40 ring-1 ring-ink/25" />
+            </span>
+            <span className="font-bold">{t('check.checking')}</span>
           </div>
         )}
 

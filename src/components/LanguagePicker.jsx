@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Check, Languages, Search } from 'lucide-react'
+import { Check, Languages, LoaderCircle, Search } from 'lucide-react'
 import { AVAILABLE, LANGUAGES, LANGUAGE_BY_CODE, NYC_POPULAR, useI18n } from '../i18n/index.jsx'
 
 // Searchable language selector. NYC's most spoken languages are pinned on top, then every other
@@ -20,6 +20,8 @@ export default function LanguagePicker({ openRequest = 0, onPick } = {}) {
   const { t, language, loading, setLanguage } = useI18n()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [pendingCode, setPendingCode] = useState(null)
+  const pickToken = useRef(0)
   const root = useRef(null)
   const input = useRef(null)
   const panelId = useId()
@@ -58,11 +60,27 @@ export default function LanguagePicker({ openRequest = 0, onPick } = {}) {
     if (openRequest > 0) setOpen(true)
   }, [openRequest])
 
-  function choose(code) {
-    setLanguage(code)
+  // The panel stays open with the row's spinner + check until the
+  // dictionary actually lands (some are 200-420 kB), then closes — the
+  // tap visibly registered before the whole UI swaps language.
+  async function choose(code) {
+    if (code === language && !pendingCode) {
+      setOpen(false)
+      setQuery('')
+      return
+    }
+    const token = ++pickToken.current
+    setPendingCode(code)
     onPick?.(code)
-    setOpen(false)
-    setQuery('')
+    try {
+      await setLanguage(code)
+    } finally {
+      if (pickToken.current === token) {
+        setPendingCode(null)
+        setOpen(false)
+        setQuery('')
+      }
+    }
   }
 
   const Row = ({ e, popular = false }) => (
@@ -71,14 +89,18 @@ export default function LanguagePicker({ openRequest = 0, onPick } = {}) {
         type="button"
         onClick={() => choose(e.code)}
         aria-current={e.code === language ? 'true' : undefined}
-        className={`flex w-full items-center gap-3 rounded-[20px] px-3 py-2 text-start hover:bg-canvas ${popular ? 'min-h-12 text-h3' : 'min-h-11'} ${e.code === language ? 'bg-canvas font-bold' : ''}`}
+        className={`flex w-full items-center gap-3 rounded-[20px] px-3 py-2 text-start transition-colors duration-150 hover:bg-canvas active:bg-canvas-deep/60 ${popular ? 'min-h-12 text-h3' : 'min-h-11'} ${e.code === language || e.code === pendingCode ? 'bg-canvas font-bold' : ''}`}
       >
         <span className="min-w-0 flex-1">
           <span lang={e.code} dir="auto" className="block font-bold leading-tight">{e.native}</span>
           {e.hint && <span className="block text-meta leading-tight text-ink/70">{e.hint}</span>}
         </span>
-        {e.code === language && <Check aria-hidden size={18} strokeWidth={2} className="shrink-0" />}
-        {loading === e.code && <span aria-hidden className="h-3 w-3 shrink-0 animate-pulse rounded-full bg-canvas-deep" />}
+        {(e.code === language || e.code === pendingCode) && (
+          <Check aria-hidden size={18} strokeWidth={2} className="check-pop shrink-0" />
+        )}
+        {(loading === e.code || pendingCode === e.code) && (
+          <LoaderCircle aria-hidden size={18} strokeWidth={2} className="shrink-0 animate-spin text-ink/60" />
+        )}
       </button>
     </li>
   )
@@ -95,7 +117,7 @@ export default function LanguagePicker({ openRequest = 0, onPick } = {}) {
         className="press flex min-h-11 max-w-full min-w-0 items-center gap-2 rounded-full border border-ink/10 bg-paper px-3 py-2 text-body-sm font-semibold"
       >
         <Languages aria-hidden size={18} strokeWidth={2} className="shrink-0" />
-        <span lang={current.code} className="min-w-0 text-start leading-tight wrap-anywhere">{current.native}</span>
+        <span key={current.code} lang={current.code} className="label-swap min-w-0 text-start leading-tight wrap-anywhere">{current.native}</span>
         {loading && <span aria-hidden className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-canvas-deep" />}
       </button>
 
@@ -104,7 +126,7 @@ export default function LanguagePicker({ openRequest = 0, onPick } = {}) {
           id={panelId}
           role="dialog"
           aria-label={t('lang.button')}
-          className="surface-card absolute inset-x-3 top-[4.5rem] z-[80] flex flex-col bg-paper p-3 sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-80"
+          className="popover-in surface-card absolute inset-x-3 top-[4.5rem] z-[80] flex flex-col bg-paper p-3 sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-80"
         >
           <label className="surface-flat flex items-center gap-2 bg-canvas px-3">
             <Search aria-hidden size={16} strokeWidth={2} className="shrink-0" />

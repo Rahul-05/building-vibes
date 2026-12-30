@@ -30,6 +30,7 @@
   "search.label": "NYC address",
   "search.placeholder": "Type any NYC address…",
   "search.submit": "Check",
+  "search.searching": "Looking for addresses…",
   "loading.1": "Finding the building on the map…",
   "loading.2": "Knocking on HPD’s door…",
   "loading.3": "Reading through 311 calls…",

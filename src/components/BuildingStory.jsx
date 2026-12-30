@@ -32,10 +32,7 @@ export default function BuildingStory({ summary, fallback }) {
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      if (story.status === 'loading') {
-        gsap.to('.story-dot', { y: -12, duration: 0.4, yoyo: true, repeat: -1, ease: 'power2.out', stagger: 0.12 })
-        gsap.to('.story-line', { opacity: 0.35, duration: 0.8, yoyo: true, repeat: -1, ease: 'sine.inOut', stagger: 0.15 })
-      } else {
+      if (story.status !== 'loading') {
         gsap.from('.story-p', { y: 6, opacity: 0, duration: 0.4, ease: 'power3.out' })
       }
     }, root)
@@ -72,15 +69,17 @@ export default function BuildingStory({ summary, fallback }) {
       <div className="relative mt-3" aria-live="polite">
         {story.status === 'loading' ? (
           <div>
-            <div className="flex items-center gap-2">
-              {['bg-ink', 'bg-canvas-deep', 'bg-ink/40'].map((c) => (
-                <span key={c} aria-hidden className={`story-dot h-3.5 w-3.5 rounded-full ring-1 ring-ink/25 ${c}`} />
-              ))}
-              <span className="ms-2 font-bold">{t('story.loading')}</span>
+            <div className="flex items-center gap-3" role="status">
+              <span aria-hidden className="thinking-dots">
+                <span className="h-3.5 w-3.5 rounded-full bg-ink ring-1 ring-ink/25" />
+                <span className="h-3.5 w-3.5 rounded-full bg-canvas-deep ring-1 ring-ink/25" />
+                <span className="h-3.5 w-3.5 rounded-full bg-ink/40 ring-1 ring-ink/25" />
+              </span>
+              <span className="font-bold">{t('story.loading')}</span>
             </div>
-            <div aria-hidden className="mt-4 space-y-2.5">
+            <div aria-hidden className="skeleton-delayed mt-4 space-y-2.5">
               {['w-full', 'w-11/12', 'w-3/4'].map((w) => (
-                <div key={w} className={`story-line h-3.5 rounded-full bg-ink/10 ${w}`} />
+                <div key={w} className={`h-3.5 rounded-full bg-ink/10 ${w}`} />
               ))}
             </div>
           </div>
