@@ -39,17 +39,47 @@ import { buildUrl, currentUrl, parseUrlState } from './components/urlState.js'
 import { prefersReducedMotion } from './lib/motion.js'
 import { AVAILABLE, LANGUAGE_BY_CODE, useI18n, useT } from './i18n/index.jsx'
 
+// Shape-matched skeleton (mirrors IntroHero: icon tile + title lines +
+// picture + step strip) so the checker chunk landing doesn't jump the
+// page; anti-flash delay means a fast chunk never shows it. Static
+// skeleton + labelled thinking dots: one motion at a time.
 function ToolLoading() {
   const t = useT()
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-16 sm:px-6" role="status" aria-busy="true">
-      <p className="surface-card animate-pulse bg-paper p-5 font-bold sm:p-6">{t('app.loadingTool')}</p>
+    <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-2 sm:px-6" role="status" aria-busy="true">
+      <p className="flex items-center gap-3 font-bold">
+        <span aria-hidden className="thinking-dots">
+          <span className="h-3 w-3 rounded-full bg-ink ring-1 ring-ink/25" />
+          <span className="h-3 w-3 rounded-full bg-canvas-deep ring-1 ring-ink/25" />
+          <span className="h-3 w-3 rounded-full bg-ink/40 ring-1 ring-ink/25" />
+        </span>
+        {t('app.loadingTool')}
+      </p>
+      <div aria-hidden className="skeleton-delayed surface-hero mt-4 bg-paper p-5 sm:p-6">
+        <div className="flex items-start gap-4">
+          <span className="icon-tile h-12 w-12 shrink-0" />
+          <div className="min-w-0 flex-1 space-y-3 pt-1">
+            <div className="h-7 w-2/3 rounded-full bg-ink/10" />
+            <div className="h-4 w-full rounded-full bg-ink/10" />
+            <div className="h-4 w-5/6 rounded-full bg-ink/10" />
+          </div>
+        </div>
+        <div className="mt-5 h-28 rounded-[20px] bg-canvas-deep/60" />
+        <div className="mt-4 flex flex-wrap gap-2">
+          <div className="h-6 w-24 rounded-full bg-ink/10" />
+          <div className="h-6 w-28 rounded-full bg-ink/10" />
+          <div className="h-6 w-24 rounded-full bg-ink/10" />
+        </div>
+      </div>
     </div>
   )
 }
 
-// Smooth scroll becomes auto under reduced motion, everywhere.
+// Smooth scroll becomes auto under reduced motion, everywhere. Tab
+// switches scroll instantly: the sliding pill is the motion that
+// explains the change, not a page gliding under swapped content.
 const scrollTop = () => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+const scrollTopInstant = () => window.scrollTo({ top: 0, behavior: 'auto' })
 
 // View state machine: idle → loading → results | notFound | error
 // The compare tray and the comparison sit beside it: pinning survives new searches, and the
@@ -172,13 +202,14 @@ export default function App() {
   }
   // History semantics: opening a tool from content pushes; switching tabs and
   // closing an overlay replace, so Back leaves instead of cycling tabs.
-  const openOverlay = (id, set, { push = true } = {}) => () => {
+  const openOverlay = (id, set, { push = true, instant = false } = {}) => () => {
     pendingPushRef.current = push
     setSection(null)
     closeOverlays()
     if (id) setVisited((v) => (v[id] ? v : { ...v, [id]: true }))
     set(true)
-    scrollTop()
+    if (instant) scrollTopInstant()
+    else scrollTop()
   }
   const openFeeCheck = openOverlay('fare', setCheckingFee)
   const openFreeze = openOverlay('freeze', setFreezing)
@@ -215,10 +246,10 @@ export default function App() {
   const openScam = openOverlay('scam', setScamming)
   const openCompare = openOverlay(null, setComparing)
   // Capsule tab switches replace the current history entry.
-  const tabFeeCheck = openOverlay('fare', setCheckingFee, { push: false })
-  const tabFreeze = openOverlay('freeze', setFreezing, { push: false })
-  const tabRenewal = openOverlay('renewal', setRenewing, { push: false })
-  const tabDeposit = openOverlay('deposit', setDepositing, { push: false })
+  const tabFeeCheck = openOverlay('fare', setCheckingFee, { push: false, instant: true })
+  const tabFreeze = openOverlay('freeze', setFreezing, { push: false, instant: true })
+  const tabRenewal = openOverlay('renewal', setRenewing, { push: false, instant: true })
+  const tabDeposit = openOverlay('deposit', setDepositing, { push: false, instant: true })
   const closeOverlay = (set) => () => {
     pendingPushRef.current = false
     set(false)
@@ -230,7 +261,7 @@ export default function App() {
   const openStory = () => {
     pendingPushRef.current = false
     closeOverlays()
-    scrollTop()
+    scrollTopInstant()
   }
 
   // opts.startWith: 'check' | 'ask' | 'questions' opens the results on that section
@@ -448,6 +479,9 @@ export default function App() {
     { id: 'deposit', label: t('menu.deposit'), icon: PiggyBank, active: depositing, onSelect: tabDeposit, panel: 'panel-deposit' },
   ]
   const tabRefs = useRef([])
+  const activeTab = tabs.findIndex((tab) => tab.active)
+  const lastSegRef = useRef(0)
+  if (activeTab >= 0) lastSegRef.current = activeTab
   const onTabKeyDown = (e, i) => {
     let next = null
     if (e.key === 'ArrowRight') next = t.dir === 'rtl' ? i - 1 : i + 1
@@ -476,7 +510,7 @@ export default function App() {
         </button>
         <div className="flex min-w-0 items-center gap-1 sm:gap-3">
           {(view.name !== 'idle' || overlayOpen) && (
-            <button type="button" onClick={reset} className="flex min-h-11 items-center justify-center gap-1 whitespace-nowrap px-1 text-body-sm font-semibold underline decoration-1 underline-offset-4">
+            <button type="button" onClick={reset} className="press flex min-h-11 items-center justify-center gap-1 whitespace-nowrap px-1 text-body-sm font-semibold underline decoration-1 underline-offset-4">
               <ArrowLeft aria-hidden size={16} className="shrink-0 rtl:-scale-x-100" /> {t('app.newSearch')}
             </button>
           )}
@@ -488,6 +522,11 @@ export default function App() {
           Icon above label on phones so labels wrap instead of truncating at 360px. */}
       <nav aria-label={t('menu.label')} className="no-print mx-auto w-full max-w-5xl px-2 pb-2 sm:px-6">
         <div role="tablist" aria-label={t('menu.label')} className="segmented">
+          <span
+            aria-hidden
+            className="segment-indicator"
+            style={{ '--seg-i': lastSegRef.current, opacity: activeTab >= 0 ? 1 : 0 }}
+          />
           {tabs.map((tab, i) => {
             const Icon = tab.icon
             return (
