@@ -228,8 +228,8 @@ export default function Results({ record, compare, startWith, onFeeCheck, onCoac
             </button>
           ))}
           <span className="ms-auto flex gap-1">
-            <button type="button" onClick={() => setAllSections(true)} className="min-h-11 rounded-full px-2 text-body-sm font-semibold text-link">{t('results.showAll')}</button>
-            <button type="button" onClick={() => setAllSections(false)} className="min-h-11 rounded-full px-2 text-body-sm font-semibold text-link">{t('results.hideAll')}</button>
+            <button type="button" onClick={() => setAllSections(true)} className="press min-h-11 rounded-full px-2 text-body-sm font-semibold text-link">{t('results.showAll')}</button>
+            <button type="button" onClick={() => setAllSections(false)} className="press min-h-11 rounded-full px-2 text-body-sm font-semibold text-link">{t('results.hideAll')}</button>
           </span>
         </div>
       </nav>
@@ -430,7 +430,7 @@ function StickyBar({ heroRef, place, counts, compare, record, hasTray }) {
           </p>
         )}
         <div className="surface-card flex flex-wrap items-center gap-1 bg-paper p-1">
-          <button type="button" onClick={() => document.getElementById('groups')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })} className="hidden min-h-11 min-w-0 items-center gap-1.5 rounded-full px-2 text-body-sm font-semibold sm:flex">
+          <button type="button" onClick={() => document.getElementById('groups')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })} className="press hidden min-h-11 min-w-0 items-center gap-1.5 rounded-full px-2 text-body-sm font-semibold transition-colors duration-150 hover:bg-ink/5 sm:flex">
             <ListTree aria-hidden size={18} strokeWidth={2} className="shrink-0" />
             <span className="min-w-0 leading-tight wrap-anywhere">{t('results.groups')}</span>
           </button>
@@ -443,7 +443,7 @@ function StickyBar({ heroRef, place, counts, compare, record, hasTray }) {
             aria-expanded={showDisclaimer}
             aria-controls="sticky-disclaimer"
             aria-label={`${t('info.sev.red')} ${t.num(counts.red)}, ${t('info.sev.yellow')} ${t.num(counts.yellow)}, ${t('info.sev.green')} ${t.num(counts.green)}. ${t('results.disclaimerLabel')}`}
-            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-1.5 text-meta font-bold hover:bg-ink/5"
+            className="press flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-1.5 text-meta font-bold transition-colors duration-150 hover:bg-ink/5 active:bg-ink/10"
           >
             <span aria-hidden className="font-semibold">{t('results.flagsShort')}</span>
             {['red', 'yellow', 'green'].map((level) => (
@@ -461,16 +461,16 @@ function StickyBar({ heroRef, place, counts, compare, record, hasTray }) {
               disabled={!compare.pinned && compare.full}
               aria-pressed={compare.pinned}
               aria-label={compare.pinned ? t('results.pinned') : compare.full ? t('results.trayFull', { max: 3 }) : t('results.compareThis')}
-              className={`flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-ink/15 px-2 py-1.5 text-body-sm font-bold disabled:opacity-60 sm:flex-none sm:px-3 ${compare.pinned ? 'bg-canvas-deep' : 'bg-paper'}`}
+              className={`press flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-ink/15 px-2 py-1.5 text-body-sm font-bold transition-colors duration-150 disabled:opacity-60 sm:flex-none sm:px-3 ${compare.pinned ? 'bg-canvas-deep' : 'bg-paper'}`}
             >
-              {compare.pinned ? <Check aria-hidden size={18} strokeWidth={2} className="shrink-0" /> : <CompareIcon aria-hidden size={18} strokeWidth={2} className="shrink-0" />}
+              {compare.pinned ? <Check aria-hidden size={18} strokeWidth={2} className="check-pop shrink-0" /> : <CompareIcon aria-hidden size={18} strokeWidth={2} className="shrink-0" />}
               <span className="min-w-0 leading-tight wrap-anywhere">{t('results.compareShort')}</span>
             </button>
           )}
           <button
             type="button"
             onClick={openAsk}
-            className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-ink/15 bg-paper px-2 py-1.5 text-body-sm font-bold sm:flex-none sm:px-3"
+            className="press flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-ink/15 bg-paper px-2 py-1.5 text-body-sm font-bold transition-colors duration-150 hover:bg-canvas sm:flex-none sm:px-3"
           >
             <AskIcon aria-hidden size={18} strokeWidth={2} className="shrink-0" />
             <span className="min-w-0 leading-tight wrap-anywhere">{t('ask.submit')}</span>

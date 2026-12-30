@@ -110,7 +110,7 @@ export function CompareTray({ tray, adding, onAdd, onRemove, onClear, onView }) 
             {tray.map(({ bbl, record }) => (
               <li key={bbl} className="flex min-h-11 min-w-0 max-w-full items-center gap-1 rounded-full border border-ink/12 bg-paper ps-3 pe-0.5 text-body-sm font-bold">
                 <span className="wrap-anywhere">{record.place.name}</span>
-                <button type="button" onClick={() => onRemove(bbl)} aria-label={t('compare.remove', { name: record.place.name })} className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-ink/10">
+                <button type="button" onClick={() => onRemove(bbl)} aria-label={t('compare.remove', { name: record.place.name })} className="press-soft grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors duration-150 hover:bg-ink/10 active:bg-ink/15">
                   <X aria-hidden size={18} strokeWidth={2} />
                 </button>
               </li>
@@ -121,7 +121,7 @@ export function CompareTray({ tray, adding, onAdd, onRemove, onClear, onView }) 
               actions taller instead of spilling off a 360px tray. Zero
               truncated text. */}
           <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-            <button type="button" onClick={onClear} className="min-h-11 min-w-0 px-2 text-body-sm font-bold underline decoration-1 underline-offset-4">
+            <button type="button" onClick={onClear} className="press min-h-11 min-w-0 px-2 text-body-sm font-bold underline decoration-1 underline-offset-4">
               <span className="leading-tight wrap-anywhere">{t('compare.clear')}</span>
             </button>
             <button
@@ -370,7 +370,7 @@ function Head({ entry, onRemove }) {
         <p className="text-meta font-bold uppercase tracking-widest text-ink/70">{record.place.borough}</p>
         <p className="text-body-sm font-semibold">{moodLabel(scored.mood, t)}</p>
       </div>
-      <button type="button" onClick={() => onRemove(record.place.bbl)} aria-label={t('compare.remove', { name: record.place.name })} className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-canvas-deep">
+      <button type="button" onClick={() => onRemove(record.place.bbl)} aria-label={t('compare.remove', { name: record.place.name })} className="press-soft grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors duration-150 hover:bg-canvas-deep active:bg-canvas-deep">
         <X aria-hidden size={18} strokeWidth={2} />
       </button>
     </div>
@@ -479,10 +479,10 @@ export function CompareView({ tray, adding, onAdd, onRemove, onBack }) {
             type="button"
             aria-expanded={moreFacts}
             onClick={() => setMoreFacts((v) => !v)}
-            className="inline-flex min-h-11 items-center gap-1 text-body-sm font-bold underline decoration-1 underline-offset-4"
+            className="press-soft inline-flex min-h-11 items-center gap-1 text-body-sm font-bold underline decoration-1 underline-offset-4"
           >
             {moreFacts ? t('compare.fewerFacts') : t('compare.moreFacts')}
-            <ChevronDown aria-hidden size={16} strokeWidth={2} className={`shrink-0 transition-transform ${moreFacts ? 'rotate-180' : ''}`} />
+            <ChevronDown aria-hidden size={16} strokeWidth={2} className={`shrink-0 transition-transform duration-200 ${moreFacts ? 'rotate-180' : ''}`} />
           </button>
           {entries.length === 1 && (
             <section className="surface-flat flex flex-wrap items-center gap-3 bg-paper p-4">

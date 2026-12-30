@@ -69,9 +69,10 @@ export function MicButton({ onTranscript, disabled = false, className = '' }) {
         aria-pressed={listening}
         aria-label={listening ? t('ai.voiceListening') : t('ai.voiceInput')}
         title={listening ? t('ai.voiceListening') : t('ai.voiceInput')}
-        className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border border-ink/15 text-ink disabled:opacity-50 ${listening ? 'bg-canvas' : 'bg-paper hover:bg-canvas'}`}
+        className={`press relative grid h-11 w-11 shrink-0 place-items-center rounded-full border text-ink transition-colors duration-150 disabled:opacity-50 ${listening ? 'border-ink bg-canvas ring-2 ring-ink/30' : 'border-ink/15 bg-paper hover:bg-canvas'}`}
       >
         <Mic aria-hidden size={22} strokeWidth={2} />
+        {listening && <span aria-hidden className="absolute end-1 top-1 h-2.5 w-2.5 rounded-full bg-ink ring-1 ring-ink/25" />}
       </button>
       {listening && <span className="text-body-sm font-bold">{t('ai.voiceListening')}</span>}
       {failed && !listening && (
